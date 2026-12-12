@@ -9,6 +9,7 @@ import {
   validateDiscoveries,
 } from "./discovery.js";
 import { entityKey, publicSocialRequested } from "./sources.js";
+import { varietyRequested, reviewTripVariety } from "./trip-variety.js";
 import { isCafeStay } from "./cafe.js";
 import { sharedMapEmbed } from "./map-embed.js";
 import { specificityContract } from "./answer-plan.js";
@@ -312,6 +313,8 @@ export function assessVisualArtifact(task: Task, answer: Answer) {
       issues.push(
         "proposalSetに発見・ゆったり・写真の3案が必要です。行動・残る成果・定番との違い・不向きな点を具体化し、元の時間枠と地点を参照してください",
       );
+    if (contract.kind === "journey-map" && varietyRequested(task.query))
+      issues.push(...reviewTripVariety(task, answer).issues);
     if (discoveryRequested(task.query)) {
       if (!answer.visualArtifact.discoveries?.length)
         issues.push(
