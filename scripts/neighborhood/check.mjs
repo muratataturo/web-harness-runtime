@@ -35,7 +35,13 @@ try {
     const shot = (name) =>
       p.screenshot({ path: out + name + width + ".jpg", quality: 88 });
     p.setDefaultTimeout(30000);
-    await p.goto(pathToFileURL("docs/neighborhood/index.html").href);
+    await p.goto(
+      pathToFileURL(
+        process.argv.includes("--standalone")
+          ? ".runtime/Neighborhood.html"
+          : "docs/neighborhood/index.html",
+      ).href,
+    );
     await fits();
     await shot("guide");
     for (const id of ["port", "senso"]) {

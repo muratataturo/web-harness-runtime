@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>建物を歩く｜街のしおり</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #204442;
+        color: white;
+        font:
+          14px/1.6 system-ui,
+          sans-serif;
+        overflow: hidden;
+      }
+      #space {
+        width: 100vw;
+        height: 100dvh;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+      button,
+      a {
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+        color: inherit;
+        border: 0;
+        background: transparent;
+        border-radius: 30px;
+        padding: 8px 14px;
+        text-decoration: none;
+      }
+      button:hover,
+      a:hover {
+        text-decoration: underline;
+      }
+      .glass {
+        background: #0b2931e8;
+        border-radius: 22px;
+        box-shadow: 0 4px 22px #0b21252e;
+        padding: 5px;
+        backdrop-filter: blur(12px);
+      }
+      header,
+      footer,
+      aside,
+      #pad,
+      #mini,
+      #help,
+      #load {
+        position: fixed;
+      }
+      header,
+      footer {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      header {
+        top: 16px;
+      }
+      footer {
+        bottom: 50px;
+      }
+      [aria-pressed="true"],
+      #enter {
+        background: #ffdfa2;
+        color: #142c31;
+      }
+      aside {
+        top: 16px;
+        left: 16px;
+        width: min(29vw, 320px);
+        padding: 15px 19px !important;
+        pointer-events: none;
+      }
+      h1 {
+        font:
+          bold 23px/1.4 "Yu Mincho",
+          serif;
+        margin: 5px 0;
+      }
+      small {
+        color: #f6d397;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      p {
+        margin: 6px 0;
+        font-size: 13px;
+      }
+      #more {
+        padding: 0;
+        color: #ffdfac;
+        pointer-events: auto;
+        text-decoration: underline;
+        font-size: 13px;
+      }
+      #tools {
+        position: fixed;
+        right: 16px;
+        top: 16px;
+      }
+      #mini {
+        bottom: 65px;
+        right: 20px;
+        width: 146px;
+        height: 178px;
+        cursor: crosshair;
+      }
+      #help {
+        bottom: 0;
+        background: #0a232bda;
+        padding: 7px 10px;
+        left: 0;
+        width: 100%;
+        font-size: 12px;
+        text-align: center;
+      }
+      #pad {
+        bottom: 86px;
+        left: 26px;
+        background: #102e3b91;
+        touch-action: none;
+        width: 103px;
+        height: 103px;
+        border: 1px solid #fffd;
+        border-radius: 50%;
+      }
+      #pad i {
+        position: absolute;
+        inset: 32%;
+        background: #fffd;
+        border-radius: 50%;
+      }
+      #load {
+        inset: 0;
+        text-align: center;
+        padding-top: 39vh;
+        background: #143b3b;
+      }
+      @media (max-width: 1000px) {
+        aside {
+          top: 78px;
+        }
+        #mini {
+          width: 108px;
+          height: 130px;
+          bottom: 118px;
+          right: 9px;
+        }
+        #pad {
+          bottom: 125px;
+        }
+      }
+      @media (max-width: 760px) {
+        header {
+          top: 9px;
+        }
+        #tools {
+          top: auto;
+          bottom: 65px;
+          right: 50%;
+          transform: translateX(50%);
+          white-space: nowrap;
+        }
+        button,
+        a {
+          font-size: 12px;
+          padding: 7px 10px;
+        }
+        aside {
+          top: 60px;
+          left: 9px;
+          width: auto;
+          max-width: calc(100% - 18px);
+          padding: 9px 14px !important;
+          border-radius: 12px !important;
+        }
+        h1 {
+          font-size: 16px;
+          display: inline;
+          margin-right: 8px;
+        }
+        p,
+        small,
+        #more {
+          font-size: 11px;
+          margin: 2px 0;
+        }
+        #help {
+          font-size: 10px;
+          padding: 4px;
+        }
+        footer {
+          bottom: 24px;
+          gap: 1px;
+          padding: 2px !important;
+        }
+        footer button {
+          padding: 6px 8px;
+        }
+        #pad {
+          width: 82px;
+          height: 82px;
+          left: 12px;
+        }
+      }
+      @media (max-height: 570px) {
+        aside {
+          top: 10px;
+          max-width: 28%;
+          left: 6px;
+        }
+        aside p,
+        small {
+          display: none;
+        }
+        #mini {
+          height: 84px;
+          width: 74px;
+          bottom: 65px;
+        }
+        #pad {
+          bottom: 63px;
+        }
+        #tools {
+          right: 5px;
+          top: 6px;
+          bottom: auto;
+          transform: none;
+        }
+        header {
+          top: 8px;
+        }
+        footer {
+          bottom: 25px;
+        }
+        h1 {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="space"
+      aria-label="建物の外観と室内。ドラッグで見渡し、矢印キーで歩く"
+    ></canvas>
+    <header class="glass">
+      <button data-mode="front">外観</button
+      ><button data-mode="inside">室内</button
+      ><button data-mode="plan">間取り</button>
+    </header>
+    <aside class="glass">
+      <small id="summary"></small>
+      <h1></h1>
+      <p id="note"></p>
+      <p>下見用の推定模型。寸法・家具・眺望・外装はイメージです。</p>
+      <a id="more" target="_blank" rel="noopener noreferrer"
+        >掲載資料と見比べる ↗</a
+      >
+    </aside>
+    <div id="tools" class="glass">
+      <button id="furniture">空室で見る</button
+      ><button id="light">夕方へ</button>
+    </div>
+    <canvas
+      id="mini"
+      class="glass"
+      width="292"
+      height="356"
+      aria-label="平面図を押して移動"
+    ></canvas>
+    <div id="pad"><i></i></div>
+    <footer class="glass"></footer>
+    <div id="help"></div>
+    <div id="load">空間を組み立てています</div>
+    <script src="facts.js"></script>
+    <script src="visit.js"></script>
+  </body>
+</html>

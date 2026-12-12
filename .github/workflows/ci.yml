@@ -37,6 +37,7 @@ jobs:
       - run: npx playwright install --with-deps chromium || npx playwright install chromium
       - run: node scripts/neighborhood/build.mjs --check
       - run: node scripts/neighborhood/check.mjs
+      - run: node scripts/neighborhood/visit-check.mjs
       - run: node scripts/stay-planner/journeys/generate.mjs --docs --check
       - run: node scripts/stay-planner/journeys/check.mjs --docs
       - uses: actions/upload-artifact@v4
@@ -46,6 +47,7 @@ jobs:
           path: |
             .runtime/journeys/*-walk*.jpg
             .runtime/neighborhood/*.jpg
+            .runtime/neighborhood/rooms/*.jpg
   ux:
     runs-on: ubuntu-24.04
     steps:

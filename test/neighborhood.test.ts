@@ -124,3 +124,61 @@ test("詳細IDの変更、管理費不明、朝食付きや人数違いのプラ
   ])
     assert.equal(lodgingPrice(bad, "素泊まり"), null);
 });
+
+import { spaceFor } from "../scripts/neighborhood/spaces.js";
+import { interior } from "../scripts/neighborhood/interior.js";
+test("内覧の全視点を家具や壁を通り抜けずに移動できる", () => {
+  // Reuse the scene's collision geometry without starting a WebGL renderer.
+  const noop = () => undefined;
+  const renderer = {
+    box: noop,
+    soft: noop,
+    tube: noop,
+    pot: noop,
+    sign: noop,
+    texture: noop,
+    leaf: noop,
+    canvas: () => null,
+    rand: () => 0.5,
+  };
+  let modeled = 0;
+  for (const city of Object.values(data))
+    for (const [role, items] of Object.entries(city))
+      for (const item of items) {
+        const p = spaceFor(item, role);
+        if (!p) continue;
+        modeled++;
+        assert(
+          readFileSync("docs/neighborhood/views/" + item.id + ".jpg").length >
+            1000,
+        );
+        if (!p.cafe)
+          assert(
+            Math.abs(p.width * p.depth - (p.home ? item.sqm : p.sqm)) < 0.001,
+          );
+        if (p.cafe)
+          assert.equal(
+            p.rows * p.cols * 2 + (p.counter || 0) + (p.terrace || 0),
+            p.terrace ? 20 : p.seats,
+          );
+        const r = interior(p, renderer);
+        const targets = r.views.map(([, x, z]) => {
+          assert(r.clear(x, z), item.id);
+          return [Math.round(x * 10), Math.round(z * 10)];
+        });
+        const pending = [targets[0]],
+          visited = new Set();
+        while (pending.length) {
+          const [x, z] = pending.pop();
+          const key = x + "," + z;
+          if (visited.has(key) || !r.clear(x / 10, z / 10)) continue;
+          visited.add(key);
+          pending.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+        }
+        for (const target of targets)
+          assert(visited.has(target.join(",")), item.id);
+        assert(!r.clear(p.width, p.depth / 2));
+      }
+  assert(modeled > 0);
+  assert.equal(spaceFor({ id: "unknown" }, "homes"), null);
+});

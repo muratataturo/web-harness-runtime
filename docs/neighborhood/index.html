@@ -153,8 +153,14 @@
     </main>
     <dialog id="walk">
       <div class="bar">
-        <strong>3D 街歩き</strong><span>ドラッグで見渡す　矢印で歩く</span
-        ><button autofocus id="close">旅程に戻る ×</button>
+        <div id="switch">
+          <button id="outdoor">街歩き</button
+          ><button data-space="homes">住まい</button
+          ><button data-space="hotels">宿</button
+          ><button data-space="cafes">お店</button>
+        </div>
+        <button id="adopt" hidden>案に採用</button
+        ><button autofocus id="close">戻る ×</button>
       </div>
       <iframe title="3D街歩き"></iframe>
     </dialog>
