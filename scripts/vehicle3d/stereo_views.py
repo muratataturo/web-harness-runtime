@@ -1,8 +1,8 @@
 """Calibrated plane sweep for the missing angles of the 36-frame turntable.
 
 This is a view-dependent depth renderer. It does not modify the fixed Blender
-mesh. Only the two bracketing training photographs and training geometry enter
-the search. Target RGB is first opened by the separate scoring stage.
+mesh. The depth search uses the bracketing pair and training geometry. Optional
+RIFE synthesis can also use the outer training neighbors. Target RGB is first opened by the separate scoring stage.
 """
 
 import argparse
@@ -12,14 +12,14 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
-from scipy.ndimage import distance_transform_edt
-from scipy.spatial.transform import Rotation
-
 from image_metrics import aggregate, compare_images
+from novel_view import MODEL_SHA256, load_model, sources, synthesize
+from PIL import Image
 from quality import TARGET, passes
 from reconstruction import foreground
 from refine_photometric import TEST, TRAIN
+from scipy.ndimage import distance_transform_edt
+from scipy.spatial.transform import Rotation
 
 
 def midpoint(left, right):
@@ -130,7 +130,8 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def generate(cache, mesh, camera_file, out):
+def generate(cache, mesh, camera_file, out, rife=None):
+    session = load_model(rife) if rife else None
     vertices = np.load(mesh)["vertices"]
     poses = json.loads(camera_file.read_text())
     records = []
@@ -139,9 +140,14 @@ def generate(cache, mesh, camera_file, out):
         cameras = [poses[str(f)] for f in pair]
         if any(f not in TRAIN or c.get("interpolated") for f, c in zip(pair, cameras)):
             raise ValueError("Incomplete training pair")
-        files = [cache / "references" / f"spin-{f:02}.jpg" for f in pair]
+        used = sources(frame) if session else pair
+        if not set(used).issubset(TRAIN):
+            raise ValueError("Unexpected held-out source")
+        files = [cache / "references" / f"spin-{f:02}.jpg" for f in used]
         images = [np.asarray(Image.open(file).convert("RGB")) for file in files]
-        rgb, data = render(vertices, cameras, images)
+        rgb, data = render(vertices, cameras, images[:2])
+        if session:
+            rgb = synthesize(session, frame, images, cameras, data)
         image = out / f"frame-{frame:02}.png"
         layer = out / f"depth-{frame:02}.npz"
         Image.fromarray(rgb).save(image)
@@ -149,7 +155,8 @@ def generate(cache, mesh, camera_file, out):
         records.append(
             dict(
                 frame=frame,
-                source_frames=pair,
+                source_frames=used,
+                model_sha256=MODEL_SHA256 if session else None,
                 source_sha256=list(map(digest, files)),
                 render_sha256=digest(image),
                 depth_sha256=digest(layer),
@@ -161,12 +168,18 @@ def generate(cache, mesh, camera_file, out):
 def evaluate(cache, out, records):
     if [r["frame"] for r in records] != TEST:
         raise ValueError("Expected all 12 test views in order")
+    model = records[0].get("model_sha256")
+    if model not in (None, MODEL_SHA256) or any(
+        r.get("model_sha256") != model for r in records
+    ):
+        raise ValueError("Unexpected interpolation model")
     for row in records:
         frame = row["frame"]
         image = out / f"frame-{frame:02}.png"
         pair = [frame - 1, frame % 36 + 1]
-        if row["source_frames"] != pair or row["source_sha256"] != [
-            digest(cache / "references" / f"spin-{f:02}.jpg") for f in pair
+        used = sources(frame) if model else pair
+        if row["source_frames"] != used or row["source_sha256"] != [
+            digest(cache / "references" / f"spin-{f:02}.jpg") for f in used
         ]:
             raise ValueError("Stereo source mismatch")
         if row["depth_sha256"] != digest(out / f"depth-{frame:02}.npz"):
@@ -183,14 +196,17 @@ def evaluate(cache, out, records):
         row["passed"] = passes(row["metrics"]["reference_roi"])
     summary = aggregate([r["metrics"] for r in records])
     return dict(
-        method="view-dependent calibrated stereo depth, Python/OpenCV",
+        method="calibrated stereo + RIFE"
+        if model
+        else "view-dependent calibrated stereo depth, Python/OpenCV",
         target=TARGET,
         training_frames=TRAIN,
         test_frames=TEST,
         rows=records,
         aggregate=summary,
         views_passing=sum(r["passed"] for r in records),
-        target_met=passes(summary["reference_roi"]),
+        target_met=passes(summary["reference_roi"])
+        and all(r["passed"] for r in records),
     )
 
 
@@ -198,10 +214,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ["cache-dir", "mesh", "cameras", "output"]:
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--rife", type=Path)
     args = parser.parse_args()
     out = args.output
     out.mkdir(parents=True, exist_ok=False)
-    records = generate(args.cache_dir, args.mesh, args.cameras, out)
+    records = generate(args.cache_dir, args.mesh, args.cameras, out, args.rife)
     result = evaluate(args.cache_dir, out, records)
     result.update(mesh_sha256=digest(args.mesh), cameras_sha256=digest(args.cameras))
     (out / "stereo-metrics.json").write_text(

@@ -13,15 +13,24 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from image_metrics import aggregate, compare_images
 from framing import texture_mask
+from image_metrics import aggregate, compare_images
 from PIL import Image
-from reconstruction import foreground
 from quality import TARGET, passes
+from reconstruction import foreground
 
 SCRIPTS = Path(__file__).resolve().parent
 TRAIN = [f for f in range(1, 37) if f % 3]
 TEST = list(range(3, 37, 3))
+
+
+def record_sources(request, records):
+    for record in records:
+        projector = request["derived"][str(record["frame"])]
+        projector.update(
+            source_frames=record["source_frames"],
+            model_sha256=record["model_sha256"],
+        )
 
 
 def verify_renders(rendered):
@@ -39,17 +48,29 @@ def verify_renders(rendered):
         for f in TEST:
             row = checks["derived"][str(f)]
             file = rendered / f"derived-{f:02}.png"
+            if row.get("model_sha256") is not None:
+                from novel_view import MODEL_SHA256
+                from novel_view import sources as expected_sources
+
+                if row["model_sha256"] != MODEL_SHA256 or row.get(
+                    "source_frames"
+                ) != expected_sources(f):
+                    raise ValueError(f"Invalid interpolation sources for {f}")
+            elif row.get("source_frames", row["pair"]) != row["pair"]:
+                raise ValueError(f"Invalid stereo sources for {f}")
             if (
                 row["pair"] != [f - 1, f % 36 + 1]
                 or hashlib.sha256(file.read_bytes()).hexdigest() != row["sha256"]
             ):
                 raise ValueError(f"Incorrect synthesized projector for {f}")
     margins = checks.get("review_margins", {})
-    if margins or checks.get("derived"):
-        if set(margins) != {str(i) for i in range(1, 37)} | {"input"} or any(
+    if (margins or checks.get("derived")) and (
+        set(margins) != {str(i) for i in range(1, 37)} | {"input"}
+        or any(
             len(v) != 4 or not all(0.099 <= x < 1 for x in v) for v in margins.values()
-        ):
-            raise ValueError("Missing or clipped review camera")
+        )
+    ):
+        raise ValueError("Missing or clipped review camera")
     frames = [row["frame"] for row in checks["checks"]]
     if len(frames) != len(TEST) + 1 or set(frames) != set(TEST + ["input"]):
         raise ValueError("Missing, duplicate or unexpected test views")
@@ -66,14 +87,24 @@ def verify_renders(rendered):
     return checks
 
 
-def gate(fitted, blind):
-    a, b = passes(fitted), passes(blind)
+def gate(fitted, blind, views):
+    if sorted(views) != TEST:
+        raise ValueError("Expected one score for each held-out direction")
+    failed = [frame for frame in TEST if not passes(views[frame])]
+    a, b = passes(fitted), passes(blind) and not failed
     status = (
         ("accepted" if b else "novel-view-target-unmet")
         if a
         else ("input-target-unmet" if b else "both-targets-unmet")
     )
-    return dict(input_target_met=a, blind_target_met=b, accepted=a and b, status=status)
+    return dict(
+        input_target_met=a,
+        blind_target_met=b,
+        accepted=a and b,
+        status=status,
+        views_passing=len(TEST) - len(failed),
+        failed_frames=failed,
+    )
 
 
 def evaluate(cache, rendered):
@@ -108,11 +139,12 @@ def evaluate(cache, rendered):
                 opaque,
             ),
         )
+        row["passed"] = passes(row["metrics"]["reference_roi"])
         rows.append(row)
     blind = aggregate([row["metrics"] for row in rows[1:]])
     fitted = rows[0]["metrics"]["reference_roi"]
     result = dict(
-        schema_version=2,
+        schema_version=3,
         derived_projectors=len(checks.get("derived", {})),
         review_cameras=len(checks.get("review_margins", {})),
         target=TARGET,
@@ -127,7 +159,11 @@ def evaluate(cache, rendered):
         input=fitted,
         blind_test=blind,
         rows=rows,
-        **gate(fitted, blind["reference_roi"]),
+        **gate(
+            fitted,
+            blind["reference_roi"],
+            {r["frame"]: r["metrics"]["reference_roi"] for r in rows[1:]},
+        ),
     )
     (rendered / "refinement-metrics.json").write_text(
         json.dumps(result, indent=2) + "\n"
@@ -150,7 +186,10 @@ def main():
         action="store_true",
         help="Use training-only stereo projections and save their separate scores",
     )
+    parser.add_argument("--rife", type=Path, help="Pinned RIFE ONNX file for --stereo")
     args = parser.parse_args()
+    if args.rife and not args.stereo:
+        parser.error("--rife requires --stereo")
     if args.evaluate_only and args.stereo:
         parser.error("--stereo requires a reconstruction run")
     cache = args.cache_dir.resolve()
@@ -280,8 +319,11 @@ def main():
             original_mesh = Path(request["mesh"])
             original_cameras = Path(request["cameras"])
             # Build all projections from the training photos before opening test RGB.
-            records = generate(cache, original_mesh, original_cameras, stereo)
+            records = generate(
+                cache, original_mesh, original_cameras, stereo, args.rife
+            )
             request = prepare_projectors(request, stereo, render)
+            record_sources(request, records)
         else:
             vertices = np.load(request["mesh"])["vertices"]
             cameras = json.loads(Path(request["cameras"]).read_text())
@@ -317,7 +359,8 @@ def main():
                 + "\n"
             )
         if args.stereo:
-            from stereo_views import evaluate as evaluate_stereo, digest
+            from stereo_views import digest
+            from stereo_views import evaluate as evaluate_stereo
 
             comparison = evaluate_stereo(cache, stereo, records)
             comparison.update(

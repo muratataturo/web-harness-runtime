@@ -80,17 +80,19 @@ blender --background --factory-startup --python-exit-code 1 --python scripts/veh
 
 固定した車体ROIで SSIM 0.95 以上、PSNR 21 dB 以上を目標にします。鑑賞用と性能検証用は別ファイルです。Blenderで鑑賞する場合は `showcase/projective.blend` を開いてレンダー表示にし、タイムラインの1〜36で公式の方向、37で元画像の方向を選択します。フレームごとにカメラを切り替えます。確認用の画角は全頂点から求め、上下左右の余白を各10%程度以上確保します。採点はこの余白を付ける前の元解像度と画角で実施します。
 
-検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は36.94 dB / 0.992、12方向の集計は19.36 dB / 0.794でした。後者が未達のため終了コード2です。鑑賞用の全写真への適合は総合判定に含めません。
+検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は36.79 dB / 0.991、12方向の集計は21.71 dB / 0.865でした。PSNRは7方向、SSIMは0方向が達成し、終了コードは2です。鑑賞用の全写真への適合は総合判定に含めません。
 
 既存の取得runtimeが保存したcache（reference.jpg・references/spin-01.jpg〜36.jpg）とローカルBlenderが必要です。追加依存は任意です。SfM・格子復元はCPUとメモリを使用し、機種により十数分以上かかります。M4 Pro/24 GBで実行しました。
 
 ```sh
 python3.13 -m venv .venv
 .venv/bin/pip install -r scripts/vehicle3d/requirements-photometric.txt
+curl -fL https://huggingface.co/FuryTMP/RIFE_fp32/resolve/main/RIFE_fp32.onnx \
+  -o .runtime/vehicle3d/rife.onnx
 .venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
   --output .runtime/vehicle3d/photometric-replay \
-  --blender /path/to/Blender --stereo
+  --blender /path/to/Blender --stereo --rife .runtime/vehicle3d/rife.onnx
 # 既存レンダーの再計測のみ（未達なら終了コード2）
 .venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
@@ -115,17 +117,24 @@ python3.13 -m venv .venv
 
 検証用の `--stereo` では、両隣の学習カメラ間の剛体変換を半分ずつ適用し、中間視点を生成します。メッシュを少し広げて透明マスクの端に余裕を作り、24方向、元画像、合成した12方向の色をカメラ位置・方向に応じて投影します。元のサムネイルは近い方向だけで使います。鑑賞用では合成12方向を対応する実写真で置き換えます。いずれも固定した投影面を使うため、自由な角度での輪郭や模様のずれが残ります。設計用寸法や物理的材質を保証するモデルではありません。検証は改善中に何度も比較した固定分割の結果です。
 
-技術資料：[COLMAP](https://colmap.github.io/pycolmap/index.html)、[OpenCV姿勢推定](https://docs.opencv.org/doc/doxygen/html/d5/d1f/calib3d_solvePnP.html)、[scikit-image指標](https://scikit-image.org/docs/stable/api/skimage.metrics.html)。
+今回の `--rife` は [RIFE](https://github.com/hzwer/ECCV2022-RIFE) の[公開ONNXモデル](https://huggingface.co/FuryTMP/RIFE_fp32)をCPUで実行します。モデルはGitに含めず、読み込む前にSHA-256が `6a31074c0f588648982b5e828aee6c27e005015a712a46ea63da48c65fa9a26b` と一致するか検査します。省略すると従来のステレオ推定のみで実行できます。配布元の事前学習データと評価写真との重複は未確認です。
+
+- 奥行きの平滑化幅を25、35、45画素に変え、両隣の学習写真を中間カメラに投影してRIFEで補間し、3枚を平均します。36等分の回転を仮定して投影位置を補正します。
+- 正面32番・背面14番の隣では、正面・背面の学習写真で対称軸を推定し、反対側の学習写真から側面を補います。左右非対称な細部や反射に誤りが残り得ます。軸から3ステップ以上離れた方向では前後2枚ずつの特徴点を追跡し、補間した軌道から共通の位置ずれを推定します。
+- 各方向の学習写真番号とハッシュは `stereo/stereo-metrics.json` に記録します。採点時は投影前の画像とBlenderの出力を区別し、公開時には中間画像と投影素材のRGBも照合します。判定は元画像と12方向すべてに対して丸める前の値を使います。
+
+技術資料は [COLMAP](https://colmap.github.io/pycolmap/index.html)、[OpenCV姿勢推定](https://docs.opencv.org/doc/doxygen/html/d5/d1f/calib3d_solvePnP.html)、[scikit-image指標](https://scikit-image.org/docs/stable/api/skimage.metrics.html)。
 
 ### 視点別の奥行き推定を再実行する
 
-構築時の `--stereo` で合成した中間方向をBlenderにも投影します。Python単独の結果も別に記録し、総合判定はBlenderの値を使います。構築後は以下のコマンドで診断だけ再実行できます。指定した出力先は新規作成します。集計が未達なら終了コード2です。
+構築時の `--stereo` で合成した中間方向をBlenderにも投影します。Python単独の結果も別に記録し、総合判定はBlenderの値を使います。構築後は以下のコマンドで診断だけ再実行できます。指定した出力先は新規作成します。1方向でも未達なら終了コード2です。
 
 ```sh
 .venv/bin/python scripts/vehicle3d/stereo_views.py \
   --cache-dir .runtime/vehicle3d/cache \
   --mesh .runtime/vehicle3d/photometric-replay/model/perspective-mesh.npz \
   --cameras .runtime/vehicle3d/photometric-replay/input-pose/cameras-with-input.json \
+  --rife .runtime/vehicle3d/rife.onnx \
   --output .runtime/vehicle3d/stereo-repeat
 ```
 

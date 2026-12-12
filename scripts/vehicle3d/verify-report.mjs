@@ -168,13 +168,41 @@ try {
     (psnr === null || psnr >= refinement.target.psnr_db) &&
     ssim >= refinement.target.ssim;
   const fixed = refinement.blind_test.reference_roi;
+  assert.deepEqual(
+    refinement.rows.map((r) => r.frame),
+    ["input", ...refinement.blind_test_frames],
+  );
+  for (const r of [...refinement.rows, ...stereo.rows]) {
+    const m = r.metrics.reference_roi;
+    assert.equal(r.passed, meets(m.psnr_db, m.ssim));
+  }
+  const missed = refinement.rows.slice(1).filter((r) => !r.passed);
+  assert.equal(refinement.views_passing, 12 - missed.length);
+  assert.deepEqual(
+    refinement.failed_frames,
+    missed.map((r) => r.frame),
+  );
+  assert.deepEqual(
+    stereo.rows.map((r) => r.frame),
+    refinement.blind_test_frames,
+  );
+  for (const r of stereo.rows) {
+    assert.ok(
+      r.source_frames.every((n) => refinement.training_frames.includes(n)),
+    );
+  }
+  const pre = stereo.aggregate.reference_roi;
+  assert.equal(
+    stereo.target_met,
+    stereo.views_passing === 12 && meets(pre.pooled_psnr_db, pre.mean_ssim),
+  );
   assert.equal(
     refinement.input_target_met,
     meets(refinement.input.psnr_db, refinement.input.ssim),
   );
   assert.equal(
     refinement.blind_target_met,
-    meets(fixed.pooled_psnr_db, fixed.mean_ssim),
+    missed.length === 0 && meets(fixed.pooled_psnr_db, fixed.mean_ssim),
   );
   assert.equal(
     refinement.accepted,

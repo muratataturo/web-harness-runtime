@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from refine_photometric import evaluate, TEST
 from quality import passes
+from refine_photometric import TEST, evaluate
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -84,15 +84,27 @@ def publish(cache, render, destination, stereo=None, showcase=None):
             raise ValueError("Different evaluation split or threshold")
         if [r["frame"] for r in comparison["rows"]] != TEST:
             raise ValueError("Incomplete stereo comparison")
+        projectors = json.loads((render / "projective-render-checks.json").read_text())[
+            "derived"
+        ]
         for original, row in zip(result["rows"][1:], comparison["rows"], strict=True):
             f = row["frame"]
             rgb = stereo / f"frame-{f:02}.png"
+            projector = projectors[str(f)]
             if (
                 row["reference_sha256"] != original["source_sha256"]
                 or row["metrics"]["reference_roi_xyxy"]
                 != original["metrics"]["reference_roi_xyxy"]
                 or row["render_sha256"] != hashlib.sha256(rgb.read_bytes()).hexdigest()
-                or row["source_frames"] != [f - 1, f % 36 + 1]
+                or row["source_frames"]
+                != projector.get("source_frames", projector["pair"])
+                or row.get("model_sha256") != projector.get("model_sha256")
+                or not np.array_equal(
+                    np.asarray(Image.open(rgb).convert("RGB")),
+                    np.asarray(
+                        Image.open(render / f"derived-{f:02}.png").convert("RGB")
+                    ),
+                )
             ):
                 raise ValueError(f"Mismatched stereo evidence for {f}")
         from stereo_views import evaluate as score_stereo
@@ -151,7 +163,7 @@ def publish(cache, render, destination, stereo=None, showcase=None):
             delta = np.abs(
                 np.asarray(reference, dtype=int) - np.asarray(stereo_image, dtype=int)
             )
-            items.insert(2, ("depth", stereo_image, "Python 視点別の奥行き推定"))
+            items.insert(2, ("depth", stereo_image, "Python 中間視点の推定"))
             items.append(
                 (
                     "error",
@@ -191,11 +203,17 @@ def publish(cache, render, destination, stereo=None, showcase=None):
             n = comparison["rows"][i]["metrics"]["reference_roi"]
             cells = f"<td>{db(n['psnr_db'])}</td><td>{n['ssim']:.3f}</td><td>{verdict(passes(n))}</td>"
         rows.append(
-            f'<tr><td><a href="#view-{original["frame"]:02}">{original["frame"]:02}</a></td><td>{db(m["psnr_db"])}</td><td>{m["ssim"]:.3f}</td>{cells}</tr>'
+            f'<tr><td><a href="#view-{original["frame"]:02}">{original["frame"]:02}</a></td><td>{db(m["psnr_db"])}</td><td>{m["ssim"]:.3f}</td><td>{verdict(original["passed"])}</td>{cells}</tr>'
         )
     headers = "<th>Python dB</th><th>SSIM</th><th>両目標</th>" if comparison else ""
     status = verdict(result["accepted"])
-    count = sum(passes(row["metrics"]["reference_roi"]) for row in result["rows"][1:])
+    count = result["views_passing"]
+    neural = comparison and comparison["rows"][0].get("model_sha256")
+    interpolation = (
+        "さらに、複数の平滑化幅で奥行きに沿って学習写真を変形し、RIFEで補間しています。正面・背面の隣では反対側の学習写真から側面を補い、斜めや側面では学習写真4枚の特徴点から動きのずれを推定します。外部モデルの事前学習データと評価写真との重複は未確認です。"
+        if neural
+        else ""
+    )
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
         showcase=showcase_panel(showcase, destination, target),
@@ -208,6 +226,7 @@ def publish(cache, render, destination, stereo=None, showcase=None):
         input_status=verdict(result["input_target_met"]),
         blind_status=verdict(result["blind_target_met"]),
         count=count,
+        interpolation=interpolation,
         extra=extra,
         buttons="".join(buttons),
         figures="".join(figures),

@@ -2,9 +2,9 @@
 
 [車両3Dの比較ページで全12視点を切り替える](docs/vehicle3d/photometric-refinement.html) · [計測結果と制限](docs/vehicle3d/README.md) · [再実行手順](scripts/vehicle3d/README.md#写真投影による改善runtime)
 
-Blenderの鑑賞用モデルに37台のカメラを設定し、車体全体が画面に入るようにしました。公式36方向への適合は **SSIM 0.996、PSNR 42.34 dB** です。これは同じ写真を外観の投影に使った結果です。別に12方向の写真を外して検証すると、**SSIM 0.794、PSNR 19.36 dB** でした。新しい目標の0.95・21 dBには届いていません。[測定条件と各方向の結果](docs/vehicle3d/README.md)で確認できます。
+Blenderの鑑賞用モデルに37台のカメラを設定し、車体全体が画面に入るようにしました。公式36方向への適合は **SSIM 0.996、PSNR 42.34 dB** です。これは同じ写真を外観の投影に使った結果です。12方向を学習から外した検証用モデルでは、奥行き推定とRIFE補間を組み合わせ、Blender描画の平均SSIMが0.794から **0.865**、集計PSNRが19.36から **21.71 dB** に改善しました。方向ごとの目標はSSIM 0.95以上、PSNR 21 dB以上です。PSNR達成は7/12、両方達成は **0/12** です。[測定条件と各方向の結果](docs/vehicle3d/README.md)で確認できます。
 
-大きなモデル・原寸写真・格子はGit対象外です。小さな比較画像・HTML・計測JSON、Blender再現コードを保存しています。元の `gpt-6.2-astra` による試作と [旧モデルの画像監査](docs/vehicle3d/image-audit.html) も残しています。今回の写真復元はCOLMAP/OpenCVとローカルBlenderを使用し、新たなMCP接続は追加していません。
+大きなモデル・推論用重み・原寸写真・格子はGit対象外です。小さな比較画像・HTML・計測JSON、Blender再現コードを保存しています。元の `gpt-6.2-astra` による試作と [旧モデルの画像監査](docs/vehicle3d/image-audit.html) も残しています。今回の写真復元はCOLMAP/OpenCVとローカルBlenderを使用し、新たなMCP接続は追加していません。
 
 [浜松の一日と名古屋の午後を初回・再生成で比較](docs/winter-itineraries.html) — [検査と修正観点の引き継ぎ](docs/review-perspectives-runtime.md)。
 

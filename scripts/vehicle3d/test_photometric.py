@@ -1,15 +1,15 @@
 """Protect camera prediction geometry and prevent training-only quality acceptance."""
 
-import unittest
-import json
 import hashlib
+import json
 import tempfile
+import unittest
 from pathlib import Path
 
 import numpy as np
 from perspective_model import interpolate_cameras
-from refine_photometric import TEST, TRAIN, gate, verify_renders
 from quality import passes
+from refine_photometric import TEST, TRAIN, gate, verify_renders
 from scipy.spatial.transform import Rotation
 
 
@@ -75,9 +75,24 @@ class PhotometricTests(unittest.TestCase):
             verdict = gate(
                 dict(psnr_db=22, ssim=0.96 if a else 0.80),
                 dict(pooled_psnr_db=22 if b else 18, mean_ssim=0.96),
+                {f: dict(psnr_db=22 if b else 18, ssim=0.96) for f in TEST},
             )
             self.assertEqual(verdict["status"], status)
             self.assertEqual(verdict["accepted"], a and b)
+
+    def test_strong_average_cannot_hide_one_missed_direction(self):
+        good = dict(psnr_db=23.0, ssim=0.98)
+        summary = dict(pooled_psnr_db=22.7, mean_ssim=0.977)
+        views = dict.fromkeys(TEST, good)
+        for missed in [dict(good, ssim=0.94999), dict(good, psnr_db=20.9999)]:
+            views[36] = missed
+            result = gate(good, summary, views)
+            self.assertFalse(result["accepted"])
+            self.assertEqual(result["views_passing"], 11)
+            self.assertEqual(result["failed_frames"], [36])
+        del views[36]
+        with self.assertRaises(ValueError):
+            gate(good, summary, views)
 
     def test_render_audit_detects_leaks_missing_views_and_stale_pixels(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -155,6 +170,38 @@ class PhotometricTests(unittest.TestCase):
             checks["derived"]["36"]["pair"] = [35, 36]
             with self.assertRaisesRegex(ValueError, "projector"):
                 check()
+
+    def test_interpolator_uses_training_neighbors_and_checks_weights(self):
+        try:
+            from novel_view import interpolate, load_model, sources
+        except ModuleNotFoundError as exc:
+            if exc.name != "cv2":
+                raise
+            self.skipTest("Optional OpenCV dependency")
+
+        for f in TEST:
+            self.assertTrue(set(sources(f)).issubset(TRAIN))
+            self.assertEqual(sources(f)[:2], [f - 1, f % 36 + 1])
+        self.assertEqual(sources(36), [35, 1, 34, 2])
+        self.assertEqual(sources(15), [14, 16, 13])
+        self.assertEqual(sources(33), [32, 34, 31])
+        with self.assertRaises(ValueError):
+            sources(35)
+        with self.assertRaisesRegex(ValueError, "hash"):
+            load_model(Path(__file__))
+
+        class Midpoint:
+            def run(self, outputs, inputs):
+                tensor = inputs["input"]
+                self.shape = tensor.shape
+                return [(tensor[:, :3] + tensor[:, 3:]) / 2]
+
+        session = Midpoint()
+        a = np.zeros((37, 93, 3), np.uint8)
+        b = np.full_like(a, (20, 90, 110))
+        y = interpolate(session, a, b)
+        self.assertEqual(session.shape, (1, 6, 64, 128))
+        np.testing.assert_array_equal(y, b // 2)
 
     def test_midpoint_composes_to_original_motion(self):
         try:
