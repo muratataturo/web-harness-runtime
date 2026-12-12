@@ -229,6 +229,8 @@ def evaluate(cache, out, records):
     if high_res and not flow:
         raise ValueError("Missing motion model for high-resolution sources")
     tracks = bool(records[0].get("track_frames"))
+    orbit = bool(records[0].get("surface_sha256"))
+    glass = []
     for row in records:
         frame = row["frame"]
         image = out / f"frame-{frame:02}.png"
@@ -249,6 +251,15 @@ def evaluate(cache, out, records):
             raise ValueError("Stereo depth changed before scoring")
         if row["render_sha256"] != digest(image):
             raise ValueError("Render changed before scoring")
+        if bool(row.get("surface_sha256")) != orbit or (
+            orbit
+            and (
+                not tracks
+                or not row.get("rig_sha256")
+                or row["surface_sha256"] != digest(out / f"surface-{frame:02}.npz")
+            )
+        ):
+            raise ValueError("Mismatched orbit depths")
         source = cache / "references" / f"spin-{frame:02}.jpg"
         reference = Image.open(source).convert("RGB")
         rgb = np.asarray(Image.open(image).convert("RGB"))
@@ -256,10 +267,25 @@ def evaluate(cache, out, records):
         row["metrics"] = compare_images(
             np.asarray(reference), rgb, foreground(reference)
         )
+        if orbit:
+            # Diagnostic only. Neither variant selection nor image generation runs here.
+            variant = out / f"glass-{frame:02}.png"
+            test = compare_images(
+                np.asarray(reference),
+                np.asarray(Image.open(variant).convert("RGB")),
+                foreground(reference),
+            )
+            glass.append(test)
+            row["glass_trial"] = dict(
+                sha256=digest(variant), reference_roi=test["reference_roi"]
+            )
         row["passed"] = passes(row["metrics"]["reference_roi"])
     summary = aggregate([r["metrics"] for r in records])
     return dict(
-        method="multiscale calibrated stereo + RIFE + RAFT + subpixel tracks + wheel and cabin reprojection"
+        **({"glass_trial": aggregate(glass)["reference_roi"]} if orbit else {}),
+        method="24-view orbit fit + tracked triangulation + depth-guided appearance"
+        if orbit
+        else "multiscale calibrated stereo + RIFE + RAFT + subpixel tracks + wheel and cabin reprojection"
         if tracks and records[0].get("rig_sha256")
         else "multiscale calibrated stereo + RIFE + RAFT + subpixel tracks"
         if tracks

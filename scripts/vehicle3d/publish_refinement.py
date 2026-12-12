@@ -163,6 +163,11 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 or row.get("high_res_sha256", [])
                 != projector.get("high_res_sha256", [])
                 or row.get("rig_sha256") != projector.get("rig_sha256")
+                or row.get("surface_sha256") != projector.get("surface_sha256")
+                or (
+                    row.get("surface_sha256")
+                    and row["base_sha256"] != projector["base_sha256"]
+                )
                 or row.get("track_frames", []) != projector.get("track_frames", [])
                 or row.get("track_sha256", []) != projector.get("track_sha256", [])
                 or row.get("flow_sha256") != projector.get("flow_sha256")
@@ -303,6 +308,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         (destination / "component-rig.json").write_bytes(
             (render / "component-rig.json").read_bytes()
         )
+    if comparison and "glass_trial" in comparison:
+        trial = comparison["glass_trial"]["mean_ssim"]
+        pre = comparison["aggregate"]["reference_roi"]["mean_ssim"]
+        interpolation += f"今回は学習24方向でカメラを再推定し、4方向の対応点を三角測量して車体各部の投影位置と色を補正しました。Blender投影前の平均SSIMは{pre:.6f}です。窓の反射と透過を2層に分けた試作は{trial:.6f}で、試作の画像は採点モデルに使用していません。"
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
         showcase=showcase_panel(showcase, destination, target),

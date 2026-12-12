@@ -259,7 +259,30 @@ try {
       ]),
     ),
   );
+  const fit = rig.orbit_fit;
+  assert.deepEqual(fit.training_frames, refinement.training_frames);
+  assert.deepEqual(
+    Object.keys(fit.elevation_deg).map(Number),
+    refinement.training_frames,
+  );
+  assert.deepEqual(
+    fit.high_res_sha256,
+    fit.training_frames.map((frame) => trainingHashes.get(frame)),
+  );
+  assert.deepEqual(
+    fit.training_sha256,
+    fit.training_frames.map((frame) => sourceHashes.get(frame)),
+  );
+  assert.ok(fit.median_after_px <= fit.median_before_px);
+  assert.ok(fit.matches > 0 && fit.wheel_errors_px.flat().length === 40);
+  const trial = stereo.rows.map((row) => row.glass_trial.reference_roi.ssim);
+  assert.ok(
+    Math.abs(trial.reduce((a, b) => a + b) / 12 - stereo.glass_trial.mean_ssim) <
+      1e-10,
+  );
   for (const row of stereo.rows) {
+    assert.match(row.surface_sha256, /^[0-9a-f]{64}$/);
+    assert.match(row.glass_trial.sha256, /^[0-9a-f]{64}$/);
     assert.equal(row.high_res_sha256.length, 2);
     const tracks = [-2, -1, 1, 2].map(
       (offset) => ((row.frame + offset + 35) % 36) + 1,

@@ -37,6 +37,28 @@ def record_sources(request, records):
         )
 
 
+def verify_orbit(meta, cache, derived):
+    fit = meta.get("orbit_fit")
+    updated = [bool(d.get("surface_sha256")) for d in derived.values()]
+    if fit is None and not any(updated):
+        return
+    if fit is None or not all(updated) or fit["training_frames"] != TRAIN:
+        raise ValueError("Incomplete training orbit")
+    for folder, key in [
+        ("high-res", "high_res_sha256"),
+        ("references", "training_sha256"),
+    ]:
+        if fit[key] != [
+            hashlib.sha256(
+                (cache / folder / f"spin-{f:02}.jpg").read_bytes()
+            ).hexdigest()
+            for f in TRAIN
+        ]:
+            raise ValueError("Incorrect orbit source hashes")
+    if set(fit["elevation_deg"]) != set(map(str, TRAIN)):
+        raise ValueError("Incorrect orbit camera split")
+
+
 def verify_renders(rendered, cache=None):
     checks = json.loads((rendered / "projective-render-checks.json").read_text())
     sources = checks["source_frames"]
@@ -74,6 +96,7 @@ def verify_renders(rendered, cache=None):
                 ]
             ):
                 raise ValueError("Invalid component calibration sources")
+            verify_orbit(meta, cache, checks["derived"])
         high = bool(checks["derived"][str(TEST[0])].get("high_res_sha256"))
         tracks = bool(checks["derived"][str(TEST[0])].get("track_frames"))
         for f in TEST:

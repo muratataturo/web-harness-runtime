@@ -80,7 +80,7 @@ blender --background --factory-startup --python-exit-code 1 --python scripts/veh
 
 固定した車体ROIで SSIM 0.95 以上、PSNR 21 dB 以上を目標にします。鑑賞用と性能検証用は別ファイルです。Blenderで鑑賞する場合は `showcase/projective.blend` を開いてレンダー表示にし、タイムラインの1〜36で公式の方向、37で元画像の方向を選択します。フレームごとにカメラを切り替えます。確認用の画角は全頂点から求め、上下左右の余白を各10%程度以上確保します。採点はこの余白を付ける前の元解像度と画角で実施します。
 
-検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は36.79 dB / 0.991、12方向の集計は23.15 dB / 0.892でした。PSNRは全12方向、SSIMは0方向が達成し、終了コードは2です。鑑賞用の全写真への適合は総合判定に含めません。
+検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は36.79 dB / 0.991、12方向の集計は23.27 dB / 0.895でした。PSNRは全12方向、SSIMは0方向が達成し、終了コードは2です。鑑賞用の全写真への適合は総合判定に含めません。
 
 既存の取得runtimeが保存したcache（reference.jpg・references/spin-01.jpg〜36.jpg）とローカルBlenderが必要です。追加依存は任意です。SfM・格子復元はCPUとメモリを使用し、機種により十数分以上かかります。M4 Pro/24 GBで実行しました。
 
@@ -104,10 +104,17 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
   --stereo .runtime/vehicle3d/photometric-replay/stereo \
   --output .runtime/vehicle3d/parts \
   --rife .runtime/vehicle3d/rife.onnx --blender /path/to/Blender
+# 車輪位置の推定後、24方向のカメラ、表面奥行き、窓の2層の試作を再計算
+.venv/bin/python scripts/vehicle3d/orbit_study.py \
+  --cache-dir .runtime/vehicle3d/cache \
+  --render .runtime/vehicle3d/parts/render \
+  --stereo .runtime/vehicle3d/parts/stereo \
+  --output .runtime/vehicle3d/orbit \
+  --raft .runtime/vehicle3d/raft.pth --blender /path/to/Blender
 # 既存レンダーの再計測のみ（未達なら終了コード2）
 .venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
-  --evaluate-only .runtime/vehicle3d/parts/render
+  --evaluate-only .runtime/vehicle3d/orbit/render
 # 鑑賞用は全36方向と指定写真を使用。検証用を上書きせず別の場所に保存
 .venv/bin/python scripts/vehicle3d/build_showcase.py \
   --cache-dir .runtime/vehicle3d/cache \
@@ -117,8 +124,8 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
 # 小さい資料だけを生成
 .venv/bin/python scripts/vehicle3d/publish_refinement.py \
   --cache-dir .runtime/vehicle3d/cache \
-  --render .runtime/vehicle3d/parts/render \
-  --stereo .runtime/vehicle3d/parts/stereo \
+  --render .runtime/vehicle3d/orbit/render \
+  --stereo .runtime/vehicle3d/orbit/stereo \
   --showcase .runtime/vehicle3d/photometric-replay/showcase \
   --ssim-dir .runtime/vehicle3d/photometric-replay/overlays
 ```
@@ -128,6 +135,13 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
 - `parts/render/projective.blend` が検証用です。フレーム21などに合わせてレンダー表示にします。
 - `parts/render/components.blend` は位置関係を確認するための簡略形状です。車体表面、タイヤ、写真を貼ったホイール面、窓の位置を確認できます。室内の形状やガラスの反射と透過は分離できていません。
 - `parts/render/component-rig.json` に学習画像の番号・ハッシュ、推定値、車輪の再投影誤差を記録します。`parts/stereo/cabin-*.npz` は合成時の奥行きと信頼度です。
+
+`orbit_study.py` は上記の `parts` を入力として、学習24方向の写真に含まれる対応点と車輪中心の制約でカメラを再推定します。前後4方向を使った三角測量と、視差から求めた奥行きの前後20 cmの探索で車体表面を補正します。検証用の投影面・カメラと採点範囲は前段と同じです。開発時に評価した分割を繰り返し使用しています。評価用の12枚は合成には使いません。
+
+- 最新の採点ファイルは `orbit/render/projective.blend` です。部品配置用の `orbit/render/components.blend` は学習24方向の立体を使います。確認用のカメラは1〜36が公式の方向で、37が元画像の方向です。
+- `orbit/render/component-rig.json` の `orbit_fit` に対応点数、カメラ仰角、車輪の再投影誤差、学習写真のハッシュを保存します。元の20方向の推定値は初期値として残します。
+- `orbit/stereo/surface-*.npz` は奥行き、領域左上、投影位置補正量を保持します。`glass-*.npz` は試作した2層の深度・反射・透過と有効範囲です。`glass-*.png` は試作用で、Blenderの投影素材から独立しています。投影前の比較結果は `stereo-metrics.json` の `glass_trial` に記録します。
+- 3段階とも画質未達なら終了コード2になります。各段階で比較結果が保存されたことを確認してから次のコマンドへ進みます。出力先は毎回新しく指定します。
 
 初段の実行段階は `events.jsonl`、ログ・モデル・RGBA写真は出力ディレクトリに残ります。再構築では必ず新しい出力先を使います。既存の画像は `--evaluate-only` で再計測できます。学習画像の番号、全13枚のハッシュと投影誤差を検証し、欠落・重複・混入があれば停止します。数値はライブラリ・OS・SfM解の違いで変わり得ます。
 

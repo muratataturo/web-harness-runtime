@@ -12,7 +12,8 @@ from mathutils import Vector
 out = Path(os.environ["VEHICLE3D_OUT"])
 cache = Path(os.environ["VEHICLE3D_CACHE"])
 rig = json.loads((out / "component-rig.json").read_text())
-p = rig["parameters"]
+geometry = rig.get("orbit_fit", rig)
+p = geometry["parameters"]
 hull = out / "metric-hull.npz"
 if hashlib.sha256(hull.read_bytes()).hexdigest() != rig["hull_sha256"]:
     raise ValueError("Stale component mesh")
@@ -69,7 +70,7 @@ def smooth(ob):
 
 
 shell = mesh(
-    "20-view visual hull",
+    f"{len(geometry['training_frames'])}-view visual hull",
     data["vertices"].tolist(),
     data["faces"].tolist(),
     material("Envelope", (0.025, 0.33, 0.65), 0.1),
@@ -182,7 +183,7 @@ def wheel(sign, axle, mat):
         mat,
     )
     layer = face.data.uv_layers.new()
-    pitch = np.deg2rad(rig["elevation_deg"]["5" if sign > 0 else "23"])
+    pitch = np.deg2rad(geometry["elevation_deg"]["5" if sign > 0 else "23"])
     X, Y, Z = pts.T
     depth = p[1] - sign * Y * np.cos(pitch) - (Z - p[3]) * np.sin(pitch)
     u = p[7] - sign * p[0] * (X + p[2]) / depth

@@ -40,8 +40,7 @@ def checked(path, expected):
     return path
 
 
-def build(cache, render, stereo, out, rife):
-    session = load_model(rife)
+def baseline(cache, render, stereo):
     previous = verify_renders(render, cache)
     request = json.loads((render / "projective-request.json").read_text())
     if (
@@ -78,6 +77,18 @@ def build(cache, render, stereo, out, rife):
             raise ValueError("Invalid baseline sources")
         if row["high_res_sha256"] != list(map(digest, pair_files(cache, f))):
             raise ValueError("High-resolution pair mismatch")
+        if entry.get("rig_sha256") != row.get("rig_sha256"):
+            raise ValueError("Mismatched component rig")
+    return request, original
+
+
+def build(cache, render, stereo, out, rife):
+    session = load_model(rife)
+    request, original = baseline(cache, render, stereo)
+
+    def reference(f):
+        return cache / "references" / f"spin-{f:02}.jpg"
+
     training = {f: Image.open(reference(f)).convert("RGB") for f in LANDMARK_VIEWS}
     images = {
         f: cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2GRAY)
@@ -173,17 +184,11 @@ def score(cache, render, out):
     return 0 if result["accepted"] else 2
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    for opt in ["cache-dir", "render", "stereo", "output", "blender", "rife"]:
-        parser.add_argument("--" + opt, required=True, type=Path)
-    args = parser.parse_args()
-    output = args.output.resolve()
-    build(args.cache_dir, args.render, args.stereo, output, args.rife)
+def render_models(blender, cache, output):
     for script in ("render_projective.py", "export_parts.py"):
         subprocess.run(
             [
-                args.blender,
+                blender,
                 "--background",
                 "--factory-startup",
                 "--python-exit-code",
@@ -196,8 +201,18 @@ if __name__ == "__main__":
             env=dict(
                 os.environ,
                 VEHICLE3D_OUT=str(output / "render"),
-                VEHICLE3D_CACHE=str(args.cache_dir.resolve()),
+                VEHICLE3D_CACHE=str(cache.resolve()),
             ),
             check=True,
         )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for opt in ["cache-dir", "render", "stereo", "output", "blender", "rife"]:
+        parser.add_argument("--" + opt, required=True, type=Path)
+    args = parser.parse_args()
+    output = args.output.resolve()
+    build(args.cache_dir, args.render, args.stereo, output, args.rife)
+    render_models(args.blender, args.cache_dir, output)
     raise SystemExit(score(args.cache_dir, args.render, output))

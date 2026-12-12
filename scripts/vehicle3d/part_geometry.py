@@ -303,19 +303,20 @@ def refine(frame, image, photos, params, elevations):
     return np.rint(result).clip(0, 255).astype(np.uint8), depths, weights
 
 
-def metric_hull(photos, params, elevations):
+def metric_hull(photos, params, elevations, *, full_orbit=False):
     """Soft visual hull with at most one silhouette disagreement per voxel."""
     from reconstruction import foreground
     from scipy import ndimage
     from skimage.measure import marching_cubes
 
-    if set(photos) != set(LANDMARK_VIEWS):
+    views = tuple(i for i in range(1, 37) if i % 3) if full_orbit else LANDMARK_VIEWS
+    if set(photos) != set(views):
         raise ValueError("Only wheel calibration views may carve the component hull")
     step = 0.021
     origin = np.array([-2.3, -1.1, -0.405])
     pts = np.moveaxis(np.indices((221, 107, 87)), 0, -1) * step + origin
     tally = np.zeros(pts.shape[:3], "uint8")
-    for f in LANDMARK_VIEWS:
+    for f in views:
         fg = foreground(photos[f])
         matrix = camera(f, params, elevations[f])
         for i in range(0, len(pts), 16):
@@ -333,7 +334,7 @@ def metric_hull(photos, params, elevations):
             tally[section] += fg[y, x]
     # Bound floor shadows below the tires. The upper body includes side mirrors.
     keep = (
-        (tally >= len(LANDMARK_VIEWS) - 1)
+        (tally >= len(views) - 1)
         & (pts[..., 2] > -0.34)
         & (abs(pts[..., 1]) < np.where(pts[..., 2] < 0.6, 0.91, 1.04))
     )
