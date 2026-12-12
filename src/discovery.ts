@@ -1,3 +1,4 @@
+import { regionalVenue } from "./regional-venues.js";
 import { adapters, publicSocialRequested } from "./sources.js";
 import { Type, type Static } from "@sinclair/typebox";
 import { assertEvidenceIntegrity } from "./provenance.js";
@@ -112,6 +113,7 @@ export function validateDiscoveries(
       if (
         pages.some(
           (p) =>
+            !regionalVenue(p.url)?.startsWith("official-visit:") &&
             !adapters.some(
               (a) =>
                 ["official-visit", "official-dining"].includes(a.id) &&

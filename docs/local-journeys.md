@@ -1,0 +1,29 @@
+# 冬の浜松と名古屋で、前の体験を次の場所につなげる
+
+[ふたりの寄り道帖](local-journeys.html) は2026年12月19日、大人2人向けの編集版。追加調査した候補を使い、浜松は一日、名古屋は午後の各3案を組んだ。下表の無人生成記録とは別に作成している。※の費用は価格を確認できない飲食に注文の上限を置いた試算。予約や購入は行っていない。
+
+## 無人生成で確認できた変化
+
+| 生成結果 | 観光施設数 | 最も長い施設の滞在割合 | 異なる施設への引用を伴う発見 | 記録 |
+|---|---:|---:|---:|---|
+| [浜松の前回](winter-itineraries.html) | 2 | 46.7% | 0 | 既存の冬の再生成 |
+| [浜松の今回](hamamatsu-local.html) | 3 | 38.9% | 2 | [14手順・暫定](evidence/hamamatsu-local-e2e.json) |
+| [名古屋の前回](winter-itineraries.html) | 1 | 55.6% | 0 | 既存の冬の再生成 |
+| [名古屋の今回](nagoya-local.html) | 2 | 41.5% | 2 | [9手順・暫定](evidence/nagoya-local-e2e.json) |
+
+観光施設数は15分以上の activity / evening の訪問先を名寄せした数。滞在割合は食事を含み、移動・待ち・休憩は除く。発見の件数は discoveries と施設の出典を照合した結果で、文章全体の楽しさは測れない。前回と今回は許可した調査先と依頼文も異なる。今回は候補の固有名を明示しており、都市名のみからの探索や主観的な満足度は未検証。
+
+浜松では模型から暮らしの音を想像し、楽器産業の歴史につなげた。名古屋では偏光と屈折を見た後、坂田稔の写真の切り取りを観察する。浜松は日別営業の例外、名古屋は共通券の施設への対応付けとカフェ座席の検証が残った。未編集の回答と生成時点の判定を保存した。生成後、評価用の文言と未知サイトの重複判定を調整し、保存回答を再検査した。
+
+## 追加調査と使い方
+
+- 浜松では[楽器博物館の当日案内](https://www.gakkihaku.jp/calendar/)と[箏とフルートの公演](https://www.actcity.jp/event/detail/?id=31508)を確認。公演の残席は未確認。[展望回廊](https://www.act-okura.co.jp/facilities/gallery/)の埋め込み[日別カレンダー](https://calendar.google.com/calendar/embed?src=actokura%40gmail.com&ctz=Asia%2FTokyo&dates=20261201%2F20270101&mode=MONTH)で12月19日は11〜20時の個別指定を確認した。最終入場は終了30分前。延長時間を使うのは3案目。
+- 名古屋では[市美術館の料金表](https://art-museum.city.nagoya.jp/guide/fee/)から共通券を二重計上せず、[科学館の設備案内](https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html)から休憩室とカフェ席数を確認した。空席は保証できない。展示休止や満席に備えて切替時刻と代案を各案に記載した。
+- 経路線は施設の代表点を結んだ略図。移動時間には館内移動や行列の余裕を含めた。Google マップでは端末によって経由点が省略されるため、各施設の地図も開ける。
+
+## 再検査
+
+- `node scripts/local-journeys/generate.mjs` で日付固定の編集データから再生成。`--check` で移動の欠落・時刻・営業時間・予算・休憩・写真ハッシュ・生成物の差分を確認する。
+- `node scripts/local-journeys/check-ui.mjs` で地図の通信を遮断し、390px と1280pxで全コースの画像・ピン・行程リンクを確認する。
+- `node --import tsx --test test/trip-variety.test.ts` は保存回答で引用の入替・同じ提案の再掲・同じ場所を手順で分割する失敗を検査する。独創性や地域性の要求を伴う旅程には不足を視覚成果物の検査から返す。通常の旅行でも local-variety の振り返りを残し、次の調査に引き継ぐ。
+- 新規の無人生成はビルド後に `node scripts/itinerary-live-e2e.mjs --live --case hamamatsu-local` または `nagoya-local`。モデルと外部サイトを使う。保存した生成記録の厳格な合格判定はいずれも false。
