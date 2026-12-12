@@ -1,3 +1,9 @@
+import {
+  measureTripRange,
+  rangeIntent,
+  straightLineMeters,
+} from "./trip-range.js";
+export { straightLineMeters } from "./trip-range.js";
 import { Type, type Static } from "@sinclair/typebox";
 import { createHash } from "node:crypto";
 import type { Task } from "./types.js";
@@ -142,6 +148,7 @@ export function journeyPolicy(query: string) {
     ? time(b.timeRange[1]!) - time(b.timeRange[0]!)
     : 0;
   if (
+    rangeIntent(query) !== "expand" &&
     !b.requiresStepResearch &&
     minutes < 480 &&
     !/移動距離|滞在時間|移動時間|歩行距離/.test(query)
@@ -160,22 +167,6 @@ export function journeyPolicy(query: string) {
   };
 }
 const time = (s: string) => +s.split(":")[0]! * 60 + +s.split(":")[1]!;
-export function straightLineMeters(
-  a: { lat: number; lon: number },
-  b: { lat: number; lon: number },
-) {
-  const rad = Math.PI / 180,
-    dlat = (b.lat - a.lat) * rad,
-    dlon = (b.lon - a.lon) * rad;
-  const h =
-    Math.sin(dlat / 2) ** 2 +
-    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dlon / 2) ** 2;
-  return (
-    6371008.8 *
-    2 *
-    Math.atan2(Math.sqrt(Math.min(1, h)), Math.sqrt(Math.max(0, 1 - h)))
-  );
-}
 const prior: Record<string, [number, number, number]> = {
   museum: [60, 90, 150],
   viewpoint: [25, 35, 60],
@@ -682,8 +673,69 @@ export function assessJourneyState(task: Task, plan: ActionPlan) {
     warnings.push(
       "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません",
     );
+  const point = (id: string | undefined) => {
+    const p = id && verifiedCoordinates.has(id) ? places.get(id) : undefined;
+    if (p?.lat !== undefined && p.lon !== undefined)
+      return { lat: p.lat, lon: p.lon };
+  };
+  const start = plan.steps[0]?.id;
+  const origin =
+    state.legs.find((l) => l.stepId === start)?.fromPlaceId ??
+    at.get(start ?? "");
+  const range = measureTripRange(
+    point(origin),
+    plan.steps.flatMap((s) => {
+      if (!["activity", "evening"].includes(s.kind ?? "")) return [];
+      const id = at.get(s.id);
+      return [
+        {
+          label: places.get(id ?? "")?.label ?? s.where,
+          point: point(id),
+          minutes: s.durationMinutes ?? 0,
+        },
+      ];
+    }),
+    plan.steps.reduce(
+      (n, s) =>
+        n +
+        (["move", "return", "wait"].includes(s.kind ?? "")
+          ? (s.durationMinutes ?? 0)
+          : 0),
+      0,
+    ),
+  );
+  if (rangeIntent(task.query) === "expand") {
+    if (!range.radiusMeters)
+      issues.push(
+        "広域案の出発地点と実際の体験先に根拠付き座標が必要です。乗換や迂回は体験に数えません",
+      );
+    else if (range.radiusMeters < 1000)
+      warnings.push(
+        "最遠の体験も出発地から直線1km未満です。徒歩圏外の候補と比較し、制約があれば明示してください",
+      );
+    if (range.travelMinutes > range.visitMinutes)
+      warnings.push(
+        "移動待ちを含む時間が観光の正味滞在を超えます。直行便または近場の案を比較してください",
+      );
+    const transit = plan.steps.filter((s) =>
+      state.legs.some((l) => l.stepId === s.id && l.mode === "transit"),
+    );
+    if (transit.length && /発着|往復|戻る|帰路/.test(task.query)) {
+      const last = transit.at(-1)!;
+      if (
+        !/次(?:の)?(?:便|列車|電車|バス)|一本後|乗り遅|撤退|切り上げ|代替/.test(
+          last.how + " " + last.action,
+        )
+      )
+        issues.push(
+          last.id +
+            ": 広域の往復には帰りの次便か乗り遅れ時の切替を帰路のhowに明記してください",
+        );
+    }
+  }
   return {
     ...base,
+    range,
     status: issues.length ? ("needs_detail" as const) : ("passed" as const),
     issues,
     warnings,

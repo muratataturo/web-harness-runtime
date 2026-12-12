@@ -1,3 +1,8 @@
+import {
+  rangeComparisonSchema,
+  compareDraftRanges,
+} from "./range-comparison.js";
+import { rangeAdvice } from "./trip-range.js";
 import { JourneyMemoryStore } from "./journey-memory.js";
 import { ReviewPerspectiveStore } from "./review-perspectives.js";
 import {
@@ -234,6 +239,7 @@ export async function runTask(
       ? "\n過ごし方の契約: " +
         JSON.stringify(task.tripBrief) +
         "\n" +
+        rangeAdvice +
         travelResearchAdvice +
         "timeBasis=user-specifiedなら開始・終了は指定通り。verification.dateは取得日ではなく訪問日。steps.kindはactivity/breakfast/lunch/dinner/cafe/move/rest/evening/return。営業を確認する実施設のsteps.venueUrlに取得済み個別URLを指定。stepChecksにid/stepId/kind=opening/venueUrl/evidenceIds/opens=09:00/closes=17:00/lastEntry=16:30のように実引用の営業枠を宣言。各手順のevidenceIdsにもその根拠を含める。verify_stepsで検査し不足ならdeepResearch:trueで追加調査して再提出。数字が引用にあっても曜日・対象日・臨時休業・提供時間の意味を読み分ける。時間は例なので流用しない。朝から夜の一日に昼食・夕食・帰路を作り、午後だけは短く絞る。事実の評価条件は住所・営業・価格などに分け、予約方式非公開と確認済み価格を一つのunknownにまとめない。未確認の運用は当日判断として分離し、未公開の予約方式を新たな必須事実にしない。"
       : "") +
@@ -662,6 +668,16 @@ export async function runTask(
         .filter((key) => key && !key.startsWith("generic:")),
     ).size > 1;
   const tools: ToolDefinition[] = [
+    defineTool({
+      name: "compare_trip_ranges",
+      label: "Compare itinerary reach and return buffers",
+      description:
+        "行程を組む前の概算比較。近場と広域の候補ごとにlabel・行く理由reason・mode・出発点から観光先までの直線radiusMeters・全員の交通込総額price・通常の移動待ち合計travelMinutes・正味観光visitMinutes・食事休憩等otherMinutesを入力。次便に遅らせたときの追加分missedServiceDelayは通常時間と別にする。出典や正式判定には使えない。",
+      parameters: rangeComparisonSchema,
+      execute: wrap("compare_trip_ranges", (p) =>
+        compareDraftRanges(task.query, p.options),
+      ),
+    }),
     defineTool({
       name: "read_journey_state",
       label: "Read travel and dwell state",

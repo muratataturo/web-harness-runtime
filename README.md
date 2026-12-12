@@ -6,7 +6,7 @@ Blenderの鑑賞用モデルに37台のカメラを設定し、車体全体が�
 
 大きなモデル・推論用重み・原寸写真・格子はGit対象外です。小さな比較画像・HTML・計測JSON、Blender再現コードを保存しています。元の `gpt-6.2-astra` による試作と [旧モデルの画像監査](docs/vehicle3d/image-audit.html) も残しています。今回の写真復元はCOLMAP/OpenCVとローカルBlenderを使用し、新たなMCP接続は追加していません。
 
-[ふたりの寄り道帖・浜松と名古屋の6コース](docs/local-journeys.html) ｜ [無人生成の結果と検査方法](docs/local-journeys.md)
+[ふたりの寄り道帖・浜松と名古屋の10コース](docs/local-journeys.html) ｜ [無人生成の結果と検査方法](docs/local-journeys.md)
 
 [浜松の一日と名古屋の午後を初回・再生成で比較](docs/winter-itineraries.html) — [検査と修正観点の引き継ぎ](docs/review-perspectives-runtime.md)。
 
