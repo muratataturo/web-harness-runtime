@@ -1,6 +1,12 @@
 import { journeyStateSchema, assessJourneyState } from "./journey-state.js";
 import { stepChecksSchema, verifyStepPlan } from "./step-verifier.js";
-import { fullDayIntent, tripBrief, tripRhythmIssues } from "./trip-brief.js";
+import {
+  stepSpecificityIssues,
+  requestedTimes,
+  fullDayIntent,
+  tripBrief,
+  tripRhythmIssues,
+} from "./trip-brief.js";
 import { Type, type Static } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { assertEvidenceIntegrity } from "./provenance.js";
@@ -118,6 +124,8 @@ export interface SpecificityReview {
 export function specificityContract(query: string) {
   const mode =
     fullDayIntent(query) ||
+    (!!requestedTimes(query) &&
+      /遊ぶ|遊び|旅行|観光|プラン|駅発着/.test(query)) ||
     /お出かけ|行程|旅程|午後だけ|午後から|午後に|半日|寄り道|itinerary|day out/i.test(
       query,
     ) ||
@@ -128,21 +136,24 @@ export function specificityContract(query: string) {
           )
         ? ("next-actions" as const)
         : ("facts" as const);
-  const range = query.match(
-    /([0-2]?\d[:：]\d{2})\s*[〜～~–-]\s*([0-2]?\d[:：]\d{2})/,
-  );
-  const cap = query.match(
-    /(?:家族(?:合計|予算)?|予算|上限|合計)\s*([\d,]+)(万)?円(?:以内|以下)?/,
-  );
+  const range = requestedTimes(query);
+  const normalized = query.normalize("NFKC");
+  const cap =
+    normalized.match(
+      /(?:家族(?:合計|予算)?|総予算|合計|総額|総計|総費用)\s*(?:は|が|:)?\s*([\d,]+(?:\.\d+)?)\s*(万)?円/,
+    ) ??
+    (!/(?:1人|一人|ひとり|各自|あたり|当たり)/.test(normalized)
+      ? normalized.match(
+          /(?:予算|上限)\s*(?:は|が|:)?\s*([\d,]+(?:\.\d+)?)\s*(万)?円/,
+        )
+      : null);
   return {
     version: 1,
     mode,
     minimumSteps: mode === "itinerary" ? 4 : 2,
-    timeRange: range
-      ? [range[1]!.replace("：", ":"), range[2]!.replace("：", ":")]
-      : tripBrief(query)?.timeRange,
+    timeRange: range ?? tripBrief(query)?.timeRange,
     budgetRequired:
-      mode !== "facts" && /予算|総額|合計.{0,15}円|費用/.test(query),
+      mode !== "facts" && (!!cap || /予算|総額|合計.{0,15}円|費用/.test(query)),
     ceilingYen: cap
       ? Number(cap[1]!.replaceAll(",", "")) * (cap[2] ? 10000 : 1)
       : undefined,
@@ -218,37 +229,7 @@ export function validateActionPlan(task: Task, plan: ActionPlan) {
         throw new Error(`${item.id}: 掲載料金には根拠IDが必要です`);
       for (const id of item.evidenceIds) assertEvidenceIntegrity(task, id);
       if (item.basis === "published") {
-        const quotes = item.evidenceIds
-          .map((id) =>
-            assertEvidenceIntegrity(task, id).quote.normalize("NFKC"),
-          )
-          .join("\n");
-        const amounts = [
-          ...quotes.matchAll(/([\d,]+(?:\.\d+)?)\s*(万)?\s*円/g),
-          ...quotes.matchAll(/¥\s*([\d,]+(?:\.\d+)?)(万)?/g),
-        ].map((m) => Number(m[1]!.replaceAll(",", "")) * (m[2] ? 10000 : 1));
-        // Japanese menu PDFs commonly omit 円 beside each displayed price.
-        // Accept stand-alone numeric price lines only in a captured PDF; the
-        // item and tax interpretation still need to be described and cited.
-        for (const id of item.evidenceIds) {
-          const ev = assertEvidenceIntegrity(task, id);
-          if (
-            task.pages.find((p) => p.id === ev.pageId)?.acquisition?.kind ===
-            "public-pdf"
-          ) {
-            for (const line of ev.quote.normalize("NFKC").split("\n"))
-              if (/^\s*[+＋]?\s*\d[\d,\s/]*$/.test(line))
-                amounts.push(
-                  ...[...line.matchAll(/[\d,]+/g)].map((m) =>
-                    Number(m[0].replaceAll(",", "")),
-                  ),
-                );
-          }
-        }
-        if (
-          !amounts.includes(item.unitYen) &&
-          !(item.unitYen === 0 && /無料|無償/.test(quotes))
-        )
+        if (!publishedPriceSupported(task, item))
           throw new Error(
             `${item.id}: 掲載単価${item.unitYen}円が根拠引用で確認できません。単価の引用を追加するか未確認の見積と区別してください`,
           );
@@ -299,13 +280,10 @@ export function assessSpecificity(
       (c) => `必須条件の対象候補が不足しています: ${c.description}`,
     ),
   );
-  if (c.mode === "itinerary" && /正式|確定版|暫定.{0,8}解消/.test(task.query)) {
+  if (task.tripBrief?.requiresStepResearch)
+    issues.push(...stepSpecificityIssues(p));
+  if (c.mode === "itinerary" && p.verification) {
     const v = p.verification;
-    for (const kind of ["opening", "prices", "seating", "comparison", "rest"])
-      if (!v?.checks.some((c) => c.kind === kind))
-        issues.push(
-          `正式版にはverification.checksの${kind}（営業時間・掲載価格・席の利用方法・候補比較・具体的な休憩所）が必要です`,
-        );
     const date = task.query.match(/(20\d{2})年(\d{1,2})月(\d{1,2})日/);
     if (
       date &&
@@ -314,6 +292,14 @@ export function assessSpecificity(
         `${date[1]}-${date[2]!.padStart(2, "0")}-${date[3]!.padStart(2, "0")}`
     )
       issues.push("確認項目の対象日が相談日程と一致しません");
+  }
+  if (c.mode === "itinerary" && /正式|確定版|暫定.{0,8}解消/.test(task.query)) {
+    const v = p.verification;
+    for (const kind of ["opening", "prices", "seating", "comparison", "rest"])
+      if (!v?.checks.some((c) => c.kind === kind))
+        issues.push(
+          `正式版にはverification.checksの${kind}（営業時間・掲載価格・席の利用方法・候補比較・具体的な休憩所）が必要です`,
+        );
     if (p.budget?.items.some((i) => i.basis !== "published"))
       issues.push(
         "正式版の主案は選ぶ商品と掲載単価を確認し、未確認の見積枠を残さないでください。移動時間などの提案とは区別してください",
@@ -395,6 +381,14 @@ export function assessSpecificity(
     issues.push(
       "人数×単価の内訳、掲載料金/見積の区別、家族全体の合計を示してください",
     );
+  if (
+    c.ceilingYen !== undefined &&
+    p.budget &&
+    p.budget.totalYen > c.ceilingYen
+  )
+    issues.push(
+      `予算上限${c.ceilingYen}円を${p.budget.totalYen - c.ceilingYen}円超過しています。代替商品や行程を調べ直し、全員分を再計算してください`,
+    );
   if (p.budget && !p.budget.scenario?.trim())
     issues.push(
       "予算がどの案に対するものかscenarioに明示してください。任意の追加案の費用を主案と混同しないでください",
@@ -452,4 +446,39 @@ export function renderActionPlan(task: Task, plan: ActionPlan) {
     ),
   );
   return lines.join("\n");
+}
+
+export function publishedPriceSupported(
+  task: Task,
+  item: { unitYen: number; evidenceIds: string[] },
+) {
+  const quotes = item.evidenceIds
+    .map((id) => assertEvidenceIntegrity(task, id).quote.normalize("NFKC"))
+    .join("\n");
+  const amounts = [
+    ...quotes.matchAll(/([\d,]+(?:\.\d+)?)\s*(万)?\s*円/g),
+    ...quotes.matchAll(/¥\s*([\d,]+(?:\.\d+)?)(万)?/g),
+  ].map((m) => Number(m[1]!.replaceAll(",", "")) * (m[2] ? 10000 : 1));
+  // Japanese menu PDFs commonly omit 円 beside each displayed price.
+  // Accept stand-alone numeric price lines only in a captured PDF; the
+  // item and tax interpretation still need to be described and cited.
+  for (const id of item.evidenceIds) {
+    const ev = assertEvidenceIntegrity(task, id);
+    if (
+      task.pages.find((p) => p.id === ev.pageId)?.acquisition?.kind ===
+      "public-pdf"
+    ) {
+      for (const line of ev.quote.normalize("NFKC").split("\n"))
+        if (/^\s*[+＋]?\s*\d[\d,\s/]*$/.test(line))
+          amounts.push(
+            ...[...line.matchAll(/[\d,]+/g)].map((m) =>
+              Number(m[0].replaceAll(",", "")),
+            ),
+          );
+    }
+  }
+  return (
+    amounts.includes(item.unitYen) ||
+    (item.unitYen === 0 && /無料|無償/.test(quotes))
+  );
 }

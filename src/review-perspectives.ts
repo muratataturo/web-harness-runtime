@@ -1,3 +1,8 @@
+import { stepSpecificityIssues } from "./trip-brief.js";
+import { entityKey } from "./sources.js";
+import { publishedPriceSupported } from "./answer-plan.js";
+import { randomUUID } from "node:crypto";
+import { rename } from "node:fs/promises";
 import { Type, type Static } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { readFile, mkdir, writeFile, readdir, stat } from "node:fs/promises";
@@ -68,10 +73,17 @@ export class ReviewPerspectiveStore {
       if (e.code === "ENOENT") return [];
       throw e;
     });
-    for (const f of files
-      .filter((f) => /^[a-z0-9-]{1,80}\.json$/.test(f))
-      .sort()
-      .slice(-64)) {
+    const approved = await Promise.all(
+      files
+        .filter((f) => /^[a-z0-9-]{1,80}\.json$/.test(f))
+        .map(async (name) => ({
+          name,
+          modified: (await stat(join(dir, name))).mtimeMs,
+        })),
+    );
+    for (const { name: f } of approved.sort(
+      (a, b) => b.modified - a.modified || a.name.localeCompare(b.name),
+    )) {
       const p: unknown = JSON.parse(await readFile(join(dir, f), "utf8"));
       validate(p);
       if (p.id + ".json" !== f) throw Error("修正観点IDが不一致です");
@@ -106,12 +118,20 @@ export class ReviewPerspectiveStore {
     for (const { name: f } of recentFiles
       .sort((a, b) => b.modified - a.modified)
       .slice(0, 64)) {
-      const r = JSON.parse(await readFile(join(reflectionsDir, f), "utf8"));
+      let r;
+      try {
+        r = JSON.parse(await readFile(join(reflectionsDir, f), "utf8"));
+      } catch (e) {
+        if (e instanceof SyntaxError) continue;
+        throw e;
+      }
       if (
-        r.scope === "host-procedural-reflection" &&
+        r?.scope === "host-procedural-reflection" &&
         r.version === 1 &&
         typeof r.createdAt === "string" &&
-        Array.isArray(r.results)
+        Array.isArray(r.results) &&
+        Number.isFinite(Date.parse(r.createdAt)) &&
+        r.results.some((x: any) => selected.some((p) => p.id === x?.id))
       )
         records.push(r);
     }
@@ -122,20 +142,34 @@ export class ReviewPerspectiveStore {
       id: p.id,
       needsAttentionCount: previous.filter((r) =>
         r.results.some(
-          (x: any) => x.id === p.id && x.status === "needs-attention",
+          (x: any) => x?.id === p.id && x.status === "needs-attention",
         ),
       ).length,
       checkedCount: previous.filter((r) =>
-        r.results.some((x: any) => x.id === p.id && x.status === "checked"),
+        r.results.some((x: any) => x?.id === p.id && x.status === "checked"),
       ).length,
     }));
+    const priorityIds = pastChecks
+      .filter(
+        (p) =>
+          previous
+            .flatMap((r) => r.results)
+            .find(
+              (x) =>
+                x?.id === p.id &&
+                ["checked", "needs-attention"].includes(x.status),
+            )?.status === "needs-attention",
+      )
+      .sort((a, b) => b.needsAttentionCount - a.needsAttentionCount)
+      .map((p) => p.id);
     return {
+      priorityIds,
       version: 1 as const,
       scope: "procedural-review-perspectives" as const,
       reusableFacts: false as const,
       modelWeightsUpdated: false as const,
       revision: createHash("sha256")
-        .update(JSON.stringify(selected))
+        .update(JSON.stringify({ selected, priorityIds }))
         .digest("hex"),
       perspectives: selected,
       pastChecks,
@@ -147,43 +181,88 @@ export class ReviewPerspectiveStore {
     const checks = plan ? verifyStepPlan(task, plan) : undefined;
     const journey = plan ? assessJourneyState(task, plan) : undefined;
     const results = task.reviewContext.perspectives.map((p) => {
-      const restIds = new Set(
-        plan?.steps.filter((s) => s.kind === "rest").map((s) => s.id),
-      );
-      const relevant = checks?.checks.filter((c) =>
-        p.id === "rest-opening-scope"
-          ? restIds.has(c.stepId) &&
-            ["opening", "source", "fact"].includes(c.kind)
-          : true,
-      );
-      const issues =
-        p.id === "journey-pace"
-          ? journey?.issues
-          : ["rest-opening-scope", "unknown-replace"].includes(p.id)
-            ? relevant
-                ?.filter((c) => ["unknown", "failed"].includes(c.status))
-                .map((c) => c.stepId + ": " + c.detail)
-            : undefined;
-      const evaluated =
-        !!plan &&
-        (p.id === "journey-pace"
-          ? journey?.required
-          : ["rest-opening-scope", "unknown-replace"].includes(p.id) &&
-            checks?.required);
+      let issues: string[] | undefined;
+      let scope = "no applicable host check";
+      if (plan && task.answer) {
+        const rests = plan.steps.filter((s) => s.kind === "rest");
+        if (p.id === "specific-actions" && checks?.required) {
+          issues = stepSpecificityIssues(plan);
+          scope = "step action and completion specificity";
+        } else if (p.id === "journey-pace" && journey?.required) {
+          issues = journey.issues;
+          scope = "host journey contract";
+        } else if (
+          checks?.required &&
+          (p.id === "unknown-replace" ||
+            (p.id === "rest-opening-scope" && rests.length))
+        ) {
+          issues = checks.checks
+            .filter(
+              (c) =>
+                ["unknown", "failed"].includes(c.status) &&
+                (p.id === "unknown-replace" ||
+                  rests.some((s) => s.id === c.stepId)),
+            )
+            .map((c) => c.stepId + ": " + c.detail);
+          scope =
+            p.id === "unknown-replace"
+              ? "host step checks"
+              : "rest location and opening; no availability guarantee";
+        } else if (
+          p.id === "adopted-candidate-scope" &&
+          task.answer.candidates.length
+        ) {
+          const candidates = task.answer.candidates;
+          const used = plan.steps.filter(
+            (s) =>
+              s.venueUrl && !["move", "return", "wait"].includes(s.kind ?? ""),
+          );
+          const missing = used.filter(
+            (s) =>
+              !candidates.some(
+                (c) => entityKey(c.url) === entityKey(s.venueUrl!),
+              ),
+          );
+          issues = [
+            ...missing.map((s) => s.id + ": 採用先の比較なし"),
+            ...candidates
+              .filter((c) => !c.eligible)
+              .map((c) =>
+                used.some((s) => entityKey(s.venueUrl!) === entityKey(c.url))
+                  ? "採用先の条件不足"
+                  : "比較先の条件不足",
+              ),
+          ];
+          scope = "adopted venue coverage and candidate eligibility";
+        } else if (
+          p.id === "published-currency-format" &&
+          plan.budget?.items.length
+        ) {
+          issues = plan.budget.items
+            .filter((item) => {
+              try {
+                return (
+                  item.basis !== "published" ||
+                  !publishedPriceSupported(task, item)
+                );
+              } catch {
+                return true;
+              }
+            })
+            .map((item) => item.id + ": 掲載単価の引用不足");
+          scope = "numeric currency match only";
+        }
+      }
       return {
         id: p.id,
-        status: evaluated
-          ? issues?.length
-            ? "needs-attention"
-            : "checked"
-          : "not-evaluated",
+        status:
+          issues === undefined
+            ? "not-evaluated"
+            : issues.length
+              ? "needs-attention"
+              : "checked",
         issues: issues ?? [],
-        scope:
-          p.id === "rest-opening-scope"
-            ? "declared rest opening/source/fact checks; not proof of seats or all semantic claims"
-            : p.id === "journey-pace"
-              ? "host journey contract"
-              : "host step checks; human appeal is not evaluated",
+        scope,
       };
     });
     const record = {
@@ -202,11 +281,11 @@ export class ReviewPerspectiveStore {
     const dir = join(this.store.root, "review-perspectives", "reflections");
     await mkdir(dir, { recursive: true, mode: 0o700 });
     this.store.dir(task.id);
-    await writeFile(
-      join(dir, task.id + ".json"),
-      JSON.stringify(record, null, 2),
-      { mode: 0o600 },
-    );
+    const temporary = join(dir, randomUUID() + ".tmp");
+    await writeFile(temporary, JSON.stringify(record, null, 2), {
+      mode: 0o600,
+    });
+    await rename(temporary, join(dir, task.id + ".json"));
     return record;
   }
 }

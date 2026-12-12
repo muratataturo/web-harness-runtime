@@ -356,3 +356,84 @@ test("calendar dates do not turn factual lookups or short visits into a full-day
   assert.equal(tripBrief("朝から夜まで楽しむプラン")?.mode, "full-day");
   assert.equal(tripBrief("１日遊ぶ")?.mode, "full-day");
 });
+
+test("Japanese time windows align specificity and rhythm, with meal opt outs", () => {
+  const query = "浜松駅発着で午前９時から午後８時まで遊ぶ";
+  assert.deepEqual(specificityContract(query).timeRange, ["09:00", "20:00"]);
+  assert.deepEqual(tripBrief(query)?.requiredMeals, ["lunch", "dinner"]);
+  assert.deepEqual(tripBrief(query + "、夕食は不要")?.requiredMeals, ["lunch"]);
+  assert.deepEqual(tripBrief("午後１時半〜午後５時に旅行")?.timeRange, [
+    "13:30",
+    "17:00",
+  ]);
+  assert.deepEqual(tripBrief("8時から16時までの旅程")?.requiredMeals, [
+    "lunch",
+  ]);
+  const issues = tripRhythmIssues(query, {
+    steps: ["lunch", "lunch", "dinner"].map((kind, i) => ({
+      kind,
+      when: ["11:00", "13:00", "19:00"][i]!,
+      durationMinutes: 60,
+      action: "食事",
+      where: "店",
+    })),
+  });
+  for (const term of ["午前", "午後", "帰路"])
+    assert.ok(issues.some((i) => i.includes(term)));
+});
+test("reject split shifts, unrelated deadlines, parking hours, wrong weekday and malformed venue", async () => {
+  const { supportsHours, normalizeClocks } =
+    await import("../src/visit-hours.js");
+  const query = "2026年12月19日（土）";
+  for (const q of [
+    "昼11時〜14時、夜17時〜18時",
+    "営業時間11:00〜18:00、バス発車17:30",
+    "駐車場11:00〜18:00",
+    "平日11:00〜18:00",
+    "11時〜18時は休業",
+  ])
+    assert.equal(
+      supportsHours(
+        q,
+        "11:00",
+        "18:00",
+        query,
+        q.includes("バス") ? "17:30" : undefined,
+      ),
+      false,
+      q,
+    );
+  assert.equal(
+    supportsHours(
+      "土・日・祝 午前11時〜午後6時（最終入館 午後5時半）",
+      "11:00",
+      "18:00",
+      query,
+      "17:30",
+    ),
+    true,
+  );
+  assert.equal(
+    normalizeClocks("午前12時〜午後12時、24時間"),
+    "00:00〜12:00、24時間",
+  );
+  const { task, plan } = fixture();
+  plan.stepChecks![0]!.venueUrl = "broken";
+  assert.equal(verifyStepPlan(task, plan).failed, 1);
+});
+
+test("a separately cited lunch order cutoff must match the service window and have a label", async () => {
+  const { mealCutoff } = await import("../src/visit-hours.js");
+  assert.equal(
+    mealCutoff("お食事（11：00～14：00 L.O.）", "11:00", "14:00", "昼食"),
+    true,
+  );
+  assert.equal(
+    mealCutoff("お食事（11：00～14：00）", "11:00", "14:00", "昼食"),
+    false,
+  );
+  assert.equal(
+    mealCutoff("ランチ 10:00〜14:00 L.O.", "11:00", "14:00", "昼食"),
+    false,
+  );
+});

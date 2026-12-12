@@ -34,6 +34,7 @@ function fixture() {
     },
   ];
   const e = addEvidence(task, "p1", "公園は24時間開放。");
+  const seat = addEvidence(task, "p1", "時計台広場のベンチ。");
   const plan: ActionPlan = {
     steps: [
       {
@@ -46,7 +47,7 @@ function fixture() {
         action: "ベンチで休憩",
         how: "案内を確認する",
         doneWhen: "15分休む",
-        evidenceIds: [e.id],
+        evidenceIds: [e.id, seat.id],
         costItemIds: [],
       },
     ],
@@ -59,6 +60,14 @@ function fixture() {
         venueUrl: park,
         evidenceIds: [e.id],
         access: "always-open",
+      },
+      {
+        id: "seat",
+        kind: "fact",
+        stepId: "r1",
+        venueUrl: park,
+        terms: ["ベンチ"],
+        evidenceIds: [seat.id],
       },
     ],
   };
@@ -228,6 +237,112 @@ test("reflection recall chooses recent records rather than alphabetically late t
         .needsAttentionCount,
       1,
     );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a rest requires usable seating evidence and a positive opening statement", () => {
+  const { task, plan } = fixture();
+  plan.stepChecks!.pop();
+  assert.equal(verifyStepPlan(task, plan).ready, false);
+  plan.stepChecks!.push({
+    id: "wrong",
+    stepId: "r1",
+    kind: "fact",
+    terms: ["公園"],
+    venueUrl: park,
+    evidenceIds: ["ev-1"],
+  });
+  assert.equal(verifyStepPlan(task, plan).ready, false);
+  for (const text of [
+    "公園の駐車場は24時間開放。",
+    "公園は24時間開放されていません。",
+  ]) {
+    task.pages[0]!.text += "\n" + text;
+    const e = addEvidence(task, "p1", text);
+    plan.steps[0]!.evidenceIds.push(e.id);
+    plan.stepChecks![0]!.evidenceIds = [e.id];
+    assert.equal(
+      verifyStepPlan(task, plan).checks.find((c) => c.kind === "opening")
+        ?.status,
+      "unknown",
+    );
+    assert.notEqual(
+      verifyDetail({
+        ...task.pages[0]!,
+        text: "浜松城公園 利用時間 " + text + "施設の説明。".repeat(100),
+      }).status,
+      "verified",
+    );
+  }
+});
+
+test("latest applicable outcome drives priorities, corrupt records and unrelated tasks do not erase them", async () => {
+  const root = await mkdtemp(join(tmpdir(), "review-cycle-"));
+  try {
+    const memory = new ReviewPerspectiveStore(new Store(root)),
+      { task, plan } = fixture();
+    task.reviewContext = await memory.context(task);
+    task.answer = {
+      summary: "計画",
+      limitations: [],
+      candidates: [],
+      actionPlan: plan,
+    };
+    const seat = plan.stepChecks!.pop()!;
+    await memory.reflect(task);
+    const dir = join(root, "review-perspectives", "reflections");
+    await writeFile(join(dir, "bad.json"), "{");
+    assert.ok(
+      (await memory.context(task)).priorityIds.includes("rest-opening-scope"),
+    );
+    task.id = "no-rest";
+    plan.steps[0]!.kind = "activity";
+    assert.equal(
+      (await memory.reflect(task))?.results.find(
+        (p) => p.id === "rest-opening-scope",
+      )?.status,
+      "not-evaluated",
+    );
+    assert.ok(
+      (await memory.context(task)).priorityIds.includes("rest-opening-scope"),
+    );
+    task.id = "fixed";
+    plan.steps[0]!.kind = "rest";
+    plan.stepChecks!.push(seat);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await memory.reflect(task);
+    assert.ok(
+      !(await memory.context(task)).priorityIds.includes("rest-opening-scope"),
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("private review text stays internal and rest links use zero-based step anchors", async () => {
+  const { renderReviewPerspectives } =
+    await import("../src/review-perspectives-html.js");
+  const { task, plan } = fixture();
+  task.answer = {
+    summary: "行程",
+    actionPlan: plan,
+    limitations: [],
+    candidates: [],
+  };
+  const root = await mkdtemp(join(tmpdir(), "private-review-"));
+  try {
+    task.reviewContext = await new ReviewPerspectiveStore(
+      new Store(root),
+    ).context(task);
+    task.reviewContext.perspectives[0]!.question = "private local note";
+    const html = renderReviewPerspectives(task, (ids) => ids.join(","));
+    assert.match(html, /href="#step-0"/);
+    assert.match(html, /ev-1,ev-2/);
+    assert.doesNotMatch(html, /private local note/);
+    plan.steps[0]!.kind = "activity";
+    assert.equal(renderReviewPerspectives(task), "");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

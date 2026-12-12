@@ -1,0 +1,2090 @@
+{
+  "security": {
+    "profileId": "public-research",
+    "profileVersion": 1,
+    "mode": "hardened",
+    "policyHash": "03f871f97f0a3a07b4a26405b0f1c27ec28ce88e0acaaa98117262002dd6d506"
+  },
+  "interactionMode": "auto",
+  "execution": {
+    "target": "local",
+    "isolation": "host-process"
+  },
+  "id": "aaf51a30-2a59-466a-9f71-6355d1b81e46",
+  "agent": "codex",
+  "query": "2026年12月19日（土）、大人2人、名古屋の伏見駅発着。午後だけちょっとゆっくり遊ぶプランを地図と写真付きのHTMLで見たいです。FUJIなごや科学館の展示室と同館のカフェレストランの2施設について、アクセス・営業・料金・楽しみ方を比較してください。特別展とプラネタリウムは除外。館内で15分座って休みたいです。各自甘味1品と飲物1杯を楽しみ、2人合計1万円以内で掲載単価から計算。交通費は別です。雨・疲れた場合・満席の切替も具体的に。行列は休憩に数えないでください。夕食や夜の観光、予約や購入、SNS調査は不要です。",
+  "tripBrief": {
+    "version": 1,
+    "mode": "afternoon",
+    "timeRange": [
+      "13:00",
+      "17:00"
+    ],
+    "timeBasis": "suggested",
+    "pacing": "relaxed",
+    "requiredMeals": [],
+    "requiresStepResearch": true,
+    "assumptions": [
+      "時刻の指定がないため13:00〜17:00を提案。出発地までの交通は別途。"
+    ],
+    "policy": "明示時刻を優先。一日は午前の体験・昼食・午後の体験やカフェ・休憩・夕食・夜の帰路をつなぐ。午後だけや寄り道を一日へ膨らませない。移動で埋めず、体力と気分に合わせて訪問数を絞り、雨・満席・疲労の切替を用意する。"
+  },
+  "journeyPolicy": {
+    "version": 1,
+    "pacing": "relaxed",
+    "fullDay": false,
+    "walkMetersPerMinute": 50,
+    "detourFactor": 1.3,
+    "restAfterMinutes": 120,
+    "restMinutes": 15,
+    "basis": "初期の計画仮定。道路経路・人の実績を表す数値ではない。実績は同じ場所・方向・手段・ペースの記録だけを参照する"
+  },
+  "urls": [
+    "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+    "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html",
+    "https://www.ncsm.city.nagoya.jp/",
+    "https://www.nomura-medias.co.jp/shop_list/1083/",
+    "https://www.nomura-medias.co.jp/works/228/",
+    "https://www.nomura-medias.co.jp/news/774/",
+    "https://store.starbucks.co.jp/detail-533/",
+    "https://nominatim.openstreetmap.org/"
+  ],
+  "status": "partial",
+  "createdAt": "2026-12-12T00:24:08.277Z",
+  "updatedAt": "2026-12-12T00:28:04.567Z",
+  "sources": [
+    {
+      "id": "source-1",
+      "kind": "official-visit",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "公式の個別施設案内から料金・開場条件・休館告知を確認。通常営業時間より対象日の臨時休館告知を優先。施設ごとのアクセス・年齢別料金を区別し、当日の空き・混雑を確約しない。営業時間・料金・アクセスが別ページなら実在リンクを辿る。"
+    },
+    {
+      "id": "source-2",
+      "kind": "official-visit",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "公式の個別施設案内から料金・開場条件・休館告知を確認。通常営業時間より対象日の臨時休館告知を優先。施設ごとのアクセス・年齢別料金を区別し、当日の空き・混雑を確約しない。営業時間・料金・アクセスが別ページなら実在リンクを辿る。"
+    },
+    {
+      "id": "source-3",
+      "kind": "official-visit",
+      "url": "https://www.ncsm.city.nagoya.jp/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "公式の個別施設案内から料金・開場条件・休館告知を確認。通常営業時間より対象日の臨時休館告知を優先。施設ごとのアクセス・年齢別料金を区別し、当日の空き・混雑を確約しない。営業時間・料金・アクセスが別ページなら実在リンクを辿る。"
+    },
+    {
+      "id": "source-4",
+      "kind": "official-cafe",
+      "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-5",
+      "kind": "official-cafe",
+      "url": "https://www.nomura-medias.co.jp/works/228/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-6",
+      "kind": "official-cafe",
+      "url": "https://www.nomura-medias.co.jp/news/774/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-7",
+      "kind": "official-coffee",
+      "url": "https://store.starbucks.co.jp/detail-533/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の営業時間・住所・特定立地価格・サイズ制限を確認する。/detail-数字/が個別店。価格適用店の違いを無視して全国標準価格を代用しない。座席や商品在庫は確約しない。"
+    },
+    {
+      "id": "source-8",
+      "kind": "generic",
+      "url": "https://nominatim.openstreetmap.org/",
+      "score": 0,
+      "reason": "汎用サイト。内容を読んで適合性を確認",
+      "guidance": "ページを読んで対象分野と検索方法を確認し、候補の詳細ページで条件を検証する。"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "access",
+      "description": "アクセスと所在地",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    },
+    {
+      "id": "opening",
+      "description": "対象日12月19日の営業と通常時間",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    },
+    {
+      "id": "price",
+      "description": "展示室のみ一般料金／甘味と飲物の掲載単価",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    },
+    {
+      "id": "experience",
+      "description": "具体的な楽しみ方",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    },
+    {
+      "id": "rest",
+      "description": "館内の座席と15分休憩の利用時間",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | 開館時間・観覧料",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | 開館時間・観覧料\n\n開館\n午前9時30分\n閉館\n午後5時00分 (※入館は午後4時30分までとなります。)\n\n展示室とプラネタリウム\n展示室のみ\n一般\n1,000円\n500円",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:17.428Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-1"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | 館内施設について",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floorb2_fuji.gif",
+          "alt": "B2F"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floor01.gif",
+          "alt": "1F"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floor02.gif",
+          "alt": "2F"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floor03.gif",
+          "alt": "3F"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floor04.gif",
+          "alt": "4F"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floor05.gif",
+          "alt": "5F"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floor06.gif",
+          "alt": "6F"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/floor_images/floor07.gif",
+          "alt": "7F"
+        }
+      ],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | 館内施設について\n\n休憩室\n生命館１階 １７０席\n理工館３階 ８４席\n理工館７階 ９６席\n館内での飲食は休憩室でのみお願いします。\n科学館見学の方は自由にご利用いただけます。\n\n館内から直接行くことはできません。\n理工館1階エントランスホールからいったん外に出てお越しください。\n\n座席数は60席です。\n営業日は施設営業日に準じます。",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:17.518Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-2"
+    },
+    {
+      "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+      "title": "ＦＵＪＩなごや科学館 カフェレストラン ｜ノムラメディアス",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.nomura-medias.co.jp/og-image.png",
+          "alt": "ＦＵＪＩなごや科学館 カフェレストラン ｜ノムラメディアス"
+        },
+        {
+          "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe1.jpg",
+          "alt": "ＦＵＪＩなごや科学館 カフェレストランの店舗写真1"
+        },
+        {
+          "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe2.jpg",
+          "alt": "ＦＵＪＩなごや科学館 カフェレストランの店舗写真2"
+        },
+        {
+          "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe3.jpg",
+          "alt": "ＦＵＪＩなごや科学館 カフェレストランの店舗写真3"
+        },
+        {
+          "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe4.jpg",
+          "alt": "ＦＵＪＩなごや科学館 カフェレストランの店舗写真4"
+        },
+        {
+          "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe5.jpg",
+          "alt": "ＦＵＪＩなごや科学館 カフェレストランの店舗写真5"
+        },
+        {
+          "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe6.jpg",
+          "alt": "ＦＵＪＩなごや科学館 カフェレストランの店舗写真6"
+        }
+      ],
+      "text": "ＦＵＪＩなごや科学館 カフェレストラン ｜ノムラメディアス\n\n愛知県名古屋市中区栄2-17-1\nＦＵＪＩなごや科学館 1階\n\n営業時間\n9:30～17:00\n※ラストオーダー ［フード］16:30 ［ドリンク］16:45\n\n・名古屋市営地下鉄：東山線・鶴舞線「伏見駅」4番出口または5番出口より徒歩5分\n\n※詳細は施設公式サイト内の開館日カレンダーをご確認ください",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:17.784Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-3"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/calender.html",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | 開館日カレンダー",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | 開館日カレンダー\n\n18\n金曜日\n休館日\n19\n土曜日\n特別展「氷河期展」",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:30.967Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-4"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/access.html",
+      "title": "交通アクセス｜ＦＵＪＩなごや科学館",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "交通アクセス｜ＦＵＪＩなごや科学館\n\n地下鉄東山線・鶴舞線 「伏見」駅下車、4・5番出口 から南へ徒歩5分\n\n〒460-0008 愛知県名古屋市中区栄二丁目17番1号",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:31.064Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-5"
+    },
+    {
+      "url": "https://www.nomura-medias.co.jp/news/774/",
+      "title": "「名古屋市科学館 ミュージアムショップ」「名古屋市科学館 カフェレストラン」がオープン！ ｜ノムラメディアス",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.nomura-medias.co.jp/og-image.png",
+          "alt": "「名古屋市科学館 ミュージアムショップ」「名古屋市科学館 カフェレストラン」がオープン！ ｜ノムラメディアス"
+        },
+        {
+          "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8-%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A2%E3%83%A0%E3%82%B7%E3%83%A7%E3%83%83%E3%83%97.jpg",
+          "alt": "「名古屋市科学館 ミュージアムショップ」「名古屋市科学館 カフェレストラン」がオープン！ ｜ノムラメディアス"
+        }
+      ],
+      "text": "「名古屋市科学館 ミュージアムショップ」「名古屋市科学館 カフェレストラン」がオープン！ ｜ノムラメディアス",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:31.299Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-6"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/floormap/",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | 展示フロアマップ",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/floormap/images/floor_top_fuji.jpg",
+          "alt": "展示フロアマップ"
+        }
+      ],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | 展示フロアマップ",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:31.427Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-7"
+    },
+    {
+      "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/774.pdf",
+      "title": "774.pdf",
+      "text": "774.pdf\n\nソフトクリーム\n（バニラ／チョコ／\nあまおう／抹茶）\nSoft-Serve Ice Cream\n(Vanilla, Chocolate, Amaou Strawberry or Matcha)   各   ¥620\n\nコーヒー （HOT／ICE）\nカフェオレ （HOT／ICE）\n抹茶オレ （HOT／ICE）\nCoffee (Hot or Ice)\nCafe au lait (Hot or Ice)\nMaccha au lait (Hot or Ice)\n¥420\n¥610\n¥510\n\n価格は全て税込みです。",
+      "pdf": {
+        "sha256": "2b038c6e51f3854bec3f3b3e7f5131094230cad39d15b9fa289eb656d7718342",
+        "pages": 1
+      },
+      "truncated": false,
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:37.667Z",
+      "acquisition": {
+        "kind": "public-pdf",
+        "status": 200,
+        "contentType": "application/pdf"
+      },
+      "id": "page-8"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/",
+      "title": "ＦＵＪＩなごや科学館",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ＦＵＪＩなごや科学館",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:37.915Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-9"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/information/",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | お知らせ",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | お知らせ",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:38.058Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-10"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8+%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A0%842-17-1&format=jsonv2&limit=3",
+      "title": "名古屋市科学館 名古屋市中区栄2-17-1 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "名古屋市科学館 名古屋市中区栄2-17-1 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:38.126Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-1"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E4%BC%8F%E8%A6%8B%E9%A7%85+%E5%90%8D%E5%8F%A4%E5%B1%8B&format=jsonv2&limit=3",
+      "title": "伏見駅 名古屋 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "伏見駅 名古屋 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:39.210Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-2"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/floormap/science_4f.html",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | 理工館 4階 ：科学原理とのふれあい",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/floormap/images/science_4f.jpg",
+          "alt": "理工館 ４階 科学原理とのふれあい"
+        }
+      ],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | 理工館 4階 ：科学原理とのふれあい\n\nS401(水の波を見る)\nS402(縦波と横波)\nS403(電磁波)\nS404(声の振動を見る)\nS405(音の波を見る)",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:45.943Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-11"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/information/2026/11101111.html",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | お知らせ| 【11月17日更新】<span style=\"color: #ff0000;\"><b>11月11日(水)以降通常開館について</b></span>",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 利用案内 | お知らせ| 【11月17日更新】<span style=\"color: #ff0000;\"><b>11月11日(水)以降通常開館について</b></span>\n\n復旧対応が完了し、通常運用を再開いたしました。",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:46.029Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-12"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8&format=jsonv2&limit=3",
+      "title": "名古屋市科学館 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "名古屋市科学館 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:46.081Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-3"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E4%BC%8F%E8%A6%8B+%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82+%E5%9C%B0%E4%B8%8B%E9%89%84%E9%A7%85&format=jsonv2&limit=3",
+      "title": "伏見 名古屋市 地下鉄駅 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "伏見 名古屋市 地下鉄駅 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:48.210Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-4"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/",
+      "title": "ＦＵＪＩなごや科学館",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ＦＵＪＩなごや科学館",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:25:02.911Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-13"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=Nagoya+City+Science+Museum&format=jsonv2&limit=3",
+      "title": "Nagoya City Science Museum — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "Nagoya City Science Museum — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "links": [],
+      "capturedAt": "2026-12-12T00:25:02.964Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-5"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=Fushimi+Station+Nagoya&format=jsonv2&limit=3",
+      "title": "Fushimi Station Nagoya — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "Fushimi Station Nagoya — OpenStreetMap地理検索（施設代表点・入口未確認）\n\n\"lat\":\"35.1692315\",\"lon\":\"136.8973502\",\"category\":\"railway\",\"type\":\"station\",\"place_rank\":30,\"importance\":0.4144199600025433,\"addresstype\":\"railway\",\"name\":\"伏見\"",
+      "links": [],
+      "capturedAt": "2026-12-12T00:25:05.096Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-6"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/event_calendarR8_20261201.pdf",
+      "title": "event_calendarR8_20261201.pdf",
+      "text": "event_calendarR8_20261201.pdf\n\n12月19日   土曜日   特別展\n「氷河期展」",
+      "pdf": {
+        "sha256": "3985b39355783ad57a50dcb18dfd41368f42fa9eda880c7b851656cdbede1bda",
+        "pages": 4
+      },
+      "truncated": false,
+      "links": [],
+      "capturedAt": "2026-12-12T00:25:15.034Z",
+      "acquisition": {
+        "kind": "public-pdf",
+        "status": 200,
+        "contentType": "application/pdf"
+      },
+      "id": "page-14"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%EF%BC%A6%EF%BC%B5%EF%BC%AA%EF%BC%A9%E3%81%AA%E3%81%94%E3%82%84%E7%A7%91%E5%AD%A6%E9%A4%A8&format=jsonv2&limit=3",
+      "title": "ＦＵＪＩなごや科学館 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "ＦＵＪＩなごや科学館 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "links": [],
+      "capturedAt": "2026-12-12T00:25:15.086Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-7"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/model.html",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | モデルコース",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | モデルコース",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:25:21.618Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-15"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/cgi-bin/visit/exhibition_guide/exhibit.cgi?id=S402",
+      "title": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | フロアマップ | 縦波と横波",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/exhibit_files/output/S402-photo.jpg",
+          "alt": "S402-photo.jpg"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/exhibit_files/output/S402-pic1-jp.jpg",
+          "alt": "S402-pic1-jp.jpg"
+        },
+        {
+          "url": "https://www.ncsm.city.nagoya.jp/exhibit_files/output/S402-pic2-jp.jpg",
+          "alt": "S402-pic2-jp.jpg"
+        }
+      ],
+      "text": "ＦＵＪＩなごや科学館 | 科学館を利用する | 展示ガイド | フロアマップ | 縦波と横波\n\n展示室の天井に取り付けられた長さ10mの横波と縦波の発生装置の動きを観察してもらうことで、2種類の波の性質の違いを知ってもらいます。",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:25:28.228Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-16"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8+%E6%A0%84&format=jsonv2&limit=3",
+      "title": "名古屋市科学館 栄 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "名古屋市科学館 栄 — OpenStreetMap地理検索（施設代表点・入口未確認）\n\n\"lat\":\"35.1648931\",\"lon\":\"136.8997007\",\"category\":\"tourism\",\"type\":\"museum\",\"place_rank\":30,\"importance\":0.3946371813123099,\"addresstype\":\"tourism\",\"name\":\"名古屋市科学館\"",
+      "links": [],
+      "capturedAt": "2026-12-12T00:25:28.702Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-8"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-1",
+      "pageId": "page-1",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+      "quote": "開館\n午前9時30分\n閉館\n午後5時00分 (※入館は午後4時30分までとなります。)",
+      "capturedAt": "2026-12-12T00:24:17.428Z"
+    },
+    {
+      "id": "ev-2",
+      "pageId": "page-1",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+      "quote": "展示室とプラネタリウム\n展示室のみ\n一般\n1,000円\n500円",
+      "capturedAt": "2026-12-12T00:24:17.428Z"
+    },
+    {
+      "id": "ev-3",
+      "pageId": "page-2",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html",
+      "quote": "休憩室\n生命館１階 １７０席\n理工館３階 ８４席\n理工館７階 ９６席\n館内での飲食は休憩室でのみお願いします。\n科学館見学の方は自由にご利用いただけます。",
+      "capturedAt": "2026-12-12T00:24:17.518Z"
+    },
+    {
+      "id": "ev-4",
+      "pageId": "page-2",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html",
+      "quote": "館内から直接行くことはできません。\n理工館1階エントランスホールからいったん外に出てお越しください。",
+      "capturedAt": "2026-12-12T00:24:17.518Z"
+    },
+    {
+      "id": "ev-5",
+      "pageId": "page-3",
+      "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+      "quote": "愛知県名古屋市中区栄2-17-1\nＦＵＪＩなごや科学館 1階",
+      "capturedAt": "2026-12-12T00:24:17.784Z"
+    },
+    {
+      "id": "ev-6",
+      "pageId": "page-3",
+      "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+      "quote": "営業時間\n9:30～17:00\n※ラストオーダー ［フード］16:30 ［ドリンク］16:45",
+      "capturedAt": "2026-12-12T00:24:17.784Z"
+    },
+    {
+      "id": "ev-7",
+      "pageId": "page-4",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/calender.html",
+      "quote": "18\n金曜日\n休館日\n19\n土曜日\n特別展「氷河期展」",
+      "capturedAt": "2026-12-12T00:24:30.967Z"
+    },
+    {
+      "id": "ev-8",
+      "pageId": "page-5",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/access.html",
+      "quote": "地下鉄東山線・鶴舞線 「伏見」駅下車、4・5番出口 から南へ徒歩5分",
+      "capturedAt": "2026-12-12T00:24:31.064Z"
+    },
+    {
+      "id": "ev-9",
+      "pageId": "page-11",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/floormap/science_4f.html",
+      "quote": "S401(水の波を見る)\nS402(縦波と横波)\nS403(電磁波)\nS404(声の振動を見る)\nS405(音の波を見る)",
+      "capturedAt": "2026-12-12T00:24:45.943Z"
+    },
+    {
+      "id": "ev-10",
+      "pageId": "page-12",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/information/2026/11101111.html",
+      "quote": "復旧対応が完了し、通常運用を再開いたしました。",
+      "capturedAt": "2026-12-12T00:24:46.029Z"
+    },
+    {
+      "id": "ev-11",
+      "pageId": "page-8",
+      "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/774.pdf",
+      "quote": "ソフトクリーム\n（バニラ／チョコ／\nあまおう／抹茶）\nSoft-Serve Ice Cream\n(Vanilla, Chocolate, Amaou Strawberry or Matcha)   各   ¥620",
+      "capturedAt": "2026-12-12T00:24:37.667Z"
+    },
+    {
+      "id": "ev-12",
+      "pageId": "page-8",
+      "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/774.pdf",
+      "quote": "コーヒー （HOT／ICE）\nカフェオレ （HOT／ICE）\n抹茶オレ （HOT／ICE）\nCoffee (Hot or Ice)\nCafe au lait (Hot or Ice)\nMaccha au lait (Hot or Ice)\n¥420\n¥610\n¥510",
+      "capturedAt": "2026-12-12T00:24:37.667Z"
+    },
+    {
+      "id": "ev-13",
+      "pageId": "page-8",
+      "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/774.pdf",
+      "quote": "価格は全て税込みです。",
+      "capturedAt": "2026-12-12T00:24:37.667Z"
+    },
+    {
+      "id": "ev-14",
+      "pageId": "page-2",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html",
+      "quote": "座席数は60席です。\n営業日は施設営業日に準じます。",
+      "capturedAt": "2026-12-12T00:24:17.518Z"
+    },
+    {
+      "id": "ev-15",
+      "pageId": "geo-6",
+      "url": "https://nominatim.openstreetmap.org/search?q=Fushimi+Station+Nagoya&format=jsonv2&limit=3",
+      "quote": "\"lat\":\"35.1692315\",\"lon\":\"136.8973502\",\"category\":\"railway\",\"type\":\"station\",\"place_rank\":30,\"importance\":0.4144199600025433,\"addresstype\":\"railway\",\"name\":\"伏見\"",
+      "capturedAt": "2026-12-12T00:25:05.096Z"
+    },
+    {
+      "id": "ev-16",
+      "pageId": "page-5",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/access.html",
+      "quote": "〒460-0008 愛知県名古屋市中区栄二丁目17番1号",
+      "capturedAt": "2026-12-12T00:24:31.064Z"
+    },
+    {
+      "id": "ev-17",
+      "pageId": "geo-8",
+      "url": "https://nominatim.openstreetmap.org/search?q=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8+%E6%A0%84&format=jsonv2&limit=3",
+      "quote": "\"lat\":\"35.1648931\",\"lon\":\"136.8997007\",\"category\":\"tourism\",\"type\":\"museum\",\"place_rank\":30,\"importance\":0.3946371813123099,\"addresstype\":\"tourism\",\"name\":\"名古屋市科学館\"",
+      "capturedAt": "2026-12-12T00:25:28.702Z"
+    },
+    {
+      "id": "ev-18",
+      "pageId": "page-16",
+      "url": "https://www.ncsm.city.nagoya.jp/cgi-bin/visit/exhibition_guide/exhibit.cgi?id=S402",
+      "quote": "展示室の天井に取り付けられた長さ10mの横波と縦波の発生装置の動きを観察してもらうことで、2種類の波の性質の違いを知ってもらいます。",
+      "capturedAt": "2026-12-12T00:25:28.228Z"
+    },
+    {
+      "id": "ev-19",
+      "pageId": "page-14",
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/event_calendarR8_20261201.pdf",
+      "quote": "12月19日   土曜日   特別展\n「氷河期展」",
+      "capturedAt": "2026-12-12T00:25:15.034Z"
+    },
+    {
+      "id": "ev-20",
+      "pageId": "page-3",
+      "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+      "quote": "・名古屋市営地下鉄：東山線・鶴舞線「伏見駅」4番出口または5番出口より徒歩5分",
+      "capturedAt": "2026-12-12T00:24:17.784Z"
+    },
+    {
+      "id": "ev-21",
+      "pageId": "page-3",
+      "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+      "quote": "※詳細は施設公式サイト内の開館日カレンダーをご確認ください",
+      "capturedAt": "2026-12-12T00:24:17.784Z"
+    }
+  ],
+  "steps": 82,
+  "limits": {
+    "maxSteps": 240,
+    "timeoutSeconds": 1200,
+    "maxPages": 36
+  },
+  "journeyMemory": {
+    "version": 1,
+    "observations": [],
+    "priorPlans": [
+      {
+        "taskId": "2a2d4160-23ba-4564-bed7-9dd9858fb384",
+        "status": "succeeded",
+        "createdAt": "2026-12-12T00:19:16.845Z",
+        "steps": 7,
+        "minutes": 240,
+        "visits": [
+          {
+            "place": "理工館3階 展示室",
+            "kind": "activity",
+            "minutes": 90
+          },
+          {
+            "place": "理工館3階休憩室（84席）",
+            "kind": "rest",
+            "minutes": 15
+          },
+          {
+            "place": "ＦＵＪＩなごや科学館 カフェレストラン",
+            "kind": "cafe",
+            "minutes": 72
+          }
+        ],
+        "distanceEstimateMeters": 1372,
+        "travel": [
+          {
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "mode": "walk",
+            "minutes": 20,
+            "estimateMeters": 686
+          },
+          {
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "mode": "indoor",
+            "minutes": 8
+          },
+          {
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "mode": "walk",
+            "minutes": 15,
+            "estimateMeters": 0
+          },
+          {
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "mode": "walk",
+            "minutes": 20,
+            "estimateMeters": 686
+          }
+        ]
+      }
+    ]
+  },
+  "reviewContext": {
+    "priorityIds": [
+      "specific-actions"
+    ],
+    "version": 1,
+    "scope": "procedural-review-perspectives",
+    "reusableFacts": false,
+    "modelWeightsUpdated": false,
+    "revision": "221578aafaddb25f07012d408387e483c6d387b2553391280c11ce5813ef4707",
+    "perspectives": [
+      {
+        "id": "rest-opening-scope",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "休憩場所の営業時間が未確認のまま残った",
+        "question": "実際に休む場所と、その場所の利用可能時間を確認したか。城・公園・駐車場・受付を混同していないか。",
+        "action": "各休憩に具体的な場所のfact検査とopening検査を付ける。公園の24時間開放は同一公園の明示引用がある場合だけaccess:always-openを使い、座れることや建物の開館には流用しない。"
+      },
+      {
+        "id": "unknown-replace",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "追加調査後も未確認を繰り返すだけで行程を確定できなかった",
+        "question": "追加調査しても確認できない場所を、確認できる場所に差し替えられるか。",
+        "action": "verify_stepsで本文と同一対象リンクを調べ直す。公開情報がなければ同じ地域の確認できる場所へ変更し、時間・移動距離・価格・写真を再検査する。古い回答や学習観点を今回の根拠にしない。当日の空席や臨時規制の確約はしない。"
+      },
+      {
+        "id": "journey-pace",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "一日の行程が短く、移動と滞在の積み上げが不十分だった",
+        "question": "指定した朝から夜の枠を、距離・移動・正味滞在・休憩のstateで説明できるか。",
+        "action": "read_journey_stateで区間のつながり・ペース・疲労・休憩を確認し、時刻と予算を再配分する。過去の生成案と本人の実績は分ける。長い待機で一日を埋めない。"
+      },
+      {
+        "id": "visual-appeal",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "文章だけで、行きたくなる写真や地図と具体的な体験が不足していた",
+        "question": "10秒で行く場所と過ごし方が伝わり、写真・地図・時間帯から魅力が伝わるか。",
+        "action": "実際の施設写真と引用地点の地図、午前・午後・夜の具体的な楽しみ方を用意する。観点を参照しただけで人間の魅力度評価に合格したとは扱わない。"
+      },
+      {
+        "id": "adopted-candidate-scope",
+        "domain": "trip",
+        "origin": "host-verifier",
+        "sourceTaskId": "aaf14575-7e4d-49e4-b3c9-b9d6d8d63ee2",
+        "concern": "不採用の任意候補の未確認が主案の最終化を妨げた",
+        "question": "ユーザーの必須訪問先と、検討したが不採用にできる任意候補を分けたか",
+        "action": "必須の訪問先・比較先は保持する。任意候補を取得不能で不採用としたら理由をlimitationsに残し、主案や必須比較に使わない対象を最終candidatesや必須criteriaへ無条件で含めない。今回の根拠を得た採用先については住所・営業・価格・体験を必須検査し、未確認のものをsupportedへ変更しない。既存改善タスクのcriteriaは変更しない。"
+      },
+      {
+        "id": "published-currency-format",
+        "domain": "trip",
+        "origin": "host-verifier",
+        "sourceTaskId": "aaf14575-7e4d-49e4-b3c9-b9d6d8d63ee2",
+        "concern": "公式掲載の￥1,200という入館料を円表記の検出器が見逃した",
+        "question": "未確認は資料不足なのか、通貨記号や文字表記を検出器が読み取れない不具合なのか",
+        "action": "公式の料金ラベルと金額・対象者・通常料金と団体料金を読み分ける。引用があるのに検査で不足となる場合は検出器の原因を記録する。検査を迂回したり未取得の価格を作らない。"
+      },
+      {
+        "id": "specific-actions",
+        "domain": "trip",
+        "origin": "host-verifier",
+        "concern": "場所の繰り返しや「次の手順へ」が行動と完了目安の代わりになった",
+        "question": "現地で何をするか、どこまで進んだら次へ移るかを各手順から判断できるか。",
+        "action": "actionは場所のコピーを避け、動詞を含む具体的な過ごし方に。doneWhenは移動なら到着する入口や階、体験なら聴き比べた音や選んだ展示、食事なら注文・会計などの到達点を書く。「次へ進める状態」「何分後」だけで終えない。"
+      }
+    ],
+    "pastChecks": [
+      {
+        "id": "rest-opening-scope",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "unknown-replace",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "journey-pace",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "visual-appeal",
+        "needsAttentionCount": 0,
+        "checkedCount": 0
+      },
+      {
+        "id": "adopted-candidate-scope",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "published-currency-format",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "specific-actions",
+        "needsAttentionCount": 1,
+        "checkedCount": 0
+      }
+    ]
+  },
+  "research": {
+    "rounds": 0,
+    "maxRounds": 3,
+    "pagesOpened": 3,
+    "maxPages": 6,
+    "attempts": [
+      {
+        "pageId": "page-6",
+        "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/774.pdf",
+        "mode": "link",
+        "fields": [
+          "メニューPDFのリンク"
+        ],
+        "result": "insufficient_detail"
+      },
+      {
+        "pageId": "page-7",
+        "url": "https://www.ncsm.city.nagoya.jp/",
+        "mode": "link",
+        "fields": [
+          "理工館3階 技術のひろがり"
+        ],
+        "result": "insufficient_detail"
+      },
+      {
+        "pageId": "page-11",
+        "url": "https://www.ncsm.city.nagoya.jp/index.html",
+        "mode": "link",
+        "fields": [
+          "写真",
+          "水の波を見る"
+        ],
+        "result": "insufficient_detail"
+      }
+    ]
+  },
+  "model": "gpt-6.1-sol",
+  "retrieval": {
+    "status": "verified",
+    "verifiedDetailUrls": [
+      "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+      "https://www.nomura-medias.co.jp/shop_list/1083/"
+    ],
+    "checkedPages": 23
+  },
+  "pdfInspections": [
+    {
+      "pageId": "page-8",
+      "pageNumber": 1,
+      "sha256": "2b038c6e51f3854bec3f3b3e7f5131094230cad39d15b9fa289eb656d7718342",
+      "shownAt": "2026-12-12T00:24:45.793Z"
+    },
+    {
+      "pageId": "page-8",
+      "pageNumber": 1,
+      "sha256": "2b038c6e51f3854bec3f3b3e7f5131094230cad39d15b9fa289eb656d7718342",
+      "shownAt": "2026-12-12T00:24:56.283Z"
+    },
+    {
+      "pageId": "page-8",
+      "pageNumber": 1,
+      "sha256": "2b038c6e51f3854bec3f3b3e7f5131094230cad39d15b9fa289eb656d7718342",
+      "shownAt": "2026-12-12T00:25:01.807Z"
+    },
+    {
+      "pageId": "page-14",
+      "pageNumber": 1,
+      "sha256": "3985b39355783ad57a50dcb18dfd41368f42fa9eda880c7b851656cdbede1bda",
+      "shownAt": "2026-12-12T00:25:28.497Z"
+    }
+  ],
+  "photoInspections": [
+    {
+      "pageId": "page-3",
+      "imageIndex": 1,
+      "file": "9460ec3209b3d4a550821fac19e055c189394518a556593faf1409772c68c1f4.webp",
+      "sourceUrl": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe1.jpg",
+      "type": "image/webp",
+      "shownAt": "2026-12-12T00:24:48.311Z"
+    },
+    {
+      "pageId": "page-16",
+      "imageIndex": 0,
+      "file": "f993405451c5e8e6d98d9550985c93ea7968f53604e98807068b6e3ca8a68756.jpg",
+      "sourceUrl": "https://www.ncsm.city.nagoya.jp/exhibit_files/output/S402-photo.jpg",
+      "type": "image/jpeg",
+      "shownAt": "2026-12-12T00:25:35.830Z"
+    }
+  ],
+  "stepVerification": {
+    "version": 1,
+    "planHash": "81c6efb947b4f8c57691c24ac7962b6ae20ca98265a4b168c5abbb5ec79089d9",
+    "required": true,
+    "ready": true,
+    "checks": [
+      {
+        "stepId": "s1",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [],
+        "id": "s1-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s2",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-1"
+        ],
+        "id": "open-s2",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s2",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-2"
+        ],
+        "id": "s2-price-admission",
+        "kind": "price",
+        "status": "passed",
+        "detail": "展示室のみ一般：2×掲載単価500円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s3",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [],
+        "id": "s3-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s4",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-1"
+        ],
+        "id": "open-s4",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s4",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-3"
+        ],
+        "id": "seat-rest",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s5",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [],
+        "id": "s5-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [
+          "ev-6"
+        ],
+        "id": "open-s6",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [
+          "ev-11",
+          "ev-13"
+        ],
+        "id": "s6-price-sweet",
+        "kind": "price",
+        "status": "passed",
+        "detail": "ソフトクリーム：2×掲載単価620円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [
+          "ev-12",
+          "ev-13"
+        ],
+        "id": "s6-price-coffee",
+        "kind": "price",
+        "status": "passed",
+        "detail": "コーヒー単品：2×掲載単価420円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [],
+        "id": "s6-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s7",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [],
+        "id": "s7-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      }
+    ],
+    "unknown": 0,
+    "failed": 0,
+    "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+  },
+  "journeyAssessment": {
+    "version": 1,
+    "required": true,
+    "planHash": "81c6efb947b4f8c57691c24ac7962b6ae20ca98265a4b168c5abbb5ec79089d9",
+    "status": "passed",
+    "issues": [],
+    "warnings": [
+      "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+    ],
+    "legs": [
+      {
+        "stepId": "s1",
+        "mode": "walk",
+        "from": "伏見",
+        "to": "名古屋市科学館",
+        "straightLineMeters": 528,
+        "estimatedMeters": 686,
+        "recommendedMinutes": 14,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s3",
+        "mode": "indoor",
+        "from": "名古屋市科学館",
+        "to": "名古屋市科学館",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 5,
+        "allocatedMinutes": 8,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s5",
+        "mode": "walk",
+        "from": "名古屋市科学館",
+        "to": "名古屋市科学館",
+        "straightLineMeters": 0,
+        "estimatedMeters": 0,
+        "recommendedMinutes": 0,
+        "allocatedMinutes": 15,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s7",
+        "mode": "walk",
+        "from": "名古屋市科学館",
+        "to": "伏見",
+        "straightLineMeters": 528,
+        "estimatedMeters": 686,
+        "recommendedMinutes": 14,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      }
+    ],
+    "stays": [
+      {
+        "place": "名古屋市科学館",
+        "category": "museum",
+        "minutes": 90,
+        "minimumMinutes": 60,
+        "suggestedRange": [
+          90,
+          150
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "名古屋市科学館",
+        "category": "rest",
+        "minutes": 15,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "名古屋市科学館",
+        "category": "cafe",
+        "minutes": 72,
+        "minimumMinutes": 30,
+        "suggestedRange": [
+          45,
+          75
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      }
+    ],
+    "walkingMetersEstimate": 1372,
+    "walkingMinutes": 46,
+    "historySamples": 0
+  },
+  "visualReview": {
+    "version": 1,
+    "status": "passed",
+    "issues": []
+  },
+  "specificity": {
+    "version": 1,
+    "mode": "itinerary",
+    "status": "passed",
+    "issues": [],
+    "attempts": [
+      {
+        "number": 1,
+        "issues": []
+      },
+      {
+        "number": 2,
+        "issues": []
+      },
+      {
+        "number": 3,
+        "issues": []
+      }
+    ]
+  },
+  "answer": {
+    "actionPlan": {
+      "steps": [
+        {
+          "id": "s1",
+          "when": "13:00",
+          "durationMinutes": 20,
+          "kind": "move",
+          "where": "伏見駅→科学館",
+          "action": "4・5番出口から南へ歩く",
+          "how": "公式徒歩5分に駅構内・信号・余裕を追加した提案20分。",
+          "doneWhen": "理工館1階入口に到着",
+          "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+          "evidenceIds": [
+            "ev-8",
+            "ev-16"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s2",
+          "when": "13:20",
+          "durationMinutes": 90,
+          "kind": "activity",
+          "where": "理工館4階 展示室",
+          "action": "水・音・縦横の波を比べる",
+          "how": "展示室のみで入館。縦波と横波の天井装置を見て、水の波・声の振動・音の波のうち空いている展示を順に観察する。",
+          "doneWhen": "2人それぞれ波の揺れ方の違いを一つ説明できた",
+          "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+          "evidenceIds": [
+            "ev-1",
+            "ev-2",
+            "ev-9",
+            "ev-18",
+            "ev-16",
+            "ev-19",
+            "ev-10"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": [
+            "admission"
+          ]
+        },
+        {
+          "id": "s3",
+          "when": "14:50",
+          "durationMinutes": 8,
+          "kind": "move",
+          "where": "理工館4階→3階休憩室",
+          "action": "階を移り空席を確認する",
+          "how": "館内移動5分＋余裕3分の見積。",
+          "doneWhen": "3階休憩室の座席へ到着",
+          "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+          "evidenceIds": [
+            "ev-3",
+            "ev-1"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s4",
+          "when": "14:58",
+          "durationMinutes": 15,
+          "kind": "rest",
+          "where": "理工館3階休憩室（84席）",
+          "action": "2人とも座って足を休める",
+          "how": "着席後15分を確保。行列や空席探しは含めない。満席なら生命館1階170席へ切替、移動時間をカフェ枠から差し引く。",
+          "doneWhen": "2人が15分座り、疲労を確認した",
+          "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+          "evidenceIds": [
+            "ev-3",
+            "ev-1",
+            "ev-19",
+            "ev-10"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s5",
+          "when": "15:13",
+          "durationMinutes": 15,
+          "kind": "move",
+          "where": "理工館3階→カフェレストラン",
+          "action": "1階へ下り一度屋外に出る",
+          "how": "階移動と屋外移動12分＋余裕3分。雨具を準備し入口で席と商品を確認。",
+          "doneWhen": "カフェ入口に到着",
+          "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+          "evidenceIds": [
+            "ev-4",
+            "ev-5",
+            "ev-6"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s6",
+          "when": "15:28",
+          "durationMinutes": 72,
+          "kind": "cafe",
+          "where": "ＦＵＪＩなごや科学館 カフェレストラン",
+          "action": "各自ソフトクリームとコーヒーを味わう",
+          "how": "バニラソフト620円とホットコーヒー420円を各1品、2人2080円。波の展示で印象に残った一つを話す。満席なら10分以上並ばず休憩室へ戻り16:00に再確認。",
+          "doneWhen": "各自甘味1品・飲物1杯を食べ終え会計した",
+          "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+          "evidenceIds": [
+            "ev-5",
+            "ev-6",
+            "ev-11",
+            "ev-12",
+            "ev-13",
+            "ev-14",
+            "ev-19",
+            "ev-10"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": [
+            "sweet",
+            "coffee"
+          ]
+        },
+        {
+          "id": "s7",
+          "when": "16:40",
+          "durationMinutes": 20,
+          "kind": "return",
+          "where": "カフェ→伏見駅",
+          "action": "北へ戻り駅へ入る",
+          "how": "徒歩・信号・駅構内と余裕を含む見積20分。",
+          "doneWhen": "17:00に伏見駅へ到着",
+          "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+          "evidenceIds": [
+            "ev-8",
+            "ev-5"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        }
+      ],
+      "branches": [
+        {
+          "trigger": "雨",
+          "action": "屋外寄り道を省き雨具で直行",
+          "how": "カフェは館内直結ではないため1階で傘を出す。警報・臨時休館時は外出中止。",
+          "evidenceIds": [
+            "ev-4"
+          ]
+        },
+        {
+          "trigger": "疲労",
+          "action": "展示を60分で切り上げ休憩を前倒し",
+          "how": "3階休憩室で15分着席後、回復しなければカフェ後早めに伏見駅へ帰る。",
+          "evidenceIds": [
+            "ev-3"
+          ]
+        },
+        {
+          "trigger": "カフェ満席・品切れ",
+          "action": "行列を休憩にせず休憩室へ戻る",
+          "how": "観覧券を保持し再入館。16:00に再確認し、16:15でも着席・各1品を確保できなければ甘味条件未達として帰路へ。架空の代替価格は計上しない。",
+          "evidenceIds": [
+            "ev-3",
+            "ev-4",
+            "ev-6"
+          ]
+        }
+      ],
+      "budget": {
+        "scenario": "主案・大人2人、展示室のみ＋各自ソフトクリーム1個と単品コーヒー1杯。交通費別",
+        "totalYen": 3080,
+        "items": [
+          {
+            "id": "admission",
+            "label": "展示室のみ一般",
+            "quantity": 2,
+            "unitYen": 500,
+            "subtotalYen": 1000,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-2"
+            ]
+          },
+          {
+            "id": "sweet",
+            "label": "ソフトクリーム",
+            "quantity": 2,
+            "unitYen": 620,
+            "subtotalYen": 1240,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-11",
+              "ev-13"
+            ]
+          },
+          {
+            "id": "coffee",
+            "label": "コーヒー単品",
+            "quantity": 2,
+            "unitYen": 420,
+            "subtotalYen": 840,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-12",
+              "ev-13"
+            ]
+          }
+        ]
+      },
+      "journeyState": {
+        "version": 1,
+        "places": [
+          {
+            "id": "station",
+            "label": "伏見",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "lat": 35.1692315,
+            "lon": 136.8973502,
+            "evidenceIds": [
+              "ev-15"
+            ]
+          },
+          {
+            "id": "museum",
+            "label": "名古屋市科学館",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "lat": 35.1648931,
+            "lon": 136.8997007,
+            "floor": 4,
+            "evidenceIds": [
+              "ev-17"
+            ]
+          },
+          {
+            "id": "rest",
+            "label": "名古屋市科学館",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "lat": 35.1648931,
+            "lon": 136.8997007,
+            "floor": 3,
+            "evidenceIds": [
+              "ev-17"
+            ]
+          },
+          {
+            "id": "cafe",
+            "label": "名古屋市科学館",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "lat": 35.1648931,
+            "lon": 136.8997007,
+            "floor": 1,
+            "evidenceIds": [
+              "ev-17"
+            ]
+          }
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "fromPlaceId": "station",
+            "toPlaceId": "museum",
+            "mode": "walk",
+            "movementMinutes": 17,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "bufferMinutes": 3,
+            "evidenceIds": [
+              "ev-8",
+              "ev-4"
+            ]
+          },
+          {
+            "stepId": "s3",
+            "fromPlaceId": "museum",
+            "toPlaceId": "rest",
+            "mode": "indoor",
+            "movementMinutes": 5,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "bufferMinutes": 3,
+            "evidenceIds": [
+              "ev-8",
+              "ev-4"
+            ]
+          },
+          {
+            "stepId": "s5",
+            "fromPlaceId": "rest",
+            "toPlaceId": "cafe",
+            "mode": "walk",
+            "movementMinutes": 12,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "bufferMinutes": 3,
+            "evidenceIds": [
+              "ev-8",
+              "ev-4"
+            ]
+          },
+          {
+            "stepId": "s7",
+            "fromPlaceId": "cafe",
+            "toPlaceId": "station",
+            "mode": "walk",
+            "movementMinutes": 17,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "bufferMinutes": 3,
+            "evidenceIds": [
+              "ev-8",
+              "ev-4"
+            ]
+          }
+        ],
+        "stays": [
+          {
+            "id": "ex",
+            "placeId": "museum",
+            "stepIds": [
+              "s2"
+            ],
+            "category": "museum"
+          },
+          {
+            "id": "r",
+            "placeId": "rest",
+            "stepIds": [
+              "s4"
+            ],
+            "category": "rest"
+          },
+          {
+            "id": "ca",
+            "placeId": "cafe",
+            "stepIds": [
+              "s6"
+            ],
+            "category": "cafe"
+          }
+        ]
+      },
+      "stepChecks": [
+        {
+          "id": "open-s2",
+          "stepId": "s2",
+          "kind": "opening",
+          "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+          "evidenceIds": [
+            "ev-1"
+          ],
+          "opens": "09:30",
+          "closes": "17:00",
+          "lastEntry": "16:30"
+        },
+        {
+          "id": "open-s4",
+          "stepId": "s4",
+          "kind": "opening",
+          "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+          "evidenceIds": [
+            "ev-1"
+          ],
+          "opens": "09:30",
+          "closes": "17:00",
+          "lastEntry": "16:30"
+        },
+        {
+          "id": "seat-rest",
+          "stepId": "s4",
+          "kind": "fact",
+          "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+          "evidenceIds": [
+            "ev-3"
+          ],
+          "terms": [
+            "休憩室",
+            "８４席"
+          ]
+        },
+        {
+          "id": "open-s6",
+          "stepId": "s6",
+          "kind": "opening",
+          "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+          "evidenceIds": [
+            "ev-6"
+          ],
+          "opens": "09:30",
+          "closes": "17:00",
+          "lastEntry": "16:30"
+        }
+      ],
+      "verification": {
+        "date": "2026-12-19",
+        "checks": [
+          {
+            "kind": "opening",
+            "status": "published",
+            "detail": "12月カレンダー・通常運用再開告知を確認。当日の臨時変更は別",
+            "evidenceIds": [
+              "ev-1",
+              "ev-6",
+              "ev-19",
+              "ev-10",
+              "ev-14"
+            ],
+            "stepIds": [
+              "s2",
+              "s6"
+            ]
+          },
+          {
+            "kind": "prices",
+            "status": "published",
+            "detail": "500×2＋620×2＋420×2＝3080円",
+            "evidenceIds": [
+              "ev-2",
+              "ev-11",
+              "ev-12"
+            ],
+            "stepIds": [
+              "s2",
+              "s6"
+            ]
+          },
+          {
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "席と品切れは到着時確認。満席なら休憩室へ戻り16:00再確認",
+            "evidenceIds": [
+              "ev-1",
+              "ev-6",
+              "ev-19",
+              "ev-10",
+              "ev-14"
+            ],
+            "stepIds": [
+              "s2",
+              "s6"
+            ]
+          },
+          {
+            "kind": "comparison",
+            "status": "published",
+            "detail": "展示は波の観察、カフェは甘味と会話",
+            "evidenceIds": [
+              "ev-1",
+              "ev-6",
+              "ev-19",
+              "ev-10",
+              "ev-14"
+            ],
+            "stepIds": [
+              "s2",
+              "s6"
+            ]
+          },
+          {
+            "kind": "rest",
+            "status": "published",
+            "detail": "理工館3階84席で15分着席",
+            "evidenceIds": [
+              "ev-3",
+              "ev-1"
+            ],
+            "stepIds": [
+              "s4"
+            ]
+          }
+        ]
+      }
+    },
+    "visualArtifact": {
+      "kind": "journey-map",
+      "title": "12/19 伏見発着・波の発見と甘味の午後",
+      "description": "13:00〜17:00、大人2人3080円。線は道路経路ではなく地点間の概略。館内からカフェへは一度屋外へ。",
+      "stops": [
+        {
+          "id": "museum",
+          "stepIds": [
+            "s2",
+            "s3",
+            "s4",
+            "s1",
+            "s7"
+          ],
+          "primaryStepId": "s2",
+          "coordinates": {
+            "lat": 35.1648931,
+            "lon": 136.8997007,
+            "evidenceId": "ev-17"
+          },
+          "experience": {
+            "headline": "頭上10mの波を見比べる",
+            "why": "水や声の振動と結び付けて2人で説明する",
+            "highlights": [
+              "縦波と横波",
+              "水・声・音の波"
+            ],
+            "photoPageId": "page-16",
+            "photoIndex": 0,
+            "photoCaption": "縦波と横波の装置（公式写真）",
+            "photoDescription": "暗い天井から長い棒状の装置が2列吊られ、オレンジ色の球が並ぶ。"
+          },
+          "label": "理工館4階 展示室",
+          "optional": false,
+          "evidenceIds": [
+            "ev-17",
+            "ev-18",
+            "ev-9",
+            "ev-3"
+          ]
+        },
+        {
+          "id": "cafe",
+          "stepIds": [
+            "s5",
+            "s6"
+          ],
+          "primaryStepId": "s6",
+          "coordinates": {
+            "lat": 35.1648931,
+            "lon": 136.8997007,
+            "evidenceId": "ev-17"
+          },
+          "experience": {
+            "headline": "甘味と温かいコーヒーで振り返る",
+            "why": "ソフトクリーム各620円とコーヒー各420円で会話の時間",
+            "highlights": [
+              "各自1品＋1杯",
+              "波の発見を一つずつ話す"
+            ],
+            "photoPageId": "page-3",
+            "photoIndex": 1,
+            "photoCaption": "カフェ店内（公式写真、空席保証ではありません）",
+            "photoDescription": "窓沿いの明るい店内にテーブルと椅子、奥にソファ席、右手に注文カウンターがある。"
+          },
+          "label": "ＦＵＪＩなごや科学館 カフェレストラン",
+          "optional": false,
+          "evidenceIds": [
+            "ev-17",
+            "ev-5",
+            "ev-11",
+            "ev-12"
+          ]
+        }
+      ],
+      "moments": [
+        {
+          "stepId": "s1",
+          "kind": "move",
+          "title": "4・5番出口から南へ歩く",
+          "invitation": "公式徒歩5分に駅構内・信号・余裕を追加した提案20分。"
+        },
+        {
+          "stepId": "s2",
+          "kind": "experience",
+          "title": "水・音・縦横の波を比べる",
+          "invitation": "展示室のみで入館。縦波と横波の天井装置を見て、水の波・声の振動・音の波のうち空いている展示を順に観察する。"
+        },
+        {
+          "stepId": "s3",
+          "kind": "move",
+          "title": "階を移り空席を確認する",
+          "invitation": "館内移動5分＋余裕3分の見積。"
+        },
+        {
+          "stepId": "s4",
+          "kind": "rest",
+          "title": "2人とも座って足を休める",
+          "invitation": "着席後15分を確保。行列や空席探しは含めない。満席なら生命館1階170席へ切替、移動時間をカフェ枠から差し引く。"
+        },
+        {
+          "stepId": "s5",
+          "kind": "move",
+          "title": "1階へ下り一度屋外に出る",
+          "invitation": "階移動と屋外移動12分＋余裕3分。雨具を準備し入口で席と商品を確認。"
+        },
+        {
+          "stepId": "s6",
+          "kind": "experience",
+          "title": "各自ソフトクリームとコーヒーを味わう",
+          "invitation": "バニラソフト620円とホットコーヒー420円を各1品、2人2080円。波の展示で印象に残った一つを話す。満席なら10分以上並ばず休憩室へ戻り16:00に再確認。"
+        },
+        {
+          "stepId": "s7",
+          "kind": "return",
+          "title": "北へ戻り駅へ入る",
+          "invitation": "徒歩・信号・駅構内と余裕を含む見積20分。"
+        }
+      ]
+    },
+    "summary": "## 推奨：展示＋15分着席休憩＋カフェで3,080円\n展示室500円、ソフト620円とコーヒー420円を各2人分で予算内です。[ev-2][ev-11][ev-12] 12月19日は公式カレンダーで開館予定ですが、当日の臨時変更・空席・品切れは保証しません。[ev-19][ev-21]\n\n## 具体的な実行手順（時刻・行動は提案）\n13:00 伏見駅→科学館 — 4・5番出口から南へ歩く（20分の見積）。公式徒歩5分に駅構内・信号・余裕を追加した提案20分。 完了の目安：理工館1階入口に到着。[ev-8][ev-16]\n13:20 理工館4階 展示室 — 水・音・縦横の波を比べる（90分の見積）。展示室のみで入館。縦波と横波の天井装置を見て、水の波・声の振動・音の波のうち空いている展示を順に観察する。 完了の目安：2人それぞれ波の揺れ方の違いを一つ説明できた。[ev-1][ev-2][ev-9][ev-18][ev-16][ev-19][ev-10]\n14:50 理工館4階→3階休憩室 — 階を移り空席を確認する（8分の見積）。館内移動5分＋余裕3分の見積。 完了の目安：3階休憩室の座席へ到着。[ev-3][ev-1]\n14:58 理工館3階休憩室（84席） — 2人とも座って足を休める（15分の見積）。着席後15分を確保。行列や空席探しは含めない。満席なら生命館1階170席へ切替、移動時間をカフェ枠から差し引く。 完了の目安：2人が15分座り、疲労を確認した。[ev-3][ev-1][ev-19][ev-10]\n15:13 理工館3階→カフェレストラン — 1階へ下り一度屋外に出る（15分の見積）。階移動と屋外移動12分＋余裕3分。雨具を準備し入口で席と商品を確認。 完了の目安：カフェ入口に到着。[ev-4][ev-5][ev-6]\n15:28 ＦＵＪＩなごや科学館 カフェレストラン — 各自ソフトクリームとコーヒーを味わう（72分の見積）。バニラソフト620円とホットコーヒー420円を各1品、2人2080円。波の展示で印象に残った一つを話す。満席なら10分以上並ばず休憩室へ戻り16:00に再確認。 完了の目安：各自甘味1品・飲物1杯を食べ終え会計した。[ev-5][ev-6][ev-11][ev-12][ev-13][ev-14][ev-19][ev-10]\n16:40 カフェ→伏見駅 — 北へ戻り駅へ入る（20分の見積）。徒歩・信号・駅構内と余裕を含む見積20分。 完了の目安：17:00に伏見駅へ到着。[ev-8][ev-5]\n\n## 予算（主案・大人2人、展示室のみ＋各自ソフトクリーム1個と単品コーヒー1杯。交通費別・掲載料金と未確認の見積）\n| 内訳 | 人数・数量 | 単価 | 小計 | 区分 |\n| --- | ---: | ---: | ---: | --- |\n| 展示室のみ一般 | 2 | 500円 | 1,000円 | 掲載額[ev-2] |\n| ソフトクリーム | 2 | 620円 | 1,240円 | 掲載額[ev-11][ev-13] |\n| コーヒー単品 | 2 | 420円 | 840円 | 掲載額[ev-12][ev-13] |\n合計3,080円。指定上限10,000円との差額6,920円。見積を含み、実際の支払額を保証しません。\n\n## 状況が変わった時の行動\n- 雨 → 屋外寄り道を省き雨具で直行。カフェは館内直結ではないため1階で傘を出す。警報・臨時休館時は外出中止。[ev-4]\n- 疲労 → 展示を60分で切り上げ休憩を前倒し。3階休憩室で15分着席後、回復しなければカフェ後早めに伏見駅へ帰る。[ev-3]\n- カフェ満席・品切れ → 行列を休憩にせず休憩室へ戻る。観覧券を保持し再入館。16:00に再確認し、16:15でも着席・各1品を確保できなければ甘味条件未達として帰路へ。架空の代替価格は計上しない。[ev-3][ev-4][ev-6]",
+    "candidates": [
+      {
+        "name": "ＦＵＪＩなごや科学館 展示室",
+        "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "matches": [
+          {
+            "criterionId": "access",
+            "status": "supported",
+            "explanation": "栄二丁目17番1号、伏見4・5番出口から南へ徒歩5分",
+            "evidenceIds": [
+              "ev-8",
+              "ev-16"
+            ]
+          },
+          {
+            "criterionId": "opening",
+            "status": "supported",
+            "explanation": "9:30〜17:00、入館16:30まで。12/19開館予定",
+            "evidenceIds": [
+              "ev-1",
+              "ev-19",
+              "ev-10"
+            ]
+          },
+          {
+            "criterionId": "price",
+            "status": "supported",
+            "explanation": "一般展示室のみ500円×2＝1000円",
+            "evidenceIds": [
+              "ev-2"
+            ]
+          },
+          {
+            "criterionId": "experience",
+            "status": "supported",
+            "explanation": "縦波と横波、水・声・音の波を比較",
+            "evidenceIds": [
+              "ev-9",
+              "ev-18"
+            ]
+          },
+          {
+            "criterionId": "rest",
+            "status": "supported",
+            "explanation": "理工館3階84席で開館時間内に15分着席",
+            "evidenceIds": [
+              "ev-3",
+              "ev-1"
+            ]
+          }
+        ],
+        "score": 100,
+        "eligible": true
+      },
+      {
+        "name": "ＦＵＪＩなごや科学館 カフェレストラン",
+        "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "matches": [
+          {
+            "criterionId": "access",
+            "status": "supported",
+            "explanation": "栄2-17-1同館1階。伏見4・5番出口より徒歩5分",
+            "evidenceIds": [
+              "ev-5",
+              "ev-20"
+            ]
+          },
+          {
+            "criterionId": "price",
+            "status": "supported",
+            "explanation": "ソフト620円とコーヒー420円を各2人分2080円、税込",
+            "evidenceIds": [
+              "ev-11",
+              "ev-12",
+              "ev-13"
+            ]
+          },
+          {
+            "criterionId": "experience",
+            "status": "supported",
+            "explanation": "甘味とコーヒーで展示を振り返る",
+            "evidenceIds": [
+              "ev-11",
+              "ev-12"
+            ]
+          },
+          {
+            "criterionId": "opening",
+            "status": "unknown",
+            "explanation": "通常9:30〜17:00、フードLO16:30・飲物16:45、施設カレンダー準拠。追加調査後も店舗単独の12/19変更告知は未確認",
+            "evidenceIds": [
+              "ev-6",
+              "ev-21"
+            ]
+          },
+          {
+            "criterionId": "rest",
+            "status": "unknown",
+            "explanation": "対象外",
+            "evidenceIds": []
+          }
+        ],
+        "score": 75,
+        "eligible": false
+      }
+    ],
+    "limitations": [
+      "追加調査後もカフェ単独の12/19営業変更告知は未確認。科学館の公式カレンダーは開館予定。出発直前に再確認。",
+      "掲載情報は12月12日取得。空席・品切れ・臨時変更は未確約。予約・購入なし。交通費別。",
+      "道路経路・入口は未確認。移動時間は見積、カフェ座標は科学館代表点。",
+      "雨でもカフェへは一度屋外へ。疲れたら展示を60分で切り上げ15分休憩を前倒し。満席なら行列に並ばず休憩室へ戻り16:00再確認し、16:15でも確保できなければ条件未達として帰る。",
+      "休憩は着席後15分。行列は含めず、休憩室も満席の場合は達成未確約。",
+      "追加確認しても未確認の項目: 対象日12月19日の営業と通常時間"
+    ]
+  },
+  "metrics": {
+    "elapsedMs": 238313,
+    "tokenAccounting": "provider-reported",
+    "tokens": {
+      "inputTokens": 1992809,
+      "outputTokens": 9221,
+      "cachedInputTokens": 1853696,
+      "reasoningOutputTokens": 196,
+      "totalTokens": 2002030,
+      "cacheWriteInputTokens": 0,
+      "source": "codex-thread-total"
+    },
+    "billing": {
+      "mode": "chatgpt-subscription",
+      "additionalApiUsd": 0,
+      "subscriptionAllocationUsd": null,
+      "note": "サブスクの固定費配賦・追加クレジットのタスク別消費額は取得していません。API単価換算は請求額ではありません"
+    }
+  },
+  "answerPhotos": {
+    "museum": {
+      "file": "f993405451c5e8e6d98d9550985c93ea7968f53604e98807068b6e3ca8a68756.jpg",
+      "pageId": "page-16",
+      "imageIndex": 0,
+      "sourceUrl": "https://www.ncsm.city.nagoya.jp/exhibit_files/output/S402-photo.jpg",
+      "type": "image/jpeg",
+      "capturedAt": "2026-12-12T00:28:04.566Z"
+    },
+    "cafe": {
+      "file": "9460ec3209b3d4a550821fac19e055c189394518a556593faf1409772c68c1f4.webp",
+      "pageId": "page-3",
+      "imageIndex": 1,
+      "sourceUrl": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/fuji_cafe1.jpg",
+      "type": "image/webp",
+      "capturedAt": "2026-12-12T00:28:04.566Z"
+    }
+  },
+  "evaluation": {
+    "mode": "frozen-replay",
+    "caseId": "nagoya-winter-reviewed-e2e-display",
+    "fixtureSha256": "06a10542912247d6c6893da906959d86e508ce16d90b62dd398fadd5217ecab8"
+  },
+  "snapshotNote": "無編集のライブ生成回答。未確認を残したpartialをそのまま公開。表示再生のため本文は引用のみ。ライブ記録はnagoya-winter-reviewed-e2e.json。"
+}

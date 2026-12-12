@@ -1,3 +1,10 @@
+import {
+  normalizeClocks as normalize,
+  publicAccess,
+  restEvidence,
+  supportsHours,
+  mealCutoff,
+} from "./visit-hours.js";
 import { Type, type Static } from "@sinclair/typebox";
 import { createHash } from "node:crypto";
 import type { Task } from "./types.js";
@@ -43,19 +50,6 @@ export type StepResult = {
 };
 const clock = (s: string) =>
   Number(s.split(":")[0]) * 60 + Number(s.split(":")[1]);
-function normalize(s: string) {
-  return s
-    .normalize("NFKC")
-    .replace(
-      /(午前|午後)?\s*(\d{1,2})時(?:(\d{1,2})分)?/g,
-      (_all, period, h, m) =>
-        `${Number(h) + (period === "午後" && Number(h) < 12 ? 12 : 0)}:${String(m ?? "00").padStart(2, "0")}`,
-    )
-    .replace(
-      /(\d{1,2}):(\d{2})/g,
-      (_a, h, m) => `${String(Number(h)).padStart(2, "0")}:${m}`,
-    );
-}
 export function stepPlanHash(plan: ActionPlan) {
   return createHash("sha256").update(JSON.stringify(plan)).digest("hex");
 }
@@ -66,8 +60,12 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
   const checks: StepResult[] = [];
   const push = (r: StepResult) => checks.push(r);
   const same = (a: string, b: string) => {
-    const key = entityKey(a);
-    return !!key && key === entityKey(b);
+    try {
+      const key = entityKey(a);
+      return !!key && key === entityKey(b);
+    } catch {
+      return false;
+    }
   };
   for (const s of plan.steps) {
     if (!required) continue;
@@ -153,6 +151,7 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
           "訪問時間に対応する営業時間の引用とopens/closesが必要です。休憩所も施設全体と区別して確認してください",
         needsResearch: true,
       });
+    let hasRestEvidence = false;
     for (const c of declared) {
       const r = {
         ...base,
@@ -203,6 +202,8 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
           c.terms.every((term) =>
             quotes.some((q) => normalize(q).includes(normalize(term))),
           );
+        if (s.kind === "rest" && supported && restEvidence(c.terms!, quotes))
+          hasRestEvidence = true;
         push({
           ...r,
           status: supported ? "passed" : "unknown",
@@ -219,20 +220,7 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
           !c.closes &&
           !c.lastEntry &&
           entityKey(c.venueUrl)?.startsWith("official-public-space:") &&
-          quotes.some((q) => {
-            const n = q.normalize("NFKC");
-            return n
-              .split(/[\n。]/)
-              .some(
-                (clause) =>
-                  /(?:公園|広場|園路)[^\n。]{0,30}(?:24時間(?:開放|開園|利用可能)|終日開放|常時開園)/.test(
-                    clause,
-                  ) &&
-                  !/していません|されていません|ではありません|ではない|していない/.test(
-                    clause,
-                  ),
-              );
-          });
+          quotes.some((q) => publicAccess.test(q.normalize("NFKC")));
         push({
           ...r,
           status: supported ? "passed" : "unknown",
@@ -252,16 +240,20 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
         });
         continue;
       }
-      const paired = quotes.some((q) => {
-        const n = normalize(q);
-        const from = n.indexOf(normalize(c.opens!));
-        const to = n.indexOf(normalize(c.closes!), Math.max(0, from + 1));
-        return from >= 0 && to > from && to - from <= 120;
-      });
-      const entry =
-        !c.lastEntry ||
-        quotes.some((q) => normalize(q).includes(normalize(c.lastEntry!)));
-      if (!paired || !entry) {
+      if (
+        !quotes.some(
+          (q) =>
+            supportsHours(q, c.opens!, c.closes!, task.query, c.lastEntry) ||
+            (!!c.lastEntry &&
+              ["breakfast", "lunch", "dinner", "cafe"].includes(s.kind ?? "") &&
+              clock(c.lastEntry) < clock(c.closes!) &&
+              clock(c.lastEntry) >= clock(c.opens!) &&
+              supportsHours(q, c.opens!, c.closes!, task.query) &&
+              quotes.some((menu) =>
+                mealCutoff(menu, c.opens!, c.lastEntry!, task.query),
+              )),
+        )
+      ) {
         push({
           ...r,
           status: "unknown",
@@ -296,6 +288,16 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
           needsResearch: false,
         });
     }
+    if (s.kind === "rest" && !hasRestEvidence)
+      push({
+        ...base,
+        id: s.id + "-rest-place",
+        kind: "fact",
+        status: "unknown",
+        needsResearch: true,
+        detail:
+          "休憩場所の同一施設の引用にあるベンチ・椅子・席数・休憩所等の具体語をfactのtermsに指定してください。施設の営業時間だけでは座れる場所を確認できません",
+      });
     for (const item of plan.budget?.items.filter((i) =>
       s.costItemIds.includes(i.id),
     ) ?? []) {

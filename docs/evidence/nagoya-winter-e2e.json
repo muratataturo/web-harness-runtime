@@ -1,0 +1,2105 @@
+{
+  "runtimeRevision": "d1d6ef160c2a1e482d2b91bdb33694757a91fe46cc122531d86c7407f764b47f",
+  "caseId": "nagoya-winter",
+  "label": "冬の名古屋・科学館とカフェの午後",
+  "inputSha256": "8be95fd522aad9688be840e4ec935c24e1faf6fbeb3b900764bb351890e26fad",
+  "version": 1,
+  "mode": "live-unattended",
+  "startedAt": "2026-12-12T00:19:16.835Z",
+  "passed": true,
+  "answerEdited": false,
+  "humanResponses": 0,
+  "taskId": "2a2d4160-23ba-4564-bed7-9dd9858fb384",
+  "status": "succeeded",
+  "model": "gpt-6.1-sol",
+  "tripBrief": {
+    "version": 1,
+    "mode": "afternoon",
+    "timeRange": [
+      "13:00",
+      "17:00"
+    ],
+    "timeBasis": "suggested",
+    "pacing": "relaxed",
+    "requiredMeals": [],
+    "requiresStepResearch": true,
+    "assumptions": [
+      "時刻の指定がないため13:00〜17:00を提案。出発地までの交通は別途。"
+    ],
+    "policy": "明示時刻を優先。一日は午前の体験・昼食・午後の体験やカフェ・休憩・夕食・夜の帰路をつなぐ。午後だけや寄り道を一日へ膨らませない。移動で埋めず、体力と気分に合わせて訪問数を絞り、雨・満席・疲労の切替を用意する。"
+  },
+  "stepVerification": {
+    "version": 1,
+    "planHash": "2c5487ea07242f910ca2906d63138f8f520232d0aea7b120554c995acabb1a55",
+    "required": true,
+    "ready": true,
+    "checks": [
+      {
+        "stepId": "s1",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [],
+        "id": "s1-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s2",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-1",
+          "ev-9"
+        ],
+        "id": "s2opening",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s2",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-2"
+        ],
+        "id": "s2-price-ticket",
+        "kind": "price",
+        "status": "passed",
+        "detail": "展示室のみ一般：2×掲載単価500円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s3",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [],
+        "id": "s3-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s4",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-1",
+          "ev-9"
+        ],
+        "id": "s4opening",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s4",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [
+          "ev-5"
+        ],
+        "id": "restfact",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s5",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [],
+        "id": "s5-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [
+          "ev-4",
+          "ev-17"
+        ],
+        "id": "s6opening",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [
+          "ev-16",
+          "ev-12"
+        ],
+        "id": "s6-price-sweet",
+        "kind": "price",
+        "status": "passed",
+        "detail": "ソフトクリーム：2×掲載単価620円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [
+          "ev-11",
+          "ev-12"
+        ],
+        "id": "s6-price-coffee",
+        "kind": "price",
+        "status": "passed",
+        "detail": "コーヒーHOT：2×掲載単価420円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+        "evidenceIds": [],
+        "id": "s6-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s7",
+        "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "evidenceIds": [],
+        "id": "s7-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      }
+    ],
+    "unknown": 0,
+    "failed": 0,
+    "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+  },
+  "journeyAssessment": {
+    "version": 1,
+    "required": true,
+    "planHash": "2c5487ea07242f910ca2906d63138f8f520232d0aea7b120554c995acabb1a55",
+    "status": "passed",
+    "issues": [],
+    "warnings": [
+      "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+    ],
+    "legs": [
+      {
+        "stepId": "s1",
+        "mode": "walk",
+        "from": "伏見",
+        "to": "名古屋市科学館",
+        "straightLineMeters": 528,
+        "estimatedMeters": 686,
+        "recommendedMinutes": 14,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s3",
+        "mode": "indoor",
+        "from": "名古屋市科学館",
+        "to": "名古屋市科学館",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 5,
+        "allocatedMinutes": 8,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s5",
+        "mode": "walk",
+        "from": "名古屋市科学館",
+        "to": "名古屋市科学館",
+        "straightLineMeters": 0,
+        "estimatedMeters": 0,
+        "recommendedMinutes": 0,
+        "allocatedMinutes": 15,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s7",
+        "mode": "walk",
+        "from": "名古屋市科学館",
+        "to": "伏見",
+        "straightLineMeters": 528,
+        "estimatedMeters": 686,
+        "recommendedMinutes": 14,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      }
+    ],
+    "stays": [
+      {
+        "place": "名古屋市科学館",
+        "category": "museum",
+        "minutes": 90,
+        "minimumMinutes": 60,
+        "suggestedRange": [
+          90,
+          150
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "名古屋市科学館",
+        "category": "rest",
+        "minutes": 15,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "名古屋市科学館",
+        "category": "cafe",
+        "minutes": 72,
+        "minimumMinutes": 30,
+        "suggestedRange": [
+          45,
+          75
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      }
+    ],
+    "walkingMetersEstimate": 1372,
+    "walkingMinutes": 46,
+    "historySamples": 0
+  },
+  "steps": 69,
+  "elapsedMs": 209483,
+  "browser": [
+    {
+      "width": 320,
+      "httpStatus": 200,
+      "photosDecoded": 2,
+      "allSteps": 7,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "httpStatus": 200,
+      "photosDecoded": 2,
+      "allSteps": 7,
+      "noOverflow": true
+    },
+    {
+      "width": 768,
+      "httpStatus": 200,
+      "photosDecoded": 2,
+      "allSteps": 7,
+      "noOverflow": true
+    },
+    {
+      "width": 1280,
+      "httpStatus": 200,
+      "photosDecoded": 2,
+      "allSteps": 7,
+      "noOverflow": true
+    }
+  ],
+  "criteria": [
+    {
+      "id": "access",
+      "description": "アクセス・所在地",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    },
+    {
+      "id": "opening",
+      "description": "対象日午後の営業時間",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    },
+    {
+      "id": "price",
+      "description": "展示室のみ大人料金／甘味と飲物の掲載単価",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    },
+    {
+      "id": "experience",
+      "description": "展示の楽しみ方／カフェ利用",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+        "https://www.nomura-medias.co.jp/shop_list/1083/"
+      ]
+    }
+  ],
+  "evidenceCount": 20,
+  "pages": [
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+      "capturedAt": "2026-12-12T00:19:27.283Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.nomura-medias.co.jp/shop_list/1083/",
+      "capturedAt": "2026-12-12T00:19:27.868Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/facilities.html",
+      "capturedAt": "2026-12-12T00:19:33.060Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.nomura-medias.co.jp/news/774/",
+      "capturedAt": "2026-12-12T00:19:46.331Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/calender.html",
+      "capturedAt": "2026-12-12T00:19:46.737Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/access.html",
+      "capturedAt": "2026-12-12T00:19:46.868Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/model.html",
+      "capturedAt": "2026-12-12T00:19:46.958Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8+%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A0%842-17-1&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T00:19:56.648Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E4%BC%8F%E8%A6%8B%E9%A7%85+%E5%90%8D%E5%8F%A4%E5%B1%8B&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T00:19:58.799Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://www.ncsm.city.nagoya.jp/cgi-bin/visit/exhibition_guide/exhibit.cgi?id=S319",
+      "capturedAt": "2026-12-12T00:19:59.043Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.nomura-medias.co.jp/wordpress/wp-content/uploads/2026/09/774.pdf",
+      "capturedAt": "2026-12-12T00:20:05.443Z",
+      "kind": "public-pdf"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T00:20:06.518Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=Fushimi+station+Nagoya&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T00:20:07.518Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=Nagoya+City+Science+Museum&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T00:20:17.135Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%EF%BC%A6%EF%BC%B5%EF%BC%AA%EF%BC%A9%E3%81%AA%E3%81%94%E3%82%84%E7%A7%91%E5%AD%A6%E9%A4%A8&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T00:20:23.431Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://www.nomura-medias.co.jp/works/228/",
+      "capturedAt": "2026-12-12T00:20:36.434Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E7%A7%91%E5%AD%A6%E9%A4%A8+%E6%A0%84&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T00:20:39.911Z",
+      "kind": "public-json"
+    }
+  ],
+  "specificity": {
+    "version": 1,
+    "mode": "itinerary",
+    "status": "passed",
+    "issues": [],
+    "attempts": [
+      {
+        "number": 1,
+        "issues": [
+          "s5: カフェの店舗名・住所・営業時間を同一店舗の引用で確認してください。他店の情報や施設一覧を混ぜないでください",
+          "s5: カフェの飲み物・甘味の費用を主案budgetと手順のcostItemIdsに含めてください。未確認の単価はestimateと明示してください",
+          "s6: カフェの店舗名・住所・営業時間を同一店舗の引用で確認してください。他店の情報や施設一覧を混ぜないでください",
+          "s7: カフェの店舗名・住所・営業時間を同一店舗の引用で確認してください。他店の情報や施設一覧を混ぜないでください",
+          "s7: カフェの飲み物・甘味の費用を主案budgetと手順のcostItemIdsに含めてください。未確認の単価はestimateと明示してください"
+        ]
+      },
+      {
+        "number": 2,
+        "issues": []
+      }
+    ]
+  },
+  "visualReview": {
+    "version": 1,
+    "status": "passed",
+    "issues": []
+  },
+  "improvementDiagnosis": {
+    "complete": true,
+    "verifiedDetails": 2,
+    "supportedRequired": 8,
+    "supportedOptional": 0,
+    "gaps": [],
+    "causes": [],
+    "achievements": [
+      "detail:official-visit:nagoya-science",
+      "official-visit:nagoya-science:access",
+      "official-visit:nagoya-science:opening",
+      "official-visit:nagoya-science:price",
+      "official-visit:nagoya-science:experience",
+      "detail:official-cafe:nagoya-science-cafe",
+      "official-cafe:nagoya-science-cafe:access",
+      "official-cafe:nagoya-science-cafe:opening",
+      "official-cafe:nagoya-science-cafe:price",
+      "official-cafe:nagoya-science-cafe:experience",
+      "answer:interactive-visual-artifact",
+      "journey:consistent-plan-state",
+      "journey:covered-day-window",
+      "answer:concrete-action-plan"
+    ]
+  },
+  "budget": {
+    "scenario": "大人2人・展示室のみ＋各自ソフトクリーム1品とコーヒー1杯、交通費別",
+    "totalYen": 3080,
+    "items": [
+      {
+        "id": "ticket",
+        "label": "展示室のみ一般",
+        "quantity": 2,
+        "unitYen": 500,
+        "totalYen": 1000,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-2"
+        ]
+      },
+      {
+        "id": "sweet",
+        "label": "ソフトクリーム",
+        "quantity": 2,
+        "unitYen": 620,
+        "totalYen": 1240,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-16",
+          "ev-12"
+        ]
+      },
+      {
+        "id": "coffee",
+        "label": "コーヒーHOT",
+        "quantity": 2,
+        "unitYen": 420,
+        "totalYen": 840,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-11",
+          "ev-12"
+        ]
+      }
+    ]
+  },
+  "finishedAt": "2026-12-12T00:22:49.902Z",
+  "events": [
+    {
+      "at": "2026-12-12T00:19:18.840Z",
+      "type": "codex_auth"
+    },
+    {
+      "at": "2026-12-12T00:19:18.950Z",
+      "type": "codex_thread"
+    },
+    {
+      "at": "2026-12-12T00:19:18.960Z",
+      "type": "model_turn"
+    },
+    {
+      "at": "2026-12-12T00:19:26.010Z",
+      "type": "invalid_tool_call"
+    },
+    {
+      "at": "2026-12-12T00:19:26.019Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:27.327Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:27.890Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:45.704Z",
+      "type": "plan_task"
+    },
+    {
+      "at": "2026-12-12T00:19:45.733Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:45.755Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:45.785Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:45.851Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:45.904Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:45.926Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:45.947Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:46.370Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:46.760Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:46.896Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:54.520Z",
+      "type": "deepen_details"
+    },
+    {
+      "at": "2026-12-12T00:19:54.550Z",
+      "type": "read_page"
+    },
+    {
+      "at": "2026-12-12T00:19:54.586Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:54.624Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:19:54.653Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T00:19:56.651Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T00:19:56.715Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T00:19:58.800Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T00:19:58.822Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:19:59.103Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T00:20:03.796Z",
+      "type": "deepen_details"
+    },
+    {
+      "at": "2026-12-12T00:20:03.800Z",
+      "type": "deepen_page"
+    },
+    {
+      "at": "2026-12-12T00:20:05.481Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T00:20:06.526Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T00:20:06.579Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T00:20:07.540Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T00:20:07.631Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:07.684Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T00:20:14.112Z",
+      "type": "inspect_pdf_page"
+    },
+    {
+      "at": "2026-12-12T00:20:15.795Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T00:20:17.136Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T00:20:17.155Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:17.175Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:17.196Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:17.217Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:17.237Z",
+      "type": "read_task_state"
+    },
+    {
+      "at": "2026-12-12T00:20:21.159Z",
+      "type": "inspect_pdf_page"
+    },
+    {
+      "at": "2026-12-12T00:20:22.200Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T00:20:23.433Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T00:20:23.489Z",
+      "type": "deepen_details"
+    },
+    {
+      "at": "2026-12-12T00:20:30.304Z",
+      "type": "inspect_pdf_page"
+    },
+    {
+      "at": "2026-12-12T00:20:30.991Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T00:20:31.013Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T00:20:31.033Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T00:20:36.455Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T00:20:39.912Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T00:20:55.216Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:55.285Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:55.358Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:55.411Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:55.479Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:20:55.645Z",
+      "type": "read_journey_state"
+    },
+    {
+      "at": "2026-12-12T00:21:30.184Z",
+      "type": "invalid_tool_call"
+    },
+    {
+      "at": "2026-12-12T00:21:30.195Z",
+      "type": "verify_steps"
+    },
+    {
+      "at": "2026-12-12T00:21:30.196Z",
+      "type": "tool_error",
+      "data": {
+        "tool": "verify_steps",
+        "error": "先にstage_planで行程を保存してください"
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:33.708Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T00:21:33.714Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "6788c38e5f8023c3717bb836894ec7353e9170d5a3f9d7e7dea2d43747464e70",
+        "status": "needs_detail",
+        "issues": [
+          "s1: 掲載移動時間は出発→到着の方向・両地点名・手段・分数が同じ引用にある根拠が必要です",
+          "s3: 名古屋市科学館→名古屋市科学館は移動本体を5分以上見積もる基準です（現在2分）。行程を再配分してください",
+          "s7: 掲載移動時間は出発→到着の方向・両地点名・手段・分数が同じ引用にある根拠が必要です"
+        ],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "mode": "walk",
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s3",
+            "mode": "indoor",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 5,
+            "allocatedMinutes": 5,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s5",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "estimatedMeters": 0,
+            "recommendedMinutes": 0,
+            "allocatedMinutes": 15,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s7",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "名古屋市科学館",
+            "category": "museum",
+            "minutes": 65,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "cafe",
+            "minutes": 45,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 1372,
+        "walkingMinutes": 46,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:33.742Z",
+      "type": "verify_steps"
+    },
+    {
+      "at": "2026-12-12T00:21:33.744Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "6788c38e5f8023c3717bb836894ec7353e9170d5a3f9d7e7dea2d43747464e70",
+        "status": "needs_detail",
+        "issues": [
+          "s1: 掲載移動時間は出発→到着の方向・両地点名・手段・分数が同じ引用にある根拠が必要です",
+          "s3: 名古屋市科学館→名古屋市科学館は移動本体を5分以上見積もる基準です（現在2分）。行程を再配分してください",
+          "s7: 掲載移動時間は出発→到着の方向・両地点名・手段・分数が同じ引用にある根拠が必要です"
+        ],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "mode": "walk",
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s3",
+            "mode": "indoor",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 5,
+            "allocatedMinutes": 5,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s5",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "estimatedMeters": 0,
+            "recommendedMinutes": 0,
+            "allocatedMinutes": 15,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s7",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "名古屋市科学館",
+            "category": "museum",
+            "minutes": 65,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "cafe",
+            "minutes": 45,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 1372,
+        "walkingMinutes": 46,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:33.746Z",
+      "type": "step_verification",
+      "data": {
+        "version": 1,
+        "planHash": "6788c38e5f8023c3717bb836894ec7353e9170d5a3f9d7e7dea2d43747464e70",
+        "required": true,
+        "ready": false,
+        "checks": [
+          {
+            "stepId": "s1",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s1-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s2",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-1",
+              "ev-9"
+            ],
+            "id": "s2opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "failed",
+            "detail": "手順・検査・引用の対象が一致しないか、引用の完全性を確認できません"
+          },
+          {
+            "stepId": "s2",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-2"
+            ],
+            "id": "s2-price-ticket",
+            "kind": "price",
+            "status": "passed",
+            "detail": "展示室のみ一般：2×掲載単価500円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s3",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s3-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s4",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-1",
+              "ev-9"
+            ],
+            "id": "s4opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "failed",
+            "detail": "手順・検査・引用の対象が一致しないか、引用の完全性を確認できません"
+          },
+          {
+            "stepId": "s4",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-5"
+            ],
+            "id": "restfact",
+            "kind": "fact",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+          },
+          {
+            "stepId": "s5",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [],
+            "id": "s5-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-4",
+              "ev-9",
+              "ev-17"
+            ],
+            "id": "s6opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "failed",
+            "detail": "手順・検査・引用の対象が一致しないか、引用の完全性を確認できません"
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-16",
+              "ev-12"
+            ],
+            "id": "s6-price-sweet",
+            "kind": "price",
+            "status": "passed",
+            "detail": "ソフトクリーム：2×掲載単価620円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-11",
+              "ev-12"
+            ],
+            "id": "s6-price-coffee",
+            "kind": "price",
+            "status": "passed",
+            "detail": "コーヒーHOT：2×掲載単価420円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [],
+            "id": "s6-seating",
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s7",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [],
+            "id": "s7-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          }
+        ],
+        "unknown": 0,
+        "failed": 3,
+        "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:41.392Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T00:21:41.397Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "012d8bdc5a92a5aff3a9568817042bec2bc0df9e6e312db1aa51683dc32d585f",
+        "status": "needs_detail",
+        "issues": [
+          "s3: 休める枠なしで128分続きます。待ち行列を休憩に数えず15分以上の休憩を挿入してください"
+        ],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "mode": "walk",
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s3",
+            "mode": "indoor",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 5,
+            "allocatedMinutes": 8,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s5",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "estimatedMeters": 0,
+            "recommendedMinutes": 0,
+            "allocatedMinutes": 15,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s7",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "名古屋市科学館",
+            "category": "museum",
+            "minutes": 100,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "cafe",
+            "minutes": 62,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 1372,
+        "walkingMinutes": 46,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:41.435Z",
+      "type": "verify_steps"
+    },
+    {
+      "at": "2026-12-12T00:21:41.437Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "012d8bdc5a92a5aff3a9568817042bec2bc0df9e6e312db1aa51683dc32d585f",
+        "status": "needs_detail",
+        "issues": [
+          "s3: 休める枠なしで128分続きます。待ち行列を休憩に数えず15分以上の休憩を挿入してください"
+        ],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "mode": "walk",
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s3",
+            "mode": "indoor",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 5,
+            "allocatedMinutes": 8,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s5",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "estimatedMeters": 0,
+            "recommendedMinutes": 0,
+            "allocatedMinutes": 15,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s7",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "名古屋市科学館",
+            "category": "museum",
+            "minutes": 100,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "cafe",
+            "minutes": 62,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 1372,
+        "walkingMinutes": 46,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:41.438Z",
+      "type": "step_verification",
+      "data": {
+        "version": 1,
+        "planHash": "012d8bdc5a92a5aff3a9568817042bec2bc0df9e6e312db1aa51683dc32d585f",
+        "required": true,
+        "ready": false,
+        "checks": [
+          {
+            "stepId": "s1",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s1-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s2",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-1",
+              "ev-9"
+            ],
+            "id": "s2opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s2",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-2"
+            ],
+            "id": "s2-price-ticket",
+            "kind": "price",
+            "status": "passed",
+            "detail": "展示室のみ一般：2×掲載単価500円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s3",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s3-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s4",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-1",
+              "ev-9"
+            ],
+            "id": "s4opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s4",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-5"
+            ],
+            "id": "restfact",
+            "kind": "fact",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+          },
+          {
+            "stepId": "s5",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s5-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-4",
+              "ev-9",
+              "ev-17"
+            ],
+            "id": "s6opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "failed",
+            "detail": "手順・検査・引用の対象が一致しないか、引用の完全性を確認できません"
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-16",
+              "ev-12"
+            ],
+            "id": "s6-price-sweet",
+            "kind": "price",
+            "status": "passed",
+            "detail": "ソフトクリーム：2×掲載単価620円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-11",
+              "ev-12"
+            ],
+            "id": "s6-price-coffee",
+            "kind": "price",
+            "status": "passed",
+            "detail": "コーヒーHOT：2×掲載単価420円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [],
+            "id": "s6-seating",
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s7",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s7-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          }
+        ],
+        "unknown": 0,
+        "failed": 1,
+        "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:41.462Z",
+      "type": "read_journey_state"
+    },
+    {
+      "at": "2026-12-12T00:21:57.717Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T00:21:57.723Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "4b4d6d82e80a162d1a7c170759366de4126303c61308abb2a668eafebe13bc34",
+        "status": "passed",
+        "issues": [],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "mode": "walk",
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s3",
+            "mode": "indoor",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 5,
+            "allocatedMinutes": 8,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s5",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "estimatedMeters": 0,
+            "recommendedMinutes": 0,
+            "allocatedMinutes": 15,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s7",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "名古屋市科学館",
+            "category": "museum",
+            "minutes": 90,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "cafe",
+            "minutes": 72,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 1372,
+        "walkingMinutes": 46,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:57.744Z",
+      "type": "verify_steps"
+    },
+    {
+      "at": "2026-12-12T00:21:57.746Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "4b4d6d82e80a162d1a7c170759366de4126303c61308abb2a668eafebe13bc34",
+        "status": "passed",
+        "issues": [],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "mode": "walk",
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s3",
+            "mode": "indoor",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 5,
+            "allocatedMinutes": 8,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s5",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "estimatedMeters": 0,
+            "recommendedMinutes": 0,
+            "allocatedMinutes": 15,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s7",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "名古屋市科学館",
+            "category": "museum",
+            "minutes": 90,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "cafe",
+            "minutes": 72,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 1372,
+        "walkingMinutes": 46,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:57.746Z",
+      "type": "step_verification",
+      "data": {
+        "version": 1,
+        "planHash": "4b4d6d82e80a162d1a7c170759366de4126303c61308abb2a668eafebe13bc34",
+        "required": true,
+        "ready": true,
+        "checks": [
+          {
+            "stepId": "s1",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s1-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s2",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-1",
+              "ev-9"
+            ],
+            "id": "s2opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s2",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-2"
+            ],
+            "id": "s2-price-ticket",
+            "kind": "price",
+            "status": "passed",
+            "detail": "展示室のみ一般：2×掲載単価500円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s3",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s3-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s4",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-1",
+              "ev-9"
+            ],
+            "id": "s4opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s4",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [
+              "ev-5"
+            ],
+            "id": "restfact",
+            "kind": "fact",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+          },
+          {
+            "stepId": "s5",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s5-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-4",
+              "ev-17"
+            ],
+            "id": "s6opening",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-16",
+              "ev-12"
+            ],
+            "id": "s6-price-sweet",
+            "kind": "price",
+            "status": "passed",
+            "detail": "ソフトクリーム：2×掲載単価620円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [
+              "ev-11",
+              "ev-12"
+            ],
+            "id": "s6-price-coffee",
+            "kind": "price",
+            "status": "passed",
+            "detail": "コーヒーHOT：2×掲載単価420円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "venueUrl": "https://www.nomura-medias.co.jp/shop_list/1083/",
+            "evidenceIds": [],
+            "id": "s6-seating",
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s7",
+            "venueUrl": "https://www.ncsm.city.nagoya.jp/visit/visitors_guide/admission.html",
+            "evidenceIds": [],
+            "id": "s7-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          }
+        ],
+        "unknown": 0,
+        "failed": 0,
+        "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+      }
+    },
+    {
+      "at": "2026-12-12T00:21:57.767Z",
+      "type": "invalid_tool_call"
+    },
+    {
+      "at": "2026-12-12T00:22:15.790Z",
+      "type": "stage_visual"
+    },
+    {
+      "at": "2026-12-12T00:22:15.828Z",
+      "type": "finish_task"
+    },
+    {
+      "at": "2026-12-12T00:22:15.832Z",
+      "type": "tool_error",
+      "data": {
+        "tool": "finish_task",
+        "error": "別候補の根拠を流用できません: ev-6"
+      }
+    },
+    {
+      "at": "2026-12-12T00:22:27.052Z",
+      "type": "finish_task"
+    },
+    {
+      "at": "2026-12-12T00:22:27.063Z",
+      "type": "specificity_revision",
+      "data": {
+        "issues": [
+          "s5: カフェの店舗名・住所・営業時間を同一店舗の引用で確認してください。他店の情報や施設一覧を混ぜないでください",
+          "s5: カフェの飲み物・甘味の費用を主案budgetと手順のcostItemIdsに含めてください。未確認の単価はestimateと明示してください",
+          "s6: カフェの店舗名・住所・営業時間を同一店舗の引用で確認してください。他店の情報や施設一覧を混ぜないでください",
+          "s7: カフェの店舗名・住所・営業時間を同一店舗の引用で確認してください。他店の情報や施設一覧を混ぜないでください",
+          "s7: カフェの飲み物・甘味の費用を主案budgetと手順のcostItemIdsに含めてください。未確認の単価はestimateと明示してください"
+        ],
+        "repair": 1
+      }
+    },
+    {
+      "at": "2026-12-12T00:22:32.563Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:22:32.591Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T00:22:42.206Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T00:22:42.209Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "2c5487ea07242f910ca2906d63138f8f520232d0aea7b120554c995acabb1a55",
+        "status": "passed",
+        "issues": [],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s1",
+            "mode": "walk",
+            "from": "伏見",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s3",
+            "mode": "indoor",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 5,
+            "allocatedMinutes": 8,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s5",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "名古屋市科学館",
+            "straightLineMeters": 0,
+            "estimatedMeters": 0,
+            "recommendedMinutes": 0,
+            "allocatedMinutes": 15,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s7",
+            "mode": "walk",
+            "from": "名古屋市科学館",
+            "to": "伏見",
+            "straightLineMeters": 528,
+            "estimatedMeters": 686,
+            "recommendedMinutes": 14,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "名古屋市科学館",
+            "category": "museum",
+            "minutes": 90,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "名古屋市科学館",
+            "category": "cafe",
+            "minutes": 72,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 1372,
+        "walkingMinutes": 46,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T00:22:42.233Z",
+      "type": "stage_visual"
+    },
+    {
+      "at": "2026-12-12T00:22:42.257Z",
+      "type": "finish_task"
+    },
+    {
+      "at": "2026-12-12T00:22:46.299Z",
+      "type": "codex_agent_message"
+    },
+    {
+      "at": "2026-12-12T00:22:46.325Z",
+      "type": "review_reflection"
+    },
+    {
+      "at": "2026-12-12T00:22:46.325Z",
+      "type": "task_end"
+    }
+  ],
+  "publication": {
+    "source": "saved-live-run",
+    "displayOnly": false,
+    "renderRevision": "d1d6ef160c2a1e482d2b91bdb33694757a91fe46cc122531d86c7407f764b47f",
+    "answerEdited": false,
+    "answerSha256": "b62c2441fa138f58abcd0e4ce2748472dee0158f78f9dc2638255fc1e9c1f699",
+    "taskStatusPreserved": true,
+    "originalStrictVerdictPreserved": true
+  }
+}
