@@ -1,9 +1,10 @@
 import copy
 import unittest
+
 import numpy as np
-from skimage.metrics import peak_signal_noise_ratio, structural_similarity
-from image_metrics import compare_images, region_metrics, aggregate
+from image_metrics import aggregate, compare_images, region_metrics
 from quality import apply_image_audit
+from skimage.metrics import peak_signal_noise_ratio, structural_similarity
 
 
 class ImageMetricTests(unittest.TestCase):
@@ -12,6 +13,20 @@ class ImageMetricTests(unittest.TestCase):
         self.mask = np.zeros((100, 140), bool)
         self.mask[30:70, 40:100] = True
         self.reference[self.mask] = [30, 110, 180]
+
+    def test_report_decomposition_matches_native_rgb_ssim(self):
+        from publish_refinement import ssim_deficit
+
+        for image in (self.reference, np.roll(self.reference, 3, axis=1)):
+            metrics = compare_images(self.reference, image, self.mask)
+            parts = ssim_deficit(self.reference, image, metrics)
+            self.assertAlmostEqual(
+                1 - sum(parts), metrics["reference_roi"]["ssim"], places=10
+            )
+            self.assertTrue(all(loss >= -1e-10 for loss in parts))
+            metrics["reference_roi"]["ssim"] -= 0.001
+            with self.assertRaisesRegex(ValueError, "factors"):
+                ssim_deficit(self.reference, image, metrics)
 
     def test_identical_pixels_are_explicit_perfect_match(self):
         m = compare_images(self.reference, self.reference, self.mask)["reference_roi"]

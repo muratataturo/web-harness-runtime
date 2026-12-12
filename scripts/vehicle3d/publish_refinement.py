@@ -73,6 +73,40 @@ def showcase_panel(showcase, destination, target):
     <p>鑑賞用には全写真を投影しました。公式36方向への適合は {db(scores["pooled_psnr_db"])} dB / SSIM {scores["mean_ssim"]:.3f}（{fit["official_views_passing"]}/36）。この値は元の構図で測った学習画像への適合です。下の12方向の検証には別のモデルを使っています。<a href="refinement-showcase.json">全方向の記録</a></p></section>"""
 
 
+def ssim_deficit(reference, image, metrics):
+    """Decompose 1-L*C*S in order, using the scoring window and interior."""
+    from scipy.ndimage import gaussian_filter
+
+    x0, y0, x1, y1 = metrics["reference_roi_xyxy"]
+
+    def moments(photo):
+        rgb = np.asarray(photo, dtype=float)[y0:y1, x0:x1] / 255
+        mean = smooth(rgb)
+        variance = np.maximum(smooth(rgb * rgb) - mean * mean, 0)
+        return rgb, mean, variance
+
+    def smooth(rgb):
+        return gaussian_filter(rgb, sigma=1.5, radius=5, axes=(0, 1))[5:-5, 5:-5]
+
+    a, m, v = moments(reference)
+    b, n, w = moments(image)
+    c1, c2 = 0.01**2, 0.03**2
+    product = 2 * np.sqrt(v * w)
+    luminance = (2 * m * n + c1) / (m * m + n * n + c1)
+    contrast = (product + c2) / (v + w + c2)
+    structure = (2 * (smooth(a * b) - m * n) + c2) / (product + c2)
+    parts = (
+        float((1 - luminance).mean()),
+        float((luminance * (1 - contrast)).mean()),
+        float((luminance * contrast * (1 - structure)).mean()),
+    )
+    if not np.isclose(
+        1 - sum(parts), metrics["reference_roi"]["ssim"], rtol=0, atol=1e-10
+    ):
+        raise ValueError("SSIM factors disagree with native ROI score")
+    return parts
+
+
 def ssim_overlay(reference, image, metrics):
     """Use exactly the native centers and RGB window from the published score."""
     _, local = structural_similarity(
@@ -128,6 +162,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 != projector.get("source_frames", projector["pair"])
                 or row.get("high_res_sha256", [])
                 != projector.get("high_res_sha256", [])
+                or row.get("track_frames", []) != projector.get("track_frames", [])
+                or row.get("track_sha256", []) != projector.get("track_sha256", [])
                 or row.get("flow_sha256") != projector.get("flow_sha256")
                 or row.get("model_sha256") != projector.get("model_sha256")
                 or not np.array_equal(
@@ -205,6 +241,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             summary += f"<br>Python　{db(score['psnr_db'])} dB / {score['ssim']:.3f}　{verdict(passes(score))}"
         if index:
             overlay = ssim_overlay(reference, image, result["rows"][index]["metrics"])
+            light, contrast, structure = ssim_deficit(
+                reference, image, result["rows"][index]["metrics"]
+            )
+            summary += f"<br>BlenderのSSIM低下分（1 − SSIM）　明るさ {light:.4f} ／ コントラスト {contrast:.4f} ／ 構造 {structure:.4f}"
             if ssim_dir:
                 ssim_dir.mkdir(parents=True, exist_ok=True)
                 overlay.save(ssim_dir / f"ssim-{label}.png")
@@ -255,6 +295,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         interpolation += "RAFTで学習写真との画素の対応を求め、車体各部のずれを補正しました。奥側のタイヤが見える側面では、学習写真に手作業で印を付けた接地点からタイヤ下端の円弧を推定しました。"
     if comparison and comparison["rows"][0].get("high_res_sha256"):
         interpolation += "学習用24方向に限り同じ写真の1980×1114画素版も使いました。通常版と高解像度版の補間結果を重ね、動きの往復で対応が取れた場所に学習写真の色を反映しています。採点用の写真とカメラは従来と同じです。"
+    if comparison and comparison["rows"][0].get("track_frames"):
+        interpolation += "前後4枚で特徴点を往復追跡し、カメラの上下移動と局所的な位置ずれを分けて補正しました。12番と30番は反対側の学習写真も使い、側面の色を補いました。"
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
         showcase=showcase_panel(showcase, destination, target),

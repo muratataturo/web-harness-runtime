@@ -227,8 +227,26 @@ try {
   );
   const fullSize = stereo.rows.flatMap((r) => r.high_res_sha256);
   assert.equal(new Set(fullSize).size, 24);
+  const trainingHashes = new Map(
+    stereo.rows.flatMap((row) =>
+      row.high_res_sha256.map((hash, index) => [
+        row.source_frames[index],
+        hash,
+      ]),
+    ),
+  );
   for (const row of stereo.rows) {
     assert.equal(row.high_res_sha256.length, 2);
+    const tracks = [-2, -1, 1, 2].map(
+      (offset) => ((row.frame + offset + 35) % 36) + 1,
+    );
+    if (row.frame === 12 || row.frame === 30) tracks.push(row.frame + 4);
+    assert.deepEqual(row.track_frames, tracks);
+    assert.ok(tracks.every((frame) => frame % 3 && trainingHashes.has(frame)));
+    assert.deepEqual(
+      row.track_sha256,
+      tracks.map((frame) => trainingHashes.get(frame)),
+    );
     assert.deepEqual(row.source_frames.slice(0, 2), [
       row.frame - 1,
       (row.frame % 36) + 1,

@@ -119,3 +119,74 @@ class MotionTests(unittest.TestCase):
         np.testing.assert_array_equal(result[20:60, 40:100], image[20:60, 40:100])
         np.testing.assert_array_equal(result[:10], image[:10])
         self.assertLess(result[19, 70, 0], 255)
+
+    def test_feature_track_manifest_checks_all_observations(self):
+        import hashlib
+        from tempfile import TemporaryDirectory
+
+        import feature_tracks as ft
+
+        for f in TEST:
+            self.assertLessEqual(set(ft.frames(f)), set(TRAIN))
+        self.assertEqual(ft.frames(36), [34, 35, 1, 2])
+        self.assertEqual(ft.frames(12), [10, 11, 13, 14, 16])
+        self.assertEqual(ft.frames(30), [28, 29, 31, 32, 34])
+        with self.assertRaises(ValueError):
+            ft.frames(1)
+        with TemporaryDirectory() as directory:
+            cache = Path(directory)
+            (cache / "high-res").mkdir()
+            files = ft.files(cache, 12)
+            for file in files:
+                file.write_bytes(file.name.encode())
+            row = {
+                "track_frames": ft.frames(12),
+                "track_sha256": [
+                    hashlib.sha256(file.read_bytes()).hexdigest() for file in files
+                ],
+            }
+            ft.verify(cache, 12, row, True)
+            files[-1].write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "track sources"):
+                ft.verify(cache, 12, row, True)
+            row["track_frames"][1] = 12
+            with self.assertRaisesRegex(ValueError, "track sources"):
+                ft.verify(cache, 12, row, True)
+
+    def test_subpixel_fit_preserves_elevation_and_rejects_bad_tracks(self):
+        from feature_tracks import displacement
+
+        points = np.array(
+            [(x, y) for x in range(10, 40, 4) for y in (16, 48)], dtype="f"
+        )
+        confidence = np.ones((4, len(points)), dtype="f")
+
+        # An exact cubic trajectory, with a shared one-pixel elevation shift.
+        def motion(t):
+            return np.column_stack(
+                [
+                    np.full(len(points), 0.4 + 3 * t + 0.1 * t**3),
+                    1 + (points[:, 1] - 32) / 32 + t,
+                ]
+            )
+
+        tracks = [motion(t) for t in (-2, -1, 1, 2)]
+        field = displacement(points, tracks, confidence, (64, 64), sigma=4)
+        self.assertGreater(field[16, 22, 0], 0.25)
+        self.assertLess(field[16, 22, 1], -0.3)
+        self.assertGreater(field[48, 22, 1], 0.3)
+        confidence[2] = 0
+        np.testing.assert_array_equal(
+            displacement(points, tracks, confidence, (64, 64)), 0
+        )
+
+    def test_tracking_rejects_wrong_split_and_leaves_flat_photo_alone(self):
+        from feature_tracks import frames, refine
+
+        image = np.full((652, 1160, 3), 128, np.uint8)
+        photo = np.full((1114, 1980, 3), 128, np.uint8)
+        photos = dict.fromkeys(frames(15), photo)
+        np.testing.assert_array_equal(refine(15, image, photos, None), image)
+        photos[15] = photo
+        with self.assertRaisesRegex(ValueError, "training"):
+            refine(15, image, photos, None)

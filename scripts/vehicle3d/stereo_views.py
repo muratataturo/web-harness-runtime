@@ -12,6 +12,7 @@ from pathlib import Path
 
 import cv2
 import dense_motion
+import feature_tracks
 import multiscale
 import numpy as np
 from image_metrics import aggregate, compare_images
@@ -182,6 +183,14 @@ def generate(cache, mesh, camera_file, out, rife=None, raft=None, high_res=False
                 rgb,
                 pair_rgb,
             )
+            track_files = feature_tracks.files(cache, frame)
+            photos = {
+                i: np.asarray(Image.open(path).convert("RGB"))
+                for i, path in zip(
+                    feature_tracks.frames(frame), track_files, strict=True
+                )
+            }
+            rgb = feature_tracks.refine(frame, rgb, photos, flow)
         image = out / f"frame-{frame:02}.png"
         layer = out / f"depth-{frame:02}.npz"
         Image.fromarray(rgb).save(image)
@@ -194,6 +203,8 @@ def generate(cache, mesh, camera_file, out, rife=None, raft=None, high_res=False
                 flow_sha256=dense_motion.FLOW_HASH if flow else None,
                 source_sha256=list(map(digest, files)),
                 high_res_sha256=list(map(digest, high_files)),
+                track_frames=feature_tracks.frames(frame) if high_res else [],
+                track_sha256=list(map(digest, track_files)) if high_res else [],
                 render_sha256=digest(image),
                 depth_sha256=digest(layer),
             )
@@ -217,6 +228,7 @@ def evaluate(cache, out, records):
     high_res = bool(records[0].get("high_res_sha256"))
     if high_res and not flow:
         raise ValueError("Missing motion model for high-resolution sources")
+    tracks = bool(records[0].get("track_frames"))
     for row in records:
         frame = row["frame"]
         image = out / f"frame-{frame:02}.png"
@@ -231,6 +243,8 @@ def evaluate(cache, out, records):
         high_files = multiscale.pair_files(cache, frame) if high_res else []
         if row.get("high_res_sha256", []) != list(map(digest, high_files)):
             raise ValueError("High-resolution source mismatch")
+        if tracks or row.get("track_frames") or row.get("track_sha256"):
+            feature_tracks.verify(cache, frame, row, high_res and tracks)
         if row["depth_sha256"] != digest(out / f"depth-{frame:02}.npz"):
             raise ValueError("Stereo depth changed before scoring")
         if row["render_sha256"] != digest(image):
@@ -245,7 +259,9 @@ def evaluate(cache, out, records):
         row["passed"] = passes(row["metrics"]["reference_roi"])
     summary = aggregate([r["metrics"] for r in records])
     return dict(
-        method="multiscale calibrated stereo + RIFE + RAFT"
+        method="multiscale calibrated stereo + RIFE + RAFT + subpixel tracks"
+        if tracks
+        else "multiscale calibrated stereo + RIFE + RAFT"
         if high_res
         else "calibrated stereo + RIFE + RAFT"
         if flow

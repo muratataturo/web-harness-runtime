@@ -32,6 +32,8 @@ def record_sources(request, records):
             model_sha256=record["model_sha256"],
             flow_sha256=record.get("flow_sha256"),
             high_res_sha256=record.get("high_res_sha256", []),
+            track_frames=record.get("track_frames", []),
+            track_sha256=record.get("track_sha256", []),
         )
 
 
@@ -48,6 +50,7 @@ def verify_renders(rendered, cache=None):
         if set(checks["derived"]) != {str(f) for f in TEST}:
             raise ValueError("Expected one synthesized projector per training pair")
         high = bool(checks["derived"][str(TEST[0])].get("high_res_sha256"))
+        tracks = bool(checks["derived"][str(TEST[0])].get("track_frames"))
         for f in TEST:
             row = checks["derived"][str(f)]
             if high:
@@ -65,6 +68,10 @@ def verify_renders(rendered, cache=None):
                     raise ValueError(f"Invalid full-size training pair for {f}")
             elif row.get("high_res_sha256"):
                 raise ValueError("Inconsistent full-size training pairs")
+            if tracks or row.get("track_frames") or row.get("track_sha256"):
+                from feature_tracks import verify
+
+                verify(cache, f, row, high and tracks)
             file = rendered / f"derived-{f:02}.png"
             if row.get("flow_sha256") is not None:
                 from dense_motion import FLOW_HASH, inputs
