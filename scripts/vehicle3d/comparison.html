@@ -6,27 +6,31 @@
 main{{max-width:1150px;margin:auto;padding:20px}}header{{padding:26px;background:#122e3d;border-radius:14px;color:white}}
 h1{{font-size:clamp(21px,4vw,32px);margin:6px 0}}h2{{font-size:20px;margin:0}}p{{margin:10px 0}}
 section,.panel{{background:white;border-radius:12px;padding:20px;margin:14px 0}}
-nav{{display:flex;flex-wrap:wrap;gap:6px}}button{{font:inherit;min-width:44px;padding:7px;border:1px solid #a5bac1;background:white;color:#174d5a;border-radius:7px;cursor:pointer}}
+summary{{cursor:pointer;color:#026a72;padding:8px 0}}nav{{display:flex;flex-wrap:wrap;gap:6px}}button{{font:inherit;min-width:44px;padding:7px;border:1px solid #a5bac1;background:white;color:#174d5a;border-radius:7px;cursor:pointer}}
 button[aria-pressed=true]{{color:white;background:#006960}}figure{{margin:0;text-align:center}}img{{width:100%;height:auto;display:block}}figcaption{{font-size:14px}}
 .compare{{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}}figure{{grid-column:span 2}}figure:nth-child(n+4){{grid-column:span 3}}
 table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}td,th{{padding:9px;border-bottom:1px solid #deeaed;text-align:right}}
 th:first-child,td:first-child{{text-align:left}}a{{color:#026a72}}.scroll{{overflow:auto}}small{{color:#9be8d8}}
 @media(max-width:700px){{main{{padding:10px}}section,.panel,header{{padding:12px}}.compare{{display:block}}figure{{margin-bottom:14px}}td,th{{font-size:13px;padding:6px}}}}
+.showcase{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}}.showcase figure{{grid-column:auto}}
 </style>
-<main><header><small>NISSAN KICKS　 /　 RGB 画像比較</small><h1>固定メッシュの総合判定　{status}</h1>
+<main><header><small>NISSAN KICKS　 /　 RGB 画像比較</small><h1>12方向を除外したモデルの総合判定　{status}</h1>
 車体の固定範囲で SSIM {target[ssim]} 以上、PSNR {target[psnr_db]:g} dB 以上が目標です。</header>
 <div class="panel"><table>
 <tr><th>評価対象</th><th>PSNR (dB)</th><th>SSIM</th><th>結果</th></tr>
 <tr><td>元画像・学習に使用</td><td>{input_db}</td><td>{a[ssim]:.3f}</td><td>{input_status}</td></tr>
 <tr><td>Blender・固定メッシュ</td><td>{blind_db}</td><td>{b[mean_ssim]:.3f}</td><td>{blind_status}（{count}/12）</td></tr>
 {extra}</table><p>下段は外観と形状の学習に使わなかった12視点です。括弧内は両目標を満たした視点数です。元画像への適合は別に評価します。</p></div>
+{showcase}
+<h2>検証用モデルと参照写真</h2>
+<p>下の番号で、元画像と検証用の12方向に切り替えられます。</p>
 <nav aria-label="視点を選択">{buttons}</nav>
 {figures}
 <section><h2>全視点の比較</h2><p>番号を選ぶと画像を表示します。判定は丸める前の値を使います。</p>
 <div class="scroll"><table><tr><th>視点</th><th>Blender dB</th><th>SSIM</th>{headers}</tr>{rows}</table></div></section>
 <section><h2>計測方法と制限</h2>
-<p>Blender は公式24枚から復元した固定の3D表面に、24枚と元画像の色を視線に応じて投影します。元画像の得点は学習画像への適合です。形状や寸法の正確さは保証できません。</p>
-<p>Python の追加実験では、前後の学習写真2枚とカメラの位置・向きから、各視点の光線上で色が一致する奥行きを探索します。視点ごとに奥行きが変わるため、固定メッシュの合否には含めません。車輪、ミラー、隠れていた面に欠けやにじみが残ることがあります。</p>
+<p>検証用のBlenderモデルには、公式24枚と元画像、隣接する学習写真から合成した中間12方向を投影します。掲載したPython推定画像はこの中間投影の素材です。元画像の得点は学習画像への適合です。形状や寸法の正確さは保証できません。</p>
+<p>Python では、前後の学習写真2枚とカメラの位置・向きから、各視点の光線上で色が一致する奥行きを探索します。視点ごとに奥行きが変わるため、Python の数値は参考値です。合否は元の構図で描画したBlenderの画像から計算します。車輪、ミラー、隠れていた面に欠けやにじみが残ることがあります。</p>
 <p>3の倍数の12枚を評価用に固定し、何度か結果を確認して改善しました。採点は元解像度のRGBを使い、参照車体の外接枠に一定の余白を加えています。画像の位置合わせや補正はしていません。PSNR は全対象画素の平均二乗誤差から計算し、SSIM は11×11のガウス窓（σ=1.5）を用いて各視点を等しく平均しました。掲載画像は表示用の縮小版です。</p>
 <a href="refinement-metrics.json">Blender の全計測値</a>　{link}　<a href="refinement-render-checks.json">投影とハッシュの検査記録</a></section></main>
 <script>

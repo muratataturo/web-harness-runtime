@@ -409,7 +409,7 @@ def run(args):
     errors = {k: abs(measured[k] - config["specification"][k]) * 1000 for k in measured}
     assessment = assess_precision(test_selected["mean_iou"], errors, config["quality"])
     assessment["appearance_gate"] = appearance["mean_psnr_db"] >= config["quality"].get(
-        "minAppearancePSNR", 20
+        "minAppearancePSNR", 21
     )
     result = dict(
         schemaVersion=1,

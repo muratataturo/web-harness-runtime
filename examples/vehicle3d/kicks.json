@@ -28,8 +28,8 @@
     "minValidationIoU": 0.9,
     "minImprovement": 0.01,
     "maxDimensionErrorMm": 5,
-    "minAppearancePSNR": 20,
-    "minAppearanceSSIM": 0.85
+    "minAppearancePSNR": 21,
+    "minAppearanceSSIM": 0.95
   },
   "physicalCertification": false
 }

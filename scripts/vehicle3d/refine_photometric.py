@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from image_metrics import aggregate, compare_images
-from perspective_model import photo_training_mask
+from framing import texture_mask
 from PIL import Image
 from reconstruction import foreground
 from quality import TARGET, passes
@@ -33,6 +33,23 @@ def verify_renders(rendered):
         or checks["source_image_count"] != len(sources)
     ):
         raise ValueError("Unexpected training set or held-out image in material")
+    if checks.get("derived"):
+        if set(checks["derived"]) != {str(f) for f in TEST}:
+            raise ValueError("Expected one synthesized projector per training pair")
+        for f in TEST:
+            row = checks["derived"][str(f)]
+            file = rendered / f"derived-{f:02}.png"
+            if (
+                row["pair"] != [f - 1, f % 36 + 1]
+                or hashlib.sha256(file.read_bytes()).hexdigest() != row["sha256"]
+            ):
+                raise ValueError(f"Incorrect synthesized projector for {f}")
+    margins = checks.get("review_margins", {})
+    if margins or checks.get("derived"):
+        if set(margins) != {str(i) for i in range(1, 37)} | {"input"} or any(
+            len(v) != 4 or not all(0.099 <= x < 1 for x in v) for v in margins.values()
+        ):
+            raise ValueError("Missing or clipped review camera")
     frames = [row["frame"] for row in checks["checks"]]
     if len(frames) != len(TEST) + 1 or set(frames) != set(TEST + ["input"]):
         raise ValueError("Missing, duplicate or unexpected test views")
@@ -46,6 +63,8 @@ def verify_renders(rendered):
         ):
             raise ValueError(f"Invalid projection or render hash for {frame}")
 
+    return checks
+
 
 def gate(fitted, blind):
     a, b = passes(fitted), passes(blind)
@@ -58,7 +77,7 @@ def gate(fitted, blind):
 
 
 def evaluate(cache, rendered):
-    verify_renders(rendered)
+    checks = verify_renders(rendered)
     rows = []
     for frame in ["input"] + TEST:
         source = cache / (
@@ -74,22 +93,28 @@ def evaluate(cache, rendered):
             )
         white = Image.new("RGBA", rgba.size, "white")
         white.alpha_composite(rgba)
+        mask = foreground(reference)
+        opaque = np.asarray(rgba)[:, :, 3] > 127
         row = dict(
             frame=frame,
+            missing_foreground_pixels=int(np.count_nonzero(mask & ~opaque)),
+            foreground_pixels=int(mask.sum()),
             source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
             render_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
             metrics=compare_images(
                 np.asarray(reference),
                 np.asarray(white.convert("RGB")),
-                foreground(reference),
-                np.asarray(rgba)[:, :, 3] > 127,
+                mask,
+                opaque,
             ),
         )
         rows.append(row)
     blind = aggregate([row["metrics"] for row in rows[1:]])
     fitted = rows[0]["metrics"]["reference_roi"]
     result = dict(
-        schema_version=1,
+        schema_version=2,
+        derived_projectors=len(checks.get("derived", {})),
+        review_cameras=len(checks.get("review_margins", {})),
         target=TARGET,
         input_is_training_supervision=True,
         training_frames=TRAIN,
@@ -123,7 +148,7 @@ def main():
     parser.add_argument(
         "--stereo",
         action="store_true",
-        help="Also render the 12 depth-based comparison views",
+        help="Use training-only stereo projections and save their separate scores",
     )
     args = parser.parse_args()
     if args.evaluate_only and args.stereo:
@@ -232,9 +257,7 @@ def main():
                 else f"references/spin-{frame:02}.jpg"
             )
             image = Image.open(source).convert("RGBA")
-            image.putalpha(
-                Image.fromarray(photo_training_mask(image).astype(np.uint8) * 255)
-            )
+            image.putalpha(Image.fromarray(texture_mask(image).astype(np.uint8) * 255))
             image.save(textures / file)
         render = out / "render"
         render.mkdir(exist_ok=True)
@@ -247,6 +270,25 @@ def main():
             weight_power=256,
             input_confidence=4,
         )
+        from framing import fit_camera, prepare_projectors
+
+        if args.stereo:
+            from stereo_views import generate
+
+            stereo = out / "stereo"
+            stereo.mkdir()
+            original_mesh = Path(request["mesh"])
+            original_cameras = Path(request["cameras"])
+            # Build all projections from the training photos before opening test RGB.
+            records = generate(cache, original_mesh, original_cameras, stereo)
+            request = prepare_projectors(request, stereo, render)
+        else:
+            vertices = np.load(request["mesh"])["vertices"]
+            cameras = json.loads(Path(request["cameras"]).read_text())
+            request["review"] = {
+                str(k): fit_camera(vertices, cameras[str(k)])
+                for k in [*range(1, 37), "input"]
+            }
         (render / "projective-request.json").write_text(json.dumps(request, indent=2))
         run(
             "render",
@@ -275,23 +317,16 @@ def main():
                 + "\n"
             )
         if args.stereo:
-            run(
-                "stereo",
-                [
-                    sys.executable,
-                    SCRIPTS / "stereo_views.py",
-                    "--cache-dir",
-                    cache,
-                    "--mesh",
-                    request["mesh"],
-                    "--cameras",
-                    request["cameras"],
-                    "--output",
-                    out / "stereo",
-                ],
-                allowed=(0, 2),
+            from stereo_views import evaluate as evaluate_stereo, digest
+
+            comparison = evaluate_stereo(cache, stereo, records)
+            comparison.update(
+                mesh_sha256=digest(original_mesh),
+                cameras_sha256=digest(original_cameras),
             )
-            comparison = json.loads((out / "stereo/stereo-metrics.json").read_text())
+            (stereo / "stereo-metrics.json").write_text(
+                json.dumps(comparison, indent=2, allow_nan=False) + "\n"
+            )
             print(
                 json.dumps(
                     {"stereo_diagnostic": comparison["aggregate"]["reference_roi"]},

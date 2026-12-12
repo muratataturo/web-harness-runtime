@@ -18,7 +18,7 @@ def choose_candidate(baseline, incumbent, candidate, minimum_improvement):
     return candidate >= baseline + minimum_improvement and candidate > incumbent + 0.001
 
 
-TARGET = dict(psnr_db=20.0, ssim=0.85)
+TARGET = dict(psnr_db=21.0, ssim=0.95)
 
 
 def passes(metrics, target=TARGET):

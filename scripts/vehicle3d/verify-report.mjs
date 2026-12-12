@@ -145,12 +145,25 @@ try {
   const refinement = JSON.parse(
     await readFile(resolve("docs/vehicle3d/refinement-metrics.json"), "utf8"),
   );
-  assert.equal(refinement.target.ssim, 0.85);
-  assert.equal(refinement.target.psnr_db, 20);
+  assert.equal(refinement.target.ssim, 0.95);
+  assert.equal(refinement.target.psnr_db, 21);
   assert.equal(refinement.input_is_training_supervision, true);
   const stereo = JSON.parse(
     await readFile(resolve("docs/vehicle3d/refinement-stereo.json"), "utf8"),
   );
+  const showcase = JSON.parse(
+    await readFile(resolve("docs/vehicle3d/refinement-showcase.json"), "utf8"),
+  );
+  assert.equal(showcase.independent_test, false);
+  assert.deepEqual(showcase.target, refinement.target);
+  assert.equal(showcase.rows.length, 37);
+  assert.equal(Object.keys(showcase.review_margins).length, 37);
+  for (const edges of Object.values(showcase.review_margins)) {
+    assert.equal(edges.length, 4);
+    assert.ok(edges.every((v) => Number.isFinite(v) && v >= 0.099 && v < 1));
+  }
+  assert.equal(refinement.derived_projectors, 12);
+  assert.equal(refinement.review_cameras, 37);
   const meets = (psnr, ssim) =>
     (psnr === null || psnr >= refinement.target.psnr_db) &&
     ssim >= refinement.target.ssim;
@@ -184,6 +197,16 @@ try {
   await page.waitForFunction(() =>
     [...document.images].every((i) => i.complete && i.naturalWidth > 0),
   );
+  await page.locator("details summary").click();
+  assert.equal(await page.locator("details tr").count(), 38);
+  assert.equal(await page.locator(".showcase img").count(), 4);
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+    true,
+  );
+  await page.locator("details summary").click();
   for (const row of stereo.rows) {
     const label = String(row.frame).padStart(2, "0");
     await page.locator('button[data-frame="' + label + '"]').click();

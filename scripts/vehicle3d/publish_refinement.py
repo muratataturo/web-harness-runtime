@@ -21,7 +21,58 @@ def verdict(passed):
     return "達成" if passed else "未達"
 
 
-def publish(cache, render, destination, stereo=None):
+def showcase_panel(showcase, destination, target):
+    if not showcase:
+        return ""
+    fit = json.loads((showcase / "showcase-fit.json").read_text())
+    model = showcase / "projective.blend"
+    if (
+        fit["independent_test"] is not False
+        or fit["target"] != target
+        or fit["blend_sha256"] != hashlib.sha256(model.read_bytes()).hexdigest()
+        or len(fit["review_margins"]) != 37
+        or min(map(min, fit["review_margins"].values())) < 0.099
+    ):
+        raise ValueError("Invalid showcase receipt")
+    (destination / "refinement-showcase.json").write_bytes(
+        (showcase / "showcase-fit.json").read_bytes()
+    )
+    previews = []
+    for index, name in [
+        (1, "斜め前"),
+        (5, "側面"),
+        (14, "後方"),
+        (37, "指定写真の方向"),
+    ]:
+        image = Image.open(showcase / f"review-{index:02}.png").convert("RGB")
+        image.thumbnail((660, 420))
+        file = f"refinement-showcase-{index:02}.webp"
+        image.save(destination / file, quality=88, method=5)
+        previews.append(
+            f'<figure><img alt="{name}" src="{file}"><figcaption>{index}　{name}</figcaption></figure>'
+        )
+    scores = fit["official_views"]
+    missing = sum(r["missing_foreground_pixels"] for r in fit["rows"])
+    if len(fit["rows"]) != 37 or any(
+        row["passed"] != passes(row["metrics"]["reference_roi"]) for row in fit["rows"]
+    ):
+        raise ValueError("Showcase scores are inconsistent")
+    table = []
+    for row in fit["rows"]:
+        roi = row["metrics"]["reference_roi"]
+        label = "37（元画像）" if row["frame"] == "input" else str(row["frame"])
+        table.append(
+            f"<tr><td>{label}</td><td>{db(roi['psnr_db'])}</td><td>{roi['ssim']:.3f}</td><td>{row['missing_foreground_pixels']}</td></tr>"
+        )
+    return f"""<section><h2>鑑賞用モデルの表示確認</h2>
+    <p>タイムラインの1〜36は公式写真の方向、37は元画像の方向です。計37台の確認用カメラは車体全体を囲むように調整し、上下左右に約10%以上の余白を設けました。</p>
+    <div class="showcase">{"".join(previews)}</div>
+    <p>全37枚で参照前景のうち透明度が50%以上だったのは計 <b>{missing} 画素</b>です。外接枠での見切れと、投影面の不足による欠けを分けて調べました。</p>
+    <details><summary>37方向の適合度と欠けを確認</summary><table><tr><th>方向</th><th>PSNR (dB)</th><th>SSIM</th><th>欠け（画素）</th></tr>{"".join(table)}</table></details>
+    <p>鑑賞用には全写真を投影しました。公式36方向への適合は {db(scores["pooled_psnr_db"])} dB / SSIM {scores["mean_ssim"]:.3f}（{fit["official_views_passing"]}/36）。この値は元の構図で測った学習画像への適合です。下の12方向の検証には別のモデルを使っています。<a href="refinement-showcase.json">全方向の記録</a></p></section>"""
+
+
+def publish(cache, render, destination, stereo=None, showcase=None):
     result = evaluate(cache, render)
     comparison = None
     if stereo:
@@ -147,6 +198,7 @@ def publish(cache, render, destination, stereo=None):
     count = sum(passes(row["metrics"]["reference_roi"]) for row in result["rows"][1:])
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
+        showcase=showcase_panel(showcase, destination, target),
         status=status,
         target=target,
         a=a,
@@ -207,10 +259,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--stereo", type=Path, help="Optional view-specific depth renderer output"
     )
+    parser.add_argument("--showcase", type=Path)
     args = parser.parse_args()
     publish(
         args.cache_dir.resolve(),
         args.render.resolve(),
         args.destination.resolve(),
         args.stereo,
+        args.showcase,
     )

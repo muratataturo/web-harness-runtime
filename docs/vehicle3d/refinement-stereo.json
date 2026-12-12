@@ -1,8 +1,8 @@
 {
   "method": "view-dependent calibrated stereo depth, Python/OpenCV",
   "target": {
-    "psnr_db": 20.0,
-    "ssim": 0.85
+    "psnr_db": 21.0,
+    "ssim": 0.95
   },
   "training_frames": [
     1,
@@ -193,7 +193,7 @@
           426
         ]
       },
-      "passed": true
+      "passed": false
     },
     {
       "frame": 12,
@@ -343,7 +343,7 @@
           455
         ]
       },
-      "passed": true
+      "passed": false
     },
     {
       "frame": 21,
@@ -443,7 +443,7 @@
           439
         ]
       },
-      "passed": true
+      "passed": false
     },
     {
       "frame": 27,
@@ -493,7 +493,7 @@
           453
         ]
       },
-      "passed": true
+      "passed": false
     },
     {
       "frame": 30,
@@ -678,7 +678,7 @@
       "pixels": 1830053
     }
   },
-  "views_passing": 4,
+  "views_passing": 0,
   "target_met": false,
   "mesh_sha256": "cd9259d3be980814d7d4f42274c7c9ea2de7850cf87653eaaa8a9449b4f1f961",
   "cameras_sha256": "1781207dae1c8c8c09d2586a4551cee8f6d409ee3f771d68f328fdf57efda3e5"

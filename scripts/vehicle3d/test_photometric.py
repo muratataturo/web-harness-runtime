@@ -35,10 +35,30 @@ class PhotometricTests(unittest.TestCase):
             np.testing.assert_allclose(R @ R.T, np.eye(3), atol=1e-12)
         np.testing.assert_allclose(predicted[2]["t"], [0.02, 0.1, 3.0])
 
+    def test_review_margin_is_based_on_all_vertices_and_never_moves_scoring_camera(
+        self,
+    ):
+        from framing import fit_camera
+        from perspective_model import project
+
+        vertices = np.array(
+            [[2.0, 0.0, 1.0], [2.0, 2.0, 0.0], [-1.0, 0.0, 1.0], [0.1, 3.0, -1.0]]
+        )
+        camera = dict(R=np.eye(3).tolist(), t=[0.5, 0.1, 4.0], K=np.eye(3).tolist())
+        review = fit_camera(vertices, camera)
+        uv, _ = project(vertices, review)
+        normalized = uv / np.array(review["image_size"])
+        self.assertGreaterEqual(normalized.min(), 0.1 - 1e-8)
+        self.assertLessEqual(normalized.max(), 0.9 + 1e-8)
+        np.testing.assert_allclose(normalized.min(0) + normalized.max(0), 1.0)
+        self.assertEqual(camera["K"], np.eye(3).tolist())
+        with self.assertRaises(ValueError):
+            fit_camera(np.array([[0, 0, -5]]), camera)
+
     def test_thresholds_require_both_metrics(self):
-        self.assertTrue(passes(dict(psnr_db=20.0, ssim=0.85)))
-        self.assertFalse(passes(dict(psnr_db=23.8, ssim=0.849)))
-        self.assertFalse(passes(dict(psnr_db=19.99, ssim=0.91)))
+        self.assertTrue(passes(dict(psnr_db=21.0, ssim=0.95)))
+        self.assertFalse(passes(dict(psnr_db=23.8, ssim=0.949)))
+        self.assertFalse(passes(dict(psnr_db=20.99, ssim=0.96)))
         self.assertFalse(passes(dict(psnr_db=17.872, ssim=0.714)))
         self.assertTrue(passes(dict(psnr_db=None, ssim=1.0, mse=0, perfect_match=True)))
         for psnr in [None, float("nan"), float("inf")]:
@@ -53,8 +73,8 @@ class PhotometricTests(unittest.TestCase):
             (False, False, "both-targets-unmet"),
         ]:
             verdict = gate(
-                dict(psnr_db=22, ssim=0.90 if a else 0.80),
-                dict(pooled_psnr_db=22 if b else 18, mean_ssim=0.90),
+                dict(psnr_db=22, ssim=0.96 if a else 0.80),
+                dict(pooled_psnr_db=22 if b else 18, mean_ssim=0.96),
             )
             self.assertEqual(verdict["status"], status)
             self.assertEqual(verdict["accepted"], a and b)
@@ -95,6 +115,45 @@ class PhotometricTests(unittest.TestCase):
                 )
             (path / "frame-03.png").write_bytes(b"changed")
             with self.assertRaises(ValueError):
+                check()
+
+    def test_review_camera_clipping_and_projector_provenance(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            checks = dict(
+                checks=[],
+                source_frames=TRAIN + ["input"],
+                source_image_count=25,
+                derived={},
+                review_margins={str(k): [0.1, 0.2, 0.1, 0.2] for k in range(1, 37)},
+            )
+            checks["review_margins"]["input"] = [0.1, 0.2, 0.1, 0.2]
+            for f in TEST + ["input"]:
+                name = "input" if f == "input" else f"{f:02}"
+                digest = hashlib.sha256(name.encode()).hexdigest()
+                (directory / f"frame-{name}.png").write_bytes(name.encode())
+                checks["checks"].append(
+                    dict(frame=f, sha256=digest, max_projection_error_px=0.001)
+                )
+                if f != "input":
+                    (directory / f"derived-{name}.png").write_bytes(name.encode())
+                    checks["derived"][str(f)] = dict(
+                        pair=[f - 1, f % 36 + 1], sha256=digest
+                    )
+
+            def check():
+                (directory / "projective-render-checks.json").write_text(
+                    json.dumps(checks)
+                )
+                verify_renders(directory)
+
+            check()
+            checks["review_margins"]["13"][0] = -0.02
+            with self.assertRaisesRegex(ValueError, "clipped"):
+                check()
+            checks["review_margins"]["13"][0] = 0.1
+            checks["derived"]["36"]["pair"] = [35, 36]
+            with self.assertRaisesRegex(ValueError, "projector"):
                 check()
 
     def test_midpoint_composes_to_original_motion(self):

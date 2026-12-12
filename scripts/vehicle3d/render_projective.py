@@ -64,13 +64,30 @@ def vector_node(operation, a, b):
 weight_sum = None
 color_sum = None
 direction_sum = None
-for frame in request["source_frames"]:
+# Camera-ray origin disambiguates near-coincident cameras (notably 4 and 5)
+# without switching textures at a frame boundary.
+camera_data = nodes.new("ShaderNodeCameraData")
+view_offset = nodes.new("ShaderNodeVectorMath")
+view_offset.operation = "SCALE"
+links.new(geometry.outputs["Incoming"], view_offset.inputs[0])
+links.new(camera_data.outputs["View Distance"], view_offset.inputs[3])
+eye = vector_node("ADD", geometry.outputs["Position"], view_offset.outputs[0])
+orbit = float(np.linalg.norm(cameras["1"]["center"]))
+projectors = []
+max_cosine = None
+derived = request.get("derived", {})
+for frame in request["source_frames"] + list(derived):
     c = cameras[str(frame)]
     R = np.array(c["R"])
     t = np.array(c["t"])
     K = np.array(c["K"])
-    name = "input.png" if frame == "input" else f"spin-{frame:02}.png"
-    image = bpy.data.images.load(str(Path(request["texture_dir"]) / name))
+    name = "input.png" if frame == "input" else f"spin-{int(frame):02}.png"
+    path = Path(request["texture_dir"]) / name
+    if frame in derived:
+        path = OUT / f"derived-{int(frame):02}.png"
+        if hashlib.sha256(path.read_bytes()).hexdigest() != derived[frame]["sha256"]:
+            raise ValueError("Derived projector does not match request")
+    image = bpy.data.images.load(str(path))
     image.pack()
     x = math_node(
         "ADD",
@@ -120,11 +137,33 @@ for frame in request["source_frames"]:
     cosine = vector_node(
         "DOT_PRODUCT", geometry.outputs["Incoming"], normalization.outputs[0]
     )
-    positive = math_node("MAXIMUM", cosine, 0.0)
-    direction_weight = math_node(
+    # Normalize before exponentiation so oblique orbit views never underflow.
+    if frame == "input":
+        # The thumbnail nearly coincides with full-resolution view 35.
+        # Restrict its influence to a narrow cone around its calibrated camera.
+        cosine = math_node(
+            "ADD", math_node("MULTIPLY", math_node("SUBTRACT", cosine, 1.0), 24.0), 1.0
+        )
+    projectors.append((frame, texture, cosine))
+    max_cosine = (
+        cosine if max_cosine is None else math_node("MAXIMUM", max_cosine, cosine)
+    )
+
+for frame, texture, cosine in projectors:
+    log_weight = math_node(
         "MULTIPLY",
-        math_node("POWER", positive, float(request.get("weight_power", 256))),
-        float(request.get("input_confidence", 4) if frame == "input" else 1),
+        math_node("SUBTRACT", cosine, max_cosine),
+        float(request["weight_power"]),
+    )
+    direction_weight = math_node("POWER", 2.718281828, log_weight)
+    if frame == "input":
+        direction_weight = math_node(
+            "MULTIPLY", direction_weight, float(request["input_confidence"])
+        )
+    separation = vector_node("SUBTRACT", eye, cameras[str(frame)]["center"])
+    squared = vector_node("DOT_PRODUCT", separation, separation)
+    direction_weight = math_node(
+        "DIVIDE", direction_weight, math_node("ADD", squared, (orbit * 0.00025) ** 2)
     )
     direction_sum = (
         direction_weight
@@ -157,9 +196,11 @@ links.new(mix.outputs[0], output.inputs["Surface"])
 mesh.materials.append(material)
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
-scene.cycles.samples = 8
+scene.cycles.samples = 12
+scene.cycles.pixel_filter_type = "BLACKMAN_HARRIS"
+scene.cycles.filter_width = 0.65
 scene.cycles.max_bounces = 0
-scene.cycles.transparent_max_bounces = 8
+scene.cycles.transparent_max_bounces = 64
 scene.cycles.use_denoising = False
 scene.render.film_transparent = True
 scene.view_settings.view_transform = "Standard"
@@ -222,9 +263,91 @@ for frame in request["render_frames"]:
         )
     )
 scene["method"] = (
-    "training-only perspective reconstruction with view-dependent photographic radiance"
+    "All photographs used for display only"
+    if request.get("showcase")
+    else "Training-only perspective reconstruction with view-dependent photographic radiance"
 )
 scene["physical_albedo_recovered"] = False
+
+
+def setup_review():
+    """Save separately fitted inspection cameras without moving the audit views."""
+    from mathutils import Vector
+
+    margins = {}
+    display = {}
+    vertices = data["vertices"].astype(float)
+    scene.frame_start = 1
+    scene.frame_end = len(request["review"])
+    scene.render.film_transparent = False
+    world = bpy.data.worlds.new("White studio")
+    world.use_nodes = True
+    world.node_tree.nodes.get("Background").inputs["Color"].default_value = (1, 1, 1, 1)
+    scene.world = world
+    camera.name = "Native scoring camera"
+    camera.hide_set(True)
+    for number, (label, pose) in enumerate(request["review"].items(), 1):
+        width, height = pose["image_size"]
+        scene.render.resolution_x = width
+        scene.render.resolution_y = height
+        K = np.array(pose["K"])
+        transform = np.eye(4)
+        transform[:3, :3] = pose["R"]
+        transform[:3, 3] = pose["t"]
+        optics = bpy.data.cameras.new(f"Review {label}")
+        optics.sensor_fit = "HORIZONTAL"
+        optics.sensor_width = 36
+        optics.lens = float(K[0, 0]) * 36 / width
+        optics.shift_x = (width / 2 - K[0, 2]) / width
+        optics.shift_y = (K[1, 2] - height / 2) / width
+        optics.clip_start = 0.001
+        optics.clip_end = 1000
+        cam = bpy.data.objects.new(optics.name, optics)
+        scene.collection.objects.link(cam)
+        cam.matrix_world = Matrix(
+            (np.linalg.inv(transform) @ np.diag([1, -1, -1, 1])).tolist()
+        )
+        cam.hide_set(True)
+        display[label] = cam
+        marker = scene.timeline_markers.new(f"View {label}", frame=number)
+        marker.camera = cam
+        bpy.context.view_layer.update()
+        # Verify the actual Blender camera, including its focal length limits.
+        corners = np.array([list(point) for point in optics.view_frame(scene=scene)])
+        corners = corners[:, :2] / -corners[:, 2, None]
+        view = np.array(cam.matrix_world.inverted())
+        points = vertices @ view[:3, :3].T + view[:3, 3]
+        depth = -points[:, 2]
+        if depth.min() <= optics.clip_start or depth.max() >= optics.clip_end:
+            raise ValueError(f"Review camera {label} clips depth")
+        uv = (points[:, :2] / depth[:, None] - corners.min(0)) / np.ptp(corners, axis=0)
+        edges = np.r_[uv.min(0), 1 - uv.max(0)]
+        if not np.isfinite(edges).all() or edges.min() < 0.099:
+            raise ValueError(f"Review camera {label} clips the mesh: {edges}")
+        margins[label] = edges.tolist()
+    scene.frame_set(1)
+    scene.camera = display["1"]
+    for area in bpy.context.screen.areas:
+        if area.type == "VIEW_3D":
+            space = area.spaces.active
+            space.region_3d.view_perspective = "CAMERA"
+            space.region_3d.view_camera_zoom = 10
+            space.region_3d.view_camera_offset = (0, 0)
+            space.region_3d.view_location = Vector(vertices.mean(0))
+            space.region_3d.view_distance = 2.6
+            space.overlay.show_overlays = False
+            space.shading.type = "RENDERED"
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    scene.cycles.preview_samples = 12
+    scene.cycles.use_preview_denoising = False
+    scene.render.filepath = "//vehicle-preview.png"
+    return margins
+
+
+review_margins = setup_review() if request.get("review") else {}
+
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "projective.blend"))
 (OUT / "projective-render-checks.json").write_text(
     json.dumps(
@@ -233,7 +356,16 @@ bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "projective.blend"))
             source_frames=request["source_frames"],
             source_image_count=len(request["source_frames"]),
             renderer=bpy.app.version_string,
+            derived=derived,
+            review_margins=review_margins,
+            review_vertices=len(mesh.vertices),
         ),
         indent=2,
     )
 )
+
+if review_margins:
+    for number in request.get("preview_numbers", (1, 5, 14, 37)):
+        scene.frame_set(number)
+        scene.render.filepath = str(OUT / f"review-{number:02}.png")
+        bpy.ops.render.render(write_still=True)
