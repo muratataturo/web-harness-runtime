@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <title>浅草を歩く ｜ 実寸の旅</title>
+  <link rel="stylesheet" href="../../city-data/view.css" />
+  <body>
+    <canvas
+      id="view"
+      aria-label="ドラッグで見渡す。WASDか矢印キーで移動"
+    ></canvas>
+    <div id="hud">
+      <header>
+        <div class="brand">
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="20" cy="20" r="17" />
+            <path
+              d="M27 8 23 23 9 31 16 16Z M16 16 23 23"
+              fill="#ffd99b"
+            /></svg
+          >浅草を歩く
+        </div>
+        <nav aria-label="旅先"></nav>
+        <div class="tools">
+          <button id="time">昼</button><button id="details">地図情報</button>
+        </div>
+      </header>
+      <section>
+        <div id="eyebrow"></div>
+        <h1></h1>
+        <div id="hint"></div>
+        <a id="source" hidden target="_blank" rel="noopener noreferrer"></a><div id="stats"></div>
+      </section>
+      <div class="mapbox">
+        <canvas
+          id="map"
+          width="400"
+          height="400"
+          title="選んだ地点へ移動"
+        ></canvas
+        ><span>N</span
+        ><a id="street" target="_blank" rel="noopener">現地を見比べる ↗</a>
+      </div>
+      <div id="drive" aria-label="ドラッグで移動"><i></i></div>
+      <footer>
+        <div class="strip">
+          <button id="mode">地上へ</button><button id="eye">一人称</button
+          ><button id="orbit" aria-pressed="false">自動旋回</button
+          ><button id="snap">撮影</button>
+        </div>
+        <small
+          >WASD 移動　 Shift 加速　 ドラッグ 視点　 ホイール 高度　 H
+          画面切替</small
+        >
+      </footer>
+      <div id="credit"></div>
+    </div>
+    <button id="restore" hidden>操作を表示</button>
+    <dialog>
+      <form method="dialog"><button>閉じる</button></form>
+      <h2>街の読み方</h2>
+      <p id="coverage"></p>
+      <label
+        ><input id="fill" type="checkbox" checked />
+        画像のない壁や樹木、特徴的な建造物を補う</label
+      >
+      <p>
+        航空写真と建物の位置を合わせ、地面は平坦にしています。建物の外観・観覧車・寺社・樹木や水面は一部推定。駅や宿のピンは付近の目印です。街の現況、通行の可否や安全は現地でご確認ください。
+      </p>
+      <p>
+        地図を押すとその近くへ移動。撮影ボタンで風景を保存できます。「現地を見比べる」は現在地と方角を
+        Google
+        ストリートビューに渡します。近くの道路に移動したり、画像がない場合があります。
+      </p>
+      <div id="position"></div>
+      <p>
+        <a
+          href="https://docs.plateauview.mlit.go.jp/datasets/3d-tiles/"
+          target="_blank"
+          rel="noopener"
+          >国土交通省 Project PLATEAU</a
+        >
+        浅草 2025 建築物・道路を加工（<a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener"
+          >CC BY 4.0</a
+        >）。地表は
+        <a
+          href="https://maps.gsi.go.jp/development/ichiran.html"
+          target="_blank"
+          rel="noopener"
+          >国土地理院 シームレス空中写真</a
+        >
+        を加工。
+      </p>
+    </dialog>
+    <div id="load" role="status">街を読み込んでいます</div>
+    <style>#source{pointer-events:auto;color:white;background:#183f47;padding:5px 9px;font-size:12px;border-radius:10px;line-height:2.6}#nearby{position:fixed;top:76px;left:50%;transform:translateX(-50%);max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#143c3a;color:white;font-size:12px;padding:10px 14px;border-radius:25px;z-index:2}@media(max-width:860px){#nearby{top:128px}nav button{padding:10px 8px;font-size:11px}}@media(max-width:580px) and (min-height:571px){section{top:174px}}@media(max-height:570px){#nearby{top:58px}}</style>
+ <button id="nearby">近くのお店を探す</button>
+ <script src="../../city-data/art.js"></script>
+ <script src="../facts.js"></script>
+ <script>window.cityId="senso";window.shops=window.cityArt[0];window.cityParts=[];</script>
+ <script src="mesh-0.js"></script>
+<script src="mesh-1.js"></script>
+<script src="mesh-2.js"></script>
+<script src="mesh-3.js"></script>
+<script src="mesh-4.js"></script>
+<script src="mesh-5.js"></script>
+<script src="mesh-6.js"></script>
+<script src="mesh-7.js"></script>
+<script src="mesh-8.js"></script>
+<script src="mesh-9.js"></script>
+<script src="mesh-10.js"></script>
+<script src="mesh-11.js"></script>
+<script src="mesh-12.js"></script>
+<script src="mesh-13.js"></script>
+<script src="mesh-14.js"></script>
+<script src="mesh-15.js"></script>
+ <script>window.districts={senso:JSON.parse(window.cityParts.join(""))};window.cityParts=[];</script>
+ <script src="../scene.js"></script></body>
+</html>
