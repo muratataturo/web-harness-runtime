@@ -1,3 +1,9 @@
+import {
+  outingPhotos,
+  outingPlaces,
+  lakeTrips,
+  nagoyaTrips,
+} from "./outings.mjs";
 // Dated editorial candidates. Selections are suggestions, hours/prices come from the linked pages.
 const hotel = "https://www.act-okura.co.jp/",
   science = "https://www.ncsm.city.nagoya.jp/",
@@ -5,6 +11,7 @@ const hotel = "https://www.act-okura.co.jp/",
   museum = "https://www.gakkihaku.jp/",
   art = "https://art-museum.city.nagoya.jp/";
 export const photos = {
+  ...outingPhotos,
   instruments: [
     "85ddd53",
     "浜松市楽器博物館",
@@ -66,6 +73,7 @@ const h = [34.704006, 137.734814],
   b = [34.705611, 137.737242],
   n = [35.164893, 136.899701];
 export const places = {
+  ...outingPlaces,
   trico: [
     "喫茶と洋食トリコ",
     h,
@@ -467,6 +475,7 @@ export const cities = {
           ),
         ],
       },
+      ...lakeTrips({ move, first, gyo, lunch }),
     ],
   },
   nagoya: {
@@ -593,6 +602,7 @@ export const cities = {
           ),
         ],
       },
+      ...nagoyaTrips(move),
     ],
   },
 };

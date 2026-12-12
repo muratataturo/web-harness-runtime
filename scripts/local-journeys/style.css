@@ -472,3 +472,145 @@ summary {
     min-height: 180px;
   }
 }
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 16px 0;
+  color: #3d5a54;
+  font-size: 12px;
+  gap: 8px;
+}
+.summary span {
+  border-left: 2px solid #c0d2c9;
+  padding-left: 15px;
+}
+.summary b {
+  font-size: 21px;
+  color: #123c35;
+  display: block;
+  line-height: 1.4;
+}
+.choose {
+  grid-template-columns: repeat(5, 1fr);
+  margin: 22px 0 10px;
+  gap: 10px;
+}
+.choose a {
+  display: block;
+  padding: 7px 7px 11px;
+  text-align: center;
+}
+.choose img {
+  width: 100%;
+  height: 94px;
+}
+.choose a:nth-child(n + 4) {
+  order: -1;
+}
+.hint {
+  margin: 10px 0 24px;
+}
+.transit {
+  background: #e8efed;
+  padding: 18px 12px;
+  border-left: 3px solid #306d61;
+}
+.transit b {
+  color: #17564e;
+  font-size: 14px;
+}
+.miss {
+  color: #89371e;
+  font-weight: bold;
+  font-size: 14px;
+}
+#overview {
+  font-size: 14px;
+  font-weight: bold;
+}
+.spot.combined {
+  font-size: 12px;
+  white-space: nowrap;
+  background: #153935;
+  min-width: max-content;
+  padding: 0 4px;
+}
+@media (max-width: 870px) {
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .summary b {
+    font-size: 17px;
+  }
+  .choose {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+  .choose a {
+    grid-column: span 2;
+    padding: 4px;
+  }
+  .choose a:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .choose a:nth-child(n + 4) img {
+    height: 85px;
+  }
+  .choose img {
+    height: 58px;
+  }
+  .choose strong {
+    font-size: 13px;
+  }
+  .choose small {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  .transit {
+    padding: 12px 5px;
+  }
+  .maphead a {
+    font-size: 12px;
+  }
+}
+@media print {
+  .choose,
+  .hint {
+    display: none;
+  }
+}
+
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 -8px;
+}
+.suggest a {
+  color: var(--ink);
+  border: 1px solid #b9c9be;
+  border-radius: 40px;
+  padding: 5px 15px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.suggest a:hover,
+.suggest a[aria-current="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
+}
+@media (max-width: 500px) {
+  .suggest {
+    gap: 4px;
+  }
+  .suggest a {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+}
+@media print {
+  .suggest {
+    display: none;
+  }
+}
