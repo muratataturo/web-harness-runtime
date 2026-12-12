@@ -18,6 +18,16 @@ try {
       viewport: { width, height: width === 390 ? 844 : 800 },
     });
     p.setDefaultTimeout(60000);
+    // Step WebGL once per selected viewpoint on software-rendered CI machines.
+    // Keep real pointer actions, both viewport sizes, and all scene assertions.
+    if (process.env.CI) {
+      const time = new Date("2026-01-01T00:00:00Z");
+      await p.clock.install({ time });
+      await p.clock.pauseAt(new Date(time.getTime() + 60000));
+    }
+    const paint = async () => {
+      if (process.env.CI) await p.clock.runFor(17);
+    };
     p.on("pageerror", (e) => {
       issues.push(e.message.slice(0, 100));
       console.error(issues.at(-1));
@@ -82,6 +92,7 @@ try {
       await p.click(btn);
       const f = p.frameLocator("iframe");
       await f.locator("h1").filter({ hasText: scene[1] }).waitFor();
+      await paint();
       await f.locator("#load").waitFor({ state: "hidden" });
       assert(
         (await f.locator("#street").getAttribute("href")).includes(
@@ -91,7 +102,11 @@ try {
       await shot(id + "-walk");
       for (const [key, name] of views[id]) {
         await f.locator('[data-key="' + key + '"]').click();
+        await paint();
         await f.locator("h1").filter({ hasText: name }).waitFor();
+        await f
+          .locator('[aria-pressed=true][data-key="' + key + '"]')
+          .waitFor();
       }
       await p.click("#back");
       await p.locator("iframe").waitFor({ state: "detached" });
@@ -131,10 +146,12 @@ try {
     await p.click(".hero button");
     const frame = p.frameLocator("iframe");
     await frame.locator("[aria-pressed=true][data-key=gate]").waitFor();
+    await paint();
     await frame.locator("#load").waitFor({ state: "hidden" });
     await shot("asakusa-walk");
     for (const [key] of views.asakusa) {
       await frame.locator("[data-key=" + key + "]").click();
+      await paint();
       await frame
         .locator("[aria-pressed=true][data-key=" + key + "]")
         .waitFor();
