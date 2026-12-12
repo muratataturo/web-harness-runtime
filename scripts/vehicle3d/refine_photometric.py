@@ -17,20 +17,48 @@ from image_metrics import aggregate, compare_images
 from perspective_model import photo_training_mask
 from PIL import Image
 from reconstruction import foreground
+from quality import TARGET, passes
 
 SCRIPTS = Path(__file__).resolve().parent
 TRAIN = [f for f in range(1, 37) if f % 3]
 TEST = list(range(3, 37, 3))
-TARGET = dict(psnr_db=20.0, ssim=0.85)
 
 
-def passes(metrics):
-    return (
-        metrics["psnr_db"] is None or metrics["psnr_db"] >= TARGET["psnr_db"]
-    ) and metrics["ssim"] >= TARGET["ssim"]
+def verify_renders(rendered):
+    checks = json.loads((rendered / "projective-render-checks.json").read_text())
+    sources = checks["source_frames"]
+    if (
+        len(sources) != len(TRAIN) + 1
+        or set(sources) != set(TRAIN + ["input"])
+        or checks["source_image_count"] != len(sources)
+    ):
+        raise ValueError("Unexpected training set or held-out image in material")
+    frames = [row["frame"] for row in checks["checks"]]
+    if len(frames) != len(TEST) + 1 or set(frames) != set(TEST + ["input"]):
+        raise ValueError("Missing, duplicate or unexpected test views")
+    for row in checks["checks"]:
+        frame = row["frame"]
+        label = "input" if frame == "input" else f"{frame:02}"
+        file = rendered / f"frame-{label}.png"
+        if (
+            not 0 <= row["max_projection_error_px"] <= 0.02
+            or hashlib.sha256(file.read_bytes()).hexdigest() != row["sha256"]
+        ):
+            raise ValueError(f"Invalid projection or render hash for {frame}")
+
+
+def gate(fitted, blind):
+    a, b = passes(fitted), passes(blind)
+    status = (
+        ("accepted" if b else "novel-view-target-unmet")
+        if a
+        else ("input-target-unmet" if b else "both-targets-unmet")
+    )
+    return dict(input_target_met=a, blind_target_met=b, accepted=a and b, status=status)
 
 
 def evaluate(cache, rendered):
+    verify_renders(rendered)
     rows = []
     for frame in ["input"] + TEST:
         source = cache / (
@@ -59,12 +87,7 @@ def evaluate(cache, rendered):
         )
         rows.append(row)
     blind = aggregate([row["metrics"] for row in rows[1:]])
-    blind_score = dict(
-        psnr_db=blind["reference_roi"]["pooled_psnr_db"],
-        ssim=blind["reference_roi"]["mean_ssim"],
-    )
     fitted = rows[0]["metrics"]["reference_roi"]
-    accepted = passes(fitted) and passes(blind_score)
     result = dict(
         schema_version=1,
         target=TARGET,
@@ -79,10 +102,7 @@ def evaluate(cache, rendered):
         input=fitted,
         blind_test=blind,
         rows=rows,
-        input_target_met=passes(fitted),
-        blind_target_met=passes(blind_score),
-        accepted=accepted,
-        status="accepted" if accepted else "novel-view-target-unmet",
+        **gate(fitted, blind["reference_roi"]),
     )
     (rendered / "refinement-metrics.json").write_text(
         json.dumps(result, indent=2) + "\n"
@@ -93,25 +113,34 @@ def evaluate(cache, rendered):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-dir", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--blender", type=Path)
     parser.add_argument(
         "--evaluate-only",
         type=Path,
         help="Score an existing render directory without refitting",
     )
+    parser.add_argument(
+        "--stereo",
+        action="store_true",
+        help="Also render the 12 depth-based comparison views",
+    )
     args = parser.parse_args()
+    if args.evaluate_only and args.stereo:
+        parser.error("--stereo requires a reconstruction run")
     cache = args.cache_dir.resolve()
-    out = args.output.resolve()
-    out.mkdir(parents=True, exist_ok=True)
     if args.evaluate_only:
         result = evaluate(cache, args.evaluate_only.resolve())
     else:
-        if not args.blender:
-            parser.error("--blender is required for reconstruction")
+        if not args.blender or not args.output:
+            parser.error(
+                "--blender and a fresh --output are required for reconstruction"
+            )
+        out = args.output.resolve()
+        out.mkdir(parents=True, exist_ok=False)
         events = out / "events.jsonl"
 
-        def run(stage, command):
+        def run(stage, command, allowed=(0,)):
             with events.open("a") as log:
                 log.write(
                     json.dumps(
@@ -123,16 +152,34 @@ def main():
                     )
                     + "\n"
                 )
-            with (out / f"{stage}.log").open("w") as log:
-                subprocess.run(
-                    [str(c) for c in command],
-                    check=True,
-                    stdout=log,
-                    stderr=subprocess.STDOUT,
-                    env={**os.environ, "VEHICLE3D_OUT": str(out / "render")},
-                )
+            try:
+                with (out / f"{stage}.log").open("w") as log:
+                    process = subprocess.run(
+                        [str(c) for c in command],
+                        check=False,
+                        timeout=1800,
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
+                        env={**os.environ, "VEHICLE3D_OUT": str(out / "render")},
+                    )
+                if process.returncode not in allowed:
+                    process.check_returncode()
+            except (OSError, subprocess.SubprocessError) as exc:
+                with events.open("a") as log:
+                    log.write(
+                        json.dumps(dict(stage=stage, state="failed", error=str(exc)))
+                        + "\n"
+                    )
+                raise
             with events.open("a") as log:
-                log.write(json.dumps(dict(stage=stage, state="completed")) + "\n")
+                log.write(
+                    json.dumps(
+                        dict(
+                            stage=stage, state="completed", exit_code=process.returncode
+                        )
+                    )
+                    + "\n"
+                )
 
         run(
             "sfm",
@@ -206,6 +253,9 @@ def main():
             [
                 args.blender,
                 "--background",
+                "--factory-startup",
+                "--python-exit-code",
+                "1",
                 "--threads",
                 "8",
                 "--python",
@@ -213,6 +263,41 @@ def main():
             ],
         )
         result = evaluate(cache, render)
+        with events.open("a") as log:
+            log.write(
+                json.dumps(
+                    dict(
+                        stage="quality",
+                        state=result["status"],
+                        blind=result["blind_test"]["reference_roi"],
+                    )
+                )
+                + "\n"
+            )
+        if args.stereo:
+            run(
+                "stereo",
+                [
+                    sys.executable,
+                    SCRIPTS / "stereo_views.py",
+                    "--cache-dir",
+                    cache,
+                    "--mesh",
+                    request["mesh"],
+                    "--cameras",
+                    request["cameras"],
+                    "--output",
+                    out / "stereo",
+                ],
+                allowed=(0, 2),
+            )
+            comparison = json.loads((out / "stereo/stereo-metrics.json").read_text())
+            print(
+                json.dumps(
+                    {"stereo_diagnostic": comparison["aggregate"]["reference_roi"]},
+                    indent=2,
+                )
+            )
     print(
         json.dumps(
             {
@@ -220,6 +305,7 @@ def main():
                 for k in [
                     "status",
                     "input",
+                    "blind_test",
                     "input_target_met",
                     "blind_target_met",
                     "accepted",

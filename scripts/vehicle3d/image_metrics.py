@@ -38,7 +38,7 @@ def region_metrics(reference, rendered, mask, ssim_map=None):
             full=True,
         )
     # SSIM uses an 11x11 Gaussian window. Avoid leaking pixels outside the ROI.
-    interior = binary_erosion(mask, iterations=5, border_value=0)
+    interior = binary_erosion(mask, structure=np.ones((11, 11), bool), border_value=0)
     if not interior.any():
         raise ValueError("Metric region too small for SSIM window")
     return dict(
@@ -58,6 +58,8 @@ def compare_images(reference, rendered, reference_mask, render_alpha=None):
     if reference.shape != rendered.shape:
         raise ValueError("Image shapes differ; no implicit registration")
     height, width = reference.shape[:2]
+    if reference_mask.shape != (height, width) or reference_mask.dtype != np.bool_:
+        raise ValueError("Expected a matching boolean reference mask")
     ys, xs = np.where(reference_mask)
     if not len(xs):
         raise ValueError("No reference foreground")
@@ -104,6 +106,10 @@ def aggregate(rows):
         "foreground_union",
     ):
         values = [row[region] for row in rows if region in row]
+        if not values and region == "foreground_union" and rows:
+            continue
+        if not values or len(values) != len(rows):
+            raise ValueError(f"Empty or incomplete metrics for {region}")
         pixels = sum(v["pixels"] for v in values)
         pooled = sum(v["mse"] * v["pixels"] for v in values) / pixels
         psnrs = [v["psnr_db"] for v in values if v["psnr_db"] is not None]

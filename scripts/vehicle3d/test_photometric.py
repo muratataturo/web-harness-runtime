@@ -1,10 +1,15 @@
 """Protect camera prediction geometry and prevent training-only quality acceptance."""
 
 import unittest
+import json
+import hashlib
+import tempfile
+from pathlib import Path
 
 import numpy as np
 from perspective_model import interpolate_cameras
-from refine_photometric import passes
+from refine_photometric import TEST, TRAIN, gate, verify_renders
+from quality import passes
 from scipy.spatial.transform import Rotation
 
 
@@ -35,7 +40,83 @@ class PhotometricTests(unittest.TestCase):
         self.assertFalse(passes(dict(psnr_db=23.8, ssim=0.849)))
         self.assertFalse(passes(dict(psnr_db=19.99, ssim=0.91)))
         self.assertFalse(passes(dict(psnr_db=17.872, ssim=0.714)))
-        self.assertTrue(passes(dict(psnr_db=None, ssim=1.0)))
+        self.assertTrue(passes(dict(psnr_db=None, ssim=1.0, mse=0, perfect_match=True)))
+        for psnr in [None, float("nan"), float("inf")]:
+            with self.assertRaises(ValueError):
+                passes(dict(psnr_db=psnr, ssim=1.0))
+
+    def test_input_and_held_out_failures_are_distinct(self):
+        for a, b, status in [
+            (True, True, "accepted"),
+            (False, True, "input-target-unmet"),
+            (True, False, "novel-view-target-unmet"),
+            (False, False, "both-targets-unmet"),
+        ]:
+            verdict = gate(
+                dict(psnr_db=22, ssim=0.90 if a else 0.80),
+                dict(pooled_psnr_db=22 if b else 18, mean_ssim=0.90),
+            )
+            self.assertEqual(verdict["status"], status)
+            self.assertEqual(verdict["accepted"], a and b)
+
+    def test_render_audit_detects_leaks_missing_views_and_stale_pixels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            manifest = path / "projective-render-checks.json"
+            rows = []
+            for f in TEST + ["input"]:
+                name = f if f == "input" else f"{f:02}"
+                data = name.encode()
+                (path / f"frame-{name}.png").write_bytes(data)
+                rows.append(
+                    dict(
+                        frame=f,
+                        max_projection_error_px=0.001,
+                        sha256=hashlib.sha256(data).hexdigest(),
+                    )
+                )
+            checks = dict(
+                source_frames=TRAIN + ["input"], source_image_count=25, checks=rows
+            )
+
+            def check(**changes):
+                manifest.write_text(json.dumps({**checks, **changes}))
+                verify_renders(path)
+
+            check()
+            with self.assertRaises(ValueError):
+                check(source_frames=TRAIN[:-1] + [3, "input"])
+            with self.assertRaises(ValueError):
+                check(checks=rows[:-1] + rows[:1])
+            with self.assertRaises(ValueError):
+                check(
+                    checks=[dict(rows[0], max_projection_error_px=float("nan"))]
+                    + rows[1:]
+                )
+            (path / "frame-03.png").write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                check()
+
+    def test_midpoint_composes_to_original_motion(self):
+        try:
+            from stereo_views import midpoint
+        except ModuleNotFoundError as exc:
+            if exc.name != "cv2":
+                raise
+            self.skipTest("Optional OpenCV dependency")
+        left = dict(
+            R=Rotation.from_rotvec([0.1, 0.35, 0.06]).as_matrix(),
+            t=np.array([1.0, -0.2, 4]),
+        )
+        right = dict(
+            R=Rotation.from_rotvec([-0.1, 0.6, 0.04]).as_matrix(),
+            t=np.array([0.05, 0.2, 3.6]),
+        )
+        r, t = midpoint(left, right)
+        step = r @ left["R"].T
+        translation = t - step @ left["t"]
+        np.testing.assert_allclose(step @ r, right["R"], atol=1e-12)
+        np.testing.assert_allclose(step @ t + translation, right["t"], atol=1e-12)
 
 
 if __name__ == "__main__":

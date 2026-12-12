@@ -18,33 +18,39 @@ def choose_candidate(baseline, incumbent, candidate, minimum_improvement):
     return candidate >= baseline + minimum_improvement and candidate > incumbent + 0.001
 
 
+TARGET = dict(psnr_db=20.0, ssim=0.85)
+
+
+def passes(metrics, target=TARGET):
+    """Only true zero MSE represents infinite PSNR in the JSON format."""
+    pooled = "pooled_psnr_db" in metrics
+    psnr = metrics["pooled_psnr_db" if pooled else "psnr_db"]
+    ssim = metrics["mean_ssim" if pooled else "ssim"]
+    mse = metrics.get("pooled_mse" if pooled else "mse")
+    if not math.isfinite(ssim) or not -1 <= ssim <= 1:
+        raise ValueError("Invalid SSIM")
+    if psnr is None:
+        if metrics.get("perfect_match") is not True or mse != 0 or ssim != 1:
+            raise ValueError("Missing PSNR without an exact match")
+    elif not math.isfinite(psnr) or psnr < 0 or metrics.get("perfect_match"):
+        raise ValueError("Invalid PSNR")
+    return (psnr is None or psnr >= target["psnr_db"]) and ssim >= target["ssim"]
+
+
+def targets(config):
+    return dict(
+        psnr_db=config.get("minAppearancePSNR", TARGET["psnr_db"]),
+        ssim=config.get("minAppearanceSSIM", TARGET["ssim"]),
+    )
+
+
 def apply_image_audit(result, audit, config):
     """Actual RGB renders decide acceptance. Silhouette overlap is auxiliary only."""
     metrics = audit["variants"]["delivered"]["aggregate"]["reference_roi"]
-    psnr = metrics["pooled_psnr_db"]
-    ssim = metrics["mean_ssim"]
-    perfect = (
-        psnr is None
-        and metrics.get("perfect_match") is True
-        and metrics.get("pooled_mse") == 0
-    )
-    if (not perfect and (psnr is None or not math.isfinite(psnr))) or not math.isfinite(
-        ssim
-    ):
-        raise ValueError("Invalid image similarity score")
     input_score = audit["variants"]["delivered"]["input_target_fit"]["reference_roi"]
-    input_passed = (
-        input_score.get("perfect_match") is True
-        or (
-            input_score["psnr_db"] is not None
-            and input_score["psnr_db"] >= config.get("minAppearancePSNR", 20)
-        )
-    ) and input_score["ssim"] >= config.get("minAppearanceSSIM", 0.8)
-    passed = (
-        (perfect or psnr >= config.get("minAppearancePSNR", 20))
-        and ssim >= config.get("minAppearanceSSIM", 0.8)
-        and input_passed
-    )
+    target = targets(config)
+    input_passed = passes(input_score, target)
+    passed = passes(metrics, target) and input_passed
     result["image_audit"] = dict(
         status="image-match-passed" if passed else "image-match-failed",
         primary_region="reference_roi",

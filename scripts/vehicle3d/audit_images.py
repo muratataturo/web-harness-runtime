@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 from skimage.metrics import structural_similarity
 from image_metrics import compare_images, aggregate
 from reconstruction import foreground
+from quality import passes, targets
 
 SCRIPT = Path(__file__).resolve().parent
 
@@ -187,13 +188,13 @@ def write_report(out, result):
     document = f'''<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>車体画像の一致検査 — PSNR / SSIM</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f3f5f7;color:#183241;font:15px/1.8 system-ui,sans-serif}}header{{padding:40px max(6vw,20px);background:#172f3d;color:white}}header small{{color:#8bd0d7}}h1{{font-size:clamp(28px,4vw,42px);line-height:1.3}}main{{max-width:1260px;margin:auto;padding:25px 20px}}section,.card{{border:1px solid #dce4e9;background:white;border-radius:12px;padding:22px;margin-bottom:20px}}.cards{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}.card b{{font-size:31px;display:block}}.bad{{color:#b54434}}.note{{background:#fff1da;border-left:4px solid #ce9431;padding:15px}}h2{{font-size:21px;margin-top:0}}img{{width:100%;display:block}}table{{border-collapse:collapse;width:100%;font-size:14px}}th,td{{padding:10px;border-bottom:1px solid #e3e9ed;text-align:left}}.scroll{{overflow-x:auto}}a{{color:#087985}}li{{margin-bottom:8px}}code{{font-size:12px}}@media(max-width:650px){{.cards{{grid-template-columns:1fr}}header{{padding:25px 20px}}}}</style>
 <header><small>RGB IMAGE AUDIT / BLENDER RENDERS</small><h1>輪郭ではなく、画像として一致するか。</h1><p>保存した3DをBlenderで同じ推定投影から実際にレンダリング。参照画像に固定した領域で色と構造を測りました。</p></header><main>
-<section><h2 class="bad">判定：画像一致の基準に未達</h2><p class="note"><b>前回の「輪郭が改善した」は「綺麗に再現できた」を意味しません。画像全体の再現は不十分です。</b> 前回の約14.1 dBは簡易描画の前景共通領域の値でした。今回の主指標は実際のBlenderレンダリングに対する固定ROIのPSNR・SSIMです。</p></section>
+<section><h2>{"画像一致の基準を達成" if result["accepted"] else "画像一致の基準に未達"}</h2><p>車体の固定ROIで元画像と評価視点を別々に測定しました。</p></section>
 <div class="cards"><div class="card">実レンダーのPSNR / 固定ROI<b>{number(old["pooled_psnr_db"])} → {number(current["pooled_psnr_db"])} dB</b>旧モデル → 前回提示した復元モデル</div><div class="card">実レンダーのSSIM / 固定ROI<b>{old["mean_ssim"]:.3f} → {current["mean_ssim"]:.3f}</b>12視点の平均。高い方が近い。</div><div class="card">最悪の視点<b>{number(current["worst_psnr_db"])} dB / {current["worst_ssim"]:.3f}</b>平均だけで失敗を隠さない。</div></div>
 <section><h2>ご指定の元画像への一致</h2><p>240×180の元画像との比較：<b>PSNR {number(target["psnr_db"])} dB / SSIM {target["ssim"]:.3f}</b>。近い公式ビューを選び、元画像の車体枠でカメラのフレーミングを合わせた値です。この行はターゲットへのフィットであり、独立テスト12視点の集計には入れません。</p><p>参照／旧モデルの実レンダー／復元モデルの実レンダー／差分×3／50%重ね合わせ。差分は黒いほど一致。</p><img src="{embedded(out / "input-comparison.jpg")}" alt="元の指定画像と実レンダリングの比較"></section>
 <section><h2>参照写真と実際のレンダーを並べる</h2><p>復元・格子選択に使わなかった12視点。可視化は一部を抜粋しています。どの画像もレンダー後の位置合わせ・色補正・非剛体変形はしていません。</p><img src="{embedded(out / "comparisons.jpg")}" alt="参照、旧モデル、復元モデル、差分、重ね合わせの比較"></section>
 <section><h2>白背景で数値を良く見せない</h2><div class="scroll"><table><tr><th>評価範囲</th><th>PSNR dB</th><th>SSIM</th></tr>{region_rows}</table></div><p>主指標は参照車体の外接枠＋余白を固定したROIです。穴や欠落は背景に置き換わった誤差として残します。前景の共通領域だけに切り詰めません。PSNRはsRGB、data_range=1、全視点の画素数でMSEをプールして計算。SSIMはGaussian窓でROI内部を評価しています。</p></section>
 <section><h2>全12視点の結果</h2><div class="scroll"><table><tr><th>視点</th><th>旧PSNR</th><th>旧SSIM</th><th>復元PSNR</th><th>復元SSIM</th><th>照明なし診断PSNR</th></tr>{rows}</table></div><p>照明なし診断は写真から得た頂点色をそのまま表示する別レンダーです。保存済みモデルの見た目と混同せず、再照明・トーン変換が誤差に寄与しているかを切り分けるためだけに使います。</p></section>
-<section><h2>評価条件と限界</h2><ul><li>実レンダーはCycles CPU・16 samples・元写真と同じ1160×652。アルファを白背景へ合成し、画像のsRGB値を直接比較。</li><li>カメラは前回の推定アフィン投影を再現しています。物理カメラの較正や実車形状の正しさを保証しません。Blenderの投影位置と計算上の位置の差が0.01px以下であることを検査。</li><li>独立テストは同じ公式360°系列の12画像。元の小画像の比較は別枠のターゲットフィット。</li><li>今回の受入ポリシーは固定ROIのPSNR≥20 dBかつSSIM≥0.8。普遍的な品質規格ではなく、数値と比較画像を併せて判断します。</li><li>前回モデルには面の凹凸、色のにじみ、位置・カメラのずれが残っています。輪郭IoUは補助指標に降格し、これだけでは採用・完成を認めません。</li></ul><p><a href="https://scikit-image.org/docs/stable/api/skimage.metrics.html">scikit-imageのPSNR・SSIM仕様</a> / <a href="image-metrics.json">全計測値JSON</a> / <a href="index.html">以前の輪郭・3Dレポート（補助資料）</a></p></section></main></html>'''
+<section><h2>評価条件と限界</h2><ul><li>実レンダーはCycles CPU・16 samples・元写真と同じ1160×652。アルファを白背景へ合成し、画像のsRGB値を直接比較。</li><li>カメラは前回の推定アフィン投影を再現しています。物理カメラの較正や実車形状の正しさを保証しません。Blenderの投影位置と計算上の位置の差が0.01px以下であることを検査。</li><li>独立テストは同じ公式360°系列の12画像。元の小画像の比較は別枠のターゲットフィット。</li><li>今回の受入ポリシーは固定ROIのPSNR≥{result["target"]["psnr_db"]} dBかつSSIM≥{result["target"]["ssim"]}。普遍的な品質規格ではなく、数値と比較画像を併せて判断します。</li><li>前回モデルには面の凹凸、色のにじみ、位置・カメラのずれが残っています。輪郭IoUは補助指標に降格し、これだけでは採用・完成を認めません。</li></ul><p><a href="https://scikit-image.org/docs/stable/api/skimage.metrics.html">scikit-imageのPSNR・SSIM仕様</a> / <a href="image-metrics.json">全計測値JSON</a> / <a href="index.html">以前の輪郭・3Dレポート（補助資料）</a></p></section></main></html>'''
     (out / "image-audit.html").write_text(document)
 
 
@@ -203,6 +204,11 @@ def main():
     parser.add_argument("--cache-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--blender", default="blender")
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=SCRIPT.parents[1] / "examples/vehicle3d/kicks.json",
+    )
     parser.add_argument("--skip-render", action="store_true")
     args = parser.parse_args()
     run = args.run.resolve()
@@ -257,6 +263,10 @@ def main():
     expected_models = [dict(name=v["name"], sha256=v["sha256"]) for v in variants]
     if checks.get("source_models") != expected_models:
         raise ValueError("Cached renders do not match the source model hashes")
+    expected = {(v["name"], f) for v in variants for f in frames + ["input"]}
+    actual = [(v["variant"], v["frame"]) for v in checks["checks"]]
+    if len(actual) != len(expected) or set(actual) != expected:
+        raise ValueError("Missing, duplicate or unexpected render checks")
     for check in checks["checks"]:
         label = (
             f"{check['frame']:02}"
@@ -264,7 +274,10 @@ def main():
             else str(check["frame"])
         )
         file = out / check["variant"] / f"frame-{label}.png"
-        if sha(file) != check["sha256"] or check["max_projection_error_px"] > 0.01:
+        if (
+            sha(file) != check["sha256"]
+            or not 0 <= check["max_projection_error_px"] <= 0.01
+        ):
             raise ValueError(
                 "Render integrity or actual-mesh camera projection check failed"
             )
@@ -312,24 +325,9 @@ def main():
     input_measured = output["variants"]["delivered"]["input_target_fit"][
         "reference_roi"
     ]
-    output["accepted"] = (
-        (
-            measured.get("perfect_match") is True
-            or (
-                measured["pooled_psnr_db"] is not None
-                and measured["pooled_psnr_db"] >= 20
-            )
-        )
-        and measured["mean_ssim"] >= 0.8
-        and (
-            input_measured.get("perfect_match") is True
-            or (
-                input_measured["psnr_db"] is not None
-                and input_measured["psnr_db"] >= 20
-            )
-        )
-        and input_measured["ssim"] >= 0.8
-    )
+    policy = targets(json.loads(args.config.read_text())["quality"])
+    output["target"] = policy
+    output["accepted"] = passes(measured, policy) and passes(input_measured, policy)
     output["status"] = (
         "image-match-passed" if output["accepted"] else "image-match-failed"
     )

@@ -1,8 +1,8 @@
 # web-harness-runtime
 
-[写真との一致を比較する：改善版・実レンダー・差分](docs/vehicle3d/photometric-refinement.html) — [計測結果と制限](docs/vehicle3d/README.md) / [再実行方法](scripts/vehicle3d/README.md)。
+[車両3Dの比較ページで全12視点を切り替える](docs/vehicle3d/photometric-refinement.html) · [計測結果と制限](docs/vehicle3d/README.md) · [再実行手順](scripts/vehicle3d/README.md#写真投影による改善runtime)
 
-車の画像からBlenderモデルを作る自律runtimeを改善しました。車体固定ROIで、元画像への適合は **SSIM 0.909・PSNR 23.80 dB**（目標0.85・20 dBを達成）、未使用12視点は **SSIM 0.714・PSNR 17.87 dB**（未達）です。元画像を含む25枚の写真を固定3D表面へ投影する外観再現であり、元画像の高得点だけで未知視点の精度や精密CADを保証しません。総合ゲートは `novel-view-target-unmet`・終了コード2。輪郭IoUや白背景全体のSSIMを合格根拠にしません。
+公式24枚から復元した車両で、学習から外した12方向を比較しました。固定メッシュのBlender描画は **SSIM 0.714、PSNR 17.87 dB**。前後の写真から視点ごとに奥行きを求めるPython描画は **0.794、19.30 dB** で、4方向が両目標に達しました。12方向の集計では両方式とも目標の0.85・20 dBに届いていません。元画像の0.909・23.80 dBは外観の学習に使用した画像への適合です。
 
 大きなモデル・原寸写真・格子はGit対象外です。小さな比較画像・HTML・計測JSON、Blender再現コードを保存しています。元の `gpt-6.2-astra` による試作と [旧モデルの画像監査](docs/vehicle3d/image-audit.html) も残しています。今回の写真復元はCOLMAP/OpenCVとローカルBlenderを使用し、新たなMCP接続は追加していません。
 

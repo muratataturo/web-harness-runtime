@@ -28,6 +28,8 @@ def photo_training_mask(image):
     mask = (rgb.min(2) < 245) & allowed
     mask = ndimage.binary_closing(mask, iterations=2)
     labels, n = ndimage.label(mask)
+    if not n:
+        raise ValueError("Empty training mask")
     sizes = np.bincount(labels.ravel())
     sizes[0] = 0
     return ndimage.binary_fill_holes(labels == sizes.argmax())

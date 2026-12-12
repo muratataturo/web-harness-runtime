@@ -84,9 +84,9 @@
       "pooled_psnr_db": 17.48486260829604,
       "pooled_mse": 0.017844884410258922,
       "perfect_match": false,
-      "mean_ssim": 0.6829765230684507,
+      "mean_ssim": 0.6865304521702194,
       "worst_psnr_db": 15.12574700226359,
-      "worst_ssim": 0.5609713647061723,
+      "worst_ssim": 0.5631441042273394,
       "views": 12,
       "pixels": 1830053
     },
@@ -94,9 +94,9 @@
       "pooled_psnr_db": 16.809881101099037,
       "pooled_mse": 0.020845479519936462,
       "perfect_match": false,
-      "mean_ssim": 0.6688891427119782,
+      "mean_ssim": 0.6717970317443872,
       "worst_psnr_db": 14.970128561349123,
-      "worst_ssim": 0.5556825330875478,
+      "worst_ssim": 0.557837733986947,
       "views": 12,
       "pixels": 2022931
     }
@@ -129,19 +129,19 @@
           "psnr_db": 23.653675398358665,
           "perfect_match": false,
           "mse": 0.004311540402798048,
-          "ssim": 0.9175122942502089,
+          "ssim": 0.9184682807001222,
           "mae_8bit": 9.323380726698261,
           "pixels": 21100,
-          "ssim_pixels": 18135
+          "ssim_pixels": 17405
         },
         "foreground_union": {
           "psnr_db": 23.699183845682484,
           "perfect_match": false,
           "mse": 0.004266596919206021,
-          "ssim": 0.9182061501051801,
+          "ssim": 0.9190565957418029,
           "mae_8bit": 9.498469517898137,
           "pixels": 23522,
-          "ssim_pixels": 20643
+          "ssim_pixels": 20027
         },
         "reference_roi_xyxy": [
           0,
@@ -178,19 +178,19 @@
           "psnr_db": 16.403064037195357,
           "perfect_match": false,
           "mse": 0.02289251968378375,
-          "ssim": 0.6896508410645193,
+          "ssim": 0.6941711603448082,
           "mae_8bit": 19.420378730802103,
           "pixels": 171221,
-          "ssim_pixels": 161150
+          "ssim_pixels": 159161
         },
         "foreground_union": {
           "psnr_db": 15.582536429953349,
           "perfect_match": false,
           "mse": 0.027653261276147974,
-          "ssim": 0.6648737910495456,
+          "ssim": 0.6687807119799667,
           "mae_8bit": 22.006422727063335,
           "pixels": 188134,
-          "ssim_pixels": 178141
+          "ssim_pixels": 176273
         },
         "reference_roi_xyxy": [
           159,
@@ -227,19 +227,19 @@
           "psnr_db": 17.45106861767032,
           "perfect_match": false,
           "mse": 0.0179842834243988,
-          "ssim": 0.7211298541878587,
+          "ssim": 0.7244330733917338,
           "mae_8bit": 16.114303617727032,
           "pixels": 173949,
-          "ssim_pixels": 163398
+          "ssim_pixels": 161265
         },
         "foreground_union": {
           "psnr_db": 16.427566340000606,
           "perfect_match": false,
           "mse": 0.022763726864953805,
-          "ssim": 0.7035088505812768,
+          "ssim": 0.7070362175877231,
           "mae_8bit": 18.806971082269282,
           "pixels": 190310,
-          "ssim_pixels": 180245
+          "ssim_pixels": 178377
         },
         "reference_roi_xyxy": [
           163,
@@ -276,19 +276,19 @@
           "psnr_db": 17.18483707218244,
           "perfect_match": false,
           "mse": 0.01912125057617923,
-          "ssim": 0.7204446340285308,
+          "ssim": 0.7237362468135318,
           "mae_8bit": 16.452032539892656,
           "pixels": 166196,
-          "ssim_pixels": 156514
+          "ssim_pixels": 154521
         },
         "foreground_union": {
           "psnr_db": 17.068570136556016,
           "perfect_match": false,
           "mse": 0.01964006796512506,
-          "ssim": 0.721218934272882,
+          "ssim": 0.7249322107036295,
           "mae_8bit": 16.992325720928484,
           "pixels": 177780,
-          "ssim_pixels": 168763
+          "ssim_pixels": 166849
         },
         "reference_roi_xyxy": [
           229,
@@ -325,19 +325,19 @@
           "psnr_db": 15.12574700226359,
           "perfect_match": false,
           "mse": 0.03072028919703015,
-          "ssim": 0.6393692660760438,
+          "ssim": 0.644929272489446,
           "mae_8bit": 24.337452992124952,
           "pixels": 127195,
-          "ssim_pixels": 120447
+          "ssim_pixels": 118763
         },
         "foreground_union": {
           "psnr_db": 15.102079141290886,
           "perfect_match": false,
           "mse": 0.030888163386366966,
-          "ssim": 0.6314901690756133,
+          "ssim": 0.6355969023447695,
           "mae_8bit": 24.95471543765338,
           "pixels": 136912,
-          "ssim_pixels": 130026
+          "ssim_pixels": 128541
         },
         "reference_roi_xyxy": [
           345,
@@ -374,19 +374,19 @@
           "psnr_db": 17.381033209481018,
           "perfect_match": false,
           "mse": 0.018276653531884363,
-          "ssim": 0.733797807630779,
+          "ssim": 0.7408553689785135,
           "mae_8bit": 17.214073729863696,
           "pixels": 107600,
-          "ssim_pixels": 99309
+          "ssim_pixels": 97393
         },
         "foreground_union": {
           "psnr_db": 14.970128561349123,
           "perfect_match": false,
           "mse": 0.03184103263408944,
-          "ssim": 0.6824786834355673,
+          "ssim": 0.6859040887069708,
           "mae_8bit": 23.252180761501272,
           "pixels": 122740,
-          "ssim_pixels": 116016
+          "ssim_pixels": 114613
         },
         "reference_roi_xyxy": [
           343,
@@ -423,19 +423,19 @@
           "psnr_db": 19.45677996883312,
           "perfect_match": false,
           "mse": 0.011332402810168346,
-          "ssim": 0.7295270038008527,
+          "ssim": 0.731485558708901,
           "mae_8bit": 14.002583179621764,
           "pixels": 161558,
-          "ssim_pixels": 151188
+          "ssim_pixels": 148667
         },
         "foreground_union": {
           "psnr_db": 19.36357902692946,
           "perfect_match": false,
           "mse": 0.011578227994870034,
-          "ssim": 0.7386909974852782,
+          "ssim": 0.7403393212012298,
           "mae_8bit": 14.031109676006176,
           "pixels": 176526,
-          "ssim_pixels": 168320
+          "ssim_pixels": 166272
         },
         "reference_roi_xyxy": [
           219,
@@ -472,19 +472,19 @@
           "psnr_db": 17.84768833745989,
           "perfect_match": false,
           "mse": 0.01641463258724405,
-          "ssim": 0.5820321929028933,
+          "ssim": 0.5848558675953343,
           "mae_8bit": 17.494179876814687,
           "pixels": 182814,
-          "ssim_pixels": 169431
+          "ssim_pixels": 166284
         },
         "foreground_union": {
           "psnr_db": 17.48269241566723,
           "perfect_match": false,
           "mse": 0.017853803822279628,
-          "ssim": 0.5812742106570471,
+          "ssim": 0.5824473299916021,
           "mae_8bit": 18.84017025648072,
           "pixels": 203771,
-          "ssim_pixels": 194518
+          "ssim_pixels": 192450
         },
         "reference_roi_xyxy": [
           193,
@@ -521,19 +521,19 @@
           "psnr_db": 20.39371718524325,
           "perfect_match": false,
           "mse": 0.009133311743149474,
-          "ssim": 0.7667716954350802,
+          "ssim": 0.7696778317297626,
           "mae_8bit": 11.841513103902066,
           "pixels": 184398,
-          "ssim_pixels": 172479
+          "ssim_pixels": 170028
         },
         "foreground_union": {
           "psnr_db": 19.64637203256445,
           "perfect_match": false,
           "mse": 0.010848327727633108,
-          "ssim": 0.7533464961031441,
+          "ssim": 0.7565116581496896,
           "mae_8bit": 13.36495240835311,
           "pixels": 208545,
-          "ssim_pixels": 199060
+          "ssim_pixels": 197003
         },
         "reference_roi_xyxy": [
           191,
@@ -570,19 +570,19 @@
           "psnr_db": 19.76343317289664,
           "perfect_match": false,
           "mse": 0.010559824068427629,
-          "ssim": 0.6948100035403068,
+          "ssim": 0.696260453077041,
           "mae_8bit": 14.265127295661644,
           "pixels": 168597,
-          "ssim_pixels": 157153
+          "ssim_pixels": 154519
         },
         "foreground_union": {
           "psnr_db": 19.415089039134795,
           "perfect_match": false,
           "mse": 0.011441714217529224,
-          "ssim": 0.6895175312695185,
+          "ssim": 0.6923796133436338,
           "mae_8bit": 15.116971309518187,
           "pixels": 190551,
-          "ssim_pixels": 181651
+          "ssim_pixels": 179354
         },
         "reference_roi_xyxy": [
           238,
@@ -619,19 +619,19 @@
           "psnr_db": 16.77983885045881,
           "perfect_match": false,
           "mse": 0.0209901776844335,
-          "ssim": 0.6325423925000649,
+          "ssim": 0.6357492352444107,
           "mae_8bit": 20.928811374505333,
           "pixels": 129295,
-          "ssim_pixels": 121502
+          "ssim_pixels": 119430
         },
         "foreground_union": {
           "psnr_db": 16.392657091163997,
           "perfect_match": false,
           "mse": 0.022947442530428516,
-          "ssim": 0.6281195632322178,
+          "ssim": 0.6299143532777899,
           "mae_8bit": 22.041499235446818,
           "pixels": 140605,
-          "ssim_pixels": 133656
+          "ssim_pixels": 132011
         },
         "reference_roi_xyxy": [
           349,
@@ -668,19 +668,19 @@
           "psnr_db": 17.619843848144743,
           "perfect_match": false,
           "mse": 0.01729878556388005,
-          "ssim": 0.7246712209483055,
+          "ssim": 0.7290672534418094,
           "mae_8bit": 17.7765150439854,
           "pixels": 105679,
-          "ssim_pixels": 98121
+          "ssim_pixels": 96404
         },
         "foreground_union": {
           "psnr_db": 15.669716416945153,
           "perfect_match": false,
           "mse": 0.027103686061669154,
-          "ssim": 0.676467952294098,
+          "ssim": 0.6798842396586939,
           "mae_8bit": 23.13996360797766,
           "pixels": 121272,
-          "ssim_pixels": 114931
+          "ssim_pixels": 113582
         },
         "reference_roi_xyxy": [
           337,
@@ -717,19 +717,19 @@
           "psnr_db": 16.101421899987848,
           "perfect_match": false,
           "mse": 0.024539053643145247,
-          "ssim": 0.5609713647061723,
+          "ssim": 0.5631441042273394,
           "mae_8bit": 25.93002575590615,
           "pixels": 151551,
-          "ssim_pixels": 142179
+          "ssim_pixels": 139955
         },
         "foreground_union": {
           "psnr_db": 15.793063873831866,
           "perfect_match": false,
           "mse": 0.026344721546995138,
-          "ssim": 0.5556825330875478,
+          "ssim": 0.557837733986947,
           "mae_8bit": 27.141267304038365,
           "pixels": 165785,
-          "ssim_pixels": 157552
+          "ssim_pixels": 155754
         },
         "reference_roi_xyxy": [
           203,

@@ -499,6 +499,8 @@ def run(args):
             [
                 sys.executable,
                 str(SCRIPT / "audit_images.py"),
+                "--config",
+                str(args.config),
                 "--run",
                 str(out),
                 "--cache-dir",

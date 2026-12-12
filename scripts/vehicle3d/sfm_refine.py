@@ -110,10 +110,14 @@ def main():
             width=camera.width,
             height=camera.height,
         )
+    if set(cameras) != {f"spin-{i:02}.jpg" for i in train}:
+        raise ValueError("SfM must register all 24 training cameras")
     reliable = [
         p for p in best.points3D.values() if p.track.length() >= 4 and p.error < 1.5
     ]
     points = np.array([p.xyz for p in reliable])
+    if len(points) < 4 or not np.isfinite(points).all():
+        raise ValueError("Insufficient finite training geometry")
     colors = np.array([p.color for p in reliable])
     np.savez_compressed(out / "sparse-points.npz", vertices=points, colors=colors)
     (out / "perspective-cameras.json").write_text(json.dumps(cameras, indent=2))

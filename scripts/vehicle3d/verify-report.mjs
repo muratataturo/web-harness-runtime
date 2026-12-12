@@ -142,25 +142,93 @@ try {
   });
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
-  const refinement = JSON.parse(await readFile(resolve("docs/vehicle3d/refinement-metrics.json"), "utf8"));
+  const refinement = JSON.parse(
+    await readFile(resolve("docs/vehicle3d/refinement-metrics.json"), "utf8"),
+  );
   assert.equal(refinement.target.ssim, 0.85);
   assert.equal(refinement.target.psnr_db, 20);
   assert.equal(refinement.input_is_training_supervision, true);
-  assert.equal(refinement.input_target_met, true);
-  assert.equal(refinement.blind_target_met, false);
-  assert.equal(refinement.accepted, false);
-  assert.deepEqual(refinement.blind_test_frames, Array.from({length:12}, (_,i)=>(i+1)*3));
-  await page.goto(pathToFileURL(resolve("docs/vehicle3d/photometric-refinement.html")).href);
-  await page.waitForFunction(() => [...document.images].every(i=>i.complete && i.naturalWidth>0));
+  const stereo = JSON.parse(
+    await readFile(resolve("docs/vehicle3d/refinement-stereo.json"), "utf8"),
+  );
+  const meets = (psnr, ssim) =>
+    (psnr === null || psnr >= refinement.target.psnr_db) &&
+    ssim >= refinement.target.ssim;
+  const fixed = refinement.blind_test.reference_roi;
+  assert.equal(
+    refinement.input_target_met,
+    meets(refinement.input.psnr_db, refinement.input.ssim),
+  );
+  assert.equal(
+    refinement.blind_target_met,
+    meets(fixed.pooled_psnr_db, fixed.mean_ssim),
+  );
+  assert.equal(
+    refinement.accepted,
+    refinement.input_target_met && refinement.blind_target_met,
+  );
+  assert.equal(
+    stereo.views_passing,
+    stereo.rows.filter((row) =>
+      meets(row.metrics.reference_roi.psnr_db, row.metrics.reference_roi.ssim),
+    ).length,
+  );
+  assert.deepEqual(stereo.test_frames, refinement.blind_test_frames);
+  assert.deepEqual(
+    refinement.blind_test_frames,
+    Array.from({ length: 12 }, (_, i) => (i + 1) * 3),
+  );
+  await page.goto(
+    pathToFileURL(resolve("docs/vehicle3d/photometric-refinement.html")).href,
+  );
+  await page.waitForFunction(() =>
+    [...document.images].every((i) => i.complete && i.naturalWidth > 0),
+  );
+  for (const row of stereo.rows) {
+    const label = String(row.frame).padStart(2, "0");
+    await page.locator('button[data-frame="' + label + '"]').click();
+    const selected = page.locator(".example:visible");
+    assert.equal(await selected.count(), 1);
+    assert.equal(await selected.getAttribute("id"), "view-" + label);
+    assert.equal(await selected.locator("img").count(), 5);
+    const region = row.metrics.reference_roi;
+    assert.ok(
+      (await selected.innerText()).includes(
+        region.psnr_db.toFixed(2) + " dB / " + region.ssim.toFixed(3),
+      ),
+    );
+  }
+  await page.getByRole("button", { name: "元画像" }).click();
+  assert.equal(await page.locator(".example:visible img").count(), 3);
+  await page.locator('button[data-frame="18"]').click();
   const body = await page.locator("body").innerText();
-  for (const value of [refinement.input.psnr_db.toFixed(2), refinement.input.ssim.toFixed(3),
-    refinement.blind_test.reference_roi.pooled_psnr_db.toFixed(2), refinement.blind_test.reference_roi.mean_ssim.toFixed(3)]) {
+  for (const value of [
+    stereo.aggregate.reference_roi.pooled_psnr_db.toFixed(2),
+    stereo.aggregate.reference_roi.mean_ssim.toFixed(3),
+    refinement.input.psnr_db.toFixed(2),
+    refinement.input.ssim.toFixed(3),
+    refinement.blind_test.reference_roi.pooled_psnr_db.toFixed(2),
+    refinement.blind_test.reference_roi.mean_ssim.toFixed(3),
+  ]) {
     assert.ok(body.includes(value), `Refinement report missing ${value}`);
   }
-  for (const [label,width,height] of [["desktop",1280,900],["mobile",390,844]]) {
-    await page.setViewportSize({width,height});
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-    await page.screenshot({path:`${out}/refinement-${label}.jpg`,fullPage:true,type:"jpeg",quality:75});
+  for (const [label, width, height] of [
+    ["desktop", 1280, 900],
+    ["mobile", 390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      true,
+    );
+    await page.screenshot({
+      path: `${out}/refinement-${label}.jpg`,
+      fullPage: true,
+      type: "jpeg",
+      quality: 75,
+    });
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, [], "Refinement must work offline");

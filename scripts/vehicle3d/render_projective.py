@@ -197,13 +197,17 @@ for frame in request["render_frames"]:
     scene.render.resolution_y = height
     bpy.context.view_layer.update()
     max_error = 0.0
-    for vertex in list(mesh.vertices)[:: max(1, len(mesh.vertices) // 20)]:
+    for index in range(0, len(mesh.vertices), max(1, len(mesh.vertices) // 20)):
+        vertex = mesh.vertices[index]
         p = np.array(vertex.co)
         q = R @ p + t
         expected = K[:2, :2] @ (q[:2] / q[2]) + K[:2, 2]
         projected = world_to_camera_view(scene, camera, vertex.co)
         actual = np.array([projected.x * width, (1 - projected.y) * height])
-        max_error = max(max_error, float(np.linalg.norm(actual - expected)))
+        error = float(np.linalg.norm(actual - expected))
+        if not np.isfinite(error):
+            raise ValueError("Nonfinite camera projection")
+        max_error = max(max_error, error)
     if max_error > 0.02:
         raise ValueError(f"Perspective camera projection mismatch: {max_error}")
     label = frame if frame == "input" else f"{frame:02}"

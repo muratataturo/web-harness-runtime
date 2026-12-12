@@ -83,27 +83,41 @@ blender --background --factory-startup --python-exit-code 1 --python scripts/veh
 既存の取得runtimeが保存したcache（reference.jpg・references/spin-01.jpg〜36.jpg）とローカルBlenderが必要です。追加依存は任意です。SfM・格子復元はCPUとメモリを使用し、機種により十数分以上かかります。M4 Pro/24 GBで実行しました。
 
 ```sh
-python3 -m venv .venv-vehicle3d
-.venv-vehicle3d/bin/pip install -r scripts/vehicle3d/requirements-photometric.txt
-.venv-vehicle3d/bin/python scripts/vehicle3d/refine_photometric.py \
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/vehicle3d/requirements-photometric.txt
+.venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
   --output .runtime/vehicle3d/photometric-replay \
-  --blender /path/to/Blender
+  --blender /path/to/Blender --stereo
 # 既存レンダーの再計測のみ（未達なら終了コード2）
-.venv-vehicle3d/bin/python scripts/vehicle3d/refine_photometric.py \
+.venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
-  --output .runtime/vehicle3d/photometric-replay \
   --evaluate-only .runtime/vehicle3d/photometric-replay/render
 # 小さい資料だけを生成
-.venv-vehicle3d/bin/python scripts/vehicle3d/publish_refinement.py \
+.venv/bin/python scripts/vehicle3d/publish_refinement.py \
   --cache-dir .runtime/vehicle3d/cache \
-  --render .runtime/vehicle3d/photometric-replay/render
+  --render .runtime/vehicle3d/photometric-replay/render \
+  --stereo .runtime/vehicle3d/photometric-replay/stereo
 ```
 
-実行段階は `events.jsonl`、ログ・モデル・RGBA写真は出力ディレクトリに残ります。キャッシュ済みSfMを再利用する場合は入力cacheを変更しないでください。変更した場合は新しい出力ディレクトリを使います。数値はライブラリ・OS・SfM解の違いで変わり得ます。
+実行段階は `events.jsonl`、ログ・モデル・RGBA写真は出力ディレクトリに残ります。再構築では必ず新しい出力先を使います。既存の画像は `--evaluate-only` で再計測できます。学習画像の番号、全13枚のハッシュと投影誤差を検証し、欠落・重複・混入があれば停止します。数値はライブラリ・OS・SfM解の違いで変わり得ます。
 
 `sfm_refine.py` は公式24枚の近隣フレームだけを特徴点対応付けし、`perspective_model.py` が透視投影の占有格子を作成。灰色のガラスを保持する学習用マスクを使用しますが、評価関数・ROIは変更していません。`localize_input.py` は元画像をSfM点群へ対応付け、`render_projective.py` は固定メッシュと学習写真だけで視線に応じた投影色を計算します。レンダーごとにカメラ投影の誤差が0.02 px未満か検査します。`refine_photometric.py` が元解像度PNGを再採点します。元画像も投影元に含めるため、その高得点は学習への適合です。元画像のコピーや2D変形を独立3D再現の証拠として扱いません。
 
 3,6,…,36の写真を表面・外観学習に混ぜず、学習姿勢からSLERP/並進補間で予測します。これは固定分割での反復評価であり、完全に新しいデータでの性能保証ではありません。写真投影の視線依存外観で、物理的材質・CAD寸法の精密復元は未達です。
 
 技術資料：[COLMAP](https://colmap.github.io/pycolmap/index.html)、[OpenCV姿勢推定](https://docs.opencv.org/doc/doxygen/html/d5/d1f/calib3d_solvePnP.html)、[scikit-image指標](https://scikit-image.org/docs/stable/api/skimage.metrics.html)。
+
+### 視点別の奥行き推定を再実行する
+
+構築時の `--stereo` で診断を追加できます。固定メッシュの結果と別々に出力し、総合判定は固定メッシュの値を使います。構築後は以下のコマンドで診断だけ再実行できます。指定した出力先は新規作成します。集計が未達なら終了コード2です。
+
+```sh
+.venv/bin/python scripts/vehicle3d/stereo_views.py \
+  --cache-dir .runtime/vehicle3d/cache \
+  --mesh .runtime/vehicle3d/photometric-replay/model/perspective-mesh.npz \
+  --cameras .runtime/vehicle3d/photometric-replay/input-pose/cameras-with-input.json \
+  --output .runtime/vehicle3d/stereo-repeat
+```
+
+学習写真から奥行きを推定して全12方向を作成した後に、評価写真を開いて採点します。各 `depth-*.npz` にカメラ空間の奥行き、画素原点、K、R、tを格納します。SfMの相対座標なので、単位はメートルではありません。結果と再現上の制約は[比較資料](../../docs/vehicle3d/README.md)にあります。
