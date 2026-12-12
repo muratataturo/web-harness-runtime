@@ -12,6 +12,10 @@ try {
   const p = await browser.newPage({ viewport: { width: 1140, height: 766 } });
   p.setDefaultTimeout(65000);
   const errors = [];
+  p.on("console", (msg) => {
+    if (msg.type() === "error" && /shader|webgl/i.test(msg.text()))
+      errors.push(msg.text().slice(0, 280));
+  });
   p.on("pageerror", (e) => {
     console.error(e.message.slice(0, 120));
     errors.push(e.message);

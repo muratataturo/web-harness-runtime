@@ -27,7 +27,7 @@ export function interior(p, a) {
       oak: "#748279",
       river: "#447782",
     }[f] || "#608478";
-  const light = deep ? "#744330" : "#ebe3d8",
+  const light = texture("plaster", deep ? "#914938" : "#fffaf8"),
     wood = texture("wood", deep ? "#a25929" : warm ? "#cd9057" : "#d6b381");
   const black = "#353836",
     white = "#faf8f0",
@@ -41,8 +41,8 @@ export function interior(p, a) {
     block(x, z, u, v);
   }
   const floor = texture(
-    deep ? "tile" : "wood",
-    deep ? "#985c40" : warm ? "#c18a52" : "#dbc097",
+    deep ? "tile" : "floor",
+    deep ? "#b98265" : warm ? "#eac197" : "#fffaff",
     Math.ceil(w / 3),
     Math.ceil(d / 2.6),
   );
@@ -70,19 +70,10 @@ export function interior(p, a) {
   const jamb = p.cafe ? 0.18 : 0.24;
   for (const s of [-1, 1]) {
     wall(s * (L - jamb * 0.5), 0, jamb, 0.12);
-    if (!p.cafe)
-      for (let i = 0; i < 9; i++)
-        tube(
-          root,
-          i % 2 ? fabric : "#dbd2bd",
-          s * (L - 0.15 - i * 0.042),
-          1.22,
-          0.17 + 0.055 * Math.sin(i * 2),
-          0.083,
-          2.42,
-          0.09,
-        );
   }
+  if (!p.cafe) a.curtains?.(root, L, p.hotel ? accent : "#cbbdab");
+  if (a.glazing)
+    box(root, a.glazing("#a4becc", 0.078), 0, 1.15, 0, w, 0.0 + 2.3, 0.011);
   box(root, black, 0, 2.34, 0, w, 0.14, 0.12);
   box(root, light, 0, (h + 2.4) / 2, 0, w, h - 2.4, 0.125);
   box(root, black, 0, 0.048, 0, w, 0.096, 0.13);
@@ -107,76 +98,33 @@ export function interior(p, a) {
     1,
     117,
   );
-  const windowGlass = ["#445363", "#a1bbc7", "#5d7684", "#cdb790"];
-  for (let j = -13; j <= 13; j++) {
-    const x = j * 5.45,
-      z = -38 - rand() * 10,
-      top = rand() * 14 + 4;
-    box(outside, "#b2b1a7", x, top / 2 - 13, z, 5.35, top + 26, 6);
-    for (let k = 0; k < top + 5; k += 2.4)
-      box(
+  a.streetscape?.(outside, a, 0, -elevation, p.terrace ? -42 : -24, 5);
+  a.streetscape?.(outside, a, 0, -6, -59, 6);
+  if (a.tree)
+    for (let i = -4; i <= 4; i++)
+      a.tree(
         outside,
-        windowGlass[(j * j) % 3],
-        x,
-        k - 5,
-        z + 3.05,
-        4.6,
-        1.6,
-        0.14,
+        4 * i + 1.5,
+        -elevation,
+        p.terrace ? -26 : -12 + rand() * 5,
+        5 + rand() * 3,
+        i + 4,
       );
-  }
-  for (let j = -6; j <= 6; j++) {
-    const x = j * 2.5,
-      z = -7 - rand() * 2;
-    tube(outside, "#796047", x, 2 - elevation, z, 0.24, 4, 0.24);
-    for (let i = 0; i < 25; i++)
-      a.leaf(
-        outside,
-        ["#698b55", "#4f7846", "#83a057"][i % 3],
-        x + rand() * 3 - 1.5,
-        3 + rand() * 2 - elevation,
-        z + rand() * 2,
-        1.52,
-        1.6,
-        1.8,
-        i,
-      );
-  }
-
-  for (let i = -15; i <= 15; i++) {
-    const height = rand() * 14 + 1 - elevation * 0.57,
-      x = i * 5.9,
-      z = -17 - rand() * 14;
-    box(
-      outside,
-      i % 2 ? "#d0c0ab" : "#bbcacd",
-      x,
-      height / 2 - 15,
-      z,
-      5.4,
-      height + 30,
-      5,
-    );
-    box(outside, "#979c98", x + 0.5, height + 0.51, z, 2.2, 1.02, 2.4);
-    for (let j = -16; j < height - 1; j += 2.8) {
-      for (const side of [-1, 1])
-        box(
-          outside,
-          windowGlass[Math.floor(rand() * 3.25)],
-          x + side * 1.21,
-          j,
-          z + 2.54,
-          1.9,
-          1.58,
-          0.08,
-        );
-      box(outside, "#e2d7c7", x, j - 0.91, z + 2.88, 5.34, 0.14, 0.86);
-      box(outside, "#616c75", x, j - 0.38, z + 3.28, 5.28, 0.066, 0.054);
-    }
-  }
+  box(outside, texture("road"), 0, -elevation + 0.52, -14, 130, 0.15, 9);
+  for (let i = -8; i <= 8; i++)
+    box(outside, "#efe9cd", i * 4, -elevation + 0.617, -14, 2, 0.014, 0.11);
   function pendant(x, z, y) {
     tube(roof, black, x, (h + y) / 2, z, 0.017, h - y, 0.017);
-    tube(roof, brass, x, y, z, 0.32, 0.19, 0.32);
+    const gilt = new T.MeshStandardMaterial({
+      color: deep ? "#84412b" : "#cf9e50",
+      metalness: 0.74,
+      roughness: 0.27,
+    });
+    tube(roof, gilt, x, y + 0.12, z, 0.11, 0.12, 0.11);
+    tube(roof, gilt, x, y + 0.19, z, 0.044, 0.056, 0.044);
+    tube(roof, gilt, x, y, z, 0.312, 0.17, 0.312);
+    tube(roof, gilt, x, y - 0.088, z, 0.338, 0.014, 0.338);
+    tube(roof, gilt, x, y + 0.062, z, 0.322, 0.011, 0.322);
     tube(roof, "+#ffebbb", x, y - 0.1, z, 0.29, 0.027, 0.29);
   }
   for (let i = 1; i <= Math.ceil(d / 3); i++) {
@@ -193,19 +141,7 @@ export function interior(p, a) {
     box(base, "#534237", 0, 0.21, 0, width, 0.34, length);
     box(base, wood, 0, 0.63, 0.5 * length - 0.04, width + 0.04, 1.16, 0.1);
     soft(base, white, 0, 0.44, 0, width, 0.24, length);
-    soft(base, "#fffdf5", 0, 0.58, -0.24, width + 0.05, 0.2, length - 0.45);
-    soft(base, accent, 0, 0.68, -0.55, width + 0.07, 0.055, 0.52);
-    for (const side of [-1, 1])
-      box(
-        base,
-        fabric,
-        0,
-        0.711,
-        -0.55 + side * 0.21,
-        width + 0.024,
-        0.009,
-        0.014,
-      );
+    a.bedding?.(base, width, length, accent);
     for (let j = 0; j < 12; j++)
       box(
         base,
@@ -217,16 +153,40 @@ export function interior(p, a) {
         0.46,
         0.02,
       );
-    const num = width > 1.26 ? 2 : 1;
-    for (let i = 0; i < num; i++) {
-      const offset = (i - 0.5 * (num - 1)) * width * 0.48;
-      soft(base, "#faf8f2", offset, 0.65, 0.71, 0.59, 0.2, 0.41);
-      soft(base, fabric, offset, 0.81, 0.86, 0.56, 0.43, 0.12);
-    }
   }
   function chair(x, z, side, g = decor) {
-    soft(g, f === "bakery" ? fabric : accent, x, 0.46, z, 0.48, 0.11, 0.47);
-    soft(g, fabric, x, 0.72, z + side * 0.204, 0.49, 0.51, 0.094);
+    for (const end of [-1, 1])
+      box(
+        g,
+        wood,
+        x + end * 0.205,
+        0.563,
+        z + side * 0.181,
+        0.036,
+        0.45,
+        0.047,
+      );
+    box(g, black, x, 0.394, z, 0.464, 0.024, 0.437);
+    soft(
+      g,
+      texture("linen", f === "bakery" ? fabric : accent),
+      x,
+      0.46,
+      z,
+      0.48,
+      0.11,
+      0.47,
+    );
+    soft(
+      g,
+      texture("linen", fabric),
+      x,
+      0.72,
+      z + side * 0.204,
+      0.49,
+      0.51,
+      0.094,
+    );
     for (const i of [-0.18, 0.18])
       for (const j of [-0.17, 0.17])
         box(g, black, x + i, 0.22, z + j, 0.036, 0.44, 0.036);
@@ -326,7 +286,22 @@ export function interior(p, a) {
     box(decor, paint, side * (L - 0.052), y, z, 0.027, 0.94, 0.69);
   }
   if (!p.cafe) {
-    print(-1, p.hotel ? 1.44 : 1.53, 1.53);
+    if (p.hotel) {
+      const screen = a.glazing?.("#182235") || black;
+      const tvSide = f === "ink" ? 1 : -1;
+      box(root, black, tvSide * (L - 0.047), 1.42, 1.31, 0.092, 0.602, 1.064);
+      box(root, screen, tvSide * (L - 0.101), 1.42, 1.31, 0.024, 0.545, 1.014);
+      box(
+        root,
+        "+#f87943",
+        tvSide * (L - 0.104),
+        1.127,
+        1.76,
+        0.012,
+        0.011,
+        0.021,
+      );
+    } else print(-1, 1.53, 1.53);
     box(root, white, -L + 0.19, 2.25, 0.88, 0.35, 0.36, 0.98);
     box(root, black, -L + 0.36, 2.14, 0.88, 0.018, 0.045, 0.91);
   }
@@ -348,17 +323,66 @@ export function interior(p, a) {
     block(barX, d / 2, 1.14, d - 1.85);
     for (let j = 0; j < 3; j++) {
       box(root, wood, L - 0.2, 1.51 + j * 0.44, d / 2, 0.4, 0.06, d - 2);
-      for (let i = 0; i < Math.floor((d - 2) / 0.22); i++)
+      box(
+        root,
+        "+#ffd8a1",
+        L - 0.36,
+        1.47 + j * 0.44,
+        d * 0.5,
+        0.027,
+        0.017,
+        d - 2,
+      );
+      for (let i = 0; i < Math.floor((d - 2) / 0.186); i++) {
+        if (rand() < 0.17) continue;
+        const bz = 1.13 + i * 0.186,
+          by = 1.54 + j * 0.44;
+        const sy = 0.137 + 0.071 * rand();
+        const color = [
+          accent,
+          "#575a3b",
+          "#422a21",
+          "#734230",
+          "#33372d",
+          "#e5ddc8",
+        ][Math.floor(rand() * 6)];
+        tube(root, color, L - 0.25, by + sy * 0.5, bz, 0.096, sy, 0.096);
+        tube(root, color, L - 0.25, by + sy + 0.038, bz, 0.039, 0.092, 0.039);
+        tube(root, brass, L - 0.25, by + sy + 0.083, bz, 0.047, 0.028, 0.047);
         tube(
           root,
-          [accent, brass, "#496861", "#eee6d8"][i % 4],
+          rand() > 0.3 ? "#dfccb0" : accent,
           L - 0.25,
-          1.65 + j * 0.44,
-          1.18 + i * 0.22,
-          0.115,
-          0.23,
-          0.115,
+          by + sy * 0.39,
+          bz,
+          0.099,
+          0.074,
+          0.099,
         );
+      }
+    }
+    if (deep || f === "bakery") {
+      const steel = new T.MeshStandardMaterial({
+        color: "#bdc2c1",
+        roughness: 0.18,
+        metalness: 0.66,
+      });
+      const mid = d * 0.56;
+      box(root, steel, barX, 1.358, mid, 0.51, 0.482, 1.11);
+      box(root, black, barX - 0.263, 1.349, mid, 0.021, 0.235, 1.01);
+      box(root, steel, barX - 0.332, 1.165, mid, 0.21, 0.054, 1.07);
+      for (let i = -1; i <= 1; i++) {
+        const bz = mid + i * 0.314;
+        tube(root, steel, barX - 0.33, 1.443, bz, 0.102, 0.077, 0.102);
+        tube(root, white, barX - 0.33, 1.234, bz, 0.085, 0.077, 0.085);
+        tube(root, white, barX, 1.638, bz, 0.095, 0.078, 0.095);
+      }
+    }
+    const banner = sign("COFFEE   /   FRESHLY BREWED", "#ffe1aa", "#392923");
+    box(root, banner, L - 0.11, 2.824, d * 0.57, 0.11, 0.39, 2.714);
+    for (let i = 0; i < 4; i++) {
+      const z = 1.4 + (i * (d - 2.8)) / 3;
+      pot(root, barX, 1.12, z, 0.59);
     }
     for (let i = 0; i < (p.counter || 0); i++) {
       const z = d * 0.5 + (i - (p.counter - 1) / 2) * 1.04;
@@ -372,9 +396,31 @@ export function interior(p, a) {
         const x = start + j * spacing,
           z = 1.43 + i * row;
         table(x, z, 0.95, 0.73);
+        if ((i + j) % 3 === 1) {
+          const linen = texture("linen", "#baaba1");
+          box(decor, linen, x - 0.14, 0.771, z + 0.17, 0.48, 0.012, 0.18);
+          tube(decor, "#ebe1d0", x - 0.19, 0.788, z + 0.17, 0.21, 0.025, 0.21);
+          for (let k = 0; k < 4; k++)
+            soft(
+              decor,
+              "#af582c",
+              x - 0.24 + k * 0.035,
+              0.829,
+              z + 0.17,
+              0.06,
+              0.068,
+              0.127,
+              0.15 * k,
+            );
+        }
         chair(x, z - 0.58, -1);
         chair(x, z + 0.58, 1);
-        if ((i + j) % 2 === 0) {
+        if ((i + j) % 3 === 0) {
+          const menu = sign("MENU", "#f3cd8d", "#534236");
+          box(decor, black, x - 0.338, 0.871, z - 0.16, 0.193, 0.226, 0.038);
+          box(decor, menu, x - 0.338, 0.91, z - 0.138, 0.176, 0.075, 0.009);
+          box(decor, wood, x - 0.338, 0.789, z - 0.16, 0.22, 0.057, 0.112);
+        } else if ((i + j) % 2 === 0 && f === "mint") {
           tube(decor, white, x - 0.24, 0.78, z, 0.32, 0.03, 0.32);
           for (let k = 0; k < 3; k++)
             tube(
@@ -474,9 +520,16 @@ export function interior(p, a) {
       f === "indigo" ? 2.03 : 1.99,
     );
     const deskZ = d - 2.43;
+    const carpet = texture("linen", f === "ink" ? "#745337" : "#626374");
+    box(root, carpet, 0, 0.013, d / 2, w, 0.018, d);
+    box(root, wood, side * (L - 0.19), 0.346, 2.132, 0.372, 0.66, 0.38);
+    box(root, brass, side * (L - 0.19), 0.54, 2.321, 0.136, 0.022, 0.019);
+    box(root, wood, side * (L - 0.081), 1.3, 1.36, 0.158, 0.086, 2.21);
+    box(root, "+#ffdc93", side * (L - 0.136), 1.249, 1.36, 0.035, 0.014, 2.17);
     box(root, wood, -L + 0.52, 0.76, deskZ, 1.04, 0.077, 0.47);
     block(-L + 0.52, deskZ, 1.04, 0.47);
-    box(root, black, -L + 0.49, 1.51, deskZ + 0.17, 0.87, 0.52, 0.052);
+    const mirror = a.glazing?.("#adb4bc") || black;
+    box(root, mirror, -L + 0.49, 1.51, deskZ + 0.17, 0.81, 0.68, 0.034);
     pot(decor, -L + 0.19, 0.8, deskZ, 0.4);
     pendant(side * (L - 0.34), 2.12, 1.58);
     for (let i = 0; i < 17; i++)
@@ -516,8 +569,26 @@ export function interior(p, a) {
       table(1.55, 3.29, 1.13, 0.78);
       chair(1.55, 3.96, 1);
       block(1.55, 3.5, 1.2, 1.57, decor);
-      soft(decor, accent, L - 0.46, 0.43, 1.45, 0.8, 0.68, 1.73);
-      soft(decor, fabric, L - 0.09, 0.78, 1.45, 0.16, 0.84, 1.73);
+      soft(
+        decor,
+        texture("linen", accent),
+        L - 0.46,
+        0.43,
+        1.45,
+        0.8,
+        0.68,
+        1.73,
+      );
+      soft(
+        decor,
+        texture("linen", fabric),
+        L - 0.09,
+        0.78,
+        1.45,
+        0.16,
+        0.84,
+        1.73,
+      );
       block(L - 0.46, 1.45, 0.82, 1.73, decor);
       pot(decor, 0.04, 0, 0.55, 1.4);
       pendant(1.55, 3.29, 1.98);
@@ -547,7 +618,76 @@ export function interior(p, a) {
       chair(sideBed * (-L + 0.73), 1.53, 1);
       block(sideBed * (-L + 0.49), 1.3, 0.94, 1.25, decor);
       pot(decor, sideBed * (-L + 0.33), 0, 2.45, 1.18);
-      box(decor, fabric, 0, 0.014, 1.63, 0.87, 0.019, 1.64);
+      const rug = texture("linen", "#cbaf86");
+      box(decor, rug, 0, 0.026, 1.63, 1.08, 0.029, 1.82);
+      for (const s of [-1, 1]) {
+        for (let j = 0; j < 3; j++)
+          box(
+            decor,
+            "#805443",
+            0,
+            0.043,
+            1.63 + s * (0.765 + 0.034 * j),
+            1.06,
+            0.003,
+            0.015,
+          );
+        for (let j = 0; j < 58; j++)
+          box(
+            decor,
+            rug,
+            j * 0.018 - 0.51,
+            0.024,
+            1.63 + s * 0.93,
+            0.01,
+            0.007,
+            0.08,
+          );
+      }
+      const tx = sideBed * (-L + 0.35);
+      box(decor, black, tx, 0.781, 1.22, 0.388, 0.026, 0.252);
+      box(decor, "#364957", tx, 0.91, 1.12, 0.387, 0.245, 0.022);
+      box(decor, "#829da7", tx, 0.91, 1.133, 0.36, 0.224, 0.004);
+      for (let i = 0; i < 8; i++)
+        box(
+          decor,
+          "#6e7679",
+          tx,
+          0.796,
+          1.149 + i * 0.019,
+          0.338,
+          0.005,
+          0.013,
+        );
+      for (let i = 0; i < 4; i++) {
+        box(
+          decor,
+          ["#384853", "#b8946d", "#9e6940", "#375c52"][i],
+          tx,
+          0.79 + i * 0.034,
+          1.66,
+          0.242,
+          0.033,
+          0.164,
+        );
+        box(decor, "#ebdfc8", tx, 0.79 + i * 0.034, 1.667, 0.238, 0.021, 0.158);
+      }
+      box(root, wood, sideBed * (L - 0.12), 1.57, 1.39, 0.23, 0.042, 1.44);
+      for (let i = 0; i < 11; i++) {
+        const h = 0.14 + rand() * 0.14;
+        box(
+          decor,
+          ["#84736a", "#b39464", "#334453", "#819080", "#e3d5b9"][i % 5],
+          sideBed * (L - 0.12),
+          1.59 + h * 0.5,
+          1.104 + i * 0.048,
+          0.18,
+          h,
+          0.043,
+        );
+      }
+      pot(decor, sideBed * (L - 0.13), 1.59, 0.849, 0.36);
+
       views.push(
         ["洋室", 0, dk ? 3.46 : 3.74, 0, -0.17],
         ["窓辺", 0, 0.42, Math.PI, -0.11],
