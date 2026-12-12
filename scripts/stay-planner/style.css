@@ -661,3 +661,21 @@ summary {
     print-color-adjust: exact;
   }
 }
+
+a.walk-launch.city-link {
+  background: #ffedc7;
+  color: #142f39;
+  text-decoration: none;
+  line-height: 26px;
+}
+a.walk-launch.city-link:hover {
+  background: white;
+}
+@media (max-width: 460px) {
+  .cover .walk-launch,
+  #walkDay,
+  a.walk-launch.city-link {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+}

@@ -68,7 +68,8 @@ if (process.argv.includes("--check")) {
 if (process.argv.includes("--portable")) {
   mkdirSync(".runtime/days", { recursive: true });
   const output = ".runtime/days/itinerary.html";
-  let standalone = html;
+  await import("./city/build.mjs");
+  let standalone = html.replaceAll("tokai-city.html", "../city/Tokai.html");
   for (const [src] of Object.values(data.images)) {
     const mime = src.endsWith(".png")
       ? "png"
