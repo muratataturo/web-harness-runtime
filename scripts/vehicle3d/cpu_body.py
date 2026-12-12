@@ -7,6 +7,7 @@ from novel_view import warp
 from orbit_refinement import SCALE
 from part_geometry import LANDMARK_VIEWS, grid, obliquity, project, side
 from scipy import ndimage
+from scipy.interpolate import PchipInterpolator
 from skimage.measure import marching_cubes
 
 
@@ -23,7 +24,72 @@ def foreground(image):
     return ndimage.binary_fill_holes(labels == (1 + stats[1:, 4].argmax()))
 
 
-def carve(photos, x, step=0.012):
+def panel_profile(points):
+    """Half widths in metres, regularized with inlier tracks at each height."""
+    if points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
+        raise ValueError("Expected finite panel landmarks")
+    z = np.array(
+        [0.15, 0.28, 0.40, 0.52, 0.61, 0.68, 0.74, 0.78, 0.85, 0.98, 1.10, 1.17, 1.29]
+    )
+    w = np.array(
+        [
+            0.875,
+            0.885,
+            0.895,
+            0.885,
+            0.865,
+            0.84,
+            0.801,
+            0.765,
+            0.735,
+            0.683,
+            0.652,
+            0.635,
+            0.62,
+        ]
+    )
+    for j, h in enumerate(z):
+        px, py, pz = points.T
+        keep = (abs(px) < 1.35) & (abs(pz - h) < 0.05) & (abs(abs(py) - w[j]) < 0.04)
+        if keep.sum() >= 4:
+            w[j] = 0.55 * w[j] + 0.45 * np.median(abs(py[keep]))
+    return z, w
+
+
+def panel(X, Y, Z, h, w):
+    width = PchipInterpolator(h, w)(np.clip(Z, h[0], h[-1]))
+    width += (
+        0.021 * np.exp(-(((abs(X) - 1.32) / 0.32) ** 2)) * np.clip((0.8 - Z) * 4, 0, 1)
+    )
+    fade = np.clip((abs(X) - 1.5) / 0.35, 0, 1)
+    width += 0.13 * fade
+    width += 0.12 * np.clip((0.33 - Z) * 7, 0, 1)
+    # Keep roof rails and edge lip
+    width += 0.09 * np.clip((Z - 1.05) * 7, 0, 1)
+    cap = np.where(Z < 0.58, 0.91, 1.04) - abs(Y)
+    shell = np.minimum(cap, width - abs(Y))
+    # Separate mirror envelope and arm, centred around training landmarks.
+    y = abs(Y)
+    mirror = (
+        1
+        - np.sqrt(
+            ((X - 0.519) / 0.105) ** 2
+            + ((y - 0.933) / 0.122) ** 2
+            + ((Z - 0.775) / 0.071) ** 2
+        )
+    ) * 0.09
+    arm = (
+        1
+        - np.sqrt(
+            ((X - 0.57) / 0.096) ** 2
+            + ((y - 0.812) / 0.145) ** 2
+            + ((Z - 0.733) / 0.041) ** 2
+        )
+    ) * 0.06
+    return np.maximum(np.maximum(shell, mirror), arm).astype("f")
+
+
+def carve(photos, x, step=0.012, *, profile=None):
     if set(photos) != set(TRAIN):
         raise ValueError("Expected all 24 training silhouettes")
     masks = {f: foreground(image).astype("uint8") for f, image in photos.items()}
@@ -61,9 +127,12 @@ def carve(photos, x, step=0.012):
         wheel = np.hypot(abs(X) - x[4], np.maximum(Z, 0))
         clearance = np.maximum(wheel - 0.363, 0.625 - abs(Y))
         floor = Z + 0.154
-        field = np.minimum.reduce(
-            [second / 175, clearance, floor, np.where(Z < 0.58, 0.91, 1.04) - abs(Y)]
+        envelope = (
+            panel(X, Y, Z, *profile)
+            if profile is not None
+            else np.where(Z < 0.58, 0.91, 1.04) - abs(Y)
         )
+        field = np.minimum.reduce([second / 175, clearance, floor, envelope])
         block[:] = field.reshape(block.shape)
     volume = ndimage.gaussian_filter(volume, 1.55)
     labels, _ = ndimage.label(volume > 0)

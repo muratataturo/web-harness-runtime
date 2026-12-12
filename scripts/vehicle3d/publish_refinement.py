@@ -401,6 +401,12 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 raise ValueError("Studio shadow mismatch")
             interpolation += "学習写真から仰角が急に折り返す地点を推定し、奥行きに応じて補正しました。学習写真に共通のJPEG量子化表を使って、鮮鋭度が異なる3通りの予測と元の推定画像を平均しました。"
         (destination / "refinement-baked.json").write_bytes(report.read_bytes())
+        if "panel_profile_m" in rig:
+            from panel_report import publish_panels
+
+            publish_panels(cache, render, stereo, destination)
+            link += ' · <a href="photometric-panels.html">窓の2層と側面の拡大比較</a>'
+            interpolation += "側面パネルの幅とミラーの形状を分けて推定し、正面・背面の隣で反対側の模様を奥行きに沿って再投影しました。窓を正面に近い角度で見た方向では反射と透過を2層で推定しました。"
         fixed = baked["aggregate"]["reference_roi"]
         extra += f"<tr><td>固定色の車体・別計測</td><td>{db(fixed['pooled_psnr_db'])}</td><td>{fixed['mean_ssim']:.3f}</td><td>{verdict(baked['views_passing'] == 12)}（{baked['views_passing']}/12）</td></tr>"
         link += ' · <a href="refinement-baked.json">固定色の車体</a> · <a href="refinement-control.json">従来の描画設定</a>'

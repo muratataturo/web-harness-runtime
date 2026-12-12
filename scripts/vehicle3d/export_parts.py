@@ -85,6 +85,12 @@ shell = mesh(
     material("Envelope", (0.025, 0.33, 0.65), 0.1),
 )
 smooth(shell)
+if "panel_profile_m" in geometry:
+    # Named editing regions on the welded surface keep the shell watertight.
+    from mesh_topology import panel_groups
+
+    for part, selection in panel_groups(vertices).items():
+        shell.vertex_groups.new(name=part).add(selection.tolist(), 1.0, "REPLACE")
 # Plane sections make the actual carved surface visible through the transparent skin.
 shader = shell.data.materials[0].node_tree
 separate = shader.nodes.new("ShaderNodeSeparateXYZ")

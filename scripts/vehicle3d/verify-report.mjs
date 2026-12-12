@@ -429,6 +429,30 @@ try {
     });
   }
   assert.deepEqual(errors, []);
+  const panelScores = JSON.parse(
+    await readFile(resolve("docs/vehicle3d/refinement-panels.json"), "utf8"),
+  );
+  await page.locator('a[href="photometric-panels.html"]').click();
+  await page.waitForFunction(() =>
+    [...document.images].every((i) => i.complete && i.naturalWidth > 0),
+  );
+  assert.equal(await page.locator("article img").count(), 9);
+  for (const [key, metrics] of Object.entries(panelScores)) {
+    const card = await page.locator("article." + key).innerText();
+    assert.ok(card.includes(metrics.projected.toFixed(4)));
+    assert.ok(card.includes(metrics.fixed.toFixed(4)));
+  }
+  for (const [view, width] of [["21", 375], ["33", 1280]]) {
+    await page.setViewportSize({width, height: 900});
+    await page.selectOption("select", view);
+    const native = await page.locator("canvas").evaluate((el) => el.toDataURL());
+    await page.locator("#inside").press("Home");
+    assert.notEqual(await page.locator("canvas").evaluate((el) => el.toDataURL()), native);
+    await page.locator("button").click();
+    assert.equal(await page.locator("canvas").evaluate((el) => el.toDataURL()), native);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }
+  assert.deepEqual(errors, []);
   assert.deepEqual(requests, [], "Refinement must work offline");
   const receipt = JSON.parse(
     await readFile(resolve("docs/vehicle3d/receipt.json"), "utf8"),

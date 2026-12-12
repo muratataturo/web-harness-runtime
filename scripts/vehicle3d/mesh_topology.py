@@ -27,3 +27,33 @@ def weld_body(vertices, faces, paint):
     if np.any(counts != 2) or np.any(np.bincount(ids, weights=np.sign(u - w))):
         raise ValueError("Open or inconsistently wound mesh")
     return v, compact, paint[first[order]]
+
+
+def panel_groups(vertices):
+    """Approximate editing regions in metres, relative to the axle midpoint."""
+    x, y, z = vertices.T
+    masks = {
+        "Windscreen": (x > 0.32)
+        & (x < 1.02)
+        & (abs(y) < 0.64)
+        & (z > 0.80)
+        & (z < 1.12)
+    }
+    for sign, label in [(1, "L"), (-1, "R")]:
+        lateral = sign * y
+        mirror = (lateral > 0.80) & (abs(x - 0.52) < 0.17) & (abs(z - 0.78) < 0.085)
+        skin = (lateral > 0.70) & (z > 0.04) & (z < 0.76) & ~mirror
+        masks["Mirror " + label] = mirror
+        masks["Front door " + label] = skin & (x >= -0.18) & (x < 0.82)
+        masks["Rear door " + label] = skin & (x >= -1.20) & (x < -0.18)
+        masks["Front fender " + label] = skin & (x >= 0.82)
+        masks["Rear quarter " + label] = skin & (x < -1.20)
+        masks["Side glazing " + label] = (
+            (lateral > 0.58)
+            & (x > -1.28)
+            & (x < 0.78)
+            & (z >= 0.76)
+            & (z < 1.11)
+            & ~mirror
+        )
+    return {name: np.flatnonzero(mask) for name, mask in masks.items()}

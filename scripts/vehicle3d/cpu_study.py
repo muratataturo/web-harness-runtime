@@ -7,7 +7,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from cpu_body import carve, texture
+from cpu_body import carve, panel_profile, texture
 from cpu_bundle import solve
 from cpu_capture import camera_response, compensate, jpeg_profile
 from cpu_mesh import contact_shadow, refine_body
@@ -15,6 +15,7 @@ from cpu_surface import refine
 from feature_tracks import frames
 from framing import texture_mask
 from orbit_refinement import match
+from panel_optics import apply as apply_optics
 from part_geometry import LANDMARK_VIEWS, locate
 from part_study import baseline, checked, render_models, save, score
 from PIL import Image
@@ -45,7 +46,14 @@ def calibrate(cache, render, target):
     )
     photos = {i: Image.open(path).convert("RGB") for i, path in native.items()}
     full = {i: np.asarray(Image.open(path).convert("RGB")) for i, path in high.items()}
-    v, t = carve(photos, params)
+    profile = panel_profile(points)
+    meta.update(
+        panel_profile_m=dict(
+            height=profile[0].tolist(), half_width=profile[1].tolist()
+        ),
+        windshield_frames=[31, 32, 34],
+    )
+    v, t = carve(photos, params, profile=profile)
     refined, rgb = refine_body(v, t, full, params)
     motion = np.linalg.norm(refined - v, axis=1)
     v = refined
@@ -103,6 +111,8 @@ def build(cache, render, stereo, out):
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
     rig_hash = digest(target / "component-rig.json")
+    with np.load(target / "metric-hull.npz") as model:
+        body = model["vertices"]
     for name, key in [("support.npz", "mesh"), ("projection-cameras.json", "cameras")]:
         shutil.copyfile(render / name, target / name)
         request[key] = str(target / name)
@@ -136,8 +146,9 @@ def build(cache, render, stereo, out):
         if not np.isfinite(z).all() or np.min(z) <= 0:
             raise ValueError("Invalid surface depth")
         surface = views / f"surface-{f:02}.npz"
-        np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift)
         pred = camera_response(compensate(f, params, pred, z, shift), profile)
+        pred, layers = apply_optics(f, params, body, photos, shift, pred)
+        np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
         img.save(views / name)
         img.putalpha(Image.fromarray(texture_mask(img).astype("uint8") * 255))

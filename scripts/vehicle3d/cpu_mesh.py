@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 from cpu_bundle import TRAIN, projection
 from orbit_refinement import SCALE
-from part_geometry import project
+from part_geometry import project, windows
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
@@ -165,12 +165,20 @@ def pigment(v, t, photos, x, n):
 def refine_body(v, t, photos, x):
     # The original hull supplies stable view weights near the wheel openings.
     n = normals(v, t)
-    refined = deform(v, t, fit(v, t, photos, x))
+    # Do not pull the fitted door profile back onto the mirror silhouette.
+    a, b, c = v.T
+    panel = (
+        np.clip((abs(b) - 0.52) * 7, 0, 1)
+        * np.clip((c - 0.18) * 4, 0, 1)
+        * np.clip((1.17 - c) * 8, 0, 1)
+        * np.clip((1.8 - abs(a)) * 4, 0, 1)
+    )
+    refined = deform(v, t, fit(v, t, photos, x) * (1 - 0.8 * panel[:, None]))
     rgb = pigment(refined, t, photos, x, n)
     a, b, c = refined.T
     near = np.hypot(abs(a) - x[4], np.maximum(c, 0)) < 0.365
     rgb[(near & (abs(b) < 0.86)) | (c < -0.14)] = [20, 20, 20]
-    return refined, rgb
+    return refined, windshield(refined, rgb, photos, x)
 
 
 def contact_shadow(photos, x):
@@ -191,3 +199,27 @@ def contact_shadow(photos, x):
         )
     floor = np.quantile(samples, 0.68, axis=0).astype("f")
     return cv2.GaussianBlur(floor, (0, 0), 2.5).round().astype("uint8")
+
+
+def windshield(v, rgb, photos, x):
+    # Use a stable frontal view for the cabin and suppress view-specific
+    # highlights with the median of three training observations.
+    if set(photos) != set(TRAIN):
+        raise ValueError("Expected training views for the windshield")
+    axis = 32
+    m = projection(axis, x)
+    mask = np.zeros((652, 1160), "uint8")
+    cv2.fillConvexPoly(mask, project(m, np.array(windows()[4])).round().astype("i"), 1)
+    distance = cv2.distanceTransform(mask, cv2.DIST_L2, 5) - cv2.distanceTransform(
+        1 - mask, cv2.DIST_L2, 5
+    )
+    uv = project(m, v).round().astype("i")
+    d = distance[uv[:, 1], uv[:, 0]]
+    w = np.clip((d + 4) / 8, 0, 1) * (v[:, 0] > 0.26)
+    i = np.nonzero(w > 0)[0]
+    values = np.stack(
+        [lookup(photos[f], project(projection(f, x), v[i])) for f in (31, 32, 34)]
+    )
+    target = 0.62 * values[1] + 0.38 * np.median(values, axis=0)
+    rgb[i] += 0.85 * w[i, None] * (target - rgb[i])
+    return rgb
