@@ -275,14 +275,68 @@ try {
   );
   assert.ok(fit.median_after_px <= fit.median_before_px);
   assert.ok(fit.matches > 0 && fit.wheel_errors_px.flat().length === 40);
-  const trial = stereo.rows.map((row) => row.glass_trial.reference_roi.ssim);
+  const bundle = rig.bundle;
+  assert.deepEqual(bundle.training_frames, refinement.training_frames);
+  assert.equal(bundle.device, "CPU");
+  assert.ok(bundle.points > 0 && bundle.observations >= 3 * bundle.points);
   assert.ok(
-    Math.abs(trial.reduce((a, b) => a + b) / 12 - stereo.glass_trial.mean_ssim) <
+    bundle.objective.every(
+      (cost, i) =>
+        Number.isFinite(cost) && (i === 0 || cost < bundle.objective[i - 1]),
+    ),
+  );
+  assert.equal(Object.keys(bundle.rims).length, 4);
+  for (const rim of Object.values(bundle.rims)) {
+    assert.equal(rim.offset_m.length, 26);
+    assert.ok(rim.frames.every((frame) => trainingHashes.has(frame)));
+  }
+  const control = JSON.parse(
+    await readFile(resolve("docs/vehicle3d/refinement-control.json"), "utf8"),
+  );
+  assert.equal(control.rows.length, refinement.rows.length);
+  for (const [index, row] of control.rows.entries()) {
+    const main = refinement.rows[index];
+    assert.equal(row.frame, main.frame);
+    assert.equal(row.source_sha256, main.source_sha256);
+    assert.deepEqual(
+      row.metrics.reference_roi_xyxy,
+      main.metrics.reference_roi_xyxy,
+    );
+  }
+  const baked = JSON.parse(
+    await readFile(resolve("docs/vehicle3d/refinement-baked.json"), "utf8"),
+  );
+  assert.equal(baked.rows.length, 12);
+  const refinementReceipt = JSON.parse(
+    await readFile(resolve("docs/vehicle3d/refinement-receipt.json"), "utf8"),
+  );
+  assert.equal(
+    baked.model_sha256,
+    refinementReceipt.generated_files["bodywork.blend"].sha256,
+  );
+  for (const [index, row] of baked.rows.entries()) {
+    const main = refinement.rows[index + 1];
+    assert.equal(row.frame, main.frame);
+    assert.equal(row.source_sha256, main.source_sha256);
+    assert.deepEqual(
+      row.metrics.reference_roi_xyxy,
+      main.metrics.reference_roi_xyxy,
+    );
+    assert.equal(
+      row.passed,
+      meets(row.metrics.reference_roi.psnr_db, row.metrics.reference_roi.ssim),
+    );
+  }
+  assert.equal(baked.views_passing, baked.rows.filter((r) => r.passed).length);
+  const trial = stereo.rows.map((row) => row.prior.reference_roi.ssim);
+  assert.ok(
+    Math.abs(trial.reduce((a, b) => a + b) / 12 - stereo.prior.mean_ssim) <
       1e-10,
   );
   for (const row of stereo.rows) {
     assert.match(row.surface_sha256, /^[0-9a-f]{64}$/);
-    assert.match(row.glass_trial.sha256, /^[0-9a-f]{64}$/);
+    assert.equal(row.prior.sha256, row.base_sha256);
+    assert.match(row.prior_surface_sha256, /^[0-9a-f]{64}$/);
     assert.equal(row.high_res_sha256.length, 2);
     const tracks = [-2, -1, 1, 2].map(
       (offset) => ((row.frame + offset + 35) % 36) + 1,

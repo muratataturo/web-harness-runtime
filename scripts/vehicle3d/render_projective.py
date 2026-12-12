@@ -198,7 +198,10 @@ scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.samples = 12
 scene.cycles.pixel_filter_type = "BLACKMAN_HARRIS"
-scene.cycles.filter_width = 0.65
+# The CPU pass projects already filtered textures at the native pixel pitch.
+scene.cycles.filter_width = 0.30 if request.get("native_filter") else 0.65
+if request.get("native_filter"):
+    scene.render.dither_intensity = 0
 scene.cycles.max_bounces = 0
 scene.cycles.transparent_max_bounces = 64
 scene.cycles.use_denoising = False
@@ -356,6 +359,9 @@ bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "projective.blend"))
             source_frames=request["source_frames"],
             source_image_count=len(request["source_frames"]),
             renderer=bpy.app.version_string,
+            device=scene.cycles.device,
+            filter_width=scene.cycles.filter_width,
+            dither=scene.render.dither_intensity,
             derived=derived,
             review_margins=review_margins,
             review_vertices=len(mesh.vertices),

@@ -230,7 +230,8 @@ def evaluate(cache, out, records):
         raise ValueError("Missing motion model for high-resolution sources")
     tracks = bool(records[0].get("track_frames"))
     orbit = bool(records[0].get("surface_sha256"))
-    glass = []
+    bundle = bool(records[0].get("prior_surface_sha256"))
+    comparison = []
     for row in records:
         frame = row["frame"]
         image = out / f"frame-{frame:02}.png"
@@ -267,23 +268,38 @@ def evaluate(cache, out, records):
         row["metrics"] = compare_images(
             np.asarray(reference), rgb, foreground(reference)
         )
+        if bool(row.get("prior_surface_sha256")) != bundle or (bundle and not orbit):
+            raise ValueError("Mixed bundle records")
         if orbit:
             # Diagnostic only. Neither variant selection nor image generation runs here.
-            variant = out / f"glass-{frame:02}.png"
+            label = "prior" if bundle else "glass"
+            variant = out / f"{label}-{frame:02}.png"
+            if bundle and digest(variant) != row["base_sha256"]:
+                raise ValueError("Wrong comparison baseline")
             test = compare_images(
                 np.asarray(reference),
                 np.asarray(Image.open(variant).convert("RGB")),
                 foreground(reference),
             )
-            glass.append(test)
-            row["glass_trial"] = dict(
+            comparison.append(test)
+            row["prior" if bundle else "glass_trial"] = dict(
                 sha256=digest(variant), reference_roi=test["reference_roi"]
             )
         row["passed"] = passes(row["metrics"]["reference_roi"])
     summary = aggregate([r["metrics"] for r in records])
     return dict(
-        **({"glass_trial": aggregate(glass)["reference_roi"]} if orbit else {}),
-        method="24-view orbit fit + tracked triangulation + depth-guided appearance"
+        **(
+            {
+                ("prior" if bundle else "glass_trial"): aggregate(comparison)[
+                    "reference_roi"
+                ]
+            }
+            if orbit
+            else {}
+        ),
+        method="CPU bundle adjustment + depth refinement + angular interpolation"
+        if bundle
+        else "24-view orbit fit + tracked triangulation + depth-guided appearance"
         if orbit
         else "multiscale calibrated stereo + RIFE + RAFT + subpixel tracks + wheel and cabin reprojection"
         if tracks and records[0].get("rig_sha256")

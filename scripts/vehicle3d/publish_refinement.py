@@ -164,6 +164,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 != projector.get("high_res_sha256", [])
                 or row.get("rig_sha256") != projector.get("rig_sha256")
                 or row.get("surface_sha256") != projector.get("surface_sha256")
+                or row.get("prior_surface_sha256")
+                != projector.get("prior_surface_sha256")
                 or (
                     row.get("surface_sha256")
                     and row["base_sha256"] != projector["base_sha256"]
@@ -312,6 +314,59 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         trial = comparison["glass_trial"]["mean_ssim"]
         pre = comparison["aggregate"]["reference_roi"]["mean_ssim"]
         interpolation += f"今回は学習24方向でカメラを再推定し、4方向の対応点を三角測量して車体各部の投影位置と色を補正しました。Blender投影前の平均SSIMは{pre:.6f}です。窓の反射と透過を2層に分けた試作は{trial:.6f}で、試作の画像は採点モデルに使用していません。"
+    if comparison and "prior" in comparison:
+        rig = json.loads((render / "component-rig.json").read_text())["bundle"]
+        for rim in rig["rims"].values():
+            if (
+                hashlib.sha256((render / rim["file"]).read_bytes()).hexdigest()
+                != rim["sha256"]
+            ):
+                raise ValueError("Wheel texture mismatch")
+        control = render.parent / "control" / "render"
+        settings = [
+            json.loads((folder / "projective-render-checks.json").read_text())
+            for folder in (control, render)
+        ]
+        if (
+            settings[0]["derived"] != settings[1]["derived"]
+            or any(row["device"] != "CPU" for row in settings)
+            or not np.allclose([row["filter_width"] for row in settings], [0.65, 0.30])
+            or settings[1]["dither"] != 0
+        ):
+            raise ValueError("Invalid sampling comparison")
+        measured = evaluate(cache, control, write=False)
+        if measured != json.loads((control / "refinement-metrics.json").read_text()):
+            raise ValueError("Incorrect sampling control")
+        for main, sample in zip(result["rows"], measured["rows"], strict=True):
+            if (
+                main["source_sha256"] != sample["source_sha256"]
+                or main["metrics"]["reference_roi_xyxy"]
+                != sample["metrics"]["reference_roi_xyxy"]
+            ):
+                raise ValueError("Different control reference or ROI")
+        (destination / "refinement-control.json").write_bytes(
+            (control / "refinement-metrics.json").read_bytes()
+        )
+        old = measured["blind_test"]["reference_roi"]
+        interpolation += f"さらにCPUで学習24方向のカメラと3D点{rig['points']}個を同時に調整し、前後4方向の写真から投影色を推定しました。今回の投影画像を従来の描画設定にすると平均SSIMは{old['mean_ssim']:.6f}、集計PSNRは{old['pooled_psnr_db']:.3f} dBです。採点モデルではCyclesのフィルター幅を0.65から0.30に変更し、ディザをオフにしました。"
+        from audit_baked import evaluate as evaluate_baked
+
+        baked = evaluate_baked(render.parent, cache)
+        report = render.parent / "baked" / "metrics.json"
+        if baked != json.loads(report.read_text()):
+            raise ValueError("Invalid fixed-colour measurements")
+        for main, sample in zip(result["rows"][1:], baked["rows"], strict=True):
+            if (
+                main["source_sha256"] != sample["source_sha256"]
+                or main["metrics"]["reference_roi_xyxy"]
+                != sample["metrics"]["reference_roi_xyxy"]
+            ):
+                raise ValueError("Different fixed-colour reference or ROI")
+        (destination / "refinement-baked.json").write_bytes(report.read_bytes())
+        fixed = baked["aggregate"]["reference_roi"]
+        extra += f"<tr><td>固定色の車体・別計測</td><td>{db(fixed['pooled_psnr_db'])}</td><td>{fixed['mean_ssim']:.3f}</td><td>{verdict(baked['views_passing'] == 12)}（{baked['views_passing']}/12）</td></tr>"
+        link += ' · <a href="refinement-baked.json">固定色の車体</a> · <a href="refinement-control.json">従来の描画設定</a>'
+        interpolation += "固定色の車体は別のメッシュです。視点で写真を切り替えず、同じ材質と照明を用いて推定カメラから別に測定しました。"
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
         showcase=showcase_panel(showcase, destination, target),
@@ -351,7 +406,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 sha256=hashlib.sha256((render / name).read_bytes()).hexdigest(),
                 included_in_git=False,
             )
-            for name in ["projective.blend", "components.blend"]
+            for name in ["projective.blend", "components.blend", "bodywork.blend"]
             if name == "projective.blend" or (render / name).is_file()
         },
         review_files={

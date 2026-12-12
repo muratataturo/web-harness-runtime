@@ -184,8 +184,11 @@ def score(cache, render, out):
     return 0 if result["accepted"] else 2
 
 
-def render_models(blender, cache, output):
-    for script in ("render_projective.py", "export_parts.py"):
+def render_models(blender, cache, output, *, parts=True):
+    scripts = ["render_projective.py"]
+    if parts:
+        scripts.append("export_parts.py")
+    for script in scripts:
         subprocess.run(
             [
                 blender,

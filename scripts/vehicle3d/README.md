@@ -80,11 +80,12 @@ blender --background --factory-startup --python-exit-code 1 --python scripts/veh
 
 固定した車体ROIで SSIM 0.95 以上、PSNR 21 dB 以上を目標にします。鑑賞用と性能検証用は別ファイルです。Blenderで鑑賞する場合は `showcase/projective.blend` を開いてレンダー表示にし、タイムラインの1〜36で公式の方向、37で元画像の方向を選択します。フレームごとにカメラを切り替えます。確認用の画角は全頂点から求め、上下左右の余白を各10%程度以上確保します。採点はこの余白を付ける前の元解像度と画角で実施します。
 
-検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は36.79 dB / 0.991、12方向の集計は23.27 dB / 0.895でした。PSNRは全12方向、SSIMは0方向が達成し、終了コードは2です。鑑賞用の全写真への適合は総合判定に含めません。
+検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は42.48 dB / 0.997、12方向の集計は23.33 dB / 0.898でした。PSNRは全12方向、SSIMは0方向が達成し、終了コードは2です。鑑賞用の全写真への適合は総合判定に含めません。
 
 既存の取得runtimeが保存したcache（reference.jpg・references/spin-01.jpg〜36.jpg）とローカルBlenderが必要です。追加依存は任意です。SfM・格子復元はCPUとメモリを使用し、機種により十数分以上かかります。M4 Pro/24 GBで実行しました。
 
 ```sh
+export VEHICLE3D_CPU_ONLY=1
 python3.13 -m venv .venv
 .venv/bin/pip install -r scripts/vehicle3d/requirements-motion.txt
 curl -fL https://huggingface.co/FuryTMP/RIFE_fp32/resolve/main/RIFE_fp32.onnx \
@@ -111,10 +112,21 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
   --stereo .runtime/vehicle3d/parts/stereo \
   --output .runtime/vehicle3d/orbit \
   --raft .runtime/vehicle3d/raft.pth --blender /path/to/Blender
+# 既存のorbitがある場合はここから実行可能。出力先は新規ディレクトリ
+.venv/bin/python scripts/vehicle3d/cpu_study.py \
+  --cache-dir .runtime/vehicle3d/cache \
+  --render .runtime/vehicle3d/orbit/render \
+  --stereo .runtime/vehicle3d/orbit/stereo \
+  --output .runtime/vehicle3d/cpu \
+  --blender /path/to/Blender
+# 固定色の車体を独立に採点（未達なら終了コード2）
+.venv/bin/python scripts/vehicle3d/audit_baked.py \
+  --cache-dir .runtime/vehicle3d/cache \
+  --output .runtime/vehicle3d/cpu --blender /path/to/Blender
 # 既存レンダーの再計測のみ（未達なら終了コード2）
 .venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
-  --evaluate-only .runtime/vehicle3d/orbit/render
+  --evaluate-only .runtime/vehicle3d/cpu/render
 # 鑑賞用は全36方向と指定写真を使用。検証用を上書きせず別の場所に保存
 .venv/bin/python scripts/vehicle3d/build_showcase.py \
   --cache-dir .runtime/vehicle3d/cache \
@@ -124,8 +136,8 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
 # 小さい資料だけを生成
 .venv/bin/python scripts/vehicle3d/publish_refinement.py \
   --cache-dir .runtime/vehicle3d/cache \
-  --render .runtime/vehicle3d/orbit/render \
-  --stereo .runtime/vehicle3d/orbit/stereo \
+  --render .runtime/vehicle3d/cpu/render \
+  --stereo .runtime/vehicle3d/cpu/stereo \
   --showcase .runtime/vehicle3d/photometric-replay/showcase \
   --ssim-dir .runtime/vehicle3d/photometric-replay/overlays
 ```
@@ -138,10 +150,22 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
 
 `orbit_study.py` は上記の `parts` を入力として、学習24方向の写真に含まれる対応点と車輪中心の制約でカメラを再推定します。前後4方向を使った三角測量と、視差から求めた奥行きの前後20 cmの探索で車体表面を補正します。検証用の投影面・カメラと採点範囲は前段と同じです。開発時に評価した分割を繰り返し使用しています。評価用の12枚は合成には使いません。
 
-- 最新の採点ファイルは `orbit/render/projective.blend` です。部品配置用の `orbit/render/components.blend` は学習24方向の立体を使います。確認用のカメラは1〜36が公式の方向で、37が元画像の方向です。
+- この段階の採点ファイルは `orbit/render/projective.blend` です。部品配置用の `orbit/render/components.blend` は学習24方向の立体を使います。確認用のカメラは1〜36が公式の方向で、37が元画像の方向です。
 - `orbit/render/component-rig.json` の `orbit_fit` に対応点数、カメラ仰角、車輪の再投影誤差、学習写真のハッシュを保存します。元の20方向の推定値は初期値として残します。
 - `orbit/stereo/surface-*.npz` は奥行き、領域左上、投影位置補正量を保持します。`glass-*.npz` は試作した2層の深度・反射・透過と有効範囲です。`glass-*.png` は試作用で、Blenderの投影素材から独立しています。投影前の比較結果は `stereo-metrics.json` の `glass_trial` に記録します。
-- 3段階とも画質未達なら終了コード2になります。各段階で比較結果が保存されたことを確認してから次のコマンドへ進みます。出力先は毎回新しく指定します。
+- 4段階とも画質未達なら終了コード2になります。各段階で比較結果が保存されたことを確認してから次のコマンドへ進みます。出力先は毎回新しく指定します。
+
+### CPUでの追加最適化
+
+今回の実行には保存済みの `orbit` 出力を使用しました。前段で生成した深度と投影画像にはRAFTとRIFEの推定が含まれます。`cpu_study.py` はOpenCVのOpenCLを無効にし、NumPy、SciPy、OpenCVとBlender CyclesのCPU描画を使います。この段階でニューラルネットの推論や重みの読み込みは行いません。前段から作り直す際は上の `VEHICLE3D_CPU_ONLY=1` でRAFTのMetal利用を無効にできます。
+
+1. `cpu_bundle.py` で3方向以上に共通する特徴点を選び、カメラと3D点を同時に調整します。最大15反復で、ロバスト損失が小さくなる更新だけを採用します。`component-rig.json` の `bundle.camera_corrections` は学習番号順に仰角、方位角補正（度）、投影中心の水平・垂直補正（画素）を格納します。
+2. `cpu_surface.py` で各光線の奥行きを23 mm、6 mmの刻みで順に探索します。前後4枚を再投影し、角度に対する色変化を1次の調和関数で近似します。遮蔽や繰り返し模様で写真が一致しない領域では補正を弱めます。
+3. `cpu_body.py` で24方向の輪郭の符号付き距離から12 mm間隔の格子を切り出し、車輪開口部と床下を推定します。各ホイールは26個の同心円で奥行きを求めます。格子間隔は寸法精度を示す値ではありません。
+4. `cpu/render/projective.blend` が正式採点用です。前段と同じ投影面と採点カメラで、フィルター幅を0.30、ディザを0にしました。`cpu/control/render` で前回と同じ幅0.65と既定ディザでも再描画します。投影用の画像は2条件で共通です。
+5. `cpu/render/bodywork.blend` は頂点色を持つ車体と車輪を自由な角度から確認できます。`components.blend` は部品配置用です。いずれも採点用ファイルとは別に保存しています。ボンネットや窓の色ににじみがあり、内装・反射・床下の正確さは未検証です。
+
+固定色モデルは `audit_baked.py` で同じ12方向から描画します。調整後の学習カメラから推定した透視カメラを使用し、車体の頂点色・ホイールの模様・照明は固定します。スタジオの床は影だけを残し、元の白背景に合成します。`cpu/baked/metrics.json` が別計測の結果です。公開時に3Dファイル、カメラ、出力画像のハッシュと参照写真・採点範囲の一致を確認します。
 
 初段の実行段階は `events.jsonl`、ログ・モデル・RGBA写真は出力ディレクトリに残ります。再構築では必ず新しい出力先を使います。既存の画像は `--evaluate-only` で再計測できます。学習画像の番号、全13枚のハッシュと投影誤差を検証し、欠落・重複・混入があれば停止します。数値はライブラリ・OS・SfM解の違いで変わり得ます。
 

@@ -1,0 +1,173 @@
+"""Refine the cached orbit with CPU bundle adjustment and multiview stereo."""
+
+import argparse
+import json
+import shutil
+from pathlib import Path
+
+import cv2
+import numpy as np
+from cpu_body import bake, carve, texture
+from cpu_bundle import solve
+from cpu_surface import refine
+from feature_tracks import frames
+from framing import texture_mask
+from orbit_refinement import match
+from part_geometry import LANDMARK_VIEWS, locate
+from part_study import baseline, checked, render_models, save, score
+from PIL import Image
+from refine_photometric import TEST, TRAIN, evaluate
+from stereo_views import digest
+
+
+def calibrate(cache, render, target):
+    rig = json.loads((render / "component-rig.json").read_text())
+    if "orbit_fit" not in rig or "bundle" in rig:
+        raise ValueError("Expected the completed 24-view orbit")
+    initial = rig["orbit_fit"]
+    native = {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
+    high = {i: cache / "high-res" / f"spin-{i:02}.jpg" for i in TRAIN}
+    matches = match({i: cv2.imread(str(file), 0) for i, file in high.items()})
+    gray = {i: cv2.imread(str(native[i]), 0) for i in LANDMARK_VIEWS}
+    obs = {f: np.array([locate(gray, f, j) for j in (1, -1)]) for f in LANDMARK_VIEWS}
+    values = np.r_[
+        initial["parameters"], [initial["elevation_deg"][str(i)] for i in TRAIN]
+    ]
+    params, points, meta = solve(matches, values, obs)
+    meta.update(
+        training_frames=TRAIN,
+        parameters=params[:9].tolist(),
+        camera_corrections=params[9:].reshape(4, -1).tolist(),
+        device="CPU",
+        rims={},
+    )
+    photos = {i: Image.open(path).convert("RGB") for i, path in native.items()}
+    full = {i: np.asarray(Image.open(path).convert("RGB")) for i, path in high.items()}
+    v, t = carve(photos, params)
+    rgb = bake(v, t, full, params)
+    hull = target / "metric-hull.npz"
+    np.savez_compressed(
+        hull,
+        vertices=v,
+        faces=t,
+        rgb=rgb.round().clip(0, 255).astype("uint8"),
+        landmarks=points,
+    )
+    meta.update(vertices=len(v), faces=len(t), spacing_m=0.012)
+    for sign in (1, -1):
+        for axle in (1, -1):
+            name = ("Front" if axle == 1 else "Rear") + (" L" if sign == 1 else " R")
+            offsets, atlas, ids = texture(params, full, sign, axle)
+            path = target / ("rim-" + name.replace(" ", "-") + ".png")
+            Image.fromarray(atlas).save(path)
+            meta["rims"][name] = dict(
+                file=path.name,
+                sha256=digest(path),
+                frames=ids,
+                offset_m=offsets.tolist(),
+            )
+    rig.update(
+        bundle=meta,
+        hull_sha256=digest(hull),
+        base_rig_sha256=digest(render / "component-rig.json"),
+    )
+    print("Bundle", meta["before"], meta["after"], flush=True)
+    save(target / "component-rig.json", rig)
+    return params
+
+
+def build(cache, render, stereo, out):
+    request, rows = baseline(cache, render, stereo)
+    cv2.ocl.setUseOpenCL(False)
+    cv2.setNumThreads(6)
+    out.mkdir(parents=True, exist_ok=False)
+    target = out / "render"
+    views = out / "stereo"
+    target.mkdir()
+    views.mkdir()
+    params = calibrate(cache, render, target)
+    rig_hash = digest(target / "component-rig.json")
+    for name, key in [("support.npz", "mesh"), ("projection-cameras.json", "cameras")]:
+        shutil.copyfile(render / name, target / name)
+        request[key] = str(target / name)
+    records = []
+    for f, row in rows.items():
+        print("Synthesizing", f, flush=True)
+        name = f"frame-{f:02}.png"
+        depth = f"depth-{f:02}.npz"
+        shutil.copyfile(checked(stereo / depth, row["depth_sha256"]), views / depth)
+        src = checked(stereo / name, row["render_sha256"])
+        rgb = np.asarray(Image.open(src).convert("RGB"))
+        file = target / f"derived-{f:02}.png"
+        if not np.array_equal(
+            rgb, np.asarray(Image.open(render / file.name).convert("RGB"))
+        ):
+            raise ValueError("Stale baseline projector")
+        photos = {
+            i: np.asarray(
+                Image.open(cache / "high-res" / f"spin-{i:02}.jpg").convert("RGB")
+            )
+            for i in frames(f)[:4]
+        }
+        prior = checked(stereo / f"surface-{f:02}.npz", row["surface_sha256"])
+        if request["derived"][str(f)]["surface_sha256"] != digest(prior):
+            raise ValueError("Mismatched prior surface")
+        with np.load(prior) as data:
+            if list(data["origin"]) != [128, 64] or data["depth"].shape != (432, 896):
+                raise ValueError("Unexpected depth map coordinates")
+            shift = data["shift"]
+            pred, z = refine(f, params, rgb, photos, data["depth"], shift)
+        if not np.isfinite(z).all() or np.min(z) <= 0:
+            raise ValueError("Invalid surface depth")
+        surface = views / f"surface-{f:02}.npz"
+        np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift)
+        img = Image.fromarray(pred)
+        img.save(views / name)
+        img.putalpha(Image.fromarray(texture_mask(img).astype("uint8") * 255))
+        img.save(file)
+        shutil.copyfile(src, views / f"prior-{f:02}.png")
+        metadata = dict(
+            rig_sha256=rig_hash,
+            surface_sha256=digest(surface),
+            base_sha256=digest(src),
+            prior_surface_sha256=digest(prior),
+        )
+        request["derived"][str(f)].update(sha256=digest(file), **metadata)
+        record = {
+            k: v
+            for k, v in row.items()
+            if k not in ("metrics", "passed", "reference_sha256", "glass_trial")
+        }
+        record.update(render_sha256=digest(views / name), **metadata)
+        records.append(record)
+    request["native_filter"] = True
+    save(target / "projective-request.json", request)
+    save(views / "records.json", records)
+
+
+def control(cache, output, blender):
+    """Render identical projections with the previous Blender sampling settings."""
+    target = output / "control" / "render"
+    target.mkdir(parents=True, exist_ok=False)
+    render = output / "render"
+    request = json.loads((render / "projective-request.json").read_text())
+    request["native_filter"] = False
+    for name in ["component-rig.json", "metric-hull.npz"] + [
+        f"derived-{f:02}.png" for f in TEST
+    ]:
+        shutil.copyfile(render / name, target / name)
+    save(target / "projective-request.json", request)
+    render_models(blender, cache, target.parent, parts=False)
+    return evaluate(cache, target)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for opt in ["cache-dir", "render", "stereo", "output", "blender"]:
+        parser.add_argument("--" + opt, required=True, type=Path)
+    args = parser.parse_args()
+    output = args.output.resolve()
+    build(args.cache_dir, args.render, args.stereo, output)
+    render_models(args.blender, args.cache_dir, output)
+    control(args.cache_dir, output, args.blender)
+    raise SystemExit(score(args.cache_dir, args.render, output))

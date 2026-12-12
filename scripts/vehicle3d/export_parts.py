@@ -12,7 +12,7 @@ from mathutils import Vector
 out = Path(os.environ["VEHICLE3D_OUT"])
 cache = Path(os.environ["VEHICLE3D_CACHE"])
 rig = json.loads((out / "component-rig.json").read_text())
-geometry = rig.get("orbit_fit", rig)
+geometry = rig.get("bundle", rig.get("orbit_fit", rig))
 p = geometry["parameters"]
 hull = out / "metric-hull.npz"
 if hashlib.sha256(hull.read_bytes()).hexdigest() != rig["hull_sha256"]:
@@ -24,6 +24,7 @@ scene.name = "Component inspection | approximate"
 scene["physical_accuracy_certified"] = False
 scene.unit_settings.system = "METRIC"
 scene.render.engine = "CYCLES"
+scene.cycles.device = "CPU"
 scene.cycles.samples = 48
 scene.cycles.transparent_max_bounces = 32
 scene.cycles.use_denoising = True
@@ -171,6 +172,39 @@ def wheel(sign, axle, mat):
             faces.append(quad if sign > 0 else quad[::-1])
     ob = mesh("Tire " + name, verts, faces, rubber)
     smooth(ob)
+    if "bundle" in rig:
+        model = geometry["rims"][name]
+        path = out / model["file"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != model["sha256"]:
+            raise ValueError("Invalid baked wheel texture")
+        mat = material("Rim atlas " + name, (0.22, 0.22, 0.22))
+        tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(str(path))
+        tex.image.pack()
+        mat.node_tree.links.new(
+            tex.outputs[0],
+            mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"],
+        )
+        depths = model["offset_m"]
+        pts = [(x, y + sign * depths[0], 0)]
+        uv = [(0.5, 0.5)]
+        faces = []
+        for ring, offset in enumerate(depths):
+            radius = min(0.253, 0.005 + 0.01 * ring)
+            for j, a in enumerate(angles):
+                dx, dz = radius * np.cos(a), radius * np.sin(a)
+                pts.append((x + dx, y + sign * offset, dz))
+                uv.append((0.5 + dx / 0.52, 0.5 + dz / 0.52))
+                lo = 1 + ring * n + j
+                hi = 1 + ring * n + (j + 1) % n
+                face = [0, hi, lo] if not ring else [lo - n, hi - n, hi, lo]
+                faces.append(face if sign > 0 else face[::-1])
+        rim = mesh("Profiled rim " + name, pts, faces, mat)
+        layer = rim.data.uv_layers.new()
+        for loop in rim.data.loops:
+            layer.data[loop.index].uv = uv[loop.vertex_index]
+        smooth(rim)
+        return
     # A textured disk is a plane of estimated visible rim colour, not CAD spokes.
     pts = np.array(
         [(x, y, 0)] + [(x + 0.253 * np.cos(a), y, 0.253 * np.sin(a)) for a in angles]
@@ -194,7 +228,7 @@ def wheel(sign, axle, mat):
 
 
 for sign, f in [(1, 5), (-1, 23)]:
-    mat = disk_material(f)
+    mat = None if "bundle" in rig else disk_material(f)
     for axle in [1, -1]:
         wheel(sign, axle, mat)
 
@@ -214,11 +248,11 @@ for i, position in enumerate([(4, -4, 6), (-2, 4, 4), (-3, -3, 3)]):
     bpy.ops.object.light_add(type="AREA")
     light = bpy.context.object
     point(light, position)
-    light.data.energy = [850, 1100, 450][i]
+    light.data.energy = ([400, 550, 270] if "bundle" in rig else [850, 1100, 450])[i]
     light.data.size = 5
 bpy.ops.object.camera_add()
 scene.camera = bpy.context.object
-point(scene.camera, (4.2, -8.5, 3.3))
+point(scene.camera, (4.8, -8.5, 2.12) if "bundle" in rig else (4.2, -8.5, 3.3))
 scene.camera.data.type = "ORTHO"
 scene.camera.data.ortho_scale = 5.75
 scene.render.resolution_x = 1280
@@ -234,3 +268,38 @@ for area in bpy.context.screen.areas:
 scene.render.filepath = "//components.png"
 bpy.ops.wm.save_as_mainfile(filepath=str(out / "components.blend"))
 bpy.ops.render.render(write_still=True)
+
+if "bundle" in rig:
+    # Independent single-mesh inspection, no view-dependent texture switching.
+    for ob in scene.objects:
+        if ob.type == "MESH" and ob.data.materials and ob.data.materials[0] == glass:
+            ob.hide_set(True)
+            ob.hide_render = True
+    attr = shell.data.color_attributes.new(
+        name="Paint", type="FLOAT_COLOR", domain="POINT"
+    )
+    rgb = data["rgb"].astype("f") / 255
+    linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    attr.data.foreach_set("color", np.c_[linear, np.ones(len(rgb), dtype="f")].ravel())
+    paint = material("Training-view colour bake", (0.2, 0.3, 0.4))
+    nodes = paint.node_tree.nodes
+    links = paint.node_tree.links
+    node = nodes.new("ShaderNodeVertexColor")
+    node.layer_name = attr.name
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = 0.42
+    bsdf.inputs["Specular IOR Level"].default_value = 0.025
+    links.new(node.outputs[0], bsdf.inputs["Base Color"])
+    emitted = nodes.new("ShaderNodeEmission")
+    links.new(node.outputs[0], emitted.inputs[0])
+    mix = nodes.new("ShaderNodeMixShader")
+    mix.inputs[0].default_value = 0.74
+    links.new(bsdf.outputs[0], mix.inputs[1])
+    links.new(emitted.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes.get("Material Output").inputs[0])
+    shell.data.materials[0] = paint
+    shell.visible_shadow = True
+    scene.name = "Baked surface | unscored"
+    scene.render.filepath = "//bodywork.png"
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / "bodywork.blend"))
+    bpy.ops.render.render(write_still=True)

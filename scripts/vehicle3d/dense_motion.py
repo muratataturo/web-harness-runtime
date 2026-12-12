@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import os
 
 import cv2
 import numpy as np
@@ -70,7 +71,8 @@ def load_flow(path):
     import torch
     from torchvision.models.optical_flow import raft_large
 
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    cpu_only = os.environ.get("VEHICLE3D_CPU_ONLY") == "1"
+    device = "mps" if not cpu_only and torch.backends.mps.is_available() else "cpu"
     net = raft_large(weights=None)
     net.load_state_dict(
         torch.load(io.BytesIO(weights), map_location="cpu", weights_only=True)

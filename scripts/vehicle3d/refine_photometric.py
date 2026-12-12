@@ -38,6 +38,20 @@ def record_sources(request, records):
 
 
 def verify_orbit(meta, cache, derived):
+    bundle = meta.get("bundle")
+    if bundle is not None:
+        if (
+            bundle["training_frames"] != TRAIN
+            or bundle["device"] != "CPU"
+            or any(not row.get("prior_surface_sha256") for row in derived.values())
+            or np.asarray(bundle["camera_corrections"]).shape != (4, len(TRAIN))
+            or not all(
+                set(rim["frames"]).issubset(TRAIN) for rim in bundle["rims"].values()
+            )
+        ):
+            raise ValueError("Invalid CPU bundle")
+    elif any(row.get("prior_surface_sha256") for row in derived.values()):
+        raise ValueError("CPU bundle missing")
     fit = meta.get("orbit_fit")
     updated = [bool(d.get("surface_sha256")) for d in derived.values()]
     if fit is None and not any(updated):
