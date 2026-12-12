@@ -25,6 +25,12 @@ scene.render.resolution_x = 1160
 scene.render.resolution_y = 652
 scene.render.resolution_percentage = 100
 bpy.data.objects["Studio floor"].is_shadow_catcher = True
+# Use a diffuse white studio sweep for the white background audit.
+floor = bpy.data.objects["Studio floor"].active_material
+surface = floor.node_tree.nodes.get("Principled BSDF")
+surface.inputs["Base Color"].default_value = (0.85, 0.85, 0.85, 1)
+surface.inputs["Roughness"].default_value = 1
+surface.inputs["Specular IOR Level"].default_value = 0
 camera = scene.camera
 camera.data.type = "PERSP"
 camera.data.sensor_fit = "HORIZONTAL"

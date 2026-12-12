@@ -4,7 +4,7 @@
   "input_target_met": true,
   "blind_target_met": false,
   "source_files": {
-    "scripts/vehicle3d/README.md": "7e75c810eb6ccc21492188c39cf54b11093cebaf5150665ca635742bb72598d2",
+    "scripts/vehicle3d/README.md": "d7907e4bb5d5cd3276bfbd71566cfcc868faef48e800c19efb3c9f4a8a2381bc",
     "scripts/vehicle3d/animate_scene.py": "5f030c9f114340cab04b1d4de78c6bc062690593361b8bd0fa9180183fd65041",
     "scripts/vehicle3d/audit_baked.py": "30de4453f908fc58f6c8c1aa1eb43ffd343ea40005f45018691018e6c30cd9b4",
     "scripts/vehicle3d/audit_images.py": "b6c7091a32bbaf5ee346e316f1314eae6661258d32222682ad28cd0a13ab9328",
@@ -39,7 +39,7 @@
     "scripts/vehicle3d/quality.py": "6db5c0862ddf47e3ac5aa2dbd074f5d60fa530cdb945710dfa19a5d13e64f369",
     "scripts/vehicle3d/reconstruction.py": "084f2b3320ac69bff7cbd9a1585509ccdd122d23eaf15c7c1178cf349c4f550e",
     "scripts/vehicle3d/refine_photometric.py": "a4105d0e77ccfec22c01a0eaad02d5e4b5afeec97acc477c6819136aef7c83a2",
-    "scripts/vehicle3d/render_baked.py": "aef65699e1a726d0a93323725406b57dd4f3047c557b4ff62d81dc02bafa6cdb",
+    "scripts/vehicle3d/render_baked.py": "610c2648d830e9e270d0d6f154fd39ed05a0f25c826ee290c7ae42df6604a472",
     "scripts/vehicle3d/render_image_audit.py": "9df1e7f0b40ce4426d614bafe67620c1fb3402c6c7e9227a11dc4153f7b7bd17",
     "scripts/vehicle3d/render_projective.py": "bac40b1210bc2c9e56cbaa8c0224bae2300e71858d71bc1d73318d1ab02e0a10",
     "scripts/vehicle3d/report.py": "3eb4923ebde2f0f5c30603e9c701c4ef92a024edf3ee609f35e66681cb0ba74c",
@@ -84,7 +84,7 @@
     },
     "photometric-refinement.html": {
       "bytes": 28386,
-      "sha256": "c228dc31b981bb9f04d3ef19b9ea3e4a8407c355c5b001b5c203b19230fdf94d"
+      "sha256": "919e4ee0c3ee09f647873669a24739c747cbb6441a81ea9b0d5748390c604597"
     },
     "refinement-03-depth.webp": {
       "bytes": 6876,
@@ -375,8 +375,8 @@
       "sha256": "9dece592241d6e8c16f1ad681d810beab330ca9db3ad3452f7202c7b8d6f0126"
     },
     "refinement-baked.json": {
-      "bytes": 16088,
-      "sha256": "68d128ee3af3767d196372ef0dca6a5d0b4bcd9c8cf41bb49ae3d7401a1ddd70"
+      "bytes": 16100,
+      "sha256": "dea51fdced1f69a752969308454634dfa685693d5d04e079600b3179330af900"
     },
     "refinement-control.json": {
       "bytes": 23541,
