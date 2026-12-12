@@ -109,7 +109,7 @@ function infill(atlas, shops, enabled, night, ortho, w, h, park) {
   };
   return m;
 }
-function terrain(ground, roads, water, w, h) {
+function terrain(ground, roads, water, w, h, key) {
   const m = new T.MeshLambertMaterial({ map: ground, alphaTest: 0.5 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
@@ -143,6 +143,20 @@ function terrain(ground, roads, water, w, h) {
  pave*=1.-.27*tile;
  pave+=vec3(.88,.42,.12)*warm;
  }
+${
+  key === "asakusa"
+    ? ` float offset=abs(pt.x+pt.y*.074-3.6);
+ if(offset<(pt.y< -75.?18.:pt.y>149.?15.:6.)&&pt.y<193.&&pt.y> -229.){
+ vec2 paving=vec2(pt.x+pt.y*.074,pt.y-pt.x*.074)*vec2(1.42,1.95);
+ vec2 line=abs(fract(paving)-.5)/max(fwidth(paving),vec2(.001));
+ float groove=1.-min(min(line.x,line.y),1.);
+ float band=smoothstep(1.88,1.91,offset)*(1.-smoothstep(2.46,2.5,offset));
+ pave=vec3(.41,.385,.36)*(.97-.34*groove-.27*band+grain*.14);
+ col=mix(col,pave,.72);
+ }
+`
+    : ""
+}
  diffuseColor.rgb=mix(col*1.24,pave,nearGround*.92);
  `,
       );
@@ -342,11 +356,12 @@ export async function district(scene, key, area, raw) {
       wet.fill();
     }
   }
+  area.water?.(wet);
   const coast = pixels(wet);
   const flooded = new T.CanvasTexture(wet.canvas);
   const plane = new T.Mesh(
     new T.PlaneGeometry(w, h),
-    terrain(ground, roads, flooded, w, h),
+    terrain(ground, roads, flooded, w, h, key),
   );
   plane.rotation.x = -Math.PI / 2;
   plane.receiveShadow = true;
@@ -359,6 +374,12 @@ export async function district(scene, key, area, raw) {
   const photo = pixels(raster);
   const cell = (x, z) => 4 * (Math.floor(x + X) + w * Math.floor(z + Z));
   function clear(x, z) {
+    if (key === "asakusa") {
+      if (z > 147 && z < 169 && Math.abs(x + 0.071 * z - 3.1) < 1.32)
+        return true;
+      if (enabled.value && z < -204 && z > -219 && Math.abs(x - 22) < 18)
+        return false;
+    }
     const i = cell(x, z) + 3;
     if (
       enabled.value &&
@@ -393,6 +414,7 @@ export async function district(scene, key, area, raw) {
       if (
         clear(u, v) &&
         !routes[i + 3] &&
+        (!area.tree || area.tree(u, v)) &&
         photo[i + 1] > photo[i] + 7 &&
         photo[i + 1] > photo[i + 2] + 5 &&
         photo[i + 1] < 139
@@ -408,7 +430,7 @@ export async function district(scene, key, area, raw) {
       }
     }
   grove(extra, leaves, trees);
-  let tick = landmarks(extra, key);
+  let tick = area.decorate?.(extra, night) ?? landmarks(extra, key);
   if (key === "sakae") {
     // Place two clusters of visitors along the arcade and in the park.
     for (const [x, z, yaw] of [

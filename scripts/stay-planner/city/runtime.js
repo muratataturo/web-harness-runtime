@@ -11,7 +11,7 @@ const $ = (s) => document.querySelector(s),
   loading = $("#load"),
   map = $("#map"),
   ctx = map.getContext("2d");
-const stops = [
+const tokaiStops = [
   [
     "art",
     "白川公園",
@@ -79,7 +79,11 @@ function error(e) {
   loading.textContent =
     "街を表示できません。WebGL 2 対応のブラウザで、地図データと一緒に開いてください。";
 }
-async function start() {
+export async function start({
+  stops = tokaiStops,
+  areas = regions,
+  initial = location.hash.slice(1),
+} = {}) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(53, 1, 0.13, 2000);
   const renderer = new T.WebGLRenderer({
@@ -182,19 +186,21 @@ async function start() {
     if (key !== locationKey) {
       const raw = await readDistrict(key);
       city?.dispose();
-      area = regions[key];
+      area = areas[key];
       geo = axes(area).geo;
       city = await district(scene, key, area, raw);
       locationKey = key;
       city.show($("#fill").checked);
-      water.visible = key === "lake";
+      water.visible = key === "lake" || !!area.water;
+      if (area.water) water.scale.set(area.halfX / 650, area.halfZ / 650, 1);
       const { buildings, textured } = raw.counts;
       $("#coverage").textContent =
-        `${area.name}　${area.halfX * 2} × ${area.halfZ * 2} m。建物データ ${buildings.toLocaleString("ja-JP")} 件、うち外壁画像付き ${textured} 件。`;
+        `${area.name}　${area.halfX * 2} × ${area.halfZ * 2} m。建物データ ${buildings.toLocaleString("ja-JP")} 件、うち画像あり ${textured} 件。`;
       $("#credit").textContent =
-        key === "lake"
+        area.credit ??
+        (key === "lake"
           ? "© PLATEAU 浜松市 2023・国土地理院（加工）"
-          : "© PLATEAU 名古屋市 2022・Ortho 2023（加工）";
+          : "© PLATEAU 名古屋市 2022・Ortho 2023（加工）");
     }
     if (!safe(x, z)) throw Error("Starting point inaccessible");
     yaw = heading = hero.root.rotation.y = (-bearing * Math.PI) / 180;
@@ -209,11 +215,16 @@ async function start() {
     );
     if (slug === "art") tilt = 0.216;
     if (key === "lake") tilt = 0.077;
+    const preset = area.views?.[slug];
+    if (preset) {
+      setZoom(camera.aspect < 0.8 && preset.range <= 5 ? 0 : preset.range);
+      tilt = preset.tilt;
+    }
     pitch = tilt;
     range = zoom;
     walked = 0;
     frame = 0;
-    clock = day = key === "lake" ? 1 : 0;
+    clock = day = preset?.hour ?? (key === "lake" ? 1 : 0);
     rotate(false);
     $("h1").textContent = name;
     $("#eyebrow").textContent = place;
@@ -281,7 +292,7 @@ async function start() {
     yaw -= (e.clientX - drag.clientX) * 0.005;
     tilt = clamp(
       tilt + (e.clientY - drag.clientY) * 0.004,
-      zoom > 12 ? 0.12 : -0.69,
+      zoom > 12 ? (area.views ? 0 : 0.12) : area.views ? -1.45 : -0.69,
       1.48,
     );
     drag = e;
@@ -359,7 +370,7 @@ async function start() {
     day += (clock - day) * ease;
     air.hour(day);
     city.night.value = Math.max(0, day - 1);
-    scene.fog.density = locationKey === "lake" ? 0.00135 : 0.0022;
+    scene.fog.density = area.fog ?? (locationKey === "lake" ? 0.00135 : 0.0022);
     pitch += (tilt - pitch) * ease;
     range += (zoom - range) * ease;
     if (orbit) yaw += dt * 0.083;
@@ -407,6 +418,8 @@ async function start() {
       (locationKey === "lake"
         ? Math.min(11, Math.max(0, range - 5) * 0.58)
         : 0);
+    if (area.aimHeight)
+      gaze.y += area.aimHeight * clamp((range - 12) / area.aimDistance, 0, 1);
     direction.set(sy * Math.cos(pitch), Math.sin(pitch), cy * Math.cos(pitch));
     let d = range < 0.1 ? 0 : range;
     if (!flying && d > 0) {
@@ -423,6 +436,7 @@ async function start() {
       gaze.z -= sy * side;
     }
     camera.position.copy(gaze).addScaledVector(direction, d);
+    if (area.views) camera.position.y = Math.max(1.25, camera.position.y);
     camera.lookAt(gaze.sub(direction));
     const span = range > 12 ? Math.ceil(range * 0.84) + 40 : 32;
     if (shade.camera.right !== span) {
@@ -447,7 +461,7 @@ async function start() {
       photo = false;
     }
   }
-  await enter(stops.find((s) => s[0] === location.hash.slice(1)) ?? stops[0]);
+  await enter(stops.find((s) => s[0] === initial) ?? stops[0]);
   let prev = performance.now();
   function loop(now) {
     const dt = clamp((now - prev) * 0.001, 0.001, 0.08);
@@ -461,4 +475,4 @@ async function start() {
   }
   requestAnimationFrame(loop);
 }
-start().catch(error);
+export const launch = (settings) => start(settings).catch(error);

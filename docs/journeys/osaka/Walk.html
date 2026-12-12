@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <title>大阪を歩く ｜ 実寸の旅</title>
+  <style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #fff;
+  background: #132334;
+  font:
+    14px/1.6 "Hiragino Kaku Gothic ProN",
+    "Yu Gothic",
+    sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+#view,
+#hud,
+#load {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#hud {
+  pointer-events: none;
+  background: linear-gradient(
+    #09152982,
+    transparent 20%,
+    transparent 56%,
+    #081729cc
+  );
+}
+header,
+footer,
+.mapbox,
+button,
+dialog,
+#drive {
+  pointer-events: auto;
+}
+header,
+.brand,
+nav,
+.tools,
+.strip {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  padding: 26px 3vw;
+}
+.brand {
+  font-size: 19px;
+  letter-spacing: 0.18em;
+  font-weight: bold;
+  text-shadow: 0 2px 6px #172841aa;
+}
+.brand svg {
+  width: 39px;
+  margin-right: 12px;
+}
+button,
+nav,
+.strip,
+#eyebrow,
+.mapbox,
+#drive {
+  border: 1px solid #ffffff4d;
+  background: #0c213ac7;
+  color: inherit;
+  border-radius: 30px;
+  backdrop-filter: blur(16px);
+}
+button {
+  padding: 10px 17px;
+  font-size: 13px;
+  line-height: 1.6;
+  font-family: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+  min-height: 42px;
+}
+nav,
+.strip {
+  padding: 4px;
+}
+nav,
+.strip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+nav button,
+.strip button {
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+}
+button:not([aria-pressed="true"]):hover {
+  background-color: #335067;
+}
+[aria-pressed="true"],
+#mode,
+#restore {
+  color: #122740;
+  background: #ffedc7;
+}
+.tools {
+  gap: 8px;
+}
+section {
+  position: absolute;
+  bottom: 115px;
+  left: 4%;
+  text-shadow:
+    0 1px 8px #081a2f,
+    0 3px 20px #061b34;
+}
+#eyebrow {
+  padding: 5px 13px;
+  display: inline-block;
+  font-size: 11px;
+  color: #ffedc7;
+  letter-spacing: 0.2em;
+  font-weight: bold;
+}
+h1 {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: clamp(38px, 4.3vw, 80px);
+  line-height: 1.3;
+  margin: 12px 0;
+  letter-spacing: 0.09em;
+}
+#hint {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+#stats {
+  margin-top: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+footer {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.strip {
+  bottom: 32px;
+}
+footer small {
+  white-space: nowrap;
+  text-shadow: 0 1px 5px #000;
+}
+.mapbox {
+  width: clamp(155px, 14vw, 240px);
+  position: absolute;
+  bottom: 40px;
+  right: 3%;
+  padding: 6px;
+  border-radius: 18px;
+  text-align: center;
+}
+#map {
+  display: block;
+  cursor: crosshair;
+  width: 100%;
+  border-radius: 13px;
+}
+.mapbox span {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #122740;
+  border-radius: 50%;
+  width: 22px;
+}
+.mapbox a {
+  display: block;
+  padding: 6px 0 0;
+  text-decoration: none;
+  color: #fff;
+  font-size: 12px;
+}
+#credit {
+  position: absolute;
+  bottom: 6px;
+  right: 2%;
+  font-size: 10px;
+  text-shadow: 0 1px 5px black;
+}
+#load {
+  background: #102641eb;
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+dialog {
+  color: #132d42;
+  border: none;
+  padding: 26px;
+  max-width: min(485px, 94vw);
+  border-radius: 20px;
+  max-height: 90%;
+  user-select: text;
+}
+dialog a {
+  color: #086567;
+}
+dialog p:last-child {
+  font-size: 12px;
+}
+dialog label {
+  font-weight: bold;
+}
+dialog button {
+  float: right;
+  color: #fff;
+}
+dialog::backdrop {
+  background: #06182599;
+}
+#restore {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  opacity: 0.55;
+}
+#drive {
+  display: none;
+  position: absolute;
+  left: 20px;
+  bottom: 94px;
+  border-radius: 50%;
+  height: 104px;
+  width: 104px;
+  touch-action: none;
+  background: #10264155;
+}
+#drive i {
+  display: block;
+  height: 42px;
+  width: 42px;
+  margin: 30px;
+  border-radius: 50%;
+  background: #fff9;
+}
+[hidden] {
+  display: none !important;
+}
+@media (pointer: coarse), (max-width: 860px) {
+  #drive {
+    display: block;
+  }
+  section {
+    bottom: 218px;
+  }
+  footer small {
+    display: none;
+  }
+  .strip {
+    bottom: 5px;
+  }
+}
+@media (max-width: 860px) {
+  .brand {
+    font-size: 15px;
+  }
+  .brand svg {
+    width: 28px;
+    margin-right: 7px;
+  }
+  header {
+    padding: 14px 4vw;
+  }
+  nav {
+    top: 72px;
+  }
+  button {
+    font-size: 12px;
+    padding: 10px 13px;
+  }
+  .mapbox {
+    width: 125px;
+    bottom: 80px;
+  }
+  #credit {
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 9px;
+    bottom: 3px;
+  }
+  h1 {
+    font-size: 34px;
+    margin: 5px 0;
+  }
+  #hint {
+    font-size: 12px;
+  }
+  #stats {
+    font-size: 11px;
+    margin-top: 5px;
+  }
+}
+@media (max-height: 570px) {
+  section {
+    bottom: 85px;
+    left: 145px;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 3px 0;
+  }
+  #hint,
+  #stats,
+  #eyebrow,
+  footer small {
+    display: none;
+  }
+  .mapbox {
+    width: 112px;
+    bottom: 45px;
+  }
+  #drive {
+    bottom: 40px;
+  }
+  nav {
+    top: 7px;
+  }
+  .brand {
+    font-size: 0;
+  }
+  header {
+    padding: 10px;
+  }
+  .tools button {
+    padding: 6px;
+  }
+  .strip {
+    bottom: 4px;
+  }
+}
+
+@media (max-width: 580px) and (min-height: 571px) {
+  section {
+    top: 140px;
+    bottom: auto;
+    left: 5%;
+  }
+  #eyebrow {
+    display: none;
+  }
+  h1 {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  #stats {
+    margin-top: 3px;
+    font-size: 10px;
+  }
+  #hud {
+    background: linear-gradient(
+      #081729af,
+      #08172969 26%,
+      transparent 45%,
+      transparent 66%,
+      #081729bb
+    );
+  }
+}
+@media (max-width: 580px) and (max-height: 690px) {
+  #hint {
+    display: none;
+  }
+}
+ @media(max-width:480px){nav button{padding-inline:9px}} </style>
+  <body>
+    <canvas
+      id="view"
+      aria-label="ドラッグで見渡す。WASDか矢印キーで移動"
+    ></canvas>
+    <div id="hud">
+      <header>
+        <div class="brand">
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="20" cy="20" r="17" />
+            <path
+              d="M27 8 23 23 9 31 16 16Z M16 16 23 23"
+              fill="#ffd99b"
+            /></svg
+          >大阪を歩く
+        </div>
+        <nav aria-label="旅先"></nav>
+        <div class="tools">
+          <button id="time">昼</button><button id="details">地図情報</button>
+        </div>
+      </header>
+      <section>
+        <div id="eyebrow"></div>
+        <h1></h1>
+        <div id="hint"></div>
+        <div id="stats"></div>
+      </section>
+      <div class="mapbox">
+        <canvas
+          id="map"
+          width="400"
+          height="400"
+          title="選んだ地点へ移動"
+        ></canvas
+        ><span>N</span
+        ><a id="street" target="_blank" rel="noopener">現地を見比べる ↗</a>
+      </div>
+      <div id="drive" aria-label="ドラッグで移動"><i></i></div>
+      <footer>
+        <div class="strip">
+          <button id="mode">地上へ</button><button id="eye">一人称</button
+          ><button id="orbit" aria-pressed="false">自動旋回</button
+          ><button id="snap">撮影</button>
+        </div>
+        <small
+          >WASD 移動　 Shift 加速　 ドラッグ 視点　 ホイール 高度　 H
+          画面切替</small
+        >
+      </footer>
+      <div id="credit"></div>
+    </div>
+    <button id="restore" hidden>操作を表示</button>
+    <dialog>
+      <form method="dialog"><button>閉じる</button></form>
+      <h2>街の読み方</h2>
+      <p id="coverage"></p>
+      <label
+        ><input id="fill" type="checkbox" checked />
+        画像のない壁や樹木、特徴的な建造物を補う</label
+      >
+      <p>
+        航空写真と建物の位置を合わせ、地面は平坦にしています。樹木・路面・空・画像のない外壁は補完です。対象区画の外壁画像は未収録。外装や看板、橋の欄干と水面は演出。実在する店舗や広告とは対応しません。街の現況、通行の可否や安全は現地でご確認ください。
+      </p>
+      <p>
+        地図を押すとその近くへ移動。撮影ボタンで風景を保存できます。「現地を見比べる」は現在地と方角を
+        Google
+        ストリートビューに渡します。近くの道路に移動したり、画像がない場合があります。
+      </p>
+      <div id="position"></div>
+      <p>
+        <a
+          href="https://docs.plateauview.mlit.go.jp/datasets/3d-tiles/"
+          target="_blank"
+          rel="noopener"
+          >国土交通省 Project PLATEAU</a
+        >
+        大阪 2025 建築物・道路を加工（<a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener"
+          >CC BY 4.0</a
+        >）。地表は
+        <a
+          href="https://maps.gsi.go.jp/development/ichiran.html"
+          target="_blank"
+          rel="noopener"
+          >国土地理院 シームレス空中写真</a
+        >
+        を加工。
+      </p>
+    </dialog>
+    <div id="load" role="status">街を読み込んでいます</div>
+    <script src="../../city-data/art.js"></script><script>window.shops=window.cityArt[0];window.journey={"id":"osaka","area":{"lat":34.66879,"lon":135.50158,"halfX":305,"halfZ":176,"city":"大阪","name":"道頓堀・戎橋","year":2025,"models":["https://assets.cms.plateau.reearth.io/assets/8b/99ba46-8479-4392-aecb-bf5e98e23987/27100_osaka-shi_city_2025_citygml_1_op_bldg_3dtiles_27128_chuo-ku_lod3/tileset.json"],"roads":"https://assets.cms.plateau.reearth.io/assets/fe/3d70cc-81df-4e38-becf-cf937a117095/27100_osaka-shi_city_2025_citygml_1_op_tran_mvt_lod1/{z}/{x}/{y}.mvt"},"views":[["bridge","戎橋",-29,-26,84,5,-0.078,1,"橋の真ん中から東へ。川面の色を見比べる。"],["river","川沿い",77,-42,261,5,-0.08,2,"水面すれすれの遊歩道。看板は架空の演出。"],["sky","道頓堀上空",0,-30,268,155,0.62,1,"街を横切る川と橋を上からたどる。"]]};window.cityParts=[];</script>
+     <script src="mesh-0.js"></script>
+     <script>window.districts={osaka:JSON.parse(window.cityParts.join(""))};window.cityParts=[];</script>
+     <script src="../scene.js"></script></body>
+</html>

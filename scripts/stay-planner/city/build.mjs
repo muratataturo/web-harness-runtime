@@ -8,7 +8,7 @@ const base = "scripts/stay-planner/city/";
 const doc = "docs/city-data/";
 const get = (f) => read(f, "utf8");
 const result = await build({
-  entryPoints: [base + "runtime.js"],
+  entryPoints: [base + "entry.js"],
   format: "iife",
   bundle: true,
   write: false,

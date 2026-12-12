@@ -20,8 +20,10 @@ const D = await init({
 export function decode(file, area) {
   const { ecef } = axes(area);
   const bytes = readFileSync(file);
-  const gl =
-    28 + [12, 16, 20, 24].reduce((sum, i) => sum + bytes.readUInt32LE(i), 0);
+  const standalone = bytes.toString("ascii", 0, 4) === "glTF";
+  const gl = standalone
+    ? 0
+    : 28 + [12, 16, 20, 24].reduce((sum, i) => sum + bytes.readUInt32LE(i), 0);
   if (bytes.toString("ascii", gl, gl + 4) !== "glTF")
     throw Error("Expected a GLB in " + file);
   const header = gl + 20,
@@ -33,8 +35,11 @@ export function decode(file, area) {
       base = bin + (v.byteOffset ?? 0);
     return bytes.subarray(base, base + v.byteLength);
   };
-  const [X, Y, Z] = data.extensions.CESIUM_RTC.center;
-  const image = data.images?.length ? view(data.images[0].bufferView) : null;
+  const center = data.nodes?.[0]?.translation;
+  const [X, Y, Z] = standalone
+    ? [center[0], -center[2], center[1]]
+    : data.extensions.CESIUM_RTC.center;
+  const images = (data.images ?? []).map((img) => view(img.bufferView));
   const parts = [];
   for (const mesh of data.meshes)
     for (const p of mesh.primitives) {
@@ -60,7 +65,7 @@ export function decode(file, area) {
       }
       const pos = attr("POSITION"),
         uv = attr("TEXCOORD_0"),
-        ids = attr("_BATCHID");
+        ids = attr(standalone ? "_FEATURE_ID_0" : "_BATCHID");
       const face = new D.DracoInt32Array(),
         index = new Uint32Array(model.num_faces() * 3);
       for (let i = 0; i < model.num_faces(); i++) {
@@ -71,8 +76,16 @@ export function decode(file, area) {
         const k = j * 3;
         pos.set(ecef(X + pos[k], Y - pos[k + 2], Z + pos[k + 1]), k);
       }
-      parts.push({ pos, uv, ids, index });
+      const tex =
+        data.materials?.[p.material]?.pbrMetallicRoughness?.baseColorTexture
+          ?.index;
+      const image = standalone
+        ? (data.textures?.[tex]?.source ?? null)
+        : uv
+          ? 0
+          : null;
+      parts.push({ pos, uv: image == null ? null : uv, ids, index, image });
       for (const obj of [face, buffer, model, decoder]) D.destroy(obj);
     }
-  return { image, parts };
+  return { image: images[0] ?? null, images, parts };
 }
