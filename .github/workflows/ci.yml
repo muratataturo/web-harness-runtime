@@ -34,11 +34,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium || npx playwright install chromium
       - run: node scripts/local-journeys/generate.mjs --check
       - run: node scripts/local-journeys/check-ui.mjs
       - run: node scripts/stay-planner/world/build.mjs --check
       - run: node scripts/stay-planner/generate.mjs --check
+      - run: node scripts/stay-planner/city/build.mjs --check
+      - run: node scripts/stay-planner/city/check.mjs
       - run: node scripts/stay-planner/check-ui.mjs
       - run: node --import tsx scripts/stay-planner/world/check.mjs
       - run: npm run test:ui
@@ -58,6 +60,7 @@ jobs:
           name: ux-screenshots
           path: |
             .runtime/days/screen*.png
+            .runtime/city/screen-*.jpg
             .runtime/walk/*.jpg
             .runtime/ui-qa
             .runtime/chat-qa
