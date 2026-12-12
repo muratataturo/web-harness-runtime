@@ -339,39 +339,60 @@ function start(env) {
   goto(0);
   setMode(params.get("view") === "front" ? "front" : "inside");
   let last = performance.now();
+  let reduced = false;
   function render(now) {
-    const dt = Math.min(0.04, (now - last) / 1000);
+    // Advance at walking speed even on software WebGL. Subdivide slow frames
+    // so a long frame can never skip a thin partition or an entrance.
+    const dt = Math.max(0, Math.min(0.35, (now - last) / 1000));
+    let moving = false;
     last = now;
     if (mode === "inside" || approach) {
       const f = down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown") - stickY;
       const s = down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft") + stickX;
       if (s || f) {
-        const speed = (1.62 * dt) / Math.max(1, Math.hypot(f, s));
-        if (approach) {
-          streetX = clamp(
-            streetX +
-              speed * 1.8 * (s * Math.cos(streetYaw) - f * Math.sin(streetYaw)),
-            -front.w * 0.5 - 0.7,
-            front.w * 0.5 + 0.7,
-          );
-          streetZ = clamp(
-            streetZ -
-              speed * 1.8 * (f * Math.cos(streetYaw) + s * Math.sin(streetYaw)),
-            2.3,
-            13,
-          );
-          if (streetZ < 2.45 && Math.abs(streetX) < 0.96) {
-            view = 0;
-            setMode("inside");
+        moving = true;
+        const count = Math.max(1, Math.ceil(dt / 0.036));
+        const speed = (1.62 * dt) / (count * Math.max(1, Math.hypot(f, s)));
+        for (let step = 0; step < count; step++) {
+          if (approach) {
+            streetX = clamp(
+              streetX +
+                speed *
+                  1.8 *
+                  (s * Math.cos(streetYaw) - f * Math.sin(streetYaw)),
+              -front.w * 0.5 - 0.7,
+              front.w * 0.5 + 0.7,
+            );
+            streetZ = clamp(
+              streetZ -
+                speed *
+                  1.8 *
+                  (f * Math.cos(streetYaw) + s * Math.sin(streetYaw)),
+              2.3,
+              13,
+            );
+            if (streetZ < 2.45 && Math.abs(streetX) < 0.96) {
+              view = 0;
+              held.clear();
+              stickX = stickY = 0;
+              moving = false;
+              setMode("inside");
+              break;
+            }
+          } else {
+            const u = x + (s * Math.cos(yaw) - f * Math.sin(yaw)) * speed,
+              v = z - (f * Math.cos(yaw) + s * Math.sin(yaw)) * speed;
+            if (r.clear(u, z, r.decor.visible)) x = u;
+            if (r.clear(x, v, r.decor.visible)) z = v;
           }
-        } else {
-          const u = x + (s * Math.cos(yaw) - f * Math.sin(yaw)) * speed,
-            v = z - (f * Math.cos(yaw) + s * Math.sin(yaw)) * speed;
-          if (r.clear(u, z, r.decor.visible)) x = u;
-          if (r.clear(x, v, r.decor.visible)) z = v;
         }
         dirty = true;
       }
+    }
+    const preview = moving && (reduced || dt > 0.055);
+    if (preview !== reduced) {
+      dirty = true;
+      reduced = preview;
     }
     if (dirty) {
       cam.fov =
@@ -406,7 +427,7 @@ function start(env) {
         );
         cam.lookAt(0, 0.68, d / 2);
       }
-      draw(mode, dusk);
+      draw(mode, dusk, reduced);
       canvas.dataset.mode = mode;
       canvas.dataset.position = (approach ? [streetX, streetZ] : [x, z])
         .map((n) => n.toFixed(2))

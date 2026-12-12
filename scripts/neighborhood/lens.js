@@ -66,8 +66,9 @@ export function lens(renderer, scene, camera) {
  }`,
   });
   stage.add(new T.Mesh(new T.PlaneGeometry(2, 2), mat));
-  return (mode, dusk) => {
+  return (mode, dusk, moving) => {
     renderer.getDrawingBufferSize(size);
+    if (moving) size.multiplyScalar(0.55).floor().max(new T.Vector2(1, 1));
     if (size.x !== target.width || size.y !== target.height)
       target.setSize(size.x, size.y);
     uniforms.radius.value =
