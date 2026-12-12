@@ -1,3 +1,5 @@
+import { lens } from "./lens.js";
+import { panorama } from "./textures.js";
 import * as T from "three";
 const noise = `
 float hash(vec2 p){
@@ -20,6 +22,7 @@ void main(){v=(modelMatrix*vec4(position,1.)).xyz;
 `;
 const fragmentShader = `
 varying vec3 v;
+uniform sampler2D panorama;
 uniform vec3 sun;
 uniform float dusk,t,night;
 ${noise}
@@ -41,10 +44,24 @@ void main(){
  col=mix(col,cl,c*.95);
  col+=vec3(1.,.68,.29)*.6*exp(-r*10.);
  col=mix(col,vec3(1.,1.,.9),1.-smoothstep(.042,.045,r));
+ // Wrap all the way around without a second sun or a seam at the poles.
+ float theta=atan(d.x,-d.z);
+ vec2 uv=vec2(.5+theta*.414,.124+asin(clamp(d.y,-1.,1.))*.98);
+ uv.x=1.-abs(mod(uv.x,2.)-1.);
+ vec3 painting=texture2D(panorama,clamp(uv,.006,.993)).rgb;
+ float morning=1.-dusk;
+ float l=dot(painting,vec3(.299,.587,.114));
+ vec3 blue=mix(vec3(.17,.58,.89),vec3(1.,.995,.92),smoothstep(.41,.93,l));
+ painting=mix(painting,blue,morning*max(.21,1.-smoothstep(.12,.56,y)));
+ float painted=(1.-smoothstep(.61,.84,y))*(1.-smoothstep(2.13,2.98,abs(theta)));
+ col=mix(col,painting,painted);
+ col+=vec3(1.,.84,.47)*morning*exp(-r*21.);
  vec3 dark=mix(vec3(.27,.22,.46),vec3(.033,.067,.20),smoothstep(0.,.42,y));
  vec2 star=floor(d.xy*424.);
- dark+=.095*c+smoothstep(.997,1.,hash(star))*smoothstep(.015,.23,y);
- gl_FragColor=vec4(mix(col,dark,night),1.);
+ dark+=.124*painting*painted+.065*c+smoothstep(.997,1.,hash(star))*smoothstep(.015,.23,y);
+ float lunar=length(d-normalize(vec3(.29,.354,-1.)));
+ dark+=vec3(.66,.84,1.)*(1.-smoothstep(.041,.044,lunar)+.37*exp(-lunar*13.));
+ gl_FragColor=vec4(pow(max(vec3(0.),mix(col,dark,night)),vec3(2.2)),1.);
 }
 `;
 const waterShader = `
@@ -62,20 +79,21 @@ void main(){
  vec4 q=ref*vec4(v,1.);
  vec2 uv=q.xy/q.w*.5+.5;
  uv+=vec2((n(p*.35+t*.23)-.5)*.008,(s-.8)*.038);
- vec3 sky=texture2D(mirror,clamp(uv,.002,.998)).rgb;
+ vec3 sky=pow(texture2D(mirror,clamp(uv,.002,.998)).rgb,vec3(.4545));
  float f=pow(1.-max(.0,view.y),2.4);
  float shadow=1.-smoothstep(12.,48.,dist);
- vec3 col=mix(vec3(.10,.61,.66),vec3(.16,.32,.55),dusk*.75);
+ vec3 col=mix(vec3(.10,.61,.66),vec3(.065,.39,.51),dusk*.75);
  col+=vec3(.04,.14,.07)*shadow+vec3(.045,.04,.025)*s;
  col=mix(col,sky,smoothstep(0.,1.,.24+.67*f));
  float glint=pow(max(dot(normalize(view.xz),-normalize(sun.xz)),0.),155.);
  col*=1.-night*.45;
- col+=vec3(1.,.78,.39)*(1.-night)*glint*(.22+smoothstep(.86,1.24,s)*1.3)*(.17+.83*dusk);
+ col+=vec3(1.,.78,.39)*(1.-night)*glint*(.12+smoothstep(.86,1.24,s)*1.3)*(.17+.83*dusk);
  col+=vec3(.43,.52,.56)*(smoothstep(1.27,1.42,s)+smoothstep(.78,.93,n(p*vec2(.38,1.5)+t*.48))*.34)*exp(-dist*.011);
- gl_FragColor=vec4(col,1.);
+ gl_FragColor=vec4(pow(max(col,vec3(.0)),vec3(2.2)),1.);
 }
 `;
 export function atmosphere(scene, renderer, small) {
+  const finish = lens(renderer, small);
   const sun = new T.Vector3(),
     t = { value: 0 },
     dusk = { value: 1 },
@@ -87,7 +105,7 @@ export function atmosphere(scene, renderer, small) {
       vertexShader,
       fragmentShader,
       side: T.BackSide,
-      uniforms: common,
+      uniforms: { ...common, panorama: { value: panorama() } },
       depthWrite: false,
     }),
   );
@@ -125,14 +143,14 @@ export function atmosphere(scene, renderer, small) {
   light.shadow.bias = -0.00028;
   light.shadow.radius = 2.7;
   scene.add(sky, water, light, light.target, hemi);
-  scene.fog = new T.FogExp2(0xffdaad, 0.0086);
+  scene.fog = new T.FogExp2(0xffdaad, 0.0068);
   function hour(d) {
     night.value = Math.max(0, d - 1);
     d = Math.min(d, 1);
     dusk.value = d;
-    sun.set(0.045, 0.58 - 0.457 * d, -1).normalize();
+    sun.set(0, 0.58 - 0.507 * d, -1).normalize();
     light.color.set(0xfff4d6).lerp(new T.Color(0xffbd74), d);
-    light.intensity = 2.24 + d * 0.38 - night.value * 1.84;
+    light.intensity = 2.24 + d * 0.52 - night.value * 1.84;
     hemi.color.set(0xeaf6ff).lerp(new T.Color(0xffebee), d);
     hemi.intensity = 1.86 - 0.34 * d - night.value * 0.64;
     hemi.color.lerp(new T.Color(0x7393e0), night.value);
@@ -166,7 +184,7 @@ export function atmosphere(scene, renderer, small) {
       renderer.setRenderTarget(null);
       renderer.shadowMap.autoUpdate = true;
     }
-    renderer.render(scene, camera);
+    finish(scene, camera);
   }
   return { paint, hour, t };
 }

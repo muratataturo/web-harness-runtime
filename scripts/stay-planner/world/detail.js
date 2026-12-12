@@ -24,33 +24,55 @@ export function halo() {
 }
 export function leaves(clock) {
   const random = rng(382);
-  const map = paintTexture(256, (g) => {
-    for (let j = 0; j < 144; j++) {
-      const a = random() * Math.PI * 2,
-        r = Math.sqrt(random()) * 113;
-      g.save();
-      g.translate(128 + r * Math.cos(a), 128 + r * Math.sin(a) * 0.86);
-      g.rotate(random() * 3);
-      const shade = Math.floor(153 + random() * 102);
-      g.fillStyle = "rgb(" + shade + "," + shade + "," + shade + ")";
-      const w = random() * 14 + 7;
+  const map = paintTexture(512, (g) => {
+    // Forking twigs, each ending in a spray of pointed lobes.
+    function branch(x, y, theta, length, depth) {
+      const a = x + Math.cos(theta) * length,
+        b = y + Math.sin(theta) * length;
+      g.strokeStyle = "rgb(85,66,64)";
+      g.lineWidth = depth + 0.9;
       g.beginPath();
-      g.moveTo(-w, 0);
-      g.quadraticCurveTo(0, -w, w, 0);
-      g.quadraticCurveTo(0, w, -w, 0);
-      g.fill();
-      g.restore();
+      g.moveTo(x, y);
+      g.lineTo(a, b);
+      g.stroke();
+      if (depth) {
+        for (let i = -1; i <= 1; i++)
+          branch(
+            a,
+            b,
+            theta + i * 0.63 + 0.28 * (random() - 0.5),
+            length * (0.54 + 0.24 * random()),
+            depth - 1,
+          );
+      }
+      for (let j = 0; j < 6; j++) {
+        g.save();
+        g.translate(a + random() * 48 - 24, b + random() * 47 - 23);
+        g.rotate(random() * 6.28);
+        const shade = Math.floor(98 + random() * 142 + 19 * (1 - b / 512));
+        g.fillStyle = `rgb(${shade},${shade},${shade * 0.92})`;
+        const size = 7 + random() * 12;
+        g.beginPath();
+        for (let k = 0; k < 14; k++) {
+          const r = k % 2 ? size : size * 0.37;
+          g.lineTo(Math.cos(k * 0.449) * r, Math.sin(k * 0.449) * r * 0.7);
+        }
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
     }
+    for (let j = 0; j < 7; j++) branch(256, 256, j * 0.898, 102, 2);
   });
   const mat = new T.MeshLambertMaterial({
     map,
-    alphaTest: 0.46,
+    alphaTest: 0.31,
     side: T.DoubleSide,
   });
   mat.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       "#include <clipping_planes_fragment>",
-      `#include <clipping_planes_fragment>\nif(gl_FragCoord.w>.19)discard;`,
+      `#include <clipping_planes_fragment>\nif(gl_FragCoord.w>.32)discard;`,
     );
     s.uniforms.seconds = clock;
     s.vertexShader =
@@ -58,7 +80,7 @@ export function leaves(clock) {
       s.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
- transformed.y+=.023*sin(seconds*1.65+instanceMatrix[3].x+position.x*2.2);`,
+ transformed.y+=.039*sin(seconds*1.65+instanceMatrix[3].x+position.x*2.2);`,
       );
   };
   return mat;

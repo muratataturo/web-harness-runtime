@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const result = await build({
   entryPoints: ["scripts/stay-planner/world/entry.js"],
   bundle: true,
+  loader: { ".webp": "dataurl" },
   format: "iife",
   minify: true,
   legalComments: "inline",

@@ -47,6 +47,31 @@ try {
   await page.goto(pathToFileURL("docs/stay-planner.html").href);
   await page.click("#walkAll");
   await ready("lake");
+  // Require a real, nonblank WebGL frame even when offline or using software GL.
+  const checkFrame = async () => {
+    const shot = readFileSync(out + "postcard.png");
+    const colors = await page.evaluate(async (encoded) => {
+      const image = new Image();
+      image.src = "data:image/png;base64," + encoded;
+      await image.decode();
+      const tile = document.createElement("canvas");
+      tile.width = 64;
+      tile.height = 40;
+      const ctx = tile.getContext("2d");
+      ctx.drawImage(image, 0, 0, 64, 40);
+      const rgba = ctx.getImageData(0, 0, 64, 40).data,
+        values = new Set();
+      for (let i = 0; i < rgba.length; i += 4)
+        values.add(
+          (rgba[i] >> 4) * 256 + (rgba[i + 1] >> 4) * 16 + (rgba[i + 2] >> 4),
+        );
+      return values.size;
+    }, shot.toString("base64"));
+    assert.ok(
+      colors > 32,
+      "Expected a textured scene, got " + colors + " quantized colours",
+    );
+  };
   await snap("arrival");
   await page.keyboard.down("Shift");
   await page.keyboard.down("w");
@@ -85,6 +110,7 @@ try {
   await op("photo");
   const photo = await download;
   await photo.saveAs(out + "postcard.png");
+  await checkFrame();
   assert.ok(readFileSync(out + "postcard.png").length > 5000);
   await op("exit");
   assert.ok(await page.isHidden("#journey-walk"));

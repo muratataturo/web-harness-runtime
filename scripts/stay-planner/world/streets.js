@@ -61,6 +61,29 @@ export function buildings({ scene, add, box, beam, block, rand, pick }) {
           );
       }
     }
+    const rope = (i) => [
+      x + (i - 9) * k * 0.33,
+      y + (5.98 - 0.72 * Math.sin((i * Math.PI) / 18)) * k,
+      z + k * 0.26,
+    ];
+    for (let i = 0; i < 18; i++) {
+      beam(rope(i), rope(i + 1), k * 0.082, 0xeab358, kind);
+      if (i % 3 === 0 && i > 0) {
+        const [a, b, d] = rope(i);
+        for (let j = 0; j < 3; j++)
+          box(
+            a + 0.044 * k * (j % 2),
+            b - k * (0.14 + j * 0.176),
+            d,
+            k * 0.147,
+            0.248 * k,
+            0.04 * k,
+            0xfffbea,
+            [0, 0, 0.24 * (j % 2 ? 1 : -1)],
+            kind,
+          );
+      }
+    }
     tile(0, 6.47, 8.92, 0.56, 0.55, rust);
     tile(0, 7.28, 0.72, 1.44, 0.38, ink);
     box(
@@ -103,6 +126,9 @@ export function buildings({ scene, add, box, beam, block, rand, pick }) {
           0.052 * k,
           wood,
         );
+    for (let i = 0; i < 3; i++) bar(1.77 + i * 0.164, 0.538, 0.014, wood);
+    bar(1.42, 0.6, 0.075, brass);
+    bar(0.34, 0.42, 0.17, ink);
     bar(2.31, 0.91, 0.13, ink);
     add("cone", x, y + 2.54 * k, z, 0.57 * k, 0.42 * k, 0.57 * k, slate);
     add("orb", x, y + 2.79 * k, z, 0.085 * k, 0.107 * k, 0.085 * k, brass);
@@ -134,7 +160,7 @@ export function buildings({ scene, add, box, beam, block, rand, pick }) {
           }
       }
   }
-  for (const z of [-10, 6, 14, 25, 40])
+  for (const z of [-10, 6, 14, 30, 40])
     for (const s of [-1, 1]) {
       const x = (z <= 6 ? 1.94 : 2.85) * s;
       lantern(x, z <= 6 ? 1.36 : land(x, z), z, z <= 6 ? 0.68 : 1);
@@ -288,6 +314,17 @@ export function buildings({ scene, add, box, beam, block, rand, pick }) {
           null,
           "lamp",
         );
+        for (let k = -2; k <= 2; k++)
+          add(
+            "tube",
+            x,
+            y - 0.41 + k * 0.148,
+            z,
+            0.298 * Math.sqrt(1 - (k * k) / 9),
+            0.016,
+            0.298 * Math.sqrt(1 - (k * k) / 9),
+            0xa74225,
+          );
         box(x, y - 0.88, z, 0.24, 0.1, 0.24, ink);
       }
     }
@@ -305,7 +342,7 @@ export function buildings({ scene, add, box, beam, block, rand, pick }) {
     for (let i = 0; i < 9; i++)
       box(x - 5 + i * 1.25, 18, 88.85, 0.225, 24, 0.63, 0xffeddd);
   }
-  add("orb", -13, 21, 81, 10.6, 10.6, 10.6, 0xd6e4ec);
+  add("orb", -13, 21, 81, 10.6, 10.6, 10.6, 0xd6e4ec, null, "glass");
   for (let j = -10; j <= 10; j++) {
     const a = j * 0.132;
     const g = new T.TorusGeometry(Math.cos(a) * 10.599, 0.032, 4, 64);
@@ -354,11 +391,21 @@ export function buildings({ scene, add, box, beam, block, rand, pick }) {
       }
       beam(p(j, 31.5), p(j, 42.5), 0.085, ivory);
     }
-    add("orb", x, 8, 37, w, h, 5.5, 0x67c2ba);
+    add("orb", x, 8, 37, w, h, 5.5, 0x75dfe2, null, "glass");
+    for (let j = 1; j < 6; j++)
+      box(
+        x,
+        8 + (j * h) / 6,
+        42.56,
+        2 * w * Math.sqrt(1 - (j / 6) ** 2),
+        0.068,
+        0.11,
+        brass,
+      );
     for (let j = -4; j <= 4; j++)
       box(
         x + j * w * 0.218,
-        8 + h * 0.5,
+        8 + h * Math.sqrt(1 - (j * 0.218) ** 2) * 0.5,
         42.42,
         0.125,
         h * Math.sqrt(1 - (j * 0.218) ** 2),

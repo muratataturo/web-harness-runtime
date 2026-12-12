@@ -5,10 +5,10 @@ import { atmosphere } from "./air.js";
 import { scenery } from "./landscape.js";
 import { traveller } from "./traveller.js";
 export function createGame(canvas) {
-  const small = matchMedia("(max-width:750px)").matches;
+  const small = matchMedia("(max-width:820px)").matches;
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: !small,
+    antialias: false,
     alpha: false,
     powerPreference: "high-performance",
   });
@@ -53,7 +53,7 @@ export function createGame(canvas) {
   let yaw = 0,
     pitch = 0.167,
     heading = 0,
-    range = 7.64,
+    range = 5.36,
     target = stops[0],
     speed = 0,
     vy = 0,
@@ -70,6 +70,10 @@ export function createGame(canvas) {
     if (!w || !h) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // Limit multisample storage on high-DPI displays.
+    renderer.setPixelRatio(
+      Math.min(skip ? 0.92 : pixels, Math.sqrt(3400000 / (w * h))),
+    );
     renderer.setSize(w, h, false);
   };
   function warp(stop) {
@@ -79,15 +83,16 @@ export function createGame(canvas) {
     vx = vz = vy = speed = 0;
     yaw = heading = stop.yaw;
     hero.root.rotation.y = yaw;
+    daylight = desired;
     pitch =
       stop.key === "hill"
         ? 0.4
         : stop.key === "art"
           ? -0.061
           : stop.key === "lake"
-            ? 0.12
-            : 0.089;
-    range = 7.64;
+            ? 0.025
+            : 0.045;
+    range = 5.36;
     grounded = true;
     frame = 0;
   }
@@ -156,11 +161,11 @@ export function createGame(canvas) {
       p.y = base;
     } else grounded = false;
     hero.motion(t, dt, speed, heading, !grounded, glide, base);
-    const follow = range + speed * 0.075;
+    const follow = range + speed * 0.12 + (glide ? 1.25 : 0);
     gaze.copy(p);
-    gaze.y += 2.05;
-    gaze.x += cy * 0.95;
-    gaze.z -= sy * 0.95;
+    gaze.y += 1.75;
+    gaze.x += cy * (camera.aspect < 0.82 ? 0.28 : 1.02);
+    gaze.z -= sy * (camera.aspect < 0.82 ? 0.28 : 1.02);
     vector.set(
       Math.sin(yaw) * Math.cos(pitch),
       Math.sin(pitch),
@@ -220,9 +225,8 @@ export function createGame(canvas) {
     air.paint(camera, p, t, refresh);
     frame++;
     if (frame === 30 && dt > 0.04 && !skip) {
-      renderer.setPixelRatio(Math.min(0.92, pixels));
-      resize();
       skip = true;
+      resize();
     }
     return { x: p.x, y: p.y, z: p.z, yaw, dist, grounded, glide, speed };
   }

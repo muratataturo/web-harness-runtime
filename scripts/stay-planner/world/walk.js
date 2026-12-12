@@ -1,5 +1,6 @@
+import { textureReady } from "./textures.js";
 import { createGame } from "./game.js";
-import { paths, stops, clamp } from "./atlas.js";
+import { paths, stops, clamp, land } from "./atlas.js";
 import { soundscape } from "./sound.js";
 import "./walk.css";
 
@@ -24,6 +25,18 @@ function mount() {
  <div class="cardinal"><button data-op="grab">旅の印を集める　E</button></div>
  <section class="sheet" hidden><button class="close" data-op="resume" aria-label="閉じる">×</button><div></div></section>
  <div class="boot">東海の風景を描いています…</div>`;
+  const pathsByTool = {
+    time: "M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10l3 3m0-16l-3 3M7 17l-3 3",
+    sound:
+      "M8 17V6l12-3v12M8 10l12-3M8 17a3 2.5 0 1 1-6 1a3 2.5 0 1 1 6-1m12-2a3 2.5 0 1 1-6 1a3 2.5 0 1 1 6-1",
+    photo: "M2 7h5l2-3h6l2 3h5v13H2zM8 13a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
+    exit: "M21 12H4m8-8-8 8 8 8",
+  };
+  for (const button of dialog.querySelectorAll(".tools button")) {
+    const path = pathsByTool[button.dataset.op];
+    if (path)
+      button.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="${path}" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${button.textContent}</span>`;
+  }
   document.body.append(dialog);
   const q = (s) => dialog.querySelector(s);
   const canvas = q(".view"),
@@ -118,30 +131,63 @@ function mount() {
     q(".cardinal").hidden = true;
     resume();
   }
+  let relief;
+  function contours() {
+    const tile = document.createElement("canvas");
+    tile.width = 480;
+    tile.height = 352;
+    const ctx = tile.getContext("2d");
+    const paint = ctx.createImageData(480, 352);
+    const ramp = [
+      [33, 86, 108],
+      [46, 119, 139],
+      [78, 158, 163],
+      [246, 219, 168],
+      [182, 192, 129],
+      [138, 171, 113],
+      [104, 152, 109],
+      [83, 136, 100],
+      [114, 143, 108],
+      [152, 159, 121],
+      [190, 173, 138],
+    ];
+    for (let j = 0; j < 352; j++)
+      for (let i = 0; i < 480; i++) {
+        const x = i / 2 - 120,
+          z = j / 2 - 16,
+          h = land(x, z);
+        const index =
+          h < 0.4
+            ? h < -6
+              ? 0
+              : h < -2
+                ? 1
+                : 2
+            : h < 1
+              ? 3
+              : Math.min(10, 4 + Math.floor(h / 2.76));
+        const k = h > 1 ? 1 + 0.38 * (land(x - 1, z + 1) - h) : 1;
+        const c = ramp[index],
+          p = 4 * (480 * j + i);
+        paint.data[p] = k * c[0];
+        paint.data[p + 1] = k * c[1];
+        paint.data[p + 2] = k * c[2];
+        paint.data[p + 3] = 255;
+      }
+    ctx.putImageData(paint, 0, 0);
+    return tile;
+  }
   function chart(context, x, z, yaw, large) {
     const size = context.canvas.width;
     context.save();
     context.scale(size / 300, size / 300);
-    context.fillStyle = "#214d58";
+    context.fillStyle = "#21566c";
     context.fillRect(0, 0, 300, 300);
     context.translate(150, 150);
     const scale = large ? 1.26 : 1.82;
     context.scale(scale, scale);
     context.translate(-(large ? 0 : x), -(large ? 60 : z));
-    for (const [r, c] of [
-      [10, "#3a7780"],
-      [4, "#79a6a0"],
-      [0, "#8eaa79"],
-    ]) {
-      context.fillStyle = c;
-      context.beginPath();
-      context.moveTo(-107 - r, -7 - r);
-      context.lineTo(0, 4 - r);
-      context.lineTo(105 + r, -9 - r);
-      context.lineTo(108 + r, 141 + r);
-      context.lineTo(-104 - r, 146 + r);
-      context.fill();
-    }
+    context.drawImage((relief ??= contours()), -120, -16, 240, 176);
     context.lineCap = "round";
     context.lineJoin = "round";
     for (const points of [
@@ -153,8 +199,11 @@ function mount() {
     ]) {
       context.beginPath();
       for (const [a, b] of points) context.lineTo(a, b);
-      context.lineWidth = 2.68;
-      context.strokeStyle = "#ebd6a0";
+      context.lineWidth = 3.61;
+      context.strokeStyle = "#775a4088";
+      context.stroke();
+      context.lineWidth = 2;
+      context.strokeStyle = "#ffebbc";
       context.stroke();
     }
     context.beginPath();
@@ -177,6 +226,9 @@ function mount() {
         context.textAlign = "center";
         context.font = "bold 10px sans-serif";
         context.fillStyle = "#163838";
+        context.strokeStyle = "#fff4cd";
+        context.lineWidth = 2.25;
+        context.strokeText(point.name, point.x, point.z - 7);
         context.fillText(point.name, point.x, point.z - 7);
       }
     }
@@ -249,7 +301,7 @@ function mount() {
   }
   function changeTime() {
     const [name, d] = periods[time];
-    q('[data-op="time"]').textContent = name;
+    q('[data-op="time"] span').textContent = name;
     game.hour(d);
   }
   function handle(op) {
@@ -281,7 +333,7 @@ function mount() {
       soundOn = !soundOn;
       sound.toggle(soundOn);
       const button = q('[data-op="sound"]');
-      button.textContent = soundOn ? "音 ON" : "音 OFF";
+      button.querySelector("span").textContent = soundOn ? "音 ON" : "音 OFF";
       button.setAttribute("aria-pressed", String(soundOn));
     }
     if (op === "time") {
@@ -466,6 +518,8 @@ function mount() {
     );
     if (!active) return;
     try {
+      await textureReady();
+      if (!active) return;
       game ??= createGame(canvas);
       changeTime();
       go(plan[index]);

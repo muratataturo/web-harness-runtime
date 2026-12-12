@@ -1,3 +1,4 @@
+import { swatch, fabric, glazing, timbers } from "./textures.js";
 import { leaves, accents, fountain, halo } from "./detail.js";
 import * as T from "three";
 import { land, road, clamp, smooth, rng, distance } from "./atlas.js";
@@ -16,7 +17,7 @@ export function scenery(scene, clock, small) {
     box: new T.BoxGeometry(),
     tube: new T.CylinderGeometry(1, 1, 1, 12),
     cone: new T.CylinderGeometry(0.06, 1, 1, 12),
-    rock: new T.DodecahedronGeometry(1, 0),
+    rock: new T.DodecahedronGeometry(1, 1),
     leaf: new T.IcosahedronGeometry(1, 1),
     orb: new T.SphereGeometry(1, 24, 16),
     flat: new T.IcosahedronGeometry(1, 0),
@@ -63,7 +64,8 @@ export function scenery(scene, clock, small) {
   ground.rotateX(-Math.PI / 2);
   ground.translate(0, 0, 65);
   const pos = ground.attributes.position,
-    colors = [];
+    colors = [],
+    paths = [];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i),
       z = pos.getZ(i),
@@ -79,27 +81,36 @@ export function scenery(scene, clock, small) {
     c.lerp(color(0xffdfad), 1 - smooth((y - 0.45) / 1.05));
     c.lerp(color(0xcba78b), smooth((y - 14) / 7) * 0.39);
     c.lerp(color(0xf7cf96), path).multiplyScalar(0.895 + rand() * 0.15);
+    paths.push(path);
     colors.push(...c.toArray());
     pos.setY(i, y + (rand() - 0.5) * 0.09);
   }
   ground.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  ground.setAttribute("pathWeight", new T.Float32BufferAttribute(paths, 1));
   ground.computeVertexNormals();
   const groundMat = new T.MeshLambertMaterial({ vertexColors: true });
   groundMat.onBeforeCompile = (s) => {
+    s.uniforms.sheet = { value: fabric() };
     s.vertexShader =
+      "attribute float pathWeight; varying float path;" +
       "varying vec3 terrain;\n" +
       s.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nterrain=position;",
+        "#include <begin_vertex>\nterrain=position;path=pathWeight;",
       );
     s.fragmentShader =
+      swatch +
+      "varying float path;" +
       "varying vec3 terrain;\n" +
       s.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
  vec2 tex=terrain.xz;
- float grit=fract(52.982*fract(dot(floor(tex*32.),vec2(.0671,.00584))));
- diffuseColor.rgb*=.93+.10*grit+.044*sin(tex.x*2.2+sin(tex.y*2.83))*cos(tex.y*4.);`,
+ vec3 paving=textile(vec2(.5),tex/3.2);
+ vec3 grass=textile(vec2(0.,.5),tex/4.8);
+ float boundary=smoothstep(.15,.88,path+grass.g*.25);
+ vec3 base=mix(grass*vec3(.84,1.16,1.13),paving*vec3(1.26,1.24,1.28),boundary);
+ diffuseColor.rgb=mix(diffuseColor.rgb,base*(.72+.64*diffuseColor.rgb),.86*smoothstep(.62,1.35,terrain.y));`,
       );
   };
   const terrain = new T.Mesh(ground, groundMat);
@@ -160,7 +171,7 @@ export function scenery(scene, clock, small) {
     if (y < 1) return;
     block(x, z, 0.068 * h, 0.068 * h, h * 0.65);
     const lean = (rand() - 0.5) * h * 0.17;
-    beam([x, y - 0.22, z], [x + lean, y + h * 0.62, z], 0.033 * h, 0x5d3b38);
+    beam([x, y - 0.22, z], [x + lean, y + h * 0.62, z], 0.025 * h, 0x5d3b38);
     if (style === 4) {
       for (let j = 0; j < 5; j++)
         add(
@@ -189,33 +200,36 @@ export function scenery(scene, clock, small) {
       const a = x + lean + Math.cos(angle) * reach,
         b = z + Math.sin(angle) * reach,
         cy = y + h * (k ? 0.57 + rand() * 0.24 : 0.925);
-      beam([x + lean * 0.66, y + h * 0.37, z], [a, cy, b], 0.017 * h, 0x684239);
-      const radius = h * (0.22 + rand() * 0.085);
-      for (let j = 0; j < 8; j++) {
-        const s = radius * (j ? 0.24 + rand() * 0.42 : 1);
-        const dx = j ? Math.cos(j * 2.4) * radius * 0.74 : 0,
-          dz = j ? Math.sin(j * 2.4) * radius * 0.74 : 0;
-        const dy = j ? (rand() - 0.45) * radius : 0;
-        const index = Math.min(
-          3,
-          Math.max(
-            0,
-            Math.floor(1.35 + (dy / radius) * 3 + rand() + 0.5 * (k === 0)),
-          ),
-        );
-        add(
-          j ? "flat" : "leaf",
-          a + dx,
-          cy + dy,
-          b + dz,
-          s,
-          s * (0.53 + rand() * 0.26),
-          s,
-          palette[index],
-          [rand() * 0.3, rand() * 3, rand() * 0.36],
-          "tree",
+      beam([x + lean * 0.66, y + h * 0.37, z], [a, cy, b], 0.011 * h, 0x684239);
+      for (let j = 0; j < 3; j++) {
+        const angle = j * 2.1 + k;
+        beam(
+          [a, cy, b],
+          [
+            a + Math.cos(angle) * 0.17 * h,
+            cy + 0.077 * h,
+            b + Math.sin(angle) * 0.17 * h,
+          ],
+          h * 0.005,
+          0x72392a,
         );
       }
+      const radius = h * (0.22 + rand() * 0.085);
+      const index = Math.min(3, Math.floor(1.35 + rand() + 0.5 * (k === 0)));
+      add(
+        "leaf",
+        a,
+        cy,
+        b,
+        radius,
+        radius,
+        radius,
+        palette[index],
+        null,
+        "tree",
+      );
+      // Preserve the world seed across changes to the canopy renderer.
+      for (let i = 0; i < 53; i++) rand();
     }
   }
   for (const args of [
@@ -310,25 +324,25 @@ export function scenery(scene, clock, small) {
       const a = x + rand() - 0.5,
         b = z + rand() - 0.5,
         y = land(a, b) - 0.046,
-        h = 0.18 + rand() * 0.31;
+        h = 0.095 + rand() * 0.214;
       tri(
-        a - 0.055,
+        a - 0.013,
         y,
         b,
-        a + 0.055,
+        a + 0.013,
         y,
-        b + 0.035,
-        a + 0.16 - rand() * 0.25,
+        b + 0.017,
+        a + 0.105 - rand() * 0.17,
         y + h,
         b + 0.02,
         c,
         0.5,
       );
       if (flowers && j < 3) {
-        const f = 0.07 + rand() * 0.05;
-        for (let k = 0; k < 3; k++) {
-          const dx = Math.cos(2.1 * k) * f,
-            dz = Math.sin(2.1 * k) * f;
+        const f = 0.038 + rand() * 0.039;
+        for (let k = 0; k < 5; k++) {
+          const dx = Math.cos(1.257 * k) * f,
+            dz = Math.sin(1.257 * k) * f;
           tri(
             a,
             y + h - 0.04,
@@ -399,48 +413,52 @@ export function scenery(scene, clock, small) {
         scene.add(sprite);
       }
     }
-    if (kind === "tree" && key === "leaf")
-      for (const [matrix, c] of items) {
-        const p = new T.Vector3().setFromMatrixPosition(matrix);
-        const r = new T.Vector3().setFromMatrixScale(matrix).x;
-        for (let i = 0; i < (small ? 5 : 8); i++) {
-          const a = i * 2.4,
-            y = sparks() - 0.23;
-          add(
-            "spray",
-            p.x + Math.sin(a) * r,
-            p.y + y * r,
-            p.z + Math.cos(a) * r,
-            r * 1.55,
-            r * 1.34,
-            1,
-            c.clone().multiplyScalar(1.48 + y * 0.33),
-            [-0.55, a, 0],
-            "tree",
+    if (kind !== "tree" || key === "flat") continue;
+    for (const [matrix, c] of items) {
+      const p = new T.Vector3().setFromMatrixPosition(matrix),
+        r = new T.Vector3().setFromMatrixScale(matrix).x;
+      const pine = key === "cone";
+      for (let i = 0; i < (small ? 12 : 17); i++) {
+        const a = i * 2.4,
+          y = sparks() - 0.46,
+          rad = (i < 3 ? 0.19 : 0.69 + sparks() * 0.35) * r;
+        const tint = c
+          .clone()
+          .multiplyScalar(
+            (0.97 + y * 0.94 + sparks() * 0.53) * (pine ? 0.93 : 1.16),
           );
-        }
+        add(
+          "spray",
+          p.x + Math.sin(a) * rad,
+          p.y + y * r * (pine ? 0.66 : 1.08),
+          p.z + Math.cos(a) * rad,
+          r * (pine ? 1.36 : 1.48),
+          r * (pine ? 1.83 : 1.19),
+          1,
+          tint,
+          [-0.14 - sparks() * 1.39, a, sparks() * 2, "YXZ"],
+          "tree",
+        );
       }
+    }
   }
-  const foliage = lit.clone();
-  foliage.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <clipping_planes_fragment>",
-      `#include <clipping_planes_fragment>
- if(gl_FragCoord.w>.19)discard;`,
-    );
-  };
+  const glass = glazing(),
+    timber = timbers();
   for (const { key, items, kind } of batches.values()) {
+    if (kind === "tree" && key !== "spray") continue;
     const group = new T.InstancedMesh(
       geos[key],
-      key === "spray"
-        ? sprayMat
-        : kind === "tree"
-          ? foliage
+      kind === "glass"
+        ? glass
+        : key === "spray"
+          ? sprayMat
           : kind === "lamp"
             ? glow
             : key === "orb"
               ? soft
-              : lit,
+              : key === "box"
+                ? timber
+                : lit,
       items.length,
     );
     items.forEach(([matrix, c], i) => {
@@ -448,7 +466,7 @@ export function scenery(scene, clock, small) {
       group.setColorAt(i, c);
     });
     group.receiveShadow = kind !== "lamp";
-    group.castShadow = kind !== "lamp" && key !== "spray";
+    group.castShadow = kind !== "lamp";
     if (kind === "mirror") group.layers.enable(1);
     scene.add(group);
   }
