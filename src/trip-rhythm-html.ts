@@ -1,3 +1,4 @@
+import { visitDate } from "./overnights.js";
 import type { Task } from "./types.js";
 import { verifyStepPlan } from "./step-verifier.js";
 import { escapeHtml as esc } from "../web/presentation.js";
@@ -8,6 +9,9 @@ export function renderTripRhythm(task: Task, refs: (ids: string[]) => string) {
   if (!b?.requiresStepResearch || !p) return "";
   const report = verifyStepPlan(task, p);
   const labels = {
+    "multi-day": b.stay
+      ? b.stay.nights + "泊" + b.stay.days + "日の過ごし方"
+      : "日別の旅程",
     "full-day": "朝から夜まで、一日を楽しむ",
     afternoon: "午後だけ、気軽に出かける",
     short: "ひと息つく、短い寄り道",
@@ -31,17 +35,30 @@ export function renderTripRhythm(task: Task, refs: (ids: string[]) => string) {
       b.timeRange &&
       Number(b.timeRange[0]!.split(":")[0]) < 12 &&
       b.timeRange[1]! >= "19:00");
-  const groups = wholeDay
-    ? ([
-        ["MORNING", "午前", 0, 12],
-        ["AFTERNOON", "午後", 12, 17],
-        ["EVENING", "夕方から夜", 17, 24],
-      ] as const)
-    : ([["YOUR PACE", "この時間の楽しみ方", 0, 24]] as const);
+  const groups = b.stay
+    ? Array.from(
+        { length: Math.min(31, b.stay.days) },
+        (_, i) =>
+          [
+            "DAY " + (i + 1),
+            visitDate(p, p.steps.find((s) => s.day === i + 1)?.id ?? "") ??
+              i + 1 + "日目",
+            0,
+            24,
+          ] as const,
+      )
+    : wholeDay
+      ? ([
+          ["MORNING", "午前", 0, 12],
+          ["AFTERNOON", "午後", 12, 17],
+          ["EVENING", "夕方から夜", 17, 24],
+        ] as const)
+      : ([["YOUR PACE", "この時間の楽しみ方", 0, 24]] as const);
   const chapters = groups
-    .map(([en, title, from, to]) => {
+    .map(([en, title, from, to], index) => {
       const steps = p.steps.filter(
         (s) =>
+          (!b.stay || s.day === index + 1) &&
           +s.when.split(":")[0]! >= from &&
           +s.when.split(":")[0]! < to &&
           [
@@ -53,7 +70,7 @@ export function renderTripRhythm(task: Task, refs: (ids: string[]) => string) {
             "evening",
           ].includes(s.kind ?? ""),
       );
-      return `<article class="branch"><span class="eyebrow">${en}</span><h3>${title}</h3>${steps.map((s) => `<p class="rhythm-step"><a href="#step-${p.steps.indexOf(s)}"><strong>${esc(s.when)} · ${esc(kinds[s.kind ?? ""] ?? "過ごし方")}</strong></a><br>${esc(s.where)}<br>${esc(s.action)}</p>`).join("") || "<p>体験枠が未構成です</p>"}</article>`;
+      return `<article class="branch"><span class="eyebrow">${en}</span><h3>${esc(title)}</h3>${steps.map((s) => `<p class="rhythm-step"><a href="#step-${p.steps.indexOf(s)}"><strong>${esc(s.when)} · ${esc(kinds[s.kind ?? ""] ?? "過ごし方")}</strong></a><br>${esc(s.where)}<br>${esc(s.action)}</p>`).join("") || "<p>体験枠が未構成です</p>"}</article>`;
     })
     .join("");
   const statuses = {

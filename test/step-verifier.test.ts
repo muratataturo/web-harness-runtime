@@ -437,3 +437,16 @@ test("a separately cited lunch order cutoff must match the service window and ha
     false,
   );
 });
+test("step evidence for yesterday needs review after a departure change", () => {
+  const { task, plan } = fixture();
+  task.query = "2026年12月19日から2泊3日の旅行";
+  task.tripBrief = tripBrief(task.query);
+  plan.startDate = "2026-12-19";
+  plan.steps[0]!.day = 2;
+  const check = plan.stepChecks![0]!;
+  assert.equal(verifyStepPlan(task, plan).unknown, 1);
+  check.visitDate = "2026-12-20";
+  assert.equal(verifyStepPlan(task, plan).ready, true);
+  plan.startDate = "2026-12-20";
+  assert.match(verifyStepPlan(task, plan).checks[0]!.detail, /2026-12-21/);
+});

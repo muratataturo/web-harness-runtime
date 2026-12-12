@@ -1,3 +1,5 @@
+import { requestedStay } from "./trip-calendar.js";
+import { stayIssues, overnightSchema } from "./overnights.js";
 import { journeyStateSchema, assessJourneyState } from "./journey-state.js";
 import { stepChecksSchema, verifyStepPlan } from "./step-verifier.js";
 import {
@@ -17,6 +19,10 @@ const text = Type.String({ maxLength: 600 });
 const ids = Type.Array(Type.String({ maxLength: 100 }), { maxItems: 20 });
 export const actionPlanSchema = Type.Object(
   {
+    startDate: Type.Optional(
+      Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" }),
+    ),
+    overnights: Type.Optional(overnightSchema),
     stepChecks: Type.Optional(stepChecksSchema),
     journeyState: Type.Optional(journeyStateSchema),
     verification: Type.Optional(
@@ -52,6 +58,7 @@ export const actionPlanSchema = Type.Object(
     steps: Type.Array(
       Type.Object({
         id: Type.String({ maxLength: 100 }),
+        day: Type.Optional(Type.Integer({ minimum: 1, maximum: 31 })),
         kind: Type.Optional(
           Type.Union(
             [
@@ -84,7 +91,7 @@ export const actionPlanSchema = Type.Object(
         evidenceIds: ids,
         costItemIds: ids,
       }),
-      { maxItems: 32 },
+      { maxItems: 96 },
     ),
     budget: Type.Optional(
       Type.Object({
@@ -101,7 +108,7 @@ export const actionPlanSchema = Type.Object(
             ]),
             evidenceIds: ids,
           }),
-          { maxItems: 30 },
+          { maxItems: 96 },
         ),
         totalYen: Type.Integer({ minimum: 0, maximum: 1000000000 }),
       }),
@@ -122,7 +129,9 @@ export interface SpecificityReview {
   attempts: { number: number; issues: string[] }[];
 }
 export function specificityContract(query: string) {
+  const stay = requestedStay(query);
   const mode =
+    !!stay ||
     fullDayIntent(query) ||
     (!!requestedTimes(query) &&
       /遊ぶ|遊び|旅行|観光|プラン|駅発着/.test(query)) ||
@@ -151,9 +160,10 @@ export function specificityContract(query: string) {
     version: 1,
     mode,
     minimumSteps: mode === "itinerary" ? 4 : 2,
-    timeRange: range ?? tripBrief(query)?.timeRange,
+    timeRange: stay ? undefined : (range ?? tripBrief(query)?.timeRange),
     budgetRequired:
-      mode !== "facts" && (!!cap || /予算|総額|合計.{0,15}円|費用/.test(query)),
+      mode !== "facts" &&
+      (!!stay || !!cap || /予算|総額|合計.{0,15}円|費用/.test(query)),
     ceilingYen: cap
       ? Number(cap[1]!.replaceAll(",", "")) * (cap[2] ? 10000 : 1)
       : undefined,
@@ -268,6 +278,8 @@ export function assessSpecificity(
       ],
     };
   validateActionPlan(task, p);
+  const stay = requestedStay(task.query);
+  issues.push(...stayIssues(task.query, p));
   if (task.journeyPolicy) issues.push(...assessJourneyState(task, p).issues);
   if (task.tripBrief?.requiresStepResearch || p.stepChecks?.length)
     issues.push(
@@ -285,7 +297,10 @@ export function assessSpecificity(
   if (c.mode === "itinerary" && p.verification) {
     const v = p.verification;
     const date = task.query.match(/(20\d{2})年(\d{1,2})月(\d{1,2})日/);
+    if (p.startDate && v.date !== p.startDate)
+      issues.push("確認の基準日が旅行の出発日と一致しません");
     if (
+      !p.startDate &&
       date &&
       v &&
       v.date !==
@@ -333,7 +348,8 @@ export function assessSpecificity(
       issues.push(`${s.id}: 未確認の場所が使えない場合の切替条件がありません`);
     if (c.mode === "itinerary") {
       const start = clock(s.when),
-        prev = p.steps[i - 1];
+        prev =
+          stay && s.day !== p.steps[i - 1]?.day ? undefined : p.steps[i - 1];
       if (start < 0 || !s.durationMinutes)
         issues.push(`${s.id}: HH:MMの開始時刻と所要分数が必要です`);
       if (
@@ -422,7 +438,7 @@ export function renderActionPlan(task: Task, plan: ActionPlan) {
     "## 具体的な実行手順（時刻・行動は提案）",
     ...plan.steps.map(
       (s) =>
-        `${s.when} ${s.where} — ${s.action}${s.durationMinutes ? `（${s.durationMinutes}分の見積）` : ""}。${s.how} 完了の目安：${s.doneWhen}。${s.locationStatus === "unconfirmed" ? "場所の詳細は未確認。" : ""}${refs(s.evidenceIds)}`,
+        `${s.day ? s.day + "日目 " : ""}${s.when} ${s.where} — ${s.action}${s.durationMinutes ? `（${s.durationMinutes}分の見積）` : ""}。${s.how} 完了の目安：${s.doneWhen}。${s.locationStatus === "unconfirmed" ? "場所の詳細は未確認。" : ""}${refs(s.evidenceIds)}`,
     ),
   ];
   if (plan.budget) {

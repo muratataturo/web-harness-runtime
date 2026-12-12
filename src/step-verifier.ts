@@ -1,3 +1,4 @@
+import { visitDate } from "./overnights.js";
 import {
   normalizeClocks as normalize,
   publicAccess,
@@ -17,6 +18,9 @@ export const stepChecksSchema = Type.Array(
     {
       id: Type.String({ minLength: 1, maxLength: 100 }),
       stepId: Type.String({ minLength: 1, maxLength: 100 }),
+      visitDate: Type.Optional(
+        Type.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" }),
+      ),
       kind: Type.Union([Type.Literal("opening"), Type.Literal("fact")]),
       venueUrl: Type.String({ maxLength: 2048 }),
       evidenceIds: Type.Array(Type.String({ maxLength: 100 }), {
@@ -160,6 +164,21 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
         evidenceIds: c.evidenceIds,
         needsResearch: true,
       };
+      const date = visitDate(plan, s.id);
+      if (
+        (task.tripBrief?.stay || c.visitDate) &&
+        (!date || date !== c.visitDate)
+      ) {
+        push({
+          ...r,
+          status: "unknown",
+          detail:
+            "訪問日から再調査が必要です。visitDateを" +
+            (date ?? "行程の日付") +
+            "に合わせてください",
+        });
+        continue;
+      }
       if (!same(s.venueUrl, c.venueUrl)) {
         push({
           ...r,
@@ -243,14 +262,20 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
       if (
         !quotes.some(
           (q) =>
-            supportsHours(q, c.opens!, c.closes!, task.query, c.lastEntry) ||
+            supportsHours(
+              q,
+              c.opens!,
+              c.closes!,
+              date ?? task.query,
+              c.lastEntry,
+            ) ||
             (!!c.lastEntry &&
               ["breakfast", "lunch", "dinner", "cafe"].includes(s.kind ?? "") &&
               clock(c.lastEntry) < clock(c.closes!) &&
               clock(c.lastEntry) >= clock(c.opens!) &&
-              supportsHours(q, c.opens!, c.closes!, task.query) &&
+              supportsHours(q, c.opens!, c.closes!, date ?? task.query) &&
               quotes.some((menu) =>
-                mealCutoff(menu, c.opens!, c.lastEntry!, task.query),
+                mealCutoff(menu, c.opens!, c.lastEntry!, date ?? task.query),
               )),
         )
       ) {

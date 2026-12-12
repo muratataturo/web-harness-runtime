@@ -1,3 +1,4 @@
+import { requestedStay } from "./trip-calendar.js";
 import { normalizeClocks } from "./visit-hours.js";
 export function requestedTimes(query: string) {
   const m = normalizeClocks(query).match(
@@ -13,7 +14,9 @@ export function fullDayIntent(query: string) {
 }
 export function tripBrief(query: string) {
   query = query.normalize("NFKC");
+  const stay = requestedStay(query);
   if (
+    !stay &&
     !fullDayIntent(query) &&
     !/お出かけ|行程|旅程|旅行|観光|駅発着|遊ぶ|遊び|午後|半日|短時間|寄り道|afternoon|day out|itinerary/i.test(
       query,
@@ -29,26 +32,30 @@ export function tripBrief(query: string) {
       query,
     );
   const full = fullDayIntent(query);
-  const mode = explicit
-    ? "custom"
-    : afternoon && /午後だけ|半日|昼から|afternoon/i.test(query)
-      ? "afternoon"
-      : full
-        ? "full-day"
-        : afternoon
-          ? "afternoon"
-          : short
-            ? "short"
-            : "flexible";
-  const range = explicit
-    ? explicit
-    : mode === "full-day"
-      ? ["09:00", "20:00"]
-      : mode === "afternoon"
-        ? ["13:00", "17:00"]
-        : mode === "short"
-          ? ["14:00", "16:00"]
-          : undefined;
+  const mode = stay
+    ? "multi-day"
+    : explicit
+      ? "custom"
+      : afternoon && /午後だけ|半日|昼から|afternoon/i.test(query)
+        ? "afternoon"
+        : full
+          ? "full-day"
+          : afternoon
+            ? "afternoon"
+            : short
+              ? "short"
+              : "flexible";
+  const range = stay
+    ? undefined
+    : explicit
+      ? explicit
+      : mode === "full-day"
+        ? ["09:00", "20:00"]
+        : mode === "afternoon"
+          ? ["13:00", "17:00"]
+          : mode === "short"
+            ? ["14:00", "16:00"]
+            : undefined;
   const span = range
     ? Number(range[1]!.split(":")[0]) * 60 +
       Number(range[1]!.split(":")[1]) -
@@ -72,7 +79,9 @@ export function tripBrief(query: string) {
   }
   return {
     version: 1 as const,
-    mode: mode as "custom" | "afternoon" | "short" | "full-day" | "flexible",
+    stay,
+    mode: mode as
+      "multi-day" | "custom" | "afternoon" | "short" | "full-day" | "flexible",
     timeRange: range,
     timeBasis: explicit ? ("user-specified" as const) : ("suggested" as const),
     pacing: /ゆっくり|のんびり|ちょっと|疲れ|気軽/.test(query)
@@ -82,15 +91,18 @@ export function tripBrief(query: string) {
         : ("balanced" as const),
     requiredMeals: meals,
     requiresStepResearch:
-      ["full-day", "afternoon", "short"].includes(mode) || span >= 480,
+      !!stay ||
+      ["full-day", "afternoon", "short"].includes(mode) ||
+      span >= 480,
     assumptions:
       !explicit && range
         ? [
             `時刻の指定がないため${range[0]}〜${range[1]}を提案。出発地までの交通は別途。`,
           ]
         : [],
-    policy:
-      "明示時刻を優先。一日は午前の体験・昼食・午後の体験やカフェ・休憩・夕食・夜の帰路をつなぐ。午後だけや寄り道を一日へ膨らませない。移動で埋めず、体力と気分に合わせて訪問数を絞り、雨・満席・疲労の切替を用意する。",
+    policy: stay
+      ? "日ごとに行程を分け、前夜の宿から翌朝を開始する。変更後の日付で営業と移動を再確認する。"
+      : "明示時刻を優先。一日は午前の体験・昼食・午後の体験やカフェ・休憩・夕食・夜の帰路をつなぐ。午後だけや寄り道を一日へ膨らませない。移動で埋めず、体力と気分に合わせて訪問数を絞り、雨・満席・疲労の切替を用意する。",
   };
 }
 export function tripRhythmIssues(
@@ -106,7 +118,7 @@ export function tripRhythmIssues(
   },
 ) {
   const b = tripBrief(query);
-  if (!b || !b.requiresStepResearch) return [];
+  if (!b || !b.requiresStepResearch || b.stay) return [];
   const clock = (s: string) => {
     const m = s.match(/^(\d{1,2}):(\d{2})$/);
     return m ? Number(m[1]) * 60 + Number(m[2]) : -1;

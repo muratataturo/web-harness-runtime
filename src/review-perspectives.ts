@@ -1,3 +1,4 @@
+import { stayIssues } from "./overnights.js";
 import { reviewTripVariety } from "./trip-variety.js";
 import { stepSpecificityIssues } from "./trip-brief.js";
 import { entityKey } from "./sources.js";
@@ -186,7 +187,10 @@ export class ReviewPerspectiveStore {
       let scope = "no applicable host check";
       if (plan && task.answer) {
         const rests = plan.steps.filter((s) => s.kind === "rest");
-        if (
+        if (p.id === "travel-calendar" && task.tripBrief?.stay) {
+          issues = stayIssues(task.query, plan);
+          scope = "consecutive days and overnight connections";
+        } else if (
           p.id === "travel-range" &&
           journey?.required &&
           "range" in journey

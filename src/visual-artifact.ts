@@ -1,3 +1,4 @@
+import { visitDate } from "./overnights.js";
 import {
   proposalSetSchema,
   proposalRequested,
@@ -46,7 +47,7 @@ export const visualArtifactSchema = Type.Union([
             },
             { additionalProperties: false },
           ),
-          { minItems: 1, maxItems: 32 },
+          { minItems: 1, maxItems: 96 },
         ),
       ),
       stops: Type.Array(
@@ -169,6 +170,13 @@ export function validateVisualArtifact(
       artifact.kind === "journey-map"
         ? artifact.stops.map((s) => s.id)
         : artifact.milestones.map((m) => m.id),
+      (anchor) =>
+        plan && artifact.kind === "journey-map"
+          ? visitDate(
+              plan,
+              artifact.stops.find((s) => s.id === anchor)?.primaryStepId ?? "",
+            )
+          : undefined,
     );
   const unique = (values: string[]) => {
     if (new Set(values).size !== values.length)
