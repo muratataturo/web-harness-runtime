@@ -1,3 +1,4 @@
+import { destinations } from "./world/atlas.js";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
@@ -62,7 +63,7 @@ if (location.hash)
   }
 $("main").innerHTML =
   `<header><strong>ふたりの寄り道帖</strong><span>冬の東海　／　2026</span><button id="print">全日程を印刷</button></header>
-<section class="cover">${img("sunset")}<div><small>HAMAMATSU　⟶　NAGOYA</small><h1>湖の夕映えから、<br>名古屋の街へ。</h1><span>浜松駅 9:00 発　／　名古屋駅 18:00 着　<em>大人2人</em></span></div></section>
+<section class="cover">${img("sunset")}<div><small>HAMAMATSU　⟶　NAGOYA</small><h1>湖の夕映えから、<br>名古屋の街へ。</h1><span>浜松駅 9:00 発　／　名古屋駅 18:00 着　<em>大人2人</em></span><div><button id="walkAll" class="walk-launch">✦　旅先を3Dで歩く　→</button></div></div></section>
 <div class="controls">
 <div><label for="start">出発日　2026年12月</label><div class="date"><button id="back" aria-label="出発を1日早める">−</button><select id="start">${options(departures, date)}</select><button id="next" aria-label="出発を1日遅らせる">＋</button></div></div>
 <div><label for="nights">旅の長さ</label><select id="nights">${options([1, 2, 3], stay)}</select></div>
@@ -259,11 +260,21 @@ function showDay(p) {
   }[d.id];
   const coords = ids.map((k) => places[k][1]);
   $("#detail").innerHTML =
-    `<div><small>02　/　DAY 0${selected + 1}　　${date(d.date)}</small><h2>${names[d.id]}</h2>${timeline(d)}</div>
+    `<div><small>02　/　DAY 0${selected + 1}　　${date(d.date)}</small><h2>${names[d.id]}</h2><button class="walk-launch" id="walkDay">✦　${destinations(p)[selected].name}を3Dで歩く</button>${timeline(d)}</div>
 <aside><h3>${selected ? "伏見からの午後" : "浜松と浜名湖"}</h3><div id="map"></div>
 <small id="caption">線は位置関係を示す直線です。地図の読み込み中は略図表示。</small><div id="pins">${ids.map((k, i) => `<button data-pin="${i}">${i + 1}　${places[k][0]}</button>`).join("")}</div>
 ${link("https://www.google.com/maps/dir/" + ids.map((k) => encodeURIComponent(places[k][0])).join("/"), "Google マップで経路を確認")}<p>地点 © ${link("https://www.openstreetmap.org/copyright", "OpenStreetMap contributors")}</p>
 <strong>${d.hotel ? link(hotelsUrl[d.index ? 1 : 0], d.hotel) : "18:00　名古屋駅で解散"}</strong><p>${d.hotel ? "1室・2人で " + money(d.lodging) + " の仮置き。日付を変更したら空室と料金を再確認してください。" : "名古屋駅からご自宅までの交通費は含みません。"}</p></aside>`;
+  function startWalk(index) {
+    window.tokaiWalk(
+      destinations(p).map((s) => ({ ...s, photo: images[s.step?.img]?.[0] })),
+      index,
+      (day) =>
+        document.querySelector('[data-index="' + (day - 1) + '"]')?.click(),
+    );
+  }
+  $("#walkAll").onclick = () => startWalk(0);
+  $("#walkDay").onclick = () => startWalk(selected);
   const m = (map = L.map("map", {
     scrollWheelZoom: false,
     zoomSnap: 0.25,
@@ -392,3 +403,5 @@ $("#cards").onclick = (e) => {
 };
 $("#print").onclick = () => window.print();
 render();
+
+if (new URLSearchParams(location.search).has("walk")) $("#walkAll").click();
