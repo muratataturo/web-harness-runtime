@@ -6,9 +6,15 @@ Blenderの鑑賞用モデルに37台のカメラを設定し、車体全体が�
 
 大きなモデル・原寸写真・格子はGit対象外です。小さな比較画像・HTML・計測JSON、Blender再現コードを保存しています。元の `gpt-6.2-astra` による試作と [旧モデルの画像監査](docs/vehicle3d/image-audit.html) も残しています。今回の写真復元はCOLMAP/OpenCVとローカルBlenderを使用し、新たなMCP接続は追加していません。
 
+[浜松の一日と名古屋の午後を初回・再生成で比較](docs/winter-itineraries.html) — [検査と修正観点の引き継ぎ](docs/review-perspectives-runtime.md)。
+
 [背景地図の403画像対策](docs/map-background-fix.md) — ファイル直開き対応、HTTP状態検査、失敗時の概略表示を実装。
 
 [3案比較と10秒レビューの改善ループ](docs/proposal-comparison-runtime.md) — [旅行の実生成](docs/comparison-travel.html#proposal-comparison) / [人生計画の実生成](docs/comparison-life.html#proposal-comparison)。
+
+[休憩場所の確認を修正した実生成](docs/hamamatsu-rest-confirmed.html#review-perspectives) — [修正観点を次回へ引き継ぐ仕組み](docs/review-perspectives-runtime.md) — [検証結果](docs/rest-review-results.md)。
+
+[移動距離・滞在stateを反映した浜松の実生成](docs/hamamatsu-experience-state.html#journey-state) — [仕組みと履歴の扱い](docs/journey-state-runtime.md) — [実生成・自己改善の検証結果](docs/journey-state-results.md)。
 
 [朝から夜の一日／午後だけの実生成を比較する](docs/experience-cases.html) — [時間帯・手順検査・追加調査のruntime](docs/experience-depth-runtime.md) — [実生成と検証結果](docs/experience-depth-results.md)。
 

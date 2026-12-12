@@ -1,0 +1,3404 @@
+{
+  "security": {
+    "profileId": "public-research",
+    "profileVersion": 1,
+    "mode": "hardened",
+    "policyHash": "8a761aeaa8cf030ec3c96df7338c926de7675e01407f7ca2c49bd7de6f47b22e"
+  },
+  "interactionMode": "auto",
+  "execution": {
+    "target": "local",
+    "isolation": "host-process"
+  },
+  "id": "eb4fff85-9072-49b0-be64-56c0dff92d20",
+  "agent": "codex",
+  "query": "2026年12月19日（土）、浜松駅発着、午前9時から午後8時まで大人2人で一日遊ぶプラン。楽器博物館で音の違いを楽しみ、夕方は展望回廊へ。ザ・シーズンカフェ＆ラウンジで昼食・甘味と飲物のカフェ・夕食を。比較対象はこの3施設で、同じ店の昼と夜は1候補です。交通費を除き合計2万円以内。公式の掲載商品単価で重複なく計算してください。アクセス・営業・価格・見どころも確認して。ゆっくり歩きたいので徒歩距離と館内の移動時間、正味15分以上座って休める場所と利用時間も知りたいです。雨・満席・疲れた場合の切替と待ち上限を具体的に。地図と写真を使って一日の流れがひと目で伝わるHTMLにしてください。予約や購入はせず、SNS調査は不要です。",
+  "tripBrief": {
+    "version": 1,
+    "mode": "custom",
+    "timeRange": [
+      "09:00",
+      "20:00"
+    ],
+    "timeBasis": "user-specified",
+    "pacing": "relaxed",
+    "requiredMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "requiresStepResearch": true,
+    "assumptions": [],
+    "policy": "明示時刻を優先。一日は午前の体験・昼食・午後の体験やカフェ・休憩・夕食・夜の帰路をつなぐ。午後だけや寄り道を一日へ膨らませない。移動で埋めず、体力と気分に合わせて訪問数を絞り、雨・満席・疲労の切替を用意する。"
+  },
+  "journeyPolicy": {
+    "version": 1,
+    "pacing": "relaxed",
+    "fullDay": true,
+    "walkMetersPerMinute": 50,
+    "detourFactor": 1.3,
+    "restAfterMinutes": 120,
+    "restMinutes": 15,
+    "basis": "初期の計画仮定。道路経路・人の実績を表す数値ではない。実績は同じ場所・方向・手段・ペースの記録だけを参照する"
+  },
+  "urls": [
+    "https://www.gakkihaku.jp/guide/",
+    "https://www.gakkihaku.jp/",
+    "https://www.act-okura.co.jp/restaurant/cafe/",
+    "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+    "https://nominatim.openstreetmap.org/",
+    "https://www.act-okura.co.jp/facilities/gallery/",
+    "https://www.act-okura.co.jp/restaurant/lounge/",
+    "https://www.act-okura.co.jp/restaurant-plan/cafe_cocktailtime/"
+  ],
+  "status": "partial",
+  "createdAt": "2026-12-12T00:24:08.279Z",
+  "updatedAt": "2026-12-12T00:27:56.196Z",
+  "sources": [
+    {
+      "id": "source-1",
+      "kind": "official-visit",
+      "url": "https://www.gakkihaku.jp/guide/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "公式の個別施設案内から料金・開場条件・休館告知を確認。通常営業時間より対象日の臨時休館告知を優先。施設ごとのアクセス・年齢別料金を区別し、当日の空き・混雑を確約しない。営業時間・料金・アクセスが別ページなら実在リンクを辿る。"
+    },
+    {
+      "id": "source-2",
+      "kind": "official-visit",
+      "url": "https://www.gakkihaku.jp/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "公式の個別施設案内から料金・開場条件・休館告知を確認。通常営業時間より対象日の臨時休館告知を優先。施設ごとのアクセス・年齢別料金を区別し、当日の空き・混雑を確約しない。営業時間・料金・アクセスが別ページなら実在リンクを辿る。"
+    },
+    {
+      "id": "source-3",
+      "kind": "official-cafe",
+      "url": "https://www.act-okura.co.jp/restaurant/cafe/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-4",
+      "kind": "official-cafe",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-6",
+      "kind": "official-cafe",
+      "url": "https://www.act-okura.co.jp/facilities/gallery/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-7",
+      "kind": "official-cafe",
+      "url": "https://www.act-okura.co.jp/restaurant/lounge/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-8",
+      "kind": "official-cafe",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafe_cocktailtime/",
+      "score": 10,
+      "reason": "クエリの分野と URL の分野が一致",
+      "guidance": "店舗公式の住所・営業時間・メニュー・写真・休業告知を確認。複数店を運営する企業サイトでは登録済みの店舗別パスと対応するメニューだけを同じ対象とする。/数字/は個別店舗で、別番号は別店舗。平均予算と商品の価格を区別する。満席・当日メニュー・テラス席を確約しない。"
+    },
+    {
+      "id": "source-5",
+      "kind": "generic",
+      "url": "https://nominatim.openstreetmap.org/",
+      "score": 0,
+      "reason": "汎用サイト。内容を読んで適合性を確認",
+      "guidance": "ページを読んで対象分野と検索方法を確認し、候補の詳細ページで条件を検証する。"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "access",
+      "description": "各施設の住所・アクセス",
+      "required": true,
+      "weight": 1,
+      "appliesTo": [
+        "https://www.gakkihaku.jp/guide/",
+        "https://www.act-okura.co.jp/restaurant/cafe/",
+        "https://www.act-okura.co.jp/facilities/gallery/"
+      ]
+    },
+    {
+      "id": "opening",
+      "description": "12月19日の営業と利用時間",
+      "required": true,
+      "weight": 1,
+      "appliesTo": [
+        "https://www.gakkihaku.jp/guide/",
+        "https://www.act-okura.co.jp/restaurant/cafe/",
+        "https://www.act-okura.co.jp/facilities/gallery/"
+      ]
+    },
+    {
+      "id": "price",
+      "description": "大人料金・具体的商品単価",
+      "required": true,
+      "weight": 1,
+      "appliesTo": [
+        "https://www.gakkihaku.jp/guide/",
+        "https://www.act-okura.co.jp/restaurant/cafe/",
+        "https://www.act-okura.co.jp/facilities/gallery/"
+      ]
+    },
+    {
+      "id": "experience",
+      "description": "見どころ・座れる休憩設備",
+      "required": true,
+      "weight": 1,
+      "appliesTo": [
+        "https://www.gakkihaku.jp/guide/",
+        "https://www.act-okura.co.jp/restaurant/cafe/",
+        "https://www.act-okura.co.jp/facilities/gallery/"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://www.gakkihaku.jp/guide/",
+      "title": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/images/guide/head_bg.jpg",
+          "alt": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/guide/head_bg.jpg",
+          "alt": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/images/guide/ph01.jpg",
+          "alt": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/guide/ph01.jpg",
+          "alt": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/images/guide/ph02.jpg",
+          "alt": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/guide/ph02.jpg",
+          "alt": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館"
+        }
+      ],
+      "text": "ご利用案内（観覧料・開館時間） | 浜松市楽器博物館\n\n開館時間\n9:30～17:00\n\n個人\n800円",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:19.226Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-1"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant/cafe/",
+      "title": "ザ・シーズンカフェ&ラウンジ（カフェ） | レストラン・バー | 【公式】オークラアクトシティホテル浜松",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ザ・シーズンカフェ&ラウンジ（カフェ） | レストラン・バー | 【公式】オークラアクトシティホテル浜松\n\n土・日・祝 11：00～17：00\n（L.O 16：30）\n席数\n28席\n\n〒430-7733静岡県浜松市中央区板屋町111-2",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:19.324Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-2"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/facilities/gallery/",
+      "title": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.act-okura.co.jp/media/OT_observatorygallery-gw_wide2304.jpg",
+          "alt": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/southcorridor_202301.JPG",
+          "alt": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/South_202212.jpg",
+          "alt": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/45FN.jpg",
+          "alt": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/Northeast_202212.jpg",
+          "alt": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/_DSC9870.jpg",
+          "alt": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松"
+        }
+      ],
+      "text": "展望回廊 | 館内施設 | 【公式】オークラアクトシティホテル浜松\n\n11:00 〜 18:00（最終入場17：30）\n\n大人（中学生以上）￥1,200\n\nこちらの展示では楽器製造のまちから音楽の都・浜松に至る軌跡をご紹介いたします。\n\n〒430-7733静岡県浜松市中央区板屋町111-2",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:19.419Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-3"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/en/",
+      "title": "the Hamamatsu Museum of Musical Instruments",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/en/mgr/wp-content/uploads/2020/03/02_pc.jpg",
+          "alt": "01"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/en/mgr/wp-content/uploads/2020/03/02_sp.jpg",
+          "alt": "01"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/en/mgr/wp-content/uploads/2020/03/01_pc.jpg",
+          "alt": "02"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/en/mgr/wp-content/uploads/2020/03/01_sp.jpg",
+          "alt": "02"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/en/mgr/wp-content/uploads/2020/03/03_pc.jpg",
+          "alt": "03"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/en/mgr/wp-content/uploads/2020/03/03_sp.jpg",
+          "alt": "03"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/en/mgr/wp-content/uploads/2022/11/%E3%83%90%E3%83%8A%E3%83%BC%E8%B3%87%E6%96%99%E6%A4%9C%E7%B4%A2%E8%8B%B1HP%E7%94%A8-01-690x172.jpg",
+          "alt": "資料検索"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/images/about/ph01.jpg",
+          "alt": "the Hamamatsu Museum of Musical Instruments"
+        }
+      ],
+      "text": "the Hamamatsu Museum of Musical Instruments",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:28.375Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-4"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/pt/",
+      "title": "Museu de Instrumentos de Hamamatsu",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/pt/img/top/main01.jpg",
+          "alt": "01"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/pt/sp/img/top/main01.jpg",
+          "alt": "01"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/images/about/ph01.jpg",
+          "alt": "Museu de Instrumentos de Hamamatsu"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/about/ph01.jpg",
+          "alt": "Museu de Instrumentos de Hamamatsu"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/pt/img/top/event_ph01.jpg",
+          "alt": "Evento"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/pt/sp/img/top/event_ph01.jpg",
+          "alt": "Event"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/pt/img/top/event_ph02.jpg",
+          "alt": "Exposição"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/pt/sp/img/top/event_ph02.jpg",
+          "alt": "Exposição"
+        }
+      ],
+      "text": "Museu de Instrumentos de Hamamatsu",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:28.489Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-5"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant/lounge/",
+      "title": "ザ・シーズンカフェ&ラウンジ（ラウンジ） | レストラン・バー | 【公式】オークラアクトシティホテル浜松",
+      "mapEmbeds": [],
+      "images": [],
+      "text": "ザ・シーズンカフェ&ラウンジ（ラウンジ） | レストラン・バー | 【公式】オークラアクトシティホテル浜松\n\nカクテルタイム 17：00～22：30（ラストオーダー22：00）\n定休日\n月曜日\n席数\n48席\n\nザ・シーズンカフェ＆ラウンジ（ラウンジ）\n\n〒430-7733静岡県浜松市中央区板屋町111-2",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:28.570Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-6"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/calendar/",
+      "title": "イベントスケジュール | 浜松市楽器博物館",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/images/calendar/head_bg.jpg",
+          "alt": "イベントスケジュール | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/calendar/head_bg.jpg",
+          "alt": "イベントスケジュール | 浜松市楽器博物館"
+        }
+      ],
+      "text": "イベントスケジュール | 浜松市楽器博物館\n\n2026年12月19日 (4件のイベント)\n11:00 AM: アルパ[Arpa]\n12:30 PM: スクエアピアノ[Square Piano]",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:34.189Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-7"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/about/equipment/",
+      "title": "フロアマップ | 楽器博物館とは | 浜松市楽器博物館",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/images/about/head_bg.jpg",
+          "alt": "フロアマップ | 楽器博物館とは | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/about/head_bg.jpg",
+          "alt": "フロアマップ | 楽器博物館とは | 浜松市楽器博物館"
+        }
+      ],
+      "text": "フロアマップ | 楽器博物館とは | 浜松市楽器博物館\n\n持ち運び可能な小型椅子を用意しています。",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:34.326Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-8"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/access/",
+      "title": "アクセス | 浜松市楽器博物館",
+      "mapEmbeds": [
+        "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3900.5348295148765!2d137.73590911208385!3d34.70654809136649!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x601ade76ad735b8b%3A0xaa3b4094ee4cf8d4!2z5rWc5p2-5biC5qW95Zmo5Y2a54mp6aSo!5e0!3m2!1sja!2sjp!4v1581920277203!5m2!1sja!2sjp"
+      ],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/images/access/head_bg.jpg",
+          "alt": "アクセス | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/access/head_bg.jpg",
+          "alt": "アクセス | 浜松市楽器博物館"
+        }
+      ],
+      "text": "アクセス | 浜松市楽器博物館\n\nJR浜松駅北口より徒歩10分\n〒430-7790 静岡県浜松市中央区中央3-9-1",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:34.536Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-9"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "title": "【ザ・シーズンカフェ】ティータイム | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.act-okura.co.jp/media/_DSC1912.jpg",
+          "alt": "柚子茶・柚子ティー"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/10_05_Black_tea.jpg",
+          "alt": "ロンネフェルト（イメージ）"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/EinschenkszeneLeonardo-Kanne300dpi.jpg",
+          "alt": "ロンネフェルト（イメージ）"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/Img608_chocolate.jpg",
+          "alt": "【ザ・シーズンカフェ】ティータイム | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/Img610_roll.jpg",
+          "alt": "【ザ・シーズンカフェ】ティータイム | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/Img612_merry.jpg",
+          "alt": "【ザ・シーズンカフェ】ティータイム | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/_DSC5681_montblanc.jpg",
+          "alt": "【ザ・シーズンカフェ】ティータイム | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/seafoncafe_shortcake.jpg",
+          "alt": "【ザ・シーズンカフェ】ティータイム | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        }
+      ],
+      "text": "【ザ・シーズンカフェ】ティータイム | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松\n\n茄子とチキンのミートソースドリア\n（サラダ・日替わりスープ、コーヒー付）\n1,800円\n\nプリン\n600円\n\nケーキ + 750円\n\nお食事（11：00～14：00 L.O.）\n\nブレンドコーヒー（ホット・アイス）\n各850円",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:34.626Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-10"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafe_cocktailtime/",
+      "title": "【ザ・シーズンカフェ】カクテルタイム 17:00～22:30 （L.O 22:00）※月曜を除く | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.act-okura.co.jp/media/seasoncafe.jpg",
+          "alt": "【ザ・シーズンカフェ】カクテルタイム 17:00～22:30 （L.O 22:00）※月曜を除く | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/DSC0023.JPG",
+          "alt": "「余市10年」と「宮城峡10年」"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/DSC0029_2.jpg",
+          "alt": "【ザ・シーズンカフェ】カクテルタイム 17:00～22:30 （L.O 22:00）※月曜を除く | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/white.jpg",
+          "alt": "【ザ・シーズンカフェ】カクテルタイム 17:00～22:30 （L.O 22:00）※月曜を除く | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/_DSC5757.lounge-202609autumn.jpg",
+          "alt": "【ザ・シーズンカフェ】カクテルタイム 17:00～22:30 （L.O 22:00）※月曜を除く | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/_DSC5109.jpg",
+          "alt": "バスクチーズケーキ 紹興酒レーズンを添えて"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/_DSC5136.jpg",
+          "alt": "花島 旭"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/Img5135_lounge_pizza.jpg",
+          "alt": "ミックスピザ"
+        }
+      ],
+      "text": "【ザ・シーズンカフェ】カクテルタイム 17:00～22:30 （L.O 22:00）※月曜を除く | レストランメニュー＆プラン | 【公式】オークラアクトシティホテル浜松\n\n五目あんかけ焼きそば\n2,000円\n\n中国料理 17：30～21：30",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:34.749Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-11"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/access/",
+      "title": "アクセス・駐車場 | 【公式】オークラアクトシティホテル浜松",
+      "mapEmbeds": [
+        "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d13119.927673720977!2d137.736851!3d34.705636!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x98a3858c5ae18812!2z44Kq44O844Kv44Op44Ki44Kv44OI44K344OG44Kj44Ob44OG44Or5rWc5p2-!5e0!3m2!1sja!2sus!4v1427095089116"
+      ],
+      "images": [
+        {
+          "url": "https://www.act-okura.co.jp/media/hamamatsu_map_tower20250201.png",
+          "alt": "アクセス・駐車場 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/parking_202207.jpg",
+          "alt": "アクセス・駐車場 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/DSC_0865.JPG",
+          "alt": "アクセス・駐車場 | 【公式】オークラアクトシティホテル浜松"
+        },
+        {
+          "url": "https://www.act-okura.co.jp/media/hotel_annai.jpg",
+          "alt": "浜松駅からホテルまでのご案内"
+        }
+      ],
+      "text": "アクセス・駐車場 | 【公式】オークラアクトシティホテル浜松\n\nJR浜松駅メイワン改札口（東口）より徒歩3分です。 雨の日も安心です。",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:24:41.134Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html"
+      },
+      "id": "page-12"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE%E9%A7%85+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "title": "浜松駅 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "浜松駅 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:43.995Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-1"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE%E5%B8%82%E6%A5%BD%E5%99%A8%E5%8D%9A%E7%89%A9%E9%A4%A8+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "title": "浜松市楽器博物館 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "浜松市楽器博物館 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）\n\n\"lat\":\"34.7066154\",\"lon\":\"137.7382244\",\"category\":\"tourism\",\"type\":\"museum\",\"place_rank\":30,\"importance\":0.07194870560319186,\"addresstype\":\"tourism\",\"name\":\"浜松市楽器博物館\"",
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:45.099Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-2"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E3%82%AA%E3%83%BC%E3%82%AF%E3%83%A9%E3%82%A2%E3%82%AF%E3%83%88%E3%82%B7%E3%83%86%E3%82%A3%E3%83%9B%E3%83%86%E3%83%AB%E6%B5%9C%E6%9D%BE+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "title": "オークラアクトシティホテル浜松 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "オークラアクトシティホテル浜松 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）\n\n\"lat\":\"34.7056106\",\"lon\":\"137.7372416\",\"category\":\"tourism\",\"type\":\"hotel\",\"place_rank\":30,\"importance\":0.1570394422394589,\"addresstype\":\"tourism\",\"name\":\"オークラアクトシティホテル浜松\"",
+      "links": [],
+      "capturedAt": "2026-12-12T00:24:46.449Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-3"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE+railway+station+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "title": "浜松 railway station 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）",
+      "text": "浜松 railway station 浜松市 — OpenStreetMap地理検索（施設代表点・入口未確認）\n\n\"lat\":\"34.7040059\",\"lon\":\"137.7348139\",\"category\":\"railway\",\"type\":\"station\",\"place_rank\":30,\"importance\":0.4681489810215199,\"addresstype\":\"railway\",\"name\":\"浜松\"",
+      "links": [],
+      "capturedAt": "2026-12-12T00:25:01.740Z",
+      "truncated": false,
+      "acquisition": {
+        "kind": "public-json",
+        "status": 200,
+        "contentType": "application/json"
+      },
+      "id": "geo-4"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/collection/",
+      "title": "常設展 | 浜松市楽器博物館",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/images/collection/head_bg.jpg",
+          "alt": "常設展 | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/collection/head_bg.jpg",
+          "alt": "常設展 | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/mgr/wp-content/uploads/2020/03/syurui-623x250.jpg",
+          "alt": "所蔵資料の検索はこちら"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/images/about/ph01.jpg",
+          "alt": "常設展 | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/about/ph01.jpg",
+          "alt": "常設展 | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/images/collection/index_ph03.jpg",
+          "alt": "常設展 | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/collection/index_ph03.jpg",
+          "alt": "常設展 | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/images/collection/index_ph04.jpg",
+          "alt": "常設展 | 浜松市楽器博物館"
+        }
+      ],
+      "text": "常設展 | 浜松市楽器博物館\n\nヘッドフォンで約70種の音を楽しむことができます。",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:25:02.417Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-13"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/news/",
+      "title": "お知らせ | 浜松市楽器博物館",
+      "mapEmbeds": [],
+      "images": [
+        {
+          "url": "https://www.gakkihaku.jp/images/contact/head_bg.jpg",
+          "alt": "お知らせ | 浜松市楽器博物館"
+        },
+        {
+          "url": "https://www.gakkihaku.jp/sp/images/contact/head_bg.jpg",
+          "alt": "お知らせ | 浜松市楽器博物館"
+        }
+      ],
+      "text": "お知らせ | 浜松市楽器博物館",
+      "links": [],
+      "truncated": false,
+      "capturedAt": "2026-12-12T00:25:02.898Z",
+      "acquisition": {
+        "kind": "public-html",
+        "status": 200,
+        "charset": "utf-8",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "id": "page-14"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-1",
+      "pageId": "page-1",
+      "url": "https://www.gakkihaku.jp/guide/",
+      "quote": "開館時間\n9:30～17:00",
+      "capturedAt": "2026-12-12T00:24:19.226Z"
+    },
+    {
+      "id": "ev-2",
+      "pageId": "page-1",
+      "url": "https://www.gakkihaku.jp/guide/",
+      "quote": "個人\n800円",
+      "capturedAt": "2026-12-12T00:24:19.226Z"
+    },
+    {
+      "id": "ev-3",
+      "pageId": "page-2",
+      "url": "https://www.act-okura.co.jp/restaurant/cafe/",
+      "quote": "土・日・祝 11：00～17：00\n（L.O 16：30）\n席数\n28席",
+      "capturedAt": "2026-12-12T00:24:19.324Z"
+    },
+    {
+      "id": "ev-4",
+      "pageId": "page-2",
+      "url": "https://www.act-okura.co.jp/restaurant/cafe/",
+      "quote": "〒430-7733静岡県浜松市中央区板屋町111-2",
+      "capturedAt": "2026-12-12T00:24:19.324Z"
+    },
+    {
+      "id": "ev-5",
+      "pageId": "page-3",
+      "url": "https://www.act-okura.co.jp/facilities/gallery/",
+      "quote": "11:00 〜 18:00（最終入場17：30）",
+      "capturedAt": "2026-12-12T00:24:19.419Z"
+    },
+    {
+      "id": "ev-6",
+      "pageId": "page-3",
+      "url": "https://www.act-okura.co.jp/facilities/gallery/",
+      "quote": "大人（中学生以上）￥1,200",
+      "capturedAt": "2026-12-12T00:24:19.419Z"
+    },
+    {
+      "id": "ev-7",
+      "pageId": "page-6",
+      "url": "https://www.act-okura.co.jp/restaurant/lounge/",
+      "quote": "カクテルタイム 17：00～22：30（ラストオーダー22：00）\n定休日\n月曜日\n席数\n48席",
+      "capturedAt": "2026-12-12T00:24:28.570Z"
+    },
+    {
+      "id": "ev-8",
+      "pageId": "page-8",
+      "url": "https://www.gakkihaku.jp/about/equipment/",
+      "quote": "持ち運び可能な小型椅子を用意しています。",
+      "capturedAt": "2026-12-12T00:24:34.326Z"
+    },
+    {
+      "id": "ev-9",
+      "pageId": "page-7",
+      "url": "https://www.gakkihaku.jp/calendar/",
+      "quote": "2026年12月19日 (4件のイベント)\n11:00 AM: アルパ[Arpa]\n12:30 PM: スクエアピアノ[Square Piano]",
+      "capturedAt": "2026-12-12T00:24:34.189Z"
+    },
+    {
+      "id": "ev-10",
+      "pageId": "page-11",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafe_cocktailtime/",
+      "quote": "五目あんかけ焼きそば\n2,000円",
+      "capturedAt": "2026-12-12T00:24:34.749Z"
+    },
+    {
+      "id": "ev-11",
+      "pageId": "page-10",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "quote": "茄子とチキンのミートソースドリア\n（サラダ・日替わりスープ、コーヒー付）\n1,800円",
+      "capturedAt": "2026-12-12T00:24:34.626Z"
+    },
+    {
+      "id": "ev-12",
+      "pageId": "page-10",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "quote": "プリン\n600円",
+      "capturedAt": "2026-12-12T00:24:34.626Z"
+    },
+    {
+      "id": "ev-13",
+      "pageId": "page-10",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "quote": "ケーキ + 750円",
+      "capturedAt": "2026-12-12T00:24:34.626Z"
+    },
+    {
+      "id": "ev-14",
+      "pageId": "page-10",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "quote": "お食事（11：00～14：00 L.O.）",
+      "capturedAt": "2026-12-12T00:24:34.626Z"
+    },
+    {
+      "id": "ev-15",
+      "pageId": "page-9",
+      "url": "https://www.gakkihaku.jp/access/",
+      "quote": "JR浜松駅北口より徒歩10分\n〒430-7790 静岡県浜松市中央区中央3-9-1",
+      "capturedAt": "2026-12-12T00:24:34.536Z"
+    },
+    {
+      "id": "ev-16",
+      "pageId": "page-12",
+      "url": "https://www.act-okura.co.jp/access/",
+      "quote": "JR浜松駅メイワン改札口（東口）より徒歩3分です。 雨の日も安心です。",
+      "capturedAt": "2026-12-12T00:24:41.134Z"
+    },
+    {
+      "id": "ev-17",
+      "pageId": "geo-2",
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE%E5%B8%82%E6%A5%BD%E5%99%A8%E5%8D%9A%E7%89%A9%E9%A4%A8+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "quote": "\"lat\":\"34.7066154\",\"lon\":\"137.7382244\",\"category\":\"tourism\",\"type\":\"museum\",\"place_rank\":30,\"importance\":0.07194870560319186,\"addresstype\":\"tourism\",\"name\":\"浜松市楽器博物館\"",
+      "capturedAt": "2026-12-12T00:24:45.099Z"
+    },
+    {
+      "id": "ev-18",
+      "pageId": "geo-3",
+      "url": "https://nominatim.openstreetmap.org/search?q=%E3%82%AA%E3%83%BC%E3%82%AF%E3%83%A9%E3%82%A2%E3%82%AF%E3%83%88%E3%82%B7%E3%83%86%E3%82%A3%E3%83%9B%E3%83%86%E3%83%AB%E6%B5%9C%E6%9D%BE+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "quote": "\"lat\":\"34.7056106\",\"lon\":\"137.7372416\",\"category\":\"tourism\",\"type\":\"hotel\",\"place_rank\":30,\"importance\":0.1570394422394589,\"addresstype\":\"tourism\",\"name\":\"オークラアクトシティホテル浜松\"",
+      "capturedAt": "2026-12-12T00:24:46.449Z"
+    },
+    {
+      "id": "ev-19",
+      "pageId": "geo-4",
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE+railway+station+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "quote": "\"lat\":\"34.7040059\",\"lon\":\"137.7348139\",\"category\":\"railway\",\"type\":\"station\",\"place_rank\":30,\"importance\":0.4681489810215199,\"addresstype\":\"railway\",\"name\":\"浜松\"",
+      "capturedAt": "2026-12-12T00:25:01.740Z"
+    },
+    {
+      "id": "ev-20",
+      "pageId": "page-13",
+      "url": "https://www.gakkihaku.jp/collection/",
+      "quote": "ヘッドフォンで約70種の音を楽しむことができます。",
+      "capturedAt": "2026-12-12T00:25:02.417Z"
+    },
+    {
+      "id": "ev-21",
+      "pageId": "page-11",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafe_cocktailtime/",
+      "quote": "中国料理 17：30～21：30",
+      "capturedAt": "2026-12-12T00:24:34.749Z"
+    },
+    {
+      "id": "ev-22",
+      "pageId": "page-10",
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "quote": "ブレンドコーヒー（ホット・アイス）\n各850円",
+      "capturedAt": "2026-12-12T00:24:34.626Z"
+    },
+    {
+      "id": "ev-23",
+      "pageId": "page-3",
+      "url": "https://www.act-okura.co.jp/facilities/gallery/",
+      "quote": "こちらの展示では楽器製造のまちから音楽の都・浜松に至る軌跡をご紹介いたします。",
+      "capturedAt": "2026-12-12T00:24:19.419Z"
+    },
+    {
+      "id": "ev-24",
+      "pageId": "page-3",
+      "url": "https://www.act-okura.co.jp/facilities/gallery/",
+      "quote": "〒430-7733静岡県浜松市中央区板屋町111-2",
+      "capturedAt": "2026-12-12T00:24:19.419Z"
+    },
+    {
+      "id": "ev-25",
+      "pageId": "page-6",
+      "url": "https://www.act-okura.co.jp/restaurant/lounge/",
+      "quote": "ザ・シーズンカフェ＆ラウンジ（ラウンジ）",
+      "capturedAt": "2026-12-12T00:24:28.570Z"
+    },
+    {
+      "id": "ev-26",
+      "pageId": "page-6",
+      "url": "https://www.act-okura.co.jp/restaurant/lounge/",
+      "quote": "〒430-7733静岡県浜松市中央区板屋町111-2",
+      "capturedAt": "2026-12-12T00:24:28.570Z"
+    }
+  ],
+  "steps": 81,
+  "limits": {
+    "maxSteps": 320,
+    "timeoutSeconds": 1200,
+    "maxPages": 36
+  },
+  "journeyMemory": {
+    "version": 1,
+    "observations": [],
+    "priorPlans": [
+      {
+        "taskId": "9445ff4d-ab27-43bb-bb87-9d3b00be7ab4",
+        "status": "partial",
+        "createdAt": "2026-12-12T00:18:20.659Z",
+        "steps": 20,
+        "minutes": 660,
+        "visits": [
+          {
+            "place": "楽器博物館 第1展示室",
+            "kind": "activity",
+            "minutes": 65
+          },
+          {
+            "place": "楽器博物館 展示室の小型椅子",
+            "kind": "rest",
+            "minutes": 15
+          },
+          {
+            "place": "楽器博物館 第2・3展示室",
+            "kind": "activity",
+            "minutes": 65
+          },
+          {
+            "place": "楽器博物館 展示室の小型椅子",
+            "kind": "rest",
+            "minutes": 15
+          },
+          {
+            "place": "楽器博物館 第4展示室",
+            "kind": "activity",
+            "minutes": 30
+          },
+          {
+            "place": "ザ・シーズンカフェ＆ラウンジ2階",
+            "kind": "lunch",
+            "minutes": 55
+          },
+          {
+            "place": "ザ・シーズンカフェ＆ラウンジ2階 客席",
+            "kind": "rest",
+            "minutes": 15
+          },
+          {
+            "place": "ザ・シーズンカフェ＆ラウンジ2階",
+            "kind": "cafe",
+            "minutes": 70
+          },
+          {
+            "place": "ザ・シーズンカフェ＆ラウンジ2階 客席",
+            "kind": "rest",
+            "minutes": 15
+          },
+          {
+            "place": "展望回廊45階 北側・南側",
+            "kind": "activity",
+            "minutes": 80
+          },
+          {
+            "place": "ザ・シーズンカフェ＆ラウンジ2階 ラウンジ客席",
+            "kind": "rest",
+            "minutes": 25
+          },
+          {
+            "place": "ザ・シーズンカフェ＆ラウンジ2階",
+            "kind": "dinner",
+            "minutes": 85
+          }
+        ],
+        "distanceEstimateMeters": 1170,
+        "travel": [
+          {
+            "from": "浜松",
+            "to": "オークラアクトシティホテル浜松",
+            "mode": "walk",
+            "minutes": 15,
+            "estimateMeters": 398
+          },
+          {
+            "from": "オークラアクトシティホテル浜松",
+            "to": "浜松市楽器博物館",
+            "mode": "walk",
+            "minutes": 15,
+            "estimateMeters": 187
+          },
+          {
+            "from": "浜松市楽器博物館",
+            "to": "浜松市楽器博物館",
+            "mode": "indoor",
+            "minutes": 10
+          },
+          {
+            "from": "浜松市楽器博物館",
+            "to": "浜松市楽器博物館",
+            "mode": "indoor",
+            "minutes": 10
+          },
+          {
+            "from": "浜松市楽器博物館",
+            "to": "オークラアクトシティホテル浜松",
+            "mode": "walk",
+            "minutes": 15,
+            "estimateMeters": 187
+          },
+          {
+            "from": "オークラアクトシティホテル浜松",
+            "to": "オークラアクトシティホテル浜松",
+            "mode": "indoor",
+            "minutes": 20
+          },
+          {
+            "from": "オークラアクトシティホテル浜松",
+            "to": "オークラアクトシティホテル浜松",
+            "mode": "indoor",
+            "minutes": 20
+          },
+          {
+            "from": "オークラアクトシティホテル浜松",
+            "to": "浜松",
+            "mode": "walk",
+            "minutes": 20,
+            "estimateMeters": 398
+          }
+        ]
+      }
+    ]
+  },
+  "reviewContext": {
+    "priorityIds": [
+      "adopted-candidate-scope",
+      "specific-actions"
+    ],
+    "version": 1,
+    "scope": "procedural-review-perspectives",
+    "reusableFacts": false,
+    "modelWeightsUpdated": false,
+    "revision": "7b188c10b9fad9d190ee7f3862213f287f76ab1cbaeef1539f92791c9aea3e48",
+    "perspectives": [
+      {
+        "id": "rest-opening-scope",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "休憩場所の営業時間が未確認のまま残った",
+        "question": "実際に休む場所と、その場所の利用可能時間を確認したか。城・公園・駐車場・受付を混同していないか。",
+        "action": "各休憩に具体的な場所のfact検査とopening検査を付ける。公園の24時間開放は同一公園の明示引用がある場合だけaccess:always-openを使い、座れることや建物の開館には流用しない。"
+      },
+      {
+        "id": "unknown-replace",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "追加調査後も未確認を繰り返すだけで行程を確定できなかった",
+        "question": "追加調査しても確認できない場所を、確認できる場所に差し替えられるか。",
+        "action": "verify_stepsで本文と同一対象リンクを調べ直す。公開情報がなければ同じ地域の確認できる場所へ変更し、時間・移動距離・価格・写真を再検査する。古い回答や学習観点を今回の根拠にしない。当日の空席や臨時規制の確約はしない。"
+      },
+      {
+        "id": "journey-pace",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "一日の行程が短く、移動と滞在の積み上げが不十分だった",
+        "question": "指定した朝から夜の枠を、距離・移動・正味滞在・休憩のstateで説明できるか。",
+        "action": "read_journey_stateで区間のつながり・ペース・疲労・休憩を確認し、時刻と予算を再配分する。過去の生成案と本人の実績は分ける。長い待機で一日を埋めない。"
+      },
+      {
+        "id": "visual-appeal",
+        "domain": "trip",
+        "origin": "user-correction",
+        "concern": "文章だけで、行きたくなる写真や地図と具体的な体験が不足していた",
+        "question": "10秒で行く場所と過ごし方が伝わり、写真・地図・時間帯から魅力が伝わるか。",
+        "action": "実際の施設写真と引用地点の地図、午前・午後・夜の具体的な楽しみ方を用意する。観点を参照しただけで人間の魅力度評価に合格したとは扱わない。"
+      },
+      {
+        "id": "adopted-candidate-scope",
+        "domain": "trip",
+        "origin": "host-verifier",
+        "sourceTaskId": "aaf14575-7e4d-49e4-b3c9-b9d6d8d63ee2",
+        "concern": "不採用の任意候補の未確認が主案の最終化を妨げた",
+        "question": "ユーザーの必須訪問先と、検討したが不採用にできる任意候補を分けたか",
+        "action": "必須の訪問先・比較先は保持する。任意候補を取得不能で不採用としたら理由をlimitationsに残し、主案や必須比較に使わない対象を最終candidatesや必須criteriaへ無条件で含めない。今回の根拠を得た採用先については住所・営業・価格・体験を必須検査し、未確認のものをsupportedへ変更しない。既存改善タスクのcriteriaは変更しない。"
+      },
+      {
+        "id": "published-currency-format",
+        "domain": "trip",
+        "origin": "host-verifier",
+        "sourceTaskId": "aaf14575-7e4d-49e4-b3c9-b9d6d8d63ee2",
+        "concern": "公式掲載の￥1,200という入館料を円表記の検出器が見逃した",
+        "question": "未確認は資料不足なのか、通貨記号や文字表記を検出器が読み取れない不具合なのか",
+        "action": "公式の料金ラベルと金額・対象者・通常料金と団体料金を読み分ける。引用があるのに検査で不足となる場合は検出器の原因を記録する。検査を迂回したり未取得の価格を作らない。"
+      },
+      {
+        "id": "specific-actions",
+        "domain": "trip",
+        "origin": "host-verifier",
+        "concern": "場所の繰り返しや「次の手順へ」が行動と完了目安の代わりになった",
+        "question": "現地で何をするか、どこまで進んだら次へ移るかを各手順から判断できるか。",
+        "action": "actionは場所のコピーを避け、動詞を含む具体的な過ごし方に。doneWhenは移動なら到着する入口や階、体験なら聴き比べた音や選んだ展示、食事なら注文・会計などの到達点を書く。「次へ進める状態」「何分後」だけで終えない。"
+      }
+    ],
+    "pastChecks": [
+      {
+        "id": "rest-opening-scope",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "unknown-replace",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "journey-pace",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "visual-appeal",
+        "needsAttentionCount": 0,
+        "checkedCount": 0
+      },
+      {
+        "id": "adopted-candidate-scope",
+        "needsAttentionCount": 1,
+        "checkedCount": 0
+      },
+      {
+        "id": "published-currency-format",
+        "needsAttentionCount": 0,
+        "checkedCount": 1
+      },
+      {
+        "id": "specific-actions",
+        "needsAttentionCount": 1,
+        "checkedCount": 0
+      }
+    ]
+  },
+  "research": {
+    "rounds": 0,
+    "maxRounds": 3,
+    "pagesOpened": 3,
+    "maxPages": 6,
+    "attempts": [
+      {
+        "pageId": "page-1",
+        "url": "https://www.gakkihaku.jp/en/",
+        "mode": "link",
+        "fields": [
+          "対象日カレンダー",
+          "メニューPDFと単価",
+          "休憩椅子",
+          "アクセス",
+          "写真"
+        ],
+        "result": "insufficient_detail"
+      },
+      {
+        "pageId": "page-1",
+        "url": "https://www.gakkihaku.jp/pt/",
+        "mode": "link",
+        "fields": [
+          "対象日カレンダー",
+          "メニューPDFと単価",
+          "休憩椅子",
+          "アクセス",
+          "写真"
+        ],
+        "result": "insufficient_detail"
+      },
+      {
+        "pageId": "page-2",
+        "url": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "mode": "link",
+        "fields": [
+          "対象日カレンダー",
+          "メニューPDFと単価",
+          "休憩椅子",
+          "アクセス",
+          "写真"
+        ],
+        "result": "verified"
+      }
+    ]
+  },
+  "model": "gpt-6.1-sol",
+  "retrieval": {
+    "status": "verified",
+    "verifiedDetailUrls": [
+      "https://www.gakkihaku.jp/guide/",
+      "https://www.act-okura.co.jp/restaurant/cafe/",
+      "https://www.act-okura.co.jp/facilities/gallery/",
+      "https://www.act-okura.co.jp/restaurant/lounge/"
+    ],
+    "checkedPages": 18
+  },
+  "photoInspections": [
+    {
+      "pageId": "page-1",
+      "imageIndex": 2,
+      "file": "85d8aa62ba3a532d0bdf0ffbd61b38f3d4004732681436c2345ddb3c69155c9e.jpg",
+      "sourceUrl": "https://www.gakkihaku.jp/images/guide/ph01.jpg",
+      "type": "image/jpeg",
+      "shownAt": "2026-12-12T00:25:02.972Z"
+    },
+    {
+      "pageId": "page-3",
+      "imageIndex": 1,
+      "file": "3217c3e9e2536e6d585e81be480031e39a6b2f6bfbbfe052ac39277199ea1f8e.jpg",
+      "sourceUrl": "https://www.act-okura.co.jp/media/southcorridor_202301.JPG",
+      "type": "image/jpeg",
+      "shownAt": "2026-12-12T00:25:03.062Z"
+    },
+    {
+      "pageId": "page-10",
+      "imageIndex": 0,
+      "file": "94f7c757b8a15bf6fe830b4db11f0f9beefcb3baf7346f048aabe92e44d55d1b.jpg",
+      "sourceUrl": "https://www.act-okura.co.jp/media/_DSC1912.jpg",
+      "type": "image/jpeg",
+      "shownAt": "2026-12-12T00:25:03.165Z"
+    }
+  ],
+  "stepVerification": {
+    "version": 1,
+    "planHash": "a9aa5a2a8bbc352c731aae210e07aea7d7ecd73e908bfe546198ff30b564aa49",
+    "required": true,
+    "ready": true,
+    "checks": [
+      {
+        "stepId": "s0",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [],
+        "id": "s0-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s1",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [],
+        "id": "s1-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s2",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-20",
+          "ev-2"
+        ],
+        "id": "os2",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s2",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-2"
+        ],
+        "id": "s2-price-museum",
+        "kind": "price",
+        "status": "passed",
+        "detail": "楽器博物館 大人：2×掲載単価800円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s3",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-8"
+        ],
+        "id": "os3",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s3",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-8"
+        ],
+        "id": "fs3",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s4",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [],
+        "id": "s4-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s5",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-9",
+          "ev-20"
+        ],
+        "id": "os5",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-8"
+        ],
+        "id": "os6",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s6",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-8"
+        ],
+        "id": "fs6",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s7",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [],
+        "id": "s7-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s8",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-20"
+        ],
+        "id": "os8",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s9",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [],
+        "id": "s9-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s10",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3",
+          "ev-11",
+          "ev-14",
+          "ev-4"
+        ],
+        "id": "os10",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s10",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-11"
+        ],
+        "id": "s10-price-lunch",
+        "kind": "price",
+        "status": "passed",
+        "detail": "ドリア（付属コーヒー込み）：2×掲載単価1800円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s10",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [],
+        "id": "s10-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s11",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3"
+        ],
+        "id": "os11",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s11",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3"
+        ],
+        "id": "fs11",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3",
+          "ev-4",
+          "ev-12",
+          "ev-22"
+        ],
+        "id": "os12",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-12"
+        ],
+        "id": "s12-price-pudding",
+        "kind": "price",
+        "status": "passed",
+        "detail": "午後のプリン：2×掲載単価600円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-22"
+        ],
+        "id": "s12-price-coffee",
+        "kind": "price",
+        "status": "passed",
+        "detail": "午後ブレンドコーヒー：2×掲載単価850円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [],
+        "id": "s12-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s13",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3"
+        ],
+        "id": "os13",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s13",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3"
+        ],
+        "id": "fs13",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s14",
+        "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+        "evidenceIds": [],
+        "id": "s14-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s15",
+        "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+        "evidenceIds": [
+          "ev-5",
+          "ev-6",
+          "ev-23"
+        ],
+        "id": "os15",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜18:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s15",
+        "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+        "evidenceIds": [
+          "ev-6"
+        ],
+        "id": "s15-price-gallery",
+        "kind": "price",
+        "status": "passed",
+        "detail": "展望回廊 大人：2×掲載単価1200円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s16",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [],
+        "id": "s16-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s17",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [
+          "ev-7"
+        ],
+        "id": "os17",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある17:00〜22:30の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s17",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [
+          "ev-7"
+        ],
+        "id": "fs17",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s18",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [
+          "ev-7",
+          "ev-10",
+          "ev-21"
+        ],
+        "id": "os18",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある17:00〜22:30の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s18",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [
+          "ev-10"
+        ],
+        "id": "s18-price-dinner",
+        "kind": "price",
+        "status": "passed",
+        "detail": "五目あんかけ焼きそば：2×掲載単価2000円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s18",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [],
+        "id": "s18-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s19",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [],
+        "id": "s19-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      }
+    ],
+    "unknown": 0,
+    "failed": 0,
+    "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+  },
+  "journeyAssessment": {
+    "version": 1,
+    "required": true,
+    "planHash": "a9aa5a2a8bbc352c731aae210e07aea7d7ecd73e908bfe546198ff30b564aa49",
+    "status": "passed",
+    "issues": [],
+    "warnings": [
+      "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+    ],
+    "legs": [
+      {
+        "stepId": "s0",
+        "mode": "walk",
+        "from": "浜松",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 285,
+        "estimatedMeters": 371,
+        "recommendedMinutes": 8,
+        "allocatedMinutes": 15,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s1",
+        "mode": "walk",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "浜松市楽器博物館",
+        "straightLineMeters": 143,
+        "estimatedMeters": 187,
+        "recommendedMinutes": 4,
+        "allocatedMinutes": 15,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s4",
+        "mode": "indoor",
+        "from": "浜松市楽器博物館",
+        "to": "浜松市楽器博物館",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 5,
+        "allocatedMinutes": 10,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s7",
+        "mode": "indoor",
+        "from": "浜松市楽器博物館",
+        "to": "浜松市楽器博物館",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 5,
+        "allocatedMinutes": 10,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s9",
+        "mode": "walk",
+        "from": "浜松市楽器博物館",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 143,
+        "estimatedMeters": 187,
+        "recommendedMinutes": 4,
+        "allocatedMinutes": 15,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s14",
+        "mode": "indoor",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 10,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s16",
+        "mode": "indoor",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 10,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s19",
+        "mode": "walk",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "浜松",
+        "straightLineMeters": 285,
+        "estimatedMeters": 371,
+        "recommendedMinutes": 8,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      }
+    ],
+    "stays": [
+      {
+        "place": "浜松市楽器博物館",
+        "category": "museum",
+        "minutes": 160,
+        "minimumMinutes": 60,
+        "suggestedRange": [
+          90,
+          150
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "浜松市楽器博物館",
+        "category": "rest",
+        "minutes": 15,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "浜松市楽器博物館",
+        "category": "rest",
+        "minutes": 15,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "meal",
+        "minutes": 60,
+        "minimumMinutes": 40,
+        "suggestedRange": [
+          60,
+          90
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "rest",
+        "minutes": 15,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "cafe",
+        "minutes": 70,
+        "minimumMinutes": 30,
+        "suggestedRange": [
+          45,
+          75
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "rest",
+        "minutes": 15,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "viewpoint",
+        "minutes": 80,
+        "minimumMinutes": 25,
+        "suggestedRange": [
+          35,
+          60
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "rest",
+        "minutes": 25,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "meal",
+        "minutes": 80,
+        "minimumMinutes": 40,
+        "suggestedRange": [
+          60,
+          90
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      }
+    ],
+    "walkingMetersEstimate": 1116,
+    "walkingMinutes": 53,
+    "historySamples": 0
+  },
+  "visualReview": {
+    "version": 1,
+    "status": "passed",
+    "issues": []
+  },
+  "specificity": {
+    "version": 1,
+    "mode": "itinerary",
+    "status": "passed",
+    "issues": [],
+    "attempts": [
+      {
+        "number": 1,
+        "issues": [
+          "s18: カフェの店舗名・住所・営業時間を同一店舗の引用で確認してください。他店の情報や施設一覧を混ぜないでください"
+        ]
+      },
+      {
+        "number": 2,
+        "issues": []
+      },
+      {
+        "number": 3,
+        "issues": []
+      }
+    ]
+  },
+  "answer": {
+    "actionPlan": {
+      "steps": [
+        {
+          "id": "s0",
+          "when": "09:00",
+          "durationMinutes": 15,
+          "kind": "move",
+          "where": "浜松駅→ホテル",
+          "action": "屋根付き通路でホテル入口へ歩く",
+          "how": "案内を確認し、会話できる速さで歩く",
+          "doneWhen": "ホテル入口に到着",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-16"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s1",
+          "when": "09:15",
+          "durationMinutes": 15,
+          "kind": "move",
+          "where": "ホテル→博物館",
+          "action": "博物館入口へ進む",
+          "how": "雨具を整えてデッキ経由の案内に従う",
+          "doneWhen": "博物館入口到着",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-15"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s2",
+          "when": "09:30",
+          "durationMinutes": 65,
+          "kind": "activity",
+          "where": "楽器博物館 第1展示室",
+          "action": "アジアと日本の音を聴き比べる",
+          "how": "ヘッドフォンで3種類選び余韻の長さをメモ",
+          "doneWhen": "二人で好みを1つずつ選ぶ",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-20",
+            "ev-2"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": [
+            "museum"
+          ]
+        },
+        {
+          "id": "s3",
+          "when": "10:35",
+          "durationMinutes": 15,
+          "kind": "rest",
+          "where": "楽器博物館 小型椅子",
+          "action": "小型椅子に座って脚を休める",
+          "how": "係員に安全な設置場所を確認、正味15分着座",
+          "doneWhen": "立ち疲れを確認",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-8"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s4",
+          "when": "10:50",
+          "durationMinutes": 10,
+          "kind": "move",
+          "where": "博物館 館内",
+          "action": "展示室間をエレベーター等で移動",
+          "how": "案内図を見て地下階へ",
+          "doneWhen": "第2・3展示室到着",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s5",
+          "when": "11:00",
+          "durationMinutes": 65,
+          "kind": "activity",
+          "where": "楽器博物館 第2・3展示室",
+          "action": "アルパ解説と鍵盤の音を比較する",
+          "how": "11時の掲載解説を入口で確認、変更時は音声ガイド",
+          "doneWhen": "弦と鍵盤の違いを2点記録",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-9",
+            "ev-20"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s6",
+          "when": "12:05",
+          "durationMinutes": 15,
+          "kind": "rest",
+          "where": "楽器博物館 小型椅子",
+          "action": "椅子に座り耳と脚を休める",
+          "how": "小型椅子を安全な場所で使い15分座る",
+          "doneWhen": "疲れの有無を相談",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-8"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s7",
+          "when": "12:20",
+          "durationMinutes": 10,
+          "kind": "move",
+          "where": "博物館 館内",
+          "action": "1階展示へ戻る",
+          "how": "移動7分と余裕3分の見積",
+          "doneWhen": "第4展示室到着",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s8",
+          "when": "12:30",
+          "durationMinutes": 30,
+          "kind": "activity",
+          "where": "楽器博物館 第4展示室",
+          "action": "国産洋楽器・電子楽器を聴く",
+          "how": "音の立ち上がりを比較し体験ルームも確認",
+          "doneWhen": "好きな音を一つ選ぶ",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-20"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s9",
+          "when": "13:00",
+          "durationMinutes": 15,
+          "kind": "move",
+          "where": "博物館→カフェ2階",
+          "action": "ホテルへ歩き昼食席を確認",
+          "how": "徒歩と館内移動を含む見積、待ち上限10分",
+          "doneWhen": "2階カフェ受付到着",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-4",
+            "ev-15"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s10",
+          "when": "13:15",
+          "durationMinutes": 60,
+          "kind": "lunch",
+          "where": "ザ・シーズンカフェ＆ラウンジ2階",
+          "action": "ドリアを各1食注文する",
+          "how": "サラダ・スープ・コーヒー込み1800円×2、14時LO前に注文",
+          "doneWhen": "食事を終え追加コーヒーを重複注文しない",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3",
+            "ev-11",
+            "ev-14",
+            "ev-4"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": [
+            "lunch"
+          ]
+        },
+        {
+          "id": "s11",
+          "when": "14:15",
+          "durationMinutes": 15,
+          "kind": "rest",
+          "where": "ザ・シーズンカフェ＆ラウンジ2階 客席",
+          "action": "食後に15分座る",
+          "how": "継続利用可否を係員に確認、席を確保した場合のみ",
+          "doneWhen": "脚を休めてから甘味を選ぶ",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s12",
+          "when": "14:30",
+          "durationMinutes": 70,
+          "kind": "cafe",
+          "where": "ザ・シーズンカフェ＆ラウンジ2階",
+          "action": "プリンとブレンドコーヒーを味わう",
+          "how": "600円と850円を各2、昼食付属のコーヒーとは別の午後の注文",
+          "doneWhen": "味と午前に聴いた音を一言ずつメモ",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3",
+            "ev-4",
+            "ev-12",
+            "ev-22"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": [
+            "pudding",
+            "coffee"
+          ]
+        },
+        {
+          "id": "s13",
+          "when": "15:40",
+          "durationMinutes": 15,
+          "kind": "rest",
+          "where": "ザ・シーズンカフェ＆ラウンジ2階 客席",
+          "action": "上階へ行く前に15分座る",
+          "how": "長居可否を確認し、足の疲れを点検",
+          "doneWhen": "上階へ進めるか決める",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s14",
+          "when": "15:55",
+          "durationMinutes": 20,
+          "kind": "move",
+          "where": "ホテル2階→45階",
+          "action": "展望回廊入口へ上がる",
+          "how": "移動17分と余裕3分、待ち上限10分",
+          "doneWhen": "45階券売機到着",
+          "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+          "evidenceIds": [
+            "ev-5"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s15",
+          "when": "16:15",
+          "durationMinutes": 80,
+          "kind": "activity",
+          "where": "展望回廊45階",
+          "action": "北側の音楽都市展示と南側の眺望を見る",
+          "how": "北側パネルを3枚選び、南側は入場制限時に省略",
+          "doneWhen": "午前の楽器と浜松のつながりを一つ発見",
+          "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+          "evidenceIds": [
+            "ev-5",
+            "ev-6",
+            "ev-23"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": [
+            "gallery"
+          ]
+        },
+        {
+          "id": "s16",
+          "when": "17:35",
+          "durationMinutes": 20,
+          "kind": "move",
+          "where": "45階→2階ラウンジ",
+          "action": "エレベーターで2階へ戻る",
+          "how": "移動17分と余裕3分の見積",
+          "doneWhen": "ラウンジ受付到着",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+          "evidenceIds": [
+            "ev-7"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s17",
+          "when": "17:55",
+          "durationMinutes": 25,
+          "kind": "rest",
+          "where": "ザ・シーズンカフェ＆ラウンジ2階 ラウンジ客席",
+          "action": "夕食前に25分着座する",
+          "how": "入店して席を案内された場合、夕食注文予定を伝える",
+          "doneWhen": "脚を休め注文を決定",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+          "evidenceIds": [
+            "ev-7"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        },
+        {
+          "id": "s18",
+          "when": "18:20",
+          "durationMinutes": 80,
+          "kind": "dinner",
+          "where": "ザ・シーズンカフェ＆ラウンジ2階",
+          "action": "五目あんかけ焼きそばを各1皿食べる",
+          "how": "2000円×2、20時開始の商品を選ばず19:40までに会計",
+          "doneWhen": "食事・会計を完了",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+          "evidenceIds": [
+            "ev-7",
+            "ev-10",
+            "ev-21",
+            "ev-4",
+            "ev-25",
+            "ev-26"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": [
+            "dinner"
+          ]
+        },
+        {
+          "id": "s19",
+          "when": "19:40",
+          "durationMinutes": 20,
+          "kind": "return",
+          "where": "ホテル→浜松駅",
+          "action": "屋根付き通路で駅へ戻る",
+          "how": "急がず移動17分＋余裕3分、20時終了",
+          "doneWhen": "浜松駅到着",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-16"
+          ],
+          "locationStatus": "evidence-linked",
+          "costItemIds": []
+        }
+      ],
+      "journeyState": {
+        "version": 1,
+        "places": [
+          {
+            "id": "s",
+            "label": "浜松",
+            "lat": 34.7040059,
+            "lon": 137.7348139,
+            "evidenceIds": [
+              "ev-19"
+            ],
+            "floor": 1
+          },
+          {
+            "id": "m",
+            "label": "浜松市楽器博物館",
+            "lat": 34.7066154,
+            "lon": 137.7382244,
+            "evidenceIds": [
+              "ev-17"
+            ],
+            "venueUrl": "https://www.gakkihaku.jp/guide/",
+            "floor": 1
+          },
+          {
+            "id": "c",
+            "label": "オークラアクトシティホテル浜松",
+            "lat": 34.7056106,
+            "lon": 137.7372416,
+            "evidenceIds": [
+              "ev-18"
+            ],
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "floor": 2
+          },
+          {
+            "id": "g",
+            "label": "オークラアクトシティホテル浜松",
+            "lat": 34.7056106,
+            "lon": 137.7372416,
+            "evidenceIds": [
+              "ev-18"
+            ],
+            "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+            "floor": 45
+          },
+          {
+            "id": "mb",
+            "label": "浜松市楽器博物館",
+            "lat": 34.7066154,
+            "lon": 137.7382244,
+            "evidenceIds": [
+              "ev-17"
+            ],
+            "venueUrl": "https://www.gakkihaku.jp/guide/",
+            "floor": -1
+          }
+        ],
+        "legs": [
+          {
+            "stepId": "s0",
+            "fromPlaceId": "s",
+            "toPlaceId": "c",
+            "mode": "walk",
+            "movementMinutes": 12,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-16"
+            ]
+          },
+          {
+            "stepId": "s1",
+            "fromPlaceId": "c",
+            "toPlaceId": "m",
+            "mode": "walk",
+            "movementMinutes": 12,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-15"
+            ]
+          },
+          {
+            "stepId": "s4",
+            "fromPlaceId": "m",
+            "toPlaceId": "mb",
+            "mode": "indoor",
+            "movementMinutes": 7,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-1"
+            ]
+          },
+          {
+            "stepId": "s7",
+            "fromPlaceId": "mb",
+            "toPlaceId": "m",
+            "mode": "indoor",
+            "movementMinutes": 7,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-1"
+            ]
+          },
+          {
+            "stepId": "s9",
+            "fromPlaceId": "m",
+            "toPlaceId": "c",
+            "mode": "walk",
+            "movementMinutes": 12,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-4",
+              "ev-15"
+            ]
+          },
+          {
+            "stepId": "s14",
+            "fromPlaceId": "c",
+            "toPlaceId": "g",
+            "mode": "indoor",
+            "movementMinutes": 17,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-5"
+            ]
+          },
+          {
+            "stepId": "s16",
+            "fromPlaceId": "g",
+            "toPlaceId": "c",
+            "mode": "indoor",
+            "movementMinutes": 17,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-7"
+            ]
+          },
+          {
+            "stepId": "s19",
+            "fromPlaceId": "c",
+            "toPlaceId": "s",
+            "mode": "walk",
+            "movementMinutes": 17,
+            "bufferMinutes": 3,
+            "waitMinutes": 0,
+            "boardingMinutes": 0,
+            "evidenceIds": [
+              "ev-16"
+            ]
+          }
+        ],
+        "stays": [
+          {
+            "id": "stays2",
+            "placeId": "m",
+            "stepIds": [
+              "s2"
+            ],
+            "category": "museum"
+          },
+          {
+            "id": "stays3",
+            "placeId": "m",
+            "stepIds": [
+              "s3"
+            ],
+            "category": "rest"
+          },
+          {
+            "id": "stays5",
+            "placeId": "mb",
+            "stepIds": [
+              "s5"
+            ],
+            "category": "museum"
+          },
+          {
+            "id": "stays6",
+            "placeId": "mb",
+            "stepIds": [
+              "s6"
+            ],
+            "category": "rest"
+          },
+          {
+            "id": "stays8",
+            "placeId": "m",
+            "stepIds": [
+              "s8"
+            ],
+            "category": "museum"
+          },
+          {
+            "id": "stays10",
+            "placeId": "c",
+            "stepIds": [
+              "s10"
+            ],
+            "category": "meal"
+          },
+          {
+            "id": "stays11",
+            "placeId": "c",
+            "stepIds": [
+              "s11"
+            ],
+            "category": "rest"
+          },
+          {
+            "id": "stays12",
+            "placeId": "c",
+            "stepIds": [
+              "s12"
+            ],
+            "category": "cafe"
+          },
+          {
+            "id": "stays13",
+            "placeId": "c",
+            "stepIds": [
+              "s13"
+            ],
+            "category": "rest"
+          },
+          {
+            "id": "stays15",
+            "placeId": "g",
+            "stepIds": [
+              "s15"
+            ],
+            "category": "viewpoint"
+          },
+          {
+            "id": "stays17",
+            "placeId": "c",
+            "stepIds": [
+              "s17"
+            ],
+            "category": "rest"
+          },
+          {
+            "id": "stays18",
+            "placeId": "c",
+            "stepIds": [
+              "s18"
+            ],
+            "category": "meal"
+          }
+        ]
+      },
+      "stepChecks": [
+        {
+          "id": "os2",
+          "stepId": "s2",
+          "kind": "opening",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-20",
+            "ev-2"
+          ],
+          "opens": "09:30",
+          "closes": "17:00"
+        },
+        {
+          "id": "os3",
+          "stepId": "s3",
+          "kind": "opening",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-8"
+          ],
+          "opens": "09:30",
+          "closes": "17:00"
+        },
+        {
+          "id": "fs3",
+          "stepId": "s3",
+          "kind": "fact",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-8"
+          ],
+          "terms": [
+            "小型椅子"
+          ]
+        },
+        {
+          "id": "os5",
+          "stepId": "s5",
+          "kind": "opening",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-9",
+            "ev-20"
+          ],
+          "opens": "09:30",
+          "closes": "17:00"
+        },
+        {
+          "id": "os6",
+          "stepId": "s6",
+          "kind": "opening",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-8"
+          ],
+          "opens": "09:30",
+          "closes": "17:00"
+        },
+        {
+          "id": "fs6",
+          "stepId": "s6",
+          "kind": "fact",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-8"
+          ],
+          "terms": [
+            "小型椅子"
+          ]
+        },
+        {
+          "id": "os8",
+          "stepId": "s8",
+          "kind": "opening",
+          "venueUrl": "https://www.gakkihaku.jp/guide/",
+          "evidenceIds": [
+            "ev-1",
+            "ev-20"
+          ],
+          "opens": "09:30",
+          "closes": "17:00"
+        },
+        {
+          "id": "os10",
+          "stepId": "s10",
+          "kind": "opening",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3",
+            "ev-11",
+            "ev-14",
+            "ev-4"
+          ],
+          "opens": "11:00",
+          "closes": "17:00"
+        },
+        {
+          "id": "os11",
+          "stepId": "s11",
+          "kind": "opening",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3"
+          ],
+          "opens": "11:00",
+          "closes": "17:00"
+        },
+        {
+          "id": "fs11",
+          "stepId": "s11",
+          "kind": "fact",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3"
+          ],
+          "terms": [
+            "席数"
+          ]
+        },
+        {
+          "id": "os12",
+          "stepId": "s12",
+          "kind": "opening",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3",
+            "ev-4",
+            "ev-12",
+            "ev-22"
+          ],
+          "opens": "11:00",
+          "closes": "17:00"
+        },
+        {
+          "id": "os13",
+          "stepId": "s13",
+          "kind": "opening",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3"
+          ],
+          "opens": "11:00",
+          "closes": "17:00"
+        },
+        {
+          "id": "fs13",
+          "stepId": "s13",
+          "kind": "fact",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+          "evidenceIds": [
+            "ev-3"
+          ],
+          "terms": [
+            "席数"
+          ]
+        },
+        {
+          "id": "os15",
+          "stepId": "s15",
+          "kind": "opening",
+          "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+          "evidenceIds": [
+            "ev-5",
+            "ev-6",
+            "ev-23"
+          ],
+          "opens": "11:00",
+          "closes": "18:00",
+          "lastEntry": "17:30"
+        },
+        {
+          "id": "os17",
+          "stepId": "s17",
+          "kind": "opening",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+          "evidenceIds": [
+            "ev-7"
+          ],
+          "opens": "17:00",
+          "closes": "22:30"
+        },
+        {
+          "id": "fs17",
+          "stepId": "s17",
+          "kind": "fact",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+          "evidenceIds": [
+            "ev-7"
+          ],
+          "terms": [
+            "席数"
+          ]
+        },
+        {
+          "id": "os18",
+          "stepId": "s18",
+          "kind": "opening",
+          "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+          "evidenceIds": [
+            "ev-7",
+            "ev-10",
+            "ev-21"
+          ],
+          "opens": "17:00",
+          "closes": "22:30"
+        }
+      ],
+      "budget": {
+        "scenario": "主案・大人2人、交通費除外、追加注文なし",
+        "items": [
+          {
+            "id": "museum",
+            "label": "楽器博物館 大人",
+            "unitYen": 800,
+            "quantity": 2,
+            "subtotalYen": 1600,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-2"
+            ]
+          },
+          {
+            "id": "gallery",
+            "label": "展望回廊 大人",
+            "unitYen": 1200,
+            "quantity": 2,
+            "subtotalYen": 2400,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-6"
+            ]
+          },
+          {
+            "id": "lunch",
+            "label": "ドリア（付属コーヒー込み）",
+            "unitYen": 1800,
+            "quantity": 2,
+            "subtotalYen": 3600,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-11"
+            ]
+          },
+          {
+            "id": "pudding",
+            "label": "午後のプリン",
+            "unitYen": 600,
+            "quantity": 2,
+            "subtotalYen": 1200,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-12"
+            ]
+          },
+          {
+            "id": "coffee",
+            "label": "午後ブレンドコーヒー",
+            "unitYen": 850,
+            "quantity": 2,
+            "subtotalYen": 1700,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-22"
+            ]
+          },
+          {
+            "id": "dinner",
+            "label": "五目あんかけ焼きそば",
+            "unitYen": 2000,
+            "quantity": 2,
+            "subtotalYen": 4000,
+            "basis": "published",
+            "evidenceIds": [
+              "ev-10"
+            ]
+          }
+        ],
+        "totalYen": 14500
+      },
+      "branches": [
+        {
+          "trigger": "雨・視界不良",
+          "action": "屋根付き通路を選び、展望は北側パネル中心へ",
+          "how": "眺望の確約なし。入口で営業確認、待ち10分超なら入場を断念し2階へ戻る",
+          "evidenceIds": [
+            "ev-16",
+            "ev-23"
+          ]
+        },
+        {
+          "trigger": "満席・疲労",
+          "action": "入店待ちは10分まで、疲れたら展示を短縮",
+          "how": "カフェでは継続着座の可否を確認。10分で席が取れなければ館内案内で空席情報を確認し再訪時刻を決める。指定3食を維持できなければ主案不成立とし、早めに駅へ。代替店の価格は未検証で予算へ混入しない",
+          "evidenceIds": [
+            "ev-3",
+            "ev-7",
+            "ev-8"
+          ]
+        }
+      ],
+      "verification": {
+        "date": "2026-12-19",
+        "checks": [
+          {
+            "kind": "opening",
+            "status": "published",
+            "detail": "通常営業と掲載商品を照合。対象日変更と空席の確約はしない",
+            "evidenceIds": [
+              "ev-1",
+              "ev-3",
+              "ev-5",
+              "ev-7",
+              "ev-11"
+            ],
+            "stepIds": [
+              "s2",
+              "s3",
+              "s5",
+              "s6",
+              "s8",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s15",
+              "s17",
+              "s18"
+            ]
+          },
+          {
+            "kind": "prices",
+            "status": "published",
+            "detail": "通常営業と掲載商品を照合。対象日変更と空席の確約はしない",
+            "evidenceIds": [
+              "ev-1",
+              "ev-3",
+              "ev-5",
+              "ev-7",
+              "ev-11"
+            ],
+            "stepIds": [
+              "s2",
+              "s3",
+              "s5",
+              "s6",
+              "s8",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s15",
+              "s17",
+              "s18"
+            ]
+          },
+          {
+            "kind": "comparison",
+            "status": "published",
+            "detail": "通常営業と掲載商品を照合。対象日変更と空席の確約はしない",
+            "evidenceIds": [
+              "ev-1",
+              "ev-3",
+              "ev-5",
+              "ev-7",
+              "ev-11"
+            ],
+            "stepIds": [
+              "s2",
+              "s3",
+              "s5",
+              "s6",
+              "s8",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s15",
+              "s17",
+              "s18"
+            ]
+          },
+          {
+            "kind": "rest",
+            "status": "published",
+            "detail": "通常営業と掲載商品を照合。対象日変更と空席の確約はしない",
+            "evidenceIds": [
+              "ev-1",
+              "ev-3",
+              "ev-5",
+              "ev-7",
+              "ev-11"
+            ],
+            "stepIds": [
+              "s2",
+              "s3",
+              "s5",
+              "s6",
+              "s8",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s15",
+              "s17",
+              "s18"
+            ]
+          },
+          {
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "予約・購入なし。券売機購入、店内は到着時に席と継続利用を確認し待ち10分上限",
+            "evidenceIds": [
+              "ev-1",
+              "ev-3",
+              "ev-5",
+              "ev-7",
+              "ev-11"
+            ],
+            "stepIds": [
+              "s2",
+              "s3",
+              "s5",
+              "s6",
+              "s8",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s15",
+              "s17",
+              "s18"
+            ]
+          }
+        ]
+      }
+    },
+    "visualArtifact": {
+      "kind": "journey-map",
+      "title": "音を聴き、空へ。浜松の一日",
+      "description": "2026年12月19日 9–20時／大人2人。徒歩約1.12kmは座標からの仮推計、館内60分は別枠。道路実測・当日営業・席は未確約。",
+      "stops": [
+        {
+          "id": "museum",
+          "stepIds": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "primaryStepId": "s2",
+          "coordinates": {
+            "lat": 34.7066154,
+            "lon": 137.7382244,
+            "evidenceId": "ev-17"
+          },
+          "experience": {
+            "headline": "音色の違いを二人で発見",
+            "why": "約70種の音を聴ける",
+            "highlights": [
+              "余韻と立ち上がりを比較",
+              "小型椅子で15分休憩"
+            ],
+            "photoPageId": "page-1",
+            "photoIndex": 2,
+            "photoCaption": "公式の演奏風景。当日の催しを示す写真ではありません",
+            "photoDescription": "鍵盤楽器を演奏する人と着席した観客"
+          },
+          "label": "楽器博物館",
+          "optional": false,
+          "evidenceIds": [
+            "ev-17",
+            "ev-2",
+            "ev-20"
+          ]
+        },
+        {
+          "id": "cafe",
+          "stepIds": [
+            "s10",
+            "s11",
+            "s12",
+            "s13",
+            "s17",
+            "s18"
+          ],
+          "primaryStepId": "s12",
+          "previewPageId": "page-12",
+          "coordinates": {
+            "lat": 34.7056106,
+            "lon": 137.7372416,
+            "evidenceId": "ev-18"
+          },
+          "experience": {
+            "headline": "昼・甘味・夜の三つの味",
+            "why": "同じ2階で休憩を挟める",
+            "highlights": [
+              "昼はドリア",
+              "午後はプリンとコーヒー",
+              "夜は五目焼きそば"
+            ],
+            "photoPageId": "page-10",
+            "photoIndex": 0,
+            "photoCaption": "公式掲載の柚子飲料イメージ。主案の注文品とは異なります",
+            "photoDescription": "ガラスカップの温かい飲料と柑橘の入った冷たい飲料"
+          },
+          "label": "ザ・シーズンカフェ＆ラウンジ",
+          "optional": false,
+          "evidenceIds": [
+            "ev-18",
+            "ev-11",
+            "ev-12"
+          ]
+        },
+        {
+          "id": "gallery",
+          "stepIds": [
+            "s15"
+          ],
+          "primaryStepId": "s15",
+          "previewPageId": "page-12",
+          "coordinates": {
+            "lat": 34.7056106,
+            "lon": 137.7372416,
+            "evidenceId": "ev-18"
+          },
+          "experience": {
+            "headline": "空の高さから音楽の都を振り返る",
+            "why": "北側の音楽都市パネルと南側回廊",
+            "highlights": [
+              "北側展示を3枚選ぶ",
+              "夕方の眺望は天候次第"
+            ],
+            "photoPageId": "page-3",
+            "photoIndex": 1,
+            "photoCaption": "南側回廊の昼間の公式写真",
+            "photoDescription": "大きな窓の並ぶ白い回廊、窓辺のベンチと街の眺望"
+          },
+          "label": "展望回廊",
+          "optional": false,
+          "evidenceIds": [
+            "ev-18",
+            "ev-6",
+            "ev-23"
+          ]
+        }
+      ],
+      "moments": [
+        {
+          "stepId": "s0",
+          "kind": "move",
+          "title": "09:00 屋根付き通路でホテル入口へ歩く",
+          "invitation": "案内を確認し、会話できる速さで歩く"
+        },
+        {
+          "stepId": "s1",
+          "kind": "move",
+          "title": "09:15 博物館入口へ進む",
+          "invitation": "雨具を整えてデッキ経由の案内に従う"
+        },
+        {
+          "stepId": "s2",
+          "kind": "experience",
+          "title": "09:30 アジアと日本の音を聴き比べる",
+          "invitation": "ヘッドフォンで3種類選び余韻の長さをメモ"
+        },
+        {
+          "stepId": "s3",
+          "kind": "rest",
+          "title": "10:35 小型椅子に座って脚を休める",
+          "invitation": "係員に安全な設置場所を確認、正味15分着座"
+        },
+        {
+          "stepId": "s4",
+          "kind": "move",
+          "title": "10:50 展示室間をエレベーター等で移動",
+          "invitation": "案内図を見て地下階へ"
+        },
+        {
+          "stepId": "s5",
+          "kind": "experience",
+          "title": "11:00 アルパ解説と鍵盤の音を比較する",
+          "invitation": "11時の掲載解説を入口で確認、変更時は音声ガイド"
+        },
+        {
+          "stepId": "s6",
+          "kind": "rest",
+          "title": "12:05 椅子に座り耳と脚を休める",
+          "invitation": "小型椅子を安全な場所で使い15分座る"
+        },
+        {
+          "stepId": "s7",
+          "kind": "move",
+          "title": "12:20 1階展示へ戻る",
+          "invitation": "移動7分と余裕3分の見積"
+        },
+        {
+          "stepId": "s8",
+          "kind": "experience",
+          "title": "12:30 国産洋楽器・電子楽器を聴く",
+          "invitation": "音の立ち上がりを比較し体験ルームも確認"
+        },
+        {
+          "stepId": "s9",
+          "kind": "move",
+          "title": "13:00 ホテルへ歩き昼食席を確認",
+          "invitation": "徒歩と館内移動を含む見積、待ち上限10分"
+        },
+        {
+          "stepId": "s10",
+          "kind": "meal",
+          "title": "13:15 ドリアを各1食注文する",
+          "invitation": "サラダ・スープ・コーヒー込み1800円×2、14時LO前に注文"
+        },
+        {
+          "stepId": "s11",
+          "kind": "rest",
+          "title": "14:15 食後に15分座る",
+          "invitation": "継続利用可否を係員に確認、席を確保した場合のみ"
+        },
+        {
+          "stepId": "s12",
+          "kind": "experience",
+          "title": "14:30 プリンとブレンドコーヒーを味わう",
+          "invitation": "600円と850円を各2、昼食付属のコーヒーとは別の午後の注文"
+        },
+        {
+          "stepId": "s13",
+          "kind": "rest",
+          "title": "15:40 上階へ行く前に15分座る",
+          "invitation": "長居可否を確認し、足の疲れを点検"
+        },
+        {
+          "stepId": "s14",
+          "kind": "move",
+          "title": "15:55 展望回廊入口へ上がる",
+          "invitation": "移動17分と余裕3分、待ち上限10分"
+        },
+        {
+          "stepId": "s15",
+          "kind": "experience",
+          "title": "16:15 北側の音楽都市展示と南側の眺望を見る",
+          "invitation": "北側パネルを3枚選び、南側は入場制限時に省略"
+        },
+        {
+          "stepId": "s16",
+          "kind": "move",
+          "title": "17:35 エレベーターで2階へ戻る",
+          "invitation": "移動17分と余裕3分の見積"
+        },
+        {
+          "stepId": "s17",
+          "kind": "rest",
+          "title": "17:55 夕食前に25分着座する",
+          "invitation": "入店して席を案内された場合、夕食注文予定を伝える"
+        },
+        {
+          "stepId": "s18",
+          "kind": "meal",
+          "title": "18:20 五目あんかけ焼きそばを各1皿食べる",
+          "invitation": "2000円×2、20時開始の商品を選ばず19:40までに会計"
+        },
+        {
+          "stepId": "s19",
+          "kind": "return",
+          "title": "19:40 屋根付き通路で駅へ戻る",
+          "invitation": "急がず移動17分＋余裕3分、20時終了"
+        }
+      ]
+    },
+    "summary": "## 推奨：掲載額14,500円の音と展望プラン\n昼食付属コーヒーを重複計上せず、大人2人の入館・昼食・午後の甘味と飲物・夕食を合算しました。[ev-2][ev-6][ev-11][ev-12][ev-22][ev-10]\nホテル2施設の12月19日営業変更と空席・継続着座は未確認のため、確定版ではなく条件付きの行程です。[ev-3][ev-5][ev-7]\n\n## 具体的な実行手順（時刻・行動は提案）\n09:00 浜松駅→ホテル — 屋根付き通路でホテル入口へ歩く（15分の見積）。案内を確認し、会話できる速さで歩く 完了の目安：ホテル入口に到着。[ev-16]\n09:15 ホテル→博物館 — 博物館入口へ進む（15分の見積）。雨具を整えてデッキ経由の案内に従う 完了の目安：博物館入口到着。[ev-15]\n09:30 楽器博物館 第1展示室 — アジアと日本の音を聴き比べる（65分の見積）。ヘッドフォンで3種類選び余韻の長さをメモ 完了の目安：二人で好みを1つずつ選ぶ。[ev-1][ev-20][ev-2]\n10:35 楽器博物館 小型椅子 — 小型椅子に座って脚を休める（15分の見積）。係員に安全な設置場所を確認、正味15分着座 完了の目安：立ち疲れを確認。[ev-1][ev-8]\n10:50 博物館 館内 — 展示室間をエレベーター等で移動（10分の見積）。案内図を見て地下階へ 完了の目安：第2・3展示室到着。[ev-1]\n11:00 楽器博物館 第2・3展示室 — アルパ解説と鍵盤の音を比較する（65分の見積）。11時の掲載解説を入口で確認、変更時は音声ガイド 完了の目安：弦と鍵盤の違いを2点記録。[ev-1][ev-9][ev-20]\n12:05 楽器博物館 小型椅子 — 椅子に座り耳と脚を休める（15分の見積）。小型椅子を安全な場所で使い15分座る 完了の目安：疲れの有無を相談。[ev-1][ev-8]\n12:20 博物館 館内 — 1階展示へ戻る（10分の見積）。移動7分と余裕3分の見積 完了の目安：第4展示室到着。[ev-1]\n12:30 楽器博物館 第4展示室 — 国産洋楽器・電子楽器を聴く（30分の見積）。音の立ち上がりを比較し体験ルームも確認 完了の目安：好きな音を一つ選ぶ。[ev-1][ev-20]\n13:00 博物館→カフェ2階 — ホテルへ歩き昼食席を確認（15分の見積）。徒歩と館内移動を含む見積、待ち上限10分 完了の目安：2階カフェ受付到着。[ev-4][ev-15]\n13:15 ザ・シーズンカフェ＆ラウンジ2階 — ドリアを各1食注文する（60分の見積）。サラダ・スープ・コーヒー込み1800円×2、14時LO前に注文 完了の目安：食事を終え追加コーヒーを重複注文しない。[ev-3][ev-11][ev-14][ev-4]\n14:15 ザ・シーズンカフェ＆ラウンジ2階 客席 — 食後に15分座る（15分の見積）。継続利用可否を係員に確認、席を確保した場合のみ 完了の目安：脚を休めてから甘味を選ぶ。[ev-3]\n14:30 ザ・シーズンカフェ＆ラウンジ2階 — プリンとブレンドコーヒーを味わう（70分の見積）。600円と850円を各2、昼食付属のコーヒーとは別の午後の注文 完了の目安：味と午前に聴いた音を一言ずつメモ。[ev-3][ev-4][ev-12][ev-22]\n15:40 ザ・シーズンカフェ＆ラウンジ2階 客席 — 上階へ行く前に15分座る（15分の見積）。長居可否を確認し、足の疲れを点検 完了の目安：上階へ進めるか決める。[ev-3]\n15:55 ホテル2階→45階 — 展望回廊入口へ上がる（20分の見積）。移動17分と余裕3分、待ち上限10分 完了の目安：45階券売機到着。[ev-5]\n16:15 展望回廊45階 — 北側の音楽都市展示と南側の眺望を見る（80分の見積）。北側パネルを3枚選び、南側は入場制限時に省略 完了の目安：午前の楽器と浜松のつながりを一つ発見。[ev-5][ev-6][ev-23]\n17:35 45階→2階ラウンジ — エレベーターで2階へ戻る（20分の見積）。移動17分と余裕3分の見積 完了の目安：ラウンジ受付到着。[ev-7]\n17:55 ザ・シーズンカフェ＆ラウンジ2階 ラウンジ客席 — 夕食前に25分着座する（25分の見積）。入店して席を案内された場合、夕食注文予定を伝える 完了の目安：脚を休め注文を決定。[ev-7]\n18:20 ザ・シーズンカフェ＆ラウンジ2階 — 五目あんかけ焼きそばを各1皿食べる（80分の見積）。2000円×2、20時開始の商品を選ばず19:40までに会計 完了の目安：食事・会計を完了。[ev-7][ev-10][ev-21][ev-4][ev-25][ev-26]\n19:40 ホテル→浜松駅 — 屋根付き通路で駅へ戻る（20分の見積）。急がず移動17分＋余裕3分、20時終了 完了の目安：浜松駅到着。[ev-16]\n\n## 予算（主案・大人2人、交通費除外、追加注文なし・掲載料金と未確認の見積）\n| 内訳 | 人数・数量 | 単価 | 小計 | 区分 |\n| --- | ---: | ---: | ---: | --- |\n| 楽器博物館 大人 | 2 | 800円 | 1,600円 | 掲載額[ev-2] |\n| 展望回廊 大人 | 2 | 1,200円 | 2,400円 | 掲載額[ev-6] |\n| ドリア（付属コーヒー込み） | 2 | 1,800円 | 3,600円 | 掲載額[ev-11] |\n| 午後のプリン | 2 | 600円 | 1,200円 | 掲載額[ev-12] |\n| 午後ブレンドコーヒー | 2 | 850円 | 1,700円 | 掲載額[ev-22] |\n| 五目あんかけ焼きそば | 2 | 2,000円 | 4,000円 | 掲載額[ev-10] |\n合計14,500円。指定上限20,000円との差額5,500円。見積を含み、実際の支払額を保証しません。\n\n## 状況が変わった時の行動\n- 雨・視界不良 → 屋根付き通路を選び、展望は北側パネル中心へ。眺望の確約なし。入口で営業確認、待ち10分超なら入場を断念し2階へ戻る[ev-16][ev-23]\n- 満席・疲労 → 入店待ちは10分まで、疲れたら展示を短縮。カフェでは継続着座の可否を確認。10分で席が取れなければ館内案内で空席情報を確認し再訪時刻を決める。指定3食を維持できなければ主案不成立とし、早めに駅へ。代替店の価格は未検証で予算へ混入しない[ev-3][ev-7][ev-8]",
+    "candidates": [
+      {
+        "url": "https://www.gakkihaku.jp/guide/",
+        "name": "浜松市楽器博物館",
+        "matches": [
+          {
+            "criterionId": "access",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-15"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          },
+          {
+            "criterionId": "opening",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-1",
+              "ev-9"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          },
+          {
+            "criterionId": "price",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-2"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          },
+          {
+            "criterionId": "experience",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-8",
+              "ev-20"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          }
+        ],
+        "score": 100,
+        "eligible": true
+      },
+      {
+        "url": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "name": "ザ・シーズンカフェ＆ラウンジ",
+        "matches": [
+          {
+            "criterionId": "access",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-4"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          },
+          {
+            "criterionId": "opening",
+            "status": "unknown",
+            "evidenceIds": [],
+            "explanation": "通常営業時間は確認。対象日の変更告知・カレンダー未取得"
+          },
+          {
+            "criterionId": "price",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-11",
+              "ev-12",
+              "ev-22",
+              "ev-10"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          },
+          {
+            "criterionId": "experience",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-3",
+              "ev-7"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          }
+        ],
+        "score": 75,
+        "eligible": false
+      },
+      {
+        "url": "https://www.act-okura.co.jp/facilities/gallery/",
+        "name": "展望回廊",
+        "matches": [
+          {
+            "criterionId": "access",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-24"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          },
+          {
+            "criterionId": "opening",
+            "status": "unknown",
+            "evidenceIds": [],
+            "explanation": "通常営業時間は確認。対象日の変更告知・カレンダー未取得"
+          },
+          {
+            "criterionId": "price",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-6"
+            ],
+            "explanation": "掲載内容を確認。料金・席の当日確約ではない"
+          },
+          {
+            "criterionId": "experience",
+            "status": "supported",
+            "evidenceIds": [
+              "ev-23"
+            ],
+            "explanation": "音楽都市展示確認。座席は写真のみで利用保証なし"
+          }
+        ],
+        "score": 75,
+        "eligible": false
+      }
+    ],
+    "limitations": [
+      "追加確認でもホテル2施設の12月19日営業カレンダーを取得できず、必須条件のunknownを維持する。通常営業枠のみ掲載確認。",
+      "徒歩約1116mは代表点の直線距離×1.3の仮推計で道路距離ではない。館内60分は見積で別計上。展示室内歩行距離は不明。",
+      "カフェ長時間継続利用・夕食前着座は現地確認。満席時は休憩や指定3食が成立しない可能性あり。",
+      "飲食は税・サービス料込みの掲載単価。追加注文・交通費なし、割引不使用。予約・購入なし。",
+      "写真は公式参考写真で当日の景観・催しは保証なし。柚子飲料の写真は主案注文品とは異なる。",
+      "追加確認しても未確認の項目: 12月19日の営業と利用時間 / 12月19日の営業と利用時間"
+    ]
+  },
+  "metrics": {
+    "elapsedMs": 227909,
+    "tokenAccounting": "provider-reported",
+    "tokens": {
+      "inputTokens": 1619800,
+      "outputTokens": 8469,
+      "cachedInputTokens": 1492480,
+      "reasoningOutputTokens": 232,
+      "totalTokens": 1628269,
+      "cacheWriteInputTokens": 0,
+      "source": "codex-thread-total"
+    },
+    "billing": {
+      "mode": "chatgpt-subscription",
+      "additionalApiUsd": 0,
+      "subscriptionAllocationUsd": null,
+      "note": "サブスクの固定費配賦・追加クレジットのタスク別消費額は取得していません。API単価換算は請求額ではありません"
+    }
+  },
+  "answerPhotos": {
+    "museum": {
+      "file": "85d8aa62ba3a532d0bdf0ffbd61b38f3d4004732681436c2345ddb3c69155c9e.jpg",
+      "pageId": "page-1",
+      "imageIndex": 2,
+      "sourceUrl": "https://www.gakkihaku.jp/images/guide/ph01.jpg",
+      "type": "image/jpeg",
+      "capturedAt": "2026-12-12T00:27:56.194Z"
+    },
+    "cafe": {
+      "file": "94f7c757b8a15bf6fe830b4db11f0f9beefcb3baf7346f048aabe92e44d55d1b.jpg",
+      "pageId": "page-10",
+      "imageIndex": 0,
+      "sourceUrl": "https://www.act-okura.co.jp/media/_DSC1912.jpg",
+      "type": "image/jpeg",
+      "capturedAt": "2026-12-12T00:27:56.194Z"
+    },
+    "gallery": {
+      "file": "3217c3e9e2536e6d585e81be480031e39a6b2f6bfbbfe052ac39277199ea1f8e.jpg",
+      "pageId": "page-3",
+      "imageIndex": 1,
+      "sourceUrl": "https://www.act-okura.co.jp/media/southcorridor_202301.JPG",
+      "type": "image/jpeg",
+      "capturedAt": "2026-12-12T00:27:56.195Z"
+    }
+  },
+  "evaluation": {
+    "mode": "frozen-replay",
+    "caseId": "hamamatsu-winter-reviewed-e2e-display",
+    "fixtureSha256": "68d6d181404b60819fe2e0a121f03864805adb2ab3a467e18f8fa99de4121793"
+  },
+  "snapshotNote": "無編集のライブ生成回答。未確認を残したpartialをそのまま公開。表示再生のため本文は引用のみ。ライブ記録はhamamatsu-winter-reviewed-e2e.json。"
+}

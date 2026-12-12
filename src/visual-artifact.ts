@@ -354,6 +354,8 @@ export function assessVisualArtifact(task: Task, answer: Answer) {
         const primary = answer.actionPlan?.steps.find(
           (p) => p.id === s.primaryStepId,
         );
+        if (primary?.kind)
+          return !["move", "wait", "return", "rest"].includes(primary.kind);
         return (
           primary &&
           (!/徒歩|移動|帰路|帰宅|乗車|解散|待機|休憩/.test(primary.action) ||

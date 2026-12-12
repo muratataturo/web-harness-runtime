@@ -1,3 +1,4 @@
+import { publicAccess } from "./visit-hours.js";
 import { regionalVenue } from "./regional-venues.js";
 import {
   enrichmentFields,
@@ -65,7 +66,7 @@ export const detailContracts: Record<string, DetailField[]> = {
     {
       id: "admission",
       pattern:
-        /(?:入園料|入館料|一般料金|大人|一般)[\s\S]{0,45}[0-9,]+\s*円|観覧料[\s\S]{0,180}[0-9,]+\s*円/,
+        /(?:入園料|入館料|一般料金|大人|一般)[\s\S]{0,45}(?:[0-9,]+\s*円|[¥￥]\s*[0-9,]+)|観覧料[\s\S]{0,180}(?:[0-9,]+\s*円|[¥￥]\s*[0-9,]+)/,
     },
   ],
   "official-dining": [
@@ -212,7 +213,9 @@ function verifyDetailBase(
     ? page.text.slice(page.title.length)
     : page.text;
   for (const field of contract) {
-    const match = field.pattern.exec(body);
+    const match =
+      (service === "official-public-space" && publicAccess.exec(body)) ||
+      field.pattern.exec(body);
     if (match)
       base.fields.push({
         id: field.id,

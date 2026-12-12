@@ -1,3 +1,10 @@
+import {
+  normalizeClocks as normalize,
+  publicAccess,
+  restEvidence,
+  supportsHours,
+  mealCutoff,
+} from "./visit-hours.js";
 import { Type, type Static } from "@sinclair/typebox";
 import { createHash } from "node:crypto";
 import type { Task } from "./types.js";
@@ -17,6 +24,7 @@ export const stepChecksSchema = Type.Array(
       }),
       opens: Type.Optional(time),
       closes: Type.Optional(time),
+      access: Type.Optional(Type.Literal("always-open")),
       lastEntry: Type.Optional(time),
       terms: Type.Optional(
         Type.Array(Type.String({ minLength: 2, maxLength: 100 }), {
@@ -42,19 +50,6 @@ export type StepResult = {
 };
 const clock = (s: string) =>
   Number(s.split(":")[0]) * 60 + Number(s.split(":")[1]);
-function normalize(s: string) {
-  return s
-    .normalize("NFKC")
-    .replace(
-      /(午前|午後)?\s*(\d{1,2})時(?:(\d{1,2})分)?/g,
-      (_all, period, h, m) =>
-        `${Number(h) + (period === "午後" && Number(h) < 12 ? 12 : 0)}:${String(m ?? "00").padStart(2, "0")}`,
-    )
-    .replace(
-      /(\d{1,2}):(\d{2})/g,
-      (_a, h, m) => `${String(Number(h)).padStart(2, "0")}:${m}`,
-    );
-}
 export function stepPlanHash(plan: ActionPlan) {
   return createHash("sha256").update(JSON.stringify(plan)).digest("hex");
 }
@@ -65,8 +60,12 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
   const checks: StepResult[] = [];
   const push = (r: StepResult) => checks.push(r);
   const same = (a: string, b: string) => {
-    const key = entityKey(a);
-    return !!key && key === entityKey(b);
+    try {
+      const key = entityKey(a);
+      return !!key && key === entityKey(b);
+    } catch {
+      return false;
+    }
   };
   for (const s of plan.steps) {
     if (!required) continue;
@@ -152,6 +151,7 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
           "訪問時間に対応する営業時間の引用とopens/closesが必要です。休憩所も施設全体と区別して確認してください",
         needsResearch: true,
       });
+    let hasRestEvidence = false;
     for (const c of declared) {
       const r = {
         ...base,
@@ -202,6 +202,8 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
           c.terms.every((term) =>
             quotes.some((q) => normalize(q).includes(normalize(term))),
           );
+        if (s.kind === "rest" && supported && restEvidence(c.terms!, quotes))
+          hasRestEvidence = true;
         push({
           ...r,
           status: supported ? "passed" : "unknown",
@@ -209,6 +211,23 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
             ? "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
             : "確認したいtermsが引用内に揃っていません",
           needsResearch: !supported,
+        });
+        continue;
+      }
+      if (c.access === "always-open") {
+        const supported =
+          !c.opens &&
+          !c.closes &&
+          !c.lastEntry &&
+          entityKey(c.venueUrl)?.startsWith("official-public-space:") &&
+          quotes.some((q) => publicAccess.test(q.normalize("NFKC")));
+        push({
+          ...r,
+          status: supported ? "passed" : "unknown",
+          needsResearch: !supported,
+          detail: supported
+            ? "同一の屋外公共空間について24時間・常時開放の公開案内を確認。建物・駐車場・ベンチの空きや臨時規制には適用しません"
+            : "同一の屋外公共空間が24時間・常時開放される引用が必要です。駐車場や受付の時間は代用できません",
         });
         continue;
       }
@@ -221,16 +240,20 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
         });
         continue;
       }
-      const paired = quotes.some((q) => {
-        const n = normalize(q);
-        const from = n.indexOf(normalize(c.opens!));
-        const to = n.indexOf(normalize(c.closes!), Math.max(0, from + 1));
-        return from >= 0 && to > from && to - from <= 120;
-      });
-      const entry =
-        !c.lastEntry ||
-        quotes.some((q) => normalize(q).includes(normalize(c.lastEntry!)));
-      if (!paired || !entry) {
+      if (
+        !quotes.some(
+          (q) =>
+            supportsHours(q, c.opens!, c.closes!, task.query, c.lastEntry) ||
+            (!!c.lastEntry &&
+              ["breakfast", "lunch", "dinner", "cafe"].includes(s.kind ?? "") &&
+              clock(c.lastEntry) < clock(c.closes!) &&
+              clock(c.lastEntry) >= clock(c.opens!) &&
+              supportsHours(q, c.opens!, c.closes!, task.query) &&
+              quotes.some((menu) =>
+                mealCutoff(menu, c.opens!, c.lastEntry!, task.query),
+              )),
+        )
+      ) {
         push({
           ...r,
           status: "unknown",
@@ -265,6 +288,16 @@ export function verifyStepPlan(task: Task, plan: ActionPlan) {
           needsResearch: false,
         });
     }
+    if (s.kind === "rest" && !hasRestEvidence)
+      push({
+        ...base,
+        id: s.id + "-rest-place",
+        kind: "fact",
+        status: "unknown",
+        needsResearch: true,
+        detail:
+          "休憩場所の同一施設の引用にあるベンチ・椅子・席数・休憩所等の具体語をfactのtermsに指定してください。施設の営業時間だけでは座れる場所を確認できません",
+      });
     for (const item of plan.budget?.items.filter((i) =>
       s.costItemIds.includes(i.id),
     ) ?? []) {

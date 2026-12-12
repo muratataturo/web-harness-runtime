@@ -1,15 +1,37 @@
 /** Versioned source identities. A corporate domain is never a single venue by default. */
 export const regionalVisitHosts = [
+  "www.city.hamamatsu.shizuoka.jp",
+  "hamamatsu-daisuki.net",
   "www.gakkihaku.jp",
   "www.ncsm.city.nagoya.jp",
 ];
-export const regionalSpaceHosts = ["www.actcity.jp"];
+export const regionalSpaceHosts = [
+  "www.actcity.jp",
+  "mice-hamamatsu.jp",
+  "www.entetsuassist-dms.com",
+];
 export const regionalCafeHosts = [
   "www.act-okura.co.jp",
   "www.nomura-medias.co.jp",
 ];
 export function regionalVenue(value: string): string | undefined {
   const u = new URL(value);
+  if (
+    (u.hostname === "mice-hamamatsu.jp" && u.pathname === "/castlepark/") ||
+    (u.hostname === "www.entetsuassist-dms.com" &&
+      u.pathname === "/hamamatsu-jyo/news/detail/363") ||
+    (u.hostname === "www.city.hamamatsu.shizuoka.jp" &&
+      u.pathname === "/documents/118767/010.pdf")
+  )
+    return "official-public-space:hamamatsu-castle-park";
+  if (
+    (u.hostname === "www.city.hamamatsu.shizuoka.jp" &&
+      ["/maps/c-castle.html", "/documents/172795/1003.pdf"].includes(
+        u.pathname,
+      )) ||
+    (u.hostname === "hamamatsu-daisuki.net" && u.pathname === "/pickup/7915/")
+  )
+    return "official-visit:hamamatsu-castle";
   if (
     u.hostname === "www.actcity.jp" &&
     ["/visitor/act/", "/faq/"].includes(u.pathname)

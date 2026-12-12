@@ -53,12 +53,15 @@ function citations(ids) {
 }
 function Journey() {
   const a = data.artifact,
+    savedRoute = location.protocol === "file:" && !!data.walkingRoute,
     [optional, setOptional] = useState(true),
     [active, setActive] = useState(
       a.stops.find((s) => data.previews?.[s.id])?.id ?? a.stops[0].id,
     ),
     [mapMode, setMapMode] = useState(
-      Object.keys(data.previews ?? {}).length ? "google" : "route",
+      !savedRoute && Object.keys(data.previews ?? {}).length
+        ? "google"
+        : "route",
     ),
     [googleLoaded, setGoogleLoaded] = useState(false),
     [googleUnavailable, setGoogleUnavailable] = useState(false),
@@ -82,8 +85,10 @@ function Journey() {
     setActive(id);
     setGoogleLoaded(false);
     setGoogleUnavailable(false);
-    setMapMode(data.previews?.[id] && navigator.onLine ? "google" : "route");
+    if (!savedRoute || mapMode === "google")
+      setMapMode(data.previews?.[id] && navigator.onLine ? "google" : "route");
   };
+  const routePoints = optional ? data.walkingRoute : undefined;
   const provider = backgroundFor(a.stops);
   const mapped = selected.filter((s) => s.coordinates),
     unlocated = selected.filter((s) => !s.coordinates);
@@ -182,7 +187,7 @@ function Journey() {
       setMapMode("route");
     }, 8000);
     return () => clearTimeout(timer);
-  }, [mapMode, preview?.url, googleLoaded]);
+  }, [mapMode, preview?.url, googleLoaded, online]);
   useEffect(() => {
     const click = (e) => {
       const link = e.target.closest("a[data-map-stop]");
@@ -196,7 +201,14 @@ function Journey() {
     const group = layers.current,
       map = mapRef.current;
     if (!map || !group) return;
-    const coords = mapped.map((s) => [s.coordinates.lat, s.coordinates.lon]);
+    const line = (routePoints ?? mapped).map((s) => [
+      s.coordinates.lat,
+      s.coordinates.lon,
+    ]);
+    const coords = [
+      ...(routePoints ? line : []),
+      ...mapped.map((s) => [s.coordinates.lat, s.coordinates.lon]),
+    ];
     visibleCoordinates.current = coords;
     const key = JSON.stringify(coords);
     if (key !== boundsKey.current) {
@@ -212,8 +224,8 @@ function Journey() {
     }
     const draw = () => {
       group.clearLayers();
-      for (let i = 1; i < coords.length; i++) {
-        const curve = visitCurve(map, coords[i - 1], coords[i], i);
+      for (let i = 1; i < line.length; i++) {
+        const curve = visitCurve(map, line[i - 1], line[i], i);
         L.polyline(curve, {
           color: "#fffefa",
           weight: 7,
@@ -234,6 +246,38 @@ function Journey() {
         if (!groups.has(k)) groups.set(k, []);
         groups.get(k).push({ stop: s, number: selected.indexOf(s) + 1 });
       });
+      if (routePoints) {
+        const start = routePoints[0],
+          finish = routePoints.at(-1);
+        const roundTrip =
+          start.coordinates.lat === finish.coordinates.lat &&
+          start.coordinates.lon === finish.coordinates.lon;
+        for (const stop of roundTrip ? [start] : [start, finish]) {
+          const { lat, lon } = stop.coordinates;
+          if (groups.has(lat + "," + lon)) continue;
+          const label = document.createElement("strong");
+          label.textContent =
+            stop.label +
+            " · " +
+            (roundTrip ? "発着" : stop === start ? "出発" : "到着");
+          L.circleMarker([lat, lon], {
+            radius: 8,
+            color: "#ffffff",
+            fillColor: "#1d566b",
+            weight: 3,
+            fillOpacity: 1,
+            interactive: false,
+          })
+            .addTo(group)
+            .bindTooltip(label, {
+              permanent: true,
+              direction: "top",
+              offset: [0, -8],
+              className: "journey-place-label route-endpoint is-selected",
+              opacity: 1,
+            });
+        }
+      }
       const entriesList = [...groups.values()];
       entriesList.forEach((entries, gi) => {
         const s = entries[0].stop,
@@ -285,9 +329,14 @@ function Journey() {
         const label = document.createElement("div"),
           name = document.createElement("strong"),
           time = document.createElement("small");
-        name.textContent = s.label.includes("・")
-          ? s.label.split("・").slice(1).join("・")
-          : s.label;
+        name.textContent =
+          entries.length > 1
+            ? (entries.find((e) => e.stop.id === selectedStop.id)?.stop ?? s)
+                .label +
+              " ほか" +
+              (entries.length - 1) +
+              "件"
+            : s.label;
         time.textContent = entries
           .map((e) => primary(e.stop)?.when)
           .filter(Boolean)
@@ -325,7 +374,7 @@ function Journey() {
     cost?.items
       .filter((i) => excluded.has(i.id) && !retained.has(i.id))
       .reduce((n, i) => n + i.quantity * i.unitYen, 0) ?? 0;
-  const route = routeUrl(selected);
+  const route = routeUrl(routePoints ?? selected);
   const related = steps(selectedStop),
     budget = cost ? cost.totalYen - saved : null;
   return (
@@ -374,18 +423,22 @@ function Journey() {
             />
             {mapMode === "route" &&
               (!tiles || tilesPending || backgroundError) && (
-                <div className="map-fallback-note" role="status">
+                <div
+                  className="map-fallback-note"
+                  style={{ position: "static", borderRadius: 0, border: 0 }}
+                  role="status"
+                >
                   {backgroundError
-                    ? `背景地図を表示できません（${backgroundError}）。`
+                    ? `背景地図を表示できません。`
                     : !provider
                       ? "この地域の背景地図には未対応です。"
                       : !online
                         ? "オフラインのため背景地図を取得できません。"
                         : "背景地図を読み込み中。"}
-                  ピンは出典座標、破線は訪問順の概略です。
+                  ピンは出典の位置、破線は訪問順です。
                   {(!provider || backgroundError || !online) && (
                     <a
-                      href={routeUrl(selected) ?? searchUrl(selectedStop)}
+                      href={route ?? searchUrl(selectedStop)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -418,7 +471,7 @@ function Journey() {
                 )}
               </div>
             )}
-            {mapMode === "route" && (
+            {mapMode === "route" && !routePoints && (
               <div className="map-view-tag">
                 <span>旅の見取り図</span>
                 <small>場所を選んで詳細へ</small>
@@ -536,7 +589,9 @@ function Journey() {
               {saved
                 ? "任意地点にだけ紐づく費用" + yen(saved) + "円を除外。"
                 : ""}
-              未確認の見積を含みます。
+              {cost?.items.some((i) => i.basis === "estimate")
+                ? "未確認の見積を含みます。"
+                : "掲載単価での合計です。"}
             </small>
           </div>
           {route ? (
@@ -771,7 +826,8 @@ class ArtifactBoundary extends React.Component {
         {data.artifact.kind === "journey-map" && (
           <a
             href={
-              routeUrl(data.artifact.stops) ?? searchUrl(data.artifact.stops[0])
+              routeUrl(data.walkingRoute ?? data.artifact.stops) ??
+              searchUrl(data.artifact.stops[0])
             }
             target="_blank"
             rel="noopener noreferrer"
