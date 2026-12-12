@@ -126,6 +126,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 or row["render_sha256"] != hashlib.sha256(rgb.read_bytes()).hexdigest()
                 or row["source_frames"]
                 != projector.get("source_frames", projector["pair"])
+                or row.get("high_res_sha256", [])
+                != projector.get("high_res_sha256", [])
                 or row.get("flow_sha256") != projector.get("flow_sha256")
                 or row.get("model_sha256") != projector.get("model_sha256")
                 or not np.array_equal(
@@ -251,6 +253,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
     )
     if comparison and comparison["rows"][0].get("flow_sha256"):
         interpolation += "RAFTで学習写真との画素の対応を求め、車体各部のずれを補正しました。奥側のタイヤが見える側面では、学習写真に手作業で印を付けた接地点からタイヤ下端の円弧を推定しました。"
+    if comparison and comparison["rows"][0].get("high_res_sha256"):
+        interpolation += "学習用24方向に限り同じ写真の1980×1114画素版も使いました。通常版と高解像度版の補間結果を重ね、動きの往復で対応が取れた場所に学習写真の色を反映しています。採点用の写真とカメラは従来と同じです。"
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
         showcase=showcase_panel(showcase, destination, target),

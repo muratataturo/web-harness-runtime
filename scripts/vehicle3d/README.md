@@ -80,7 +80,7 @@ blender --background --factory-startup --python-exit-code 1 --python scripts/veh
 
 固定した車体ROIで SSIM 0.95 以上、PSNR 21 dB 以上を目標にします。鑑賞用と性能検証用は別ファイルです。Blenderで鑑賞する場合は `showcase/projective.blend` を開いてレンダー表示にし、タイムラインの1〜36で公式の方向、37で元画像の方向を選択します。フレームごとにカメラを切り替えます。確認用の画角は全頂点から求め、上下左右の余白を各10%程度以上確保します。採点はこの余白を付ける前の元解像度と画角で実施します。
 
-検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は36.79 dB / 0.991、12方向の集計は22.74 dB / 0.880でした。PSNRは全12方向、SSIMは0方向が達成し、終了コードは2です。鑑賞用の全写真への適合は総合判定に含めません。
+検証用では毎回3の倍数の12枚を外し、残りの24枚からカメラと形状を推定します。小さな元画像も外観に使用します。評価写真は描画が完了してから開きます。今回、元画像への適合は36.79 dB / 0.991、12方向の集計は22.91 dB / 0.885でした。PSNRは全12方向、SSIMは0方向が達成し、終了コードは2です。鑑賞用の全写真への適合は総合判定に含めません。
 
 既存の取得runtimeが保存したcache（reference.jpg・references/spin-01.jpg〜36.jpg）とローカルBlenderが必要です。追加依存は任意です。SfM・格子復元はCPUとメモリを使用し、機種により十数分以上かかります。M4 Pro/24 GBで実行しました。
 
@@ -91,11 +91,12 @@ curl -fL https://huggingface.co/FuryTMP/RIFE_fp32/resolve/main/RIFE_fp32.onnx \
   -o .runtime/vehicle3d/rife.onnx
 curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth \
   -o .runtime/vehicle3d/raft.pth
+.venv/bin/python scripts/vehicle3d/multiscale.py --cache-dir .runtime/vehicle3d/cache
 .venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
   --output .runtime/vehicle3d/photometric-replay \
   --blender /path/to/Blender --stereo --rife .runtime/vehicle3d/rife.onnx \
-  --raft .runtime/vehicle3d/raft.pth
+  --raft .runtime/vehicle3d/raft.pth --high-res
 # 既存レンダーの再計測のみ（未達なら終了コード2）
 .venv/bin/python scripts/vehicle3d/refine_photometric.py \
   --cache-dir .runtime/vehicle3d/cache \
@@ -121,7 +122,7 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
 
 検証用の `--stereo` では、両隣の学習カメラ間の剛体変換を半分ずつ適用し、中間視点を生成します。メッシュを少し広げて透明マスクの端に余裕を作り、24方向、元画像、合成した12方向の色をカメラ位置・方向に応じて投影します。元のサムネイルは近い方向だけで使います。鑑賞用では合成12方向を対応する実写真で置き換えます。いずれも固定した投影面を使うため、自由な角度での輪郭や模様のずれが残ります。設計用寸法や物理的材質を保証するモデルではありません。検証は改善中に何度も比較した固定分割の結果です。
 
-今回の `--rife` は [RIFE](https://github.com/hzwer/ECCV2022-RIFE) の[公開ONNXモデル](https://huggingface.co/FuryTMP/RIFE_fp32)をCPUで実行します。モデルはGitに含めず、読み込む前にSHA-256が `6a31074c0f588648982b5e828aee6c27e005015a712a46ea63da48c65fa9a26b` と一致するか検査します。省略すると従来のステレオ推定のみで実行できます。配布元の事前学習データと評価写真との重複は未確認です。
+今回の `--rife` は [RIFE](https://github.com/hzwer/ECCV2022-RIFE) の[公開ONNXモデル](https://huggingface.co/FuryTMP/RIFE_fp32)をCPUで実行します。モデルはGitに含めず、読み込む前にSHA-256が `6a31074c0f588648982b5e828aee6c27e005015a712a46ea63da48c65fa9a26b` と一致するか検査します。ステレオ推定だけで実行するには `--rife`、`--raft`、`--high-res` をすべて省きます。配布元の事前学習データと評価写真との重複は未確認です。
 
 - 奥行きの平滑化幅を25、35、45画素に変え、両隣の学習写真を中間カメラに投影してRIFEで補間し、3枚を平均します。36等分の回転を仮定して投影位置を補正します。
 - 正面32番・背面14番の隣では、正面・背面の学習写真で対称軸を推定し、反対側の学習写真から側面を補います。左右非対称な細部や反射に誤りが残り得ます。軸から3ステップ以上離れた方向では前後2枚ずつの特徴点を追跡し、補間した軌道から共通の位置ずれを推定します。
@@ -129,12 +130,20 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
 
 ### 車体とタイヤの動きの補正
 
-`--raft` を併用すると、[torchvisionのRAFT Large](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.optical_flow.raft_large.html) で予測画像と学習写真の画素の対応を求めます。重みは `C_T_SKHT_V2` で、読み込み前にSHA-256を検証します。実行にはMacのMPSまたはCPUを使います。以前のRIFE版を再計測するには `--raft` を省きます。公開モデルの事前学習については上記と同じ制約があります。
+`--raft` を併用すると、[torchvisionのRAFT Large](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.optical_flow.raft_large.html) で予測画像と学習写真の画素の対応を求めます。重みは `C_T_SKHT_V2` で、読み込み前にSHA-256を検証します。実行にはMacのMPSまたはCPUを使います。RIFE単体に戻すには `--raft` と `--high-res` を省きます。公開モデルの事前学習については上記と同じ制約があります。
 
 - 奥行きの推定とRIFE補間のあと、車両周辺の896×432画素で動きを推定します。正面と背面の隣では、左右反転した学習写真との上下のずれを求め、中央のナンバー付近を残して側面を補います。他の方向では前後4枚の軌道を3次補間し、色の不一致や軌道の不整合が大きな点の影響を抑えます。
 - 側面に近い角度では前後輪の接地と車体端の動きも確認します。奥のタイヤが見える側では、学習写真に手作業で付けた接地点から、角度に対する正弦・余弦の最小二乗近似でタイヤ下端を投影します。接地点・半径・補正範囲はこの36枚組に依存します。車輪の立体形状や実寸は推定していません。
 - 車体端の欠けには、ステレオ推定で裏付けがある外周7画素未満に限って推定色を重ねます。画像の採点方法や透明度の判定条件は共通です。処理はスコア計算前に完了し、カメラの復元と補間には評価用の12枚を渡しません。
 - `requirements-motion.txt` はローカルで再構築する場合に使います。CIの単体テストはダウンロードした重みを必要とせず、学習写真の範囲、車輪軌道、静止画の安定性、端の補正を調べます。
+
+### 高解像度の学習写真を使う場合
+
+`multiscale.py` は[日産の外観ビューア](https://www3.nissan.co.jp/vehicles/new/kicks/exterior.html)の取得済みマニフェストから、各評価方向の前後1枚ずつに限って高解像度版を取得します。画像の保存先は `cache/high-res` です。24枚とも従来の学習写真と同じ方向で、追加の撮影角度はありません。高解像度版の評価用12方向は取得しません。
+
+- `--high-res` は通常版と1980×1114画素版を使います。後者では車体を含む1600×768画素の領域を元のカメラ座標に対応付け、通常の順序と、入力を逆順にして左右反転した順序で補間します。反転を戻して1160×652画素に変換し、通常版に1/2、高解像度の2候補に各1/4の重みを付けます。
+- 正面と背面の隣では、明るく彩度の低い矩形からナンバーの位置を検出し、反転した側面の文字が混ざらないようにしています。さらに動きの往復誤差、反転時の差、色差を使い、対応が安定した領域で前後の学習写真の色を反映します。
+- 再採点でも高解像度版24枚のハッシュを照合します。元の比較手順に戻すには取得コマンドと `--high-res` を省きます。公開画像は表示用で、採点は従来どおりBlenderの元解像度PNGで行います。
 
 技術資料は [COLMAP](https://colmap.github.io/pycolmap/index.html)、[OpenCV姿勢推定](https://docs.opencv.org/doc/doxygen/html/d5/d1f/calib3d_solvePnP.html)、[scikit-image指標](https://scikit-image.org/docs/stable/api/skimage.metrics.html)。
 
@@ -148,7 +157,7 @@ curl -fL https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth
   --mesh .runtime/vehicle3d/photometric-replay/model/perspective-mesh.npz \
   --cameras .runtime/vehicle3d/photometric-replay/input-pose/cameras-with-input.json \
   --rife .runtime/vehicle3d/rife.onnx \
-  --raft .runtime/vehicle3d/raft.pth \
+  --raft .runtime/vehicle3d/raft.pth --high-res \
   --output .runtime/vehicle3d/stereo-repeat
 ```
 

@@ -31,10 +31,11 @@ def record_sources(request, records):
             source_frames=record["source_frames"],
             model_sha256=record["model_sha256"],
             flow_sha256=record.get("flow_sha256"),
+            high_res_sha256=record.get("high_res_sha256", []),
         )
 
 
-def verify_renders(rendered):
+def verify_renders(rendered, cache=None):
     checks = json.loads((rendered / "projective-render-checks.json").read_text())
     sources = checks["source_frames"]
     if (
@@ -46,8 +47,24 @@ def verify_renders(rendered):
     if checks.get("derived"):
         if set(checks["derived"]) != {str(f) for f in TEST}:
             raise ValueError("Expected one synthesized projector per training pair")
+        high = bool(checks["derived"][str(TEST[0])].get("high_res_sha256"))
         for f in TEST:
             row = checks["derived"][str(f)]
+            if high:
+                from multiscale import pair_files
+
+                if (
+                    cache is None
+                    or not row.get("flow_sha256")
+                    or row.get("high_res_sha256")
+                    != [
+                        hashlib.sha256(path.read_bytes()).hexdigest()
+                        for path in pair_files(cache, f)
+                    ]
+                ):
+                    raise ValueError(f"Invalid full-size training pair for {f}")
+            elif row.get("high_res_sha256"):
+                raise ValueError("Inconsistent full-size training pairs")
             file = rendered / f"derived-{f:02}.png"
             if row.get("flow_sha256") is not None:
                 from dense_motion import FLOW_HASH, inputs
@@ -124,7 +141,7 @@ def gate(fitted, blind, views):
 
 
 def evaluate(cache, rendered):
-    checks = verify_renders(rendered)
+    checks = verify_renders(rendered, cache)
     rows = []
     for frame in ["input"] + TEST:
         source = cache / (
@@ -206,7 +223,14 @@ def main():
     parser.add_argument(
         "--raft", type=Path, help="Pinned RAFT checkpoint for motion refinement"
     )
+    parser.add_argument(
+        "--high-res",
+        action="store_true",
+        help="Use cached full-size training photos with --raft",
+    )
     args = parser.parse_args()
+    if args.high_res and not args.raft:
+        parser.error("--high-res requires --raft")
     if args.raft and not args.rife:
         parser.error("--raft requires --rife")
     if args.rife and not args.stereo:
@@ -341,7 +365,13 @@ def main():
             original_cameras = Path(request["cameras"])
             # Build all projections from the training photos before opening test RGB.
             records = generate(
-                cache, original_mesh, original_cameras, stereo, args.rife, args.raft
+                cache,
+                original_mesh,
+                original_cameras,
+                stereo,
+                args.rife,
+                args.raft,
+                args.high_res,
             )
             request = prepare_projectors(request, stereo, render)
             record_sources(request, records)

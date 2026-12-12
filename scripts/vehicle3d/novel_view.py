@@ -138,7 +138,7 @@ def correct_motion(prediction, sequence, grid):
     return warp(prediction, np.stack([x - shift, v], -1))
 
 
-def synthesize(session, frame, images, cameras, layer):
+def synthesize(session, frame, images, cameras, layer, high_pair=None, reverse=False):
     if len(images) != len(sources(frame)) or any(
         im.shape != images[0].shape for im in images
     ):
@@ -152,7 +152,16 @@ def synthesize(session, frame, images, cameras, layer):
     )
     y, x = np.mgrid[:h, :w]
     grid = np.stack([x, y], -1).astype("f")
-    rays = np.stack([x, y, np.ones_like(x)], -1) @ np.linalg.inv(K).T @ R
+    # The calibrated K and depth are in native pixel coordinates. Sample that
+    # same field at pixel centers of the full-size training photographs.
+    if high_pair is not None:
+        crop = np.s_[96:864, 192:1792]
+        scale_xy = np.float32([1980 / w, 1114 / h])
+        hy, hx = np.mgrid[crop]
+        coords = (np.stack([hx, hy], -1) + 0.5) / scale_xy - 0.5
+    else:
+        coords = grid
+    rays = np.dstack((coords, np.ones(coords.shape[:2]))) @ np.linalg.inv(K).T @ R
     angle = Rotation.from_matrix(np.asarray(cameras[0]["R"]) @ R.T).magnitude()
     if not np.isfinite(angle) or angle < 1e-6:
         raise ValueError("Degenerate turntable baseline")
@@ -162,22 +171,33 @@ def synthesize(session, frame, images, cameras, layer):
     estimates = []
     for sigma in (25, 35, 45):
         smooth = cv2.GaussianBlur(depth, (0, 0), sigma)
+        if high_pair is not None:
+            smooth = warp(smooth, coords)
         world = rays * smooth[..., None] - R.T @ t
         maps = []
         for camera in cameras:
             uv = (world @ np.asarray(camera["R"]).T + camera["t"]) @ K.T
-            maps.append((uv[..., :2] / uv[..., 2:]).astype("f"))
+            xy = uv[..., :2] / uv[..., 2:]
+            maps.append(xy if high_pair is not None else xy.astype("f"))
         u, v = maps
-        center = grid + ((u + v) * 0.5 - grid) * scale
+        center = coords + ((u + v) * 0.5 - coords) * scale
         disparity = (u - v) * 0.5
-        estimates.append(
-            interpolate(
-                session,
-                warp(images[0], center + disparity),
-                warp(images[1], center - disparity),
-            )
-        )
+        left, right = center + disparity, center - disparity
+        if high_pair is not None:
+            left = (left + 0.5) * scale_xy - 0.5
+            right = (right + 0.5) * scale_xy - 0.5
+        pair = images if high_pair is None else high_pair
+        a, b = warp(pair[0], left), warp(pair[1], right)
+        if reverse:
+            estimate = interpolate(session, b[:, ::-1], a[:, ::-1])[:, ::-1]
+        else:
+            estimate = interpolate(session, a, b)
+        estimates.append(estimate)
     result = np.mean(estimates, axis=0).round().astype(np.uint8)
+    if high_pair is not None:
+        full = np.full_like(high_pair[0], 255)
+        full[crop] = result
+        result = cv2.resize(full, (w, h), interpolation=cv2.INTER_AREA)
     distance = axis_distance(frame)
     if abs(distance) == 1:
         return complete_flank(

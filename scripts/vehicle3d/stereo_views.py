@@ -12,6 +12,7 @@ from pathlib import Path
 
 import cv2
 import dense_motion
+import multiscale
 import numpy as np
 from image_metrics import aggregate, compare_images
 from novel_view import MODEL_SHA256, load_model, sources, synthesize
@@ -131,7 +132,9 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def generate(cache, mesh, camera_file, out, rife=None, raft=None):
+def generate(cache, mesh, camera_file, out, rife=None, raft=None, high_res=False):
+    if high_res and not raft:
+        raise ValueError("--high-res requires --raft")
     if raft and not rife:
         raise ValueError("RAFT requires RIFE")
     flow = dense_motion.load_flow(raft) if raft else None
@@ -157,10 +160,28 @@ def generate(cache, mesh, camera_file, out, rife=None, raft=None):
         if session:
             rgb = synthesize(session, frame, images[:count], cameras, data)
         if flow:
+            initial = rgb
             refined = dense_motion.refine(
                 frame, rgb, dict(zip(used, images, strict=True)), flow
             )
             rgb = dense_motion.complete_edges(refined, rgb, stereo)
+        high_files = multiscale.pair_files(cache, frame) if high_res else []
+        if high_res:
+            pair_rgb = [
+                np.asarray(Image.open(path).convert("RGB")) for path in high_files
+            ]
+            rgb = multiscale.fuse(
+                frame,
+                images,
+                cameras,
+                data,
+                stereo,
+                session,
+                flow,
+                initial,
+                rgb,
+                pair_rgb,
+            )
         image = out / f"frame-{frame:02}.png"
         layer = out / f"depth-{frame:02}.npz"
         Image.fromarray(rgb).save(image)
@@ -172,6 +193,7 @@ def generate(cache, mesh, camera_file, out, rife=None, raft=None):
                 model_sha256=MODEL_SHA256 if session else None,
                 flow_sha256=dense_motion.FLOW_HASH if flow else None,
                 source_sha256=list(map(digest, files)),
+                high_res_sha256=list(map(digest, high_files)),
                 render_sha256=digest(image),
                 depth_sha256=digest(layer),
             )
@@ -192,6 +214,9 @@ def evaluate(cache, out, records):
         r.get("flow_sha256") != flow for r in records
     ):
         raise ValueError("Invalid motion model")
+    high_res = bool(records[0].get("high_res_sha256"))
+    if high_res and not flow:
+        raise ValueError("Missing motion model for high-resolution sources")
     for row in records:
         frame = row["frame"]
         image = out / f"frame-{frame:02}.png"
@@ -203,6 +228,9 @@ def evaluate(cache, out, records):
             digest(cache / "references" / f"spin-{f:02}.jpg") for f in used
         ]:
             raise ValueError("Stereo source mismatch")
+        high_files = multiscale.pair_files(cache, frame) if high_res else []
+        if row.get("high_res_sha256", []) != list(map(digest, high_files)):
+            raise ValueError("High-resolution source mismatch")
         if row["depth_sha256"] != digest(out / f"depth-{frame:02}.npz"):
             raise ValueError("Stereo depth changed before scoring")
         if row["render_sha256"] != digest(image):
@@ -217,7 +245,9 @@ def evaluate(cache, out, records):
         row["passed"] = passes(row["metrics"]["reference_roi"])
     summary = aggregate([r["metrics"] for r in records])
     return dict(
-        method="calibrated stereo + RIFE + RAFT"
+        method="multiscale calibrated stereo + RIFE + RAFT"
+        if high_res
+        else "calibrated stereo + RIFE + RAFT"
         if flow
         else "calibrated stereo + RIFE"
         if model
@@ -239,13 +269,20 @@ def main():
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--rife", type=Path)
     parser.add_argument("--raft", type=Path)
+    parser.add_argument("--high-res", action="store_true")
     args = parser.parse_args()
     if args.raft and not args.rife:
         parser.error("--raft requires --rife")
     out = args.output
     out.mkdir(parents=True, exist_ok=False)
     records = generate(
-        args.cache_dir, args.mesh, args.cameras, out, args.rife, args.raft
+        args.cache_dir,
+        args.mesh,
+        args.cameras,
+        out,
+        args.rife,
+        args.raft,
+        args.high_res,
     )
     result = evaluate(args.cache_dir, out, records)
     result.update(mesh_sha256=digest(args.mesh), cameras_sha256=digest(args.cameras))

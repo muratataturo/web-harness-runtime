@@ -30,6 +30,59 @@ class MotionTests(unittest.TestCase):
                 None,
             )
 
+    def test_full_size_pair_is_training_only_even_across_wrap(self):
+        from multiscale import pair_files
+
+        files = [path.name for f in TEST for path in pair_files(Path("."), f)]
+        self.assertCountEqual(files, [f"spin-{i:02}.jpg" for i in TRAIN])
+        with self.assertRaises(ValueError):
+            pair_files(Path("."), 2)
+
+    def test_wrong_photo_in_manifest_is_rejected_before_download(self):
+        import json
+        from tempfile import TemporaryDirectory
+
+        from multiscale import fetch_training
+
+        with TemporaryDirectory() as directory:
+            cache = Path(directory)
+            paths = {"highRes": {"large": ["/spin-03.jpg"] * 36}}
+            (cache / "spin.json").write_text(
+                json.dumps({"colours": [{"key": "YBU", "imagePaths": paths}]})
+            )
+            with self.assertRaisesRegex(ValueError, "Unexpected training photo"):
+                fetch_training(cache)
+
+    def test_plate_preserves_letter_orientation_and_flank(self):
+        from multiscale import protect_plate
+
+        original = np.full((400, 680, 3), 255, np.uint8)
+        original[40:360, 90:590] = [34, 72, 98]
+        original[190:224, 226:292] = 221
+        original[198:216, 236:241] = 25
+        mirrored = original.copy()
+        mirrored[190:224, 226:292] = original[190:224, 226:292][:, ::-1]
+        mirrored[200, 560] = [1, 2, 3]
+        corrected = protect_plate(mirrored, original, original)
+        np.testing.assert_array_equal(
+            corrected[190:224, 226:292], original[190:224, 226:292]
+        )
+        np.testing.assert_array_equal(corrected[200, 560], mirrored[200, 560])
+        with self.assertRaisesRegex(ValueError, "plate"):
+            protect_plate(original, np.full_like(original, 35), original)
+
+    def test_inconsistent_motion_suppresses_color_transfer(self):
+        from dense_motion import REGION
+        from multiscale import aligned_color
+
+        img = np.full((652, 1160, 3), 75, np.uint8)
+        y, x = np.mgrid[REGION].astype("f")
+        uv = np.stack([x, y], axis=-1)
+        _, valid = aligned_color(img, img, lambda a, b: np.zeros_like(uv), uv)
+        _, invalid = aligned_color(img, img, lambda a, b: np.full_like(uv, 12), uv)
+        self.assertGreater(valid.min(), 0.99)
+        self.assertLess(invalid.max(), 0.001)
+
     def test_orbit_recovers_points_across_wrap(self):
         from dense_motion import contact
 

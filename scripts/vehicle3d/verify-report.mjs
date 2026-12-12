@@ -225,6 +225,16 @@ try {
       meets(row.metrics.reference_roi.psnr_db, row.metrics.reference_roi.ssim),
     ).length,
   );
+  const fullSize = stereo.rows.flatMap((r) => r.high_res_sha256);
+  assert.equal(new Set(fullSize).size, 24);
+  for (const row of stereo.rows) {
+    assert.equal(row.high_res_sha256.length, 2);
+    assert.deepEqual(row.source_frames.slice(0, 2), [
+      row.frame - 1,
+      (row.frame % 36) + 1,
+    ]);
+    assert.ok(row.high_res_sha256.every((h) => /^[0-9a-f]{64}$/.test(h)));
+  }
   assert.deepEqual(stereo.test_frames, refinement.blind_test_frames);
   assert.deepEqual(
     refinement.blind_test_frames,
