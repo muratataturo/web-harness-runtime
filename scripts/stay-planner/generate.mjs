@@ -85,6 +85,15 @@ if (process.argv.includes("--portable")) {
   }
   writeFileSync(output, standalone);
   writeFileSync(
+    ".runtime/days/offline.html",
+    standalone
+      .replace('<html lang="ja">', '<html lang="ja" data-offline>')
+      .replace(
+        "</body>",
+        "<script>document.getElementById('walkAll').click()</script></body>",
+      ),
+  );
+  writeFileSync(
     ".runtime/days/explore.html",
     standalone.replace(
       "</body>",

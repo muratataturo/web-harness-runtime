@@ -106,6 +106,7 @@ export function accents({ add, box, block, beam, rand, pick }) {
   }
   for (const sign of [-1, 1]) {
     for (let j = 0; j < 6; j++) {
+      if (sign === 1 && j === 2) continue;
       const z = 36 + j * 6.96,
         x = -63 + sign * 4.17;
       // Recessed counters, ceramic tea bowls, fabric awnings and vertical mullions.
@@ -142,11 +143,11 @@ export function accents({ add, box, block, beam, rand, pick }) {
       block(x, z, 0.89, 3.2, 1.3);
     }
   }
-  // Blue ceramic flowerpots, timber benches and garden edging at the greenhouse.
+  // Planters mark the approach to the main gate.
   for (let i = 0; i < 8; i++)
     for (const s of [-1, 1]) {
       const x = 64 + s * (4.1 + i * 0.31),
-        z = 45 + i * 2.7;
+        z = 55 + i * 2.7;
       box(x, 6.21, z, 1.04, 0.45, 2.68, 0x9d6540);
       for (let j = 0; j < 16; j++) {
         const a = x + rand() - 0.5,
@@ -174,24 +175,6 @@ export function accents({ add, box, block, beam, rand, pick }) {
       z = 83;
     beam([x, 6, z], [x, 12, z], 0.238, slate);
   }
-  for (let i = 0; i < 7; i++)
-    for (const s of [-1, 1]) {
-      const x = -13 + s * 5.87,
-        z = 93 + i * 3.55;
-      box(x, 6.3, z, 1.5, 0.57, 2.94, brown);
-      for (let j = 0; j < 9; j++) {
-        add(
-          "leaf",
-          x + rand() - 0.5,
-          6.62 + rand() * 0.46,
-          z + rand() * 2.5 - 1.3,
-          0.53,
-          0.66,
-          0.58,
-          pick([0x82b747, 0x508546, 0x81a756]),
-        );
-      }
-    }
 }
 export function fountain(scene) {
   const geometry = new T.BufferGeometry(),
@@ -209,19 +192,18 @@ export function fountain(scene) {
       depthWrite: false,
     }),
   );
-  fountain.position.set(-13, 6.38, 88);
+  fountain.position.set(-23, 6.5, 94);
   fountain.frustumCulled = false;
   scene.add(fountain);
   return (t) => {
     for (let i = 0; i < 384; i++) {
-      const a = (i * Math.PI) / 8,
-        f = (Math.floor(i / 16) / 24 + t * 0.61) % 1,
+      const f = (Math.floor(i / 16) / 24 + t * 0.61) % 1,
         r = f * 2.94;
       attr.setXYZ(
         i,
-        r * Math.cos(a),
+        ((i % 16) - 7.5) * 0.74,
         f * (1 - f) * (i % 2 ? 12 : 7),
-        r * Math.sin(a),
+        (i % 2 ? 1 : -1) * (2.5 - r),
       );
     }
     attr.needsUpdate = true;

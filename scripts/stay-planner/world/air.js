@@ -49,7 +49,7 @@ void main(){
  vec2 uv=vec2(.5+theta*.414,.124+asin(clamp(d.y,-1.,1.))*.98);
  uv.x=1.-abs(mod(uv.x,2.)-1.);
  vec3 painting=texture2D(panorama,clamp(uv,.006,.993)).rgb;
- float morning=1.-dusk;
+ painting=mix(vec3(1.,.69,.424),painting,smoothstep(.005,.057,y));float morning=1.-dusk;
  float l=dot(painting,vec3(.299,.587,.114));
  vec3 blue=mix(vec3(.17,.58,.89),vec3(1.,.995,.92),smoothstep(.41,.93,l));
  painting=mix(painting,blue,morning*max(.21,1.-smoothstep(.12,.56,y)));
@@ -143,7 +143,7 @@ export function atmosphere(scene, renderer, small) {
   light.shadow.bias = -0.00028;
   light.shadow.radius = 2.7;
   scene.add(sky, water, light, light.target, hemi);
-  scene.fog = new T.FogExp2(0xffdaad, 0.0068);
+  scene.fog = new T.FogExp2(0xffdaad, 0.0044);
   function hour(d) {
     night.value = Math.max(0, d - 1);
     d = Math.min(d, 1);

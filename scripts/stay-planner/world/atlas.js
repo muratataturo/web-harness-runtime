@@ -9,29 +9,29 @@ export const stops = [
     spawn: [0, 21],
     yaw: 0,
     step: "beach",
-    hint: "木の桟橋の先で、鳥居と水面が重なる位置を探そう。",
+    hint: "ヤシ並木を抜けて砂浜へ。沖の赤鳥居と左手の浜名大橋を探そう。",
   },
   {
     key: "osu",
     name: "大須",
-    title: "灯りの小路",
+    title: "東仁王門通",
     x: -63,
     z: 49,
     spawn: [-63, 76],
     yaw: 0,
     step: "brico",
-    hint: "提灯の下をくぐり、町家の軒先に残る珈琲の香りをたどろう。",
+    hint: "アーケードを進み、右手にある町家の緑ののれんを探そう。",
   },
   {
     key: "east",
     name: "東山",
-    title: "硝子の森",
+    title: "動植物園の正門",
     x: 64,
     z: 52,
     spawn: [64, 81],
     yaw: 0,
     step: "east",
-    hint: "白い温室を目印に、花の間を抜けて森の動物を見つけよう。",
+    hint: "正門の横長の看板へ。奥に伸びるスカイタワーを見上げよう。",
   },
   {
     key: "art",
@@ -159,13 +159,24 @@ export function land(x, z) {
     [15, 37, 9, 6],
   ])
     y += (v - y) * smooth((r + 9 - distance(x, z, a, b)) / 9);
-  return Math.min(y, edge * 0.54 - 0.85);
+  const coast =
+    (1 - smooth((Math.abs(x) - 40) / 28)) * (1 - smooth((z - 20) / 13));
+  const beach = Math.min(1.23, (z + 13.7) * 0.086);
+  for (const [cx, cz, w, d] of [
+    [64, 63, 12, 27],
+    [-13, 108, 16, 24],
+  ]) {
+    const gap = Math.max(0, Math.abs(x - cx) - w, Math.abs(z - cz) - d);
+    y += (6 - y) * (1 - smooth(gap / 8));
+  }
+  return Math.min(y, edge * 0.54 - 0.85) * (1 - coast) + beach * coast;
 }
 export function floor(x, z) {
   if (Math.abs(x + 63) < 4.5 && z >= 29 && z < 79) return 6.074;
-  return Math.abs(x) < 2.28 && z >= -12 && z <= 8
-    ? Math.max(1.36, land(x, z))
-    : land(x, z);
+  if (Math.abs(x) < 45 && z >= 10 && z <= 16) return 1.305;
+  if (Math.abs(x - 64) < 12 && z >= 37 && z <= 82) return 6.07;
+  if (Math.abs(x + 13) < 16 && z >= 85 && z <= 124) return 6.07;
+  return land(x, z);
 }
 export function rng(seed) {
   return () =>

@@ -47,7 +47,7 @@ const orgel = "https://www.hamanako-orgel.jp/",
     "https://www.higashiyama.city.nagoya.jp/calendar/2026/12/post-2107.html";
 const ticket = orgel + "price/";
 const hama = [34.763387, 137.616828],
-  higashi = [35.159198, 136.976068],
+  higashi = [35.158862, 136.974303],
   brico = [35.158457, 136.903685];
 export const outingPlaces = {
   pal: ["浜名湖パルパル バス停", hama],
@@ -94,7 +94,7 @@ export const outingPlaces = {
   ],
   gate: [
     "ズーボゲート",
-    higashi,
+    [35.158242, 136.975056],
     "09:00",
     "16:45",
     {
