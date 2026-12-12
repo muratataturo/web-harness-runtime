@@ -34,7 +34,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium || npx playwright install chromium
       - run: node scripts/local-journeys/generate.mjs --check
       - run: node scripts/local-journeys/check-ui.mjs
       - run: node scripts/stay-planner/world/build.mjs --check

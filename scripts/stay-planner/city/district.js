@@ -385,6 +385,7 @@ export async function district(scene, key, area, raw) {
         v = z + random() * 4,
         i = cell(u, v);
       if (
+        (key === "east" && Math.hypot(u + 103, v + 36) < 22) ||
         (key === "lake" && v > u * 0.54 - 116) ||
         (key === "sakae" && u < -85 && u > -208 && v < -200 && v > -337)
       )
@@ -432,10 +433,29 @@ export async function district(scene, key, area, raw) {
     }
   }
   const canopy = new T.MeshLambertMaterial({
-    color: 0xd8dfdd,
-    emissive: 0x78787a,
+    color: 0x94a4ad,
+    emissive: 0x22282c,
     side: T.DoubleSide,
   });
+  // Keep aerial detail from the orthophoto above the light-diffusing roof.
+  canopy.onBeforeCompile = (s) => {
+    s.uniforms.roofs = { value: ground };
+    s.vertexShader =
+      "varying vec3 roof;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n roof=position;",
+      );
+    s.fragmentShader =
+      "varying vec3 roof;uniform sampler2D roofs;\n" +
+      s.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+   if(roof.y>4.)outgoingLight=texture2D(roofs,.5+roof.xz/vec2(${w}.,-${h}.)).rgb;
+   else outgoingLight+=vec3(.155,.151,.16);
+   #include <opaque_fragment>`,
+      );
+  };
   scene.add(root);
   return {
     ground,
