@@ -30,7 +30,7 @@ export const journeyStateSchema = Type.Object(
         },
         { additionalProperties: false },
       ),
-      { maxItems: 32 },
+      { maxItems: 96 },
     ),
     legs: Type.Array(
       Type.Object(
@@ -52,7 +52,7 @@ export const journeyStateSchema = Type.Object(
         },
         { additionalProperties: false },
       ),
-      { maxItems: 32 },
+      { maxItems: 96 },
     ),
     stays: Type.Array(
       Type.Object(
@@ -74,7 +74,7 @@ export const journeyStateSchema = Type.Object(
         },
         { additionalProperties: false },
       ),
-      { maxItems: 32 },
+      { maxItems: 96 },
     ),
   },
   { additionalProperties: false },
@@ -651,9 +651,15 @@ export function assessJourneyState(task: Task, plan: ActionPlan) {
         `${stay.id}: 朝食・昼食・夕食は別の滞在枠として検査してください`,
       );
   }
+  let lastDay: number | undefined;
   let continuous = 0,
     warned = false;
   for (const s of plan.steps) {
+    if (task.tripBrief?.stay && s.day !== lastDay) {
+      continuous = 0;
+      warned = false;
+      lastDay = s.day;
+    }
     const realBreak =
       ["rest", "cafe", "lunch", "dinner", "breakfast"].includes(s.kind ?? "") &&
       !/入店待|待機|行列|入場待/.test(s.action) &&

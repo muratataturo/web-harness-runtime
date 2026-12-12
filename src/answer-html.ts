@@ -197,7 +197,7 @@ export function renderAnswerHtml(
     plan?.steps
       .map(
         (s, i) =>
-          `<article class="step" id="step-${i}"><div class="step-time"><time>${esc(s.when)}</time><span>${s.durationMinutes ? `${s.durationMinutes}分・見積` : "提案"}</span></div><div class="step-body"><div class="step-topline"><span class="step-number">${String(i + 1).padStart(2, "0")}</span><span class="location">${esc(s.where)}</span></div><h3>${esc(s.action)}</h3><p>${esc(s.how)}</p><div class="done"><span>完了の目安</span>${esc(s.doneWhen)}</div>${s.locationStatus === "unconfirmed" ? '<small class="unconfirmed">場所・動線の詳細は未確認</small>' : ""}<div class="refs">${refs(s.evidenceIds)}</div></div></article>`,
+          `<article class="step" id="step-${i}"><div class="step-time"><time>${s.day ? esc(s.day + "日目 ") : ""}${esc(s.when)}</time><span>${s.durationMinutes ? `${s.durationMinutes}分・見積` : "提案"}</span></div><div class="step-body"><div class="step-topline"><span class="step-number">${String(i + 1).padStart(2, "0")}</span><span class="location">${esc(s.where)}</span></div><h3>${esc(s.action)}</h3><p>${esc(s.how)}</p><div class="done"><span>完了の目安</span>${esc(s.doneWhen)}</div>${s.locationStatus === "unconfirmed" ? '<small class="unconfirmed">場所・動線の詳細は未確認</small>' : ""}<div class="refs">${refs(s.evidenceIds)}</div></div></article>`,
       )
       .join("") ?? "";
   const experiences =
