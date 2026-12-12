@@ -190,3 +190,40 @@ for (const city of ["hamamatsu", "nagoya"]) {
     receipt: id + "-e2e",
   };
 }
+
+for (const city of ["hamamatsu", "nagoya"]) {
+  const base = itineraryCases[city + "-winter"],
+    id = city + "-local";
+  const extra =
+    city === "hamamatsu"
+      ? [
+          "https://hamamatsu-diorama.com/",
+          "https://hamamatsu-diorama.com/access/index.html",
+          "https://www.gakkihaku.jp/calendar/",
+          "https://www.actcity.jp/event/detail/?id=31508",
+        ]
+      : [
+          "https://art-museum.city.nagoya.jp/guide/fee/",
+          "https://art-museum.city.nagoya.jp/guide/access/",
+          "https://art-museum.city.nagoya.jp/exhibitions/post/permanent-3-2026/",
+          "https://www.ncsm.city.nagoya.jp/visit/exhibition_guide/floormap/science_4f.html",
+        ];
+  itineraryCases[id] = {
+    ...base,
+    id,
+    output: id,
+    snapshot: "visual-" + id + "-answer",
+    receipt: id + "-e2e",
+    label:
+      city === "hamamatsu"
+        ? "浜松・音と景色をつなぐ旅"
+        : "名古屋・白川公園でアートと科学の午後",
+    urls: [...base.urls, ...extra],
+    query:
+      "2026年12月19日（土）、大人2人で、ありきたりな順路を避けた独創的な旅程を。地域ならではの発見を前後の体験でつないでください。" +
+      (city === "hamamatsu"
+        ? "浜松駅発着、9時から20時まで一日。楽器博物館、展望回廊に加え、ジオラマや当日公演も調査して新しい体験を1つ。昼食・甘味と飲み物のカフェ・夕食、座る休憩も。交通費別で合計2万円以内。"
+        : "名古屋の伏見駅発着、午後だけちょっと遊ぶ。科学館とカフェ、お隣の市美術館の写真展示も調べて、2館をつなぐ過ごし方を。特別展とプラネタリウムは除外。共通券を別々の入場料と重複させない。座る休憩15分と甘味・飲み物を各1品ずつ。交通費別で合計1万円以内。") +
+      "営業時間・予算・移動・雨や満席時の別案も具体的に。実際の写真と地図で見せて。予約・購入・SNS調査は不要です。",
+  };
+}

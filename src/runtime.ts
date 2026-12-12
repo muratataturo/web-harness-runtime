@@ -7,6 +7,7 @@ import {
   endpointKey,
 } from "./journey-state.js";
 import { verifyStepPlan } from "./step-verifier.js";
+import { travelResearchAdvice } from "./trip-variety.js";
 import { tripBrief } from "./trip-brief.js";
 import { inspectPdfPage } from "./pdf-reader.js";
 import { UxFeedbackStore } from "./ux-feedback.js";
@@ -232,7 +233,9 @@ export async function runTask(
     (task.tripBrief
       ? "\n過ごし方の契約: " +
         JSON.stringify(task.tripBrief) +
-        "。timeBasis=user-specifiedなら開始・終了は指定通り。verification.dateは取得日ではなく訪問日。steps.kindはactivity/breakfast/lunch/dinner/cafe/move/rest/evening/return。営業を確認する実施設のsteps.venueUrlに取得済み個別URLを指定。stepChecksにid/stepId/kind=opening/venueUrl/evidenceIds/opens=09:00/closes=17:00/lastEntry=16:30のように実引用の営業枠を宣言。各手順のevidenceIdsにもその根拠を含める。verify_stepsで検査し不足ならdeepResearch:trueで追加調査して再提出。数字が引用にあっても曜日・対象日・臨時休業・提供時間の意味を読み分ける。時間は例なので流用しない。朝から夜の一日に昼食・夕食・帰路を作り、午後だけは短く絞る。事実の評価条件は住所・営業・価格などに分け、予約方式非公開と確認済み価格を一つのunknownにまとめない。未確認の運用は当日判断として分離し、未公開の予約方式を新たな必須事実にしない。"
+        "\n" +
+        travelResearchAdvice +
+        "timeBasis=user-specifiedなら開始・終了は指定通り。verification.dateは取得日ではなく訪問日。steps.kindはactivity/breakfast/lunch/dinner/cafe/move/rest/evening/return。営業を確認する実施設のsteps.venueUrlに取得済み個別URLを指定。stepChecksにid/stepId/kind=opening/venueUrl/evidenceIds/opens=09:00/closes=17:00/lastEntry=16:30のように実引用の営業枠を宣言。各手順のevidenceIdsにもその根拠を含める。verify_stepsで検査し不足ならdeepResearch:trueで追加調査して再提出。数字が引用にあっても曜日・対象日・臨時休業・提供時間の意味を読み分ける。時間は例なので流用しない。朝から夜の一日に昼食・夕食・帰路を作り、午後だけは短く絞る。事実の評価条件は住所・営業・価格などに分け、予約方式非公開と確認済み価格を一つのunknownにまとめない。未確認の運用は当日判断として分離し、未公開の予約方式を新たな必須事実にしない。"
       : "") +
     "\n旅行はstage_planでactionPlan、stage_visualでvisualArtifactを先に提出してからfinish_taskで候補比較と結論を確定できる。finish_taskで省略してもstageした行程・写真は保持される。plan_taskの各条件には、役割が異なる施設へ条件を誤適用しないためappliesToに対象の個別URL配列を指定できる。対象外の条件はunknown・根拠なし・explanationは対象外とし、適用条件の確認率だけを集計する。必須条件を持つ対象候補そのものは省略できない。正式版を求められた旅程ではverification.dateとchecksをactionPlanに作る。checksのkindはopening/prices/seating/comparison/restを全て含め、detail/evidenceIds/stepIds、statusはpublished。ただしseatingだけarrival-checkとし、公式の予約・利用方法と満席時の判断を示す。空席あり・予約完了を作文しない。価格はPDFもopen_pageで読み、具体的な商品と資料の掲載単価だけで主案を作る。休憩は公式に確認できる施設名と位置を示す。" +
     "\n作業は取得→引用保存→行程→視覚→比較の順で小さく確定する。各主要ページを読んだ直後にrecord_evidenceを呼び、全ページ取得後まで引用保存を延期しない。read_task_stateで保存状態・直近エラー・次工程を確認できる。同じentityKeyの施設案内と休憩所ページは1候補にまとめる。主案の購入価格と、代替店の店頭確認付き支出上限は別の条件で扱う。代替店に主案の商品価格条件を課さない。税区分の明記がなければ掲載額と税区分未記載を示し、税込と補わない。PDF本文の後半はread_pageのterms/offsetで読む。カレンダーの色・価格の配置はinspect_pdf_pageで実画像を確認する。色を見ずに休園日と断定しない。季節品の価格対応が不明なら明確な定番を選び、取得済みの事実を全てunknownへ戻して放棄しない。\n" +

@@ -4,6 +4,8 @@ export const regionalVisitHosts = [
   "hamamatsu-daisuki.net",
   "www.gakkihaku.jp",
   "www.ncsm.city.nagoya.jp",
+  "hamamatsu-diorama.com",
+  "art-museum.city.nagoya.jp",
 ];
 export const regionalSpaceHosts = [
   "www.actcity.jp",
@@ -16,6 +18,23 @@ export const regionalCafeHosts = [
 ];
 export function regionalVenue(value: string): string | undefined {
   const u = new URL(value);
+  if (
+    u.hostname === "art-museum.city.nagoya.jp" &&
+    /^\/(?:guide\/|exhibitions\/|$)/.test(u.pathname)
+  )
+    return "official-visit:nagoya-art";
+  if (
+    u.hostname === "hamamatsu-diorama.com" &&
+    /^\/(?:access\/|gallery\/|index.html$|$)/.test(u.pathname)
+  )
+    return "official-visit:hamamatsu-diorama";
+  if (
+    u.hostname === "www.actcity.jp" &&
+    u.pathname === "/event/detail/" &&
+    /^\d+$/.test(u.searchParams.get("id") ?? "") &&
+    u.searchParams.getAll("id").length === 1
+  )
+    return "official-visit:actcity-event-" + u.searchParams.get("id");
   if (
     (u.hostname === "mice-hamamatsu.jp" && u.pathname === "/castlepark/") ||
     (u.hostname === "www.entetsuassist-dms.com" &&

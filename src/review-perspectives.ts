@@ -1,3 +1,4 @@
+import { reviewTripVariety } from "./trip-variety.js";
 import { stepSpecificityIssues } from "./trip-brief.js";
 import { entityKey } from "./sources.js";
 import { publishedPriceSupported } from "./answer-plan.js";
@@ -185,7 +186,15 @@ export class ReviewPerspectiveStore {
       let scope = "no applicable host check";
       if (plan && task.answer) {
         const rests = plan.steps.filter((s) => s.kind === "rest");
-        if (p.id === "specific-actions" && checks?.required) {
+        if (
+          p.id === "local-variety" &&
+          task.answer.visualArtifact?.kind === "journey-map"
+        ) {
+          const report = reviewTripVariety(task, task.answer);
+          issues = [...report.issues, ...report.warnings];
+          scope =
+            "grounded distinct experiences and concentration, not reader judgment";
+        } else if (p.id === "specific-actions" && checks?.required) {
           issues = stepSpecificityIssues(plan);
           scope = "step action and completion specificity";
         } else if (p.id === "journey-pace" && journey?.required) {

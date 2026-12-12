@@ -1,0 +1,1932 @@
+{
+  "runtimeRevision": "edd0c65560f1d4756b93f7014b3fb3b526e379a3f71005e63d05547499ab8731",
+  "caseId": "hamamatsu-local",
+  "label": "浜松・音と景色をつなぐ旅",
+  "inputSha256": "df9486641df19db3b8eb68e34e1b2b65a81619abb987a1be46653f2013e27444",
+  "version": 1,
+  "mode": "live-unattended",
+  "startedAt": "2026-12-12T05:08:12.777Z",
+  "passed": false,
+  "answerEdited": false,
+  "humanResponses": 0,
+  "taskId": "cdb20250-e08b-47e9-8a80-4ac694f6e041",
+  "status": "partial",
+  "model": "gpt-6.1-sol",
+  "tripBrief": {
+    "version": 1,
+    "mode": "custom",
+    "timeRange": [
+      "09:00",
+      "20:00"
+    ],
+    "timeBasis": "user-specified",
+    "pacing": "balanced",
+    "requiredMeals": [
+      "lunch",
+      "dinner"
+    ],
+    "requiresStepResearch": true,
+    "assumptions": [],
+    "policy": "明示時刻を優先。一日は午前の体験・昼食・午後の体験やカフェ・休憩・夕食・夜の帰路をつなぐ。午後だけや寄り道を一日へ膨らませない。移動で埋めず、体力と気分に合わせて訪問数を絞り、雨・満席・疲労の切替を用意する。"
+  },
+  "stepVerification": {
+    "version": 1,
+    "planHash": "8b33ee8d5b22396853f680d3aeed63af471ea4ba01fcf1b6bac6264a617cfdef",
+    "required": true,
+    "ready": true,
+    "checks": [
+      {
+        "stepId": "s0",
+        "evidenceIds": [],
+        "id": "s0-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s1",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-1",
+          "ev-2",
+          "ev-11",
+          "ev-21"
+        ],
+        "id": "os1",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s1",
+        "venueUrl": "https://www.gakkihaku.jp/guide/",
+        "evidenceIds": [
+          "ev-2"
+        ],
+        "id": "s1-price-museum",
+        "kind": "price",
+        "status": "passed",
+        "detail": "museum：2×掲載単価800円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s2",
+        "evidenceIds": [],
+        "id": "s2-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s3",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3",
+          "ev-14",
+          "ev-22"
+        ],
+        "id": "os3",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s3",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-14"
+        ],
+        "id": "s3-price-lunch",
+        "kind": "price",
+        "status": "passed",
+        "detail": "lunch：2×掲載単価2400円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s3",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [],
+        "id": "s3-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s4",
+        "evidenceIds": [],
+        "id": "s4-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s5",
+        "venueUrl": "https://hamamatsu-diorama.com/",
+        "evidenceIds": [
+          "ev-6",
+          "ev-7",
+          "ev-23"
+        ],
+        "id": "os5",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある10:00〜20:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s5",
+        "venueUrl": "https://hamamatsu-diorama.com/",
+        "evidenceIds": [
+          "ev-6"
+        ],
+        "id": "s5-price-diorama",
+        "kind": "price",
+        "status": "passed",
+        "detail": "diorama：2×掲載単価300円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s6",
+        "evidenceIds": [],
+        "id": "s6-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s7",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3",
+          "ev-13",
+          "ev-22"
+        ],
+        "id": "os7",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s7",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-24"
+        ],
+        "id": "s7-price-cafe",
+        "kind": "price",
+        "status": "passed",
+        "detail": "苺ショートケーキ：2×掲載単価750円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s7",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-13"
+        ],
+        "id": "s7-price-coffee",
+        "kind": "price",
+        "status": "passed",
+        "detail": "ケーキセットコーヒー追加：2×掲載単価750円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s7",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [],
+        "id": "s7-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s8",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3"
+        ],
+        "id": "os8",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s8",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "evidenceIds": [
+          "ev-3"
+        ],
+        "id": "restseat",
+        "kind": "fact",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "指定した語句が同施設の引用内にあります。意味全体の含意を証明する判定ではありません"
+      },
+      {
+        "stepId": "s9",
+        "evidenceIds": [],
+        "id": "s9-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s10",
+        "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+        "evidenceIds": [
+          "ev-8"
+        ],
+        "id": "os10",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある11:00〜18:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s10",
+        "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+        "evidenceIds": [
+          "ev-9"
+        ],
+        "id": "s10-price-gallery",
+        "kind": "price",
+        "status": "passed",
+        "detail": "gallery：2×掲載単価1200円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s11",
+        "evidenceIds": [],
+        "id": "s11-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [
+          "ev-15",
+          "ev-16",
+          "ev-22"
+        ],
+        "id": "os12",
+        "kind": "opening",
+        "needsResearch": false,
+        "status": "passed",
+        "detail": "予定が引用にある17:00〜22:30の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [
+          "ev-16"
+        ],
+        "id": "s12-price-dinner",
+        "kind": "price",
+        "status": "passed",
+        "detail": "五目あんかけ焼きそば：2×掲載単価2000円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [
+          "ev-16"
+        ],
+        "id": "s12-price-spring",
+        "kind": "price",
+        "status": "passed",
+        "detail": "春巻2本：1×掲載単価800円。合算と引用内数値は共通の予算検査で照合します",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s12",
+        "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+        "evidenceIds": [],
+        "id": "s12-seating",
+        "kind": "seating",
+        "status": "arrival-check",
+        "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+        "needsResearch": false
+      },
+      {
+        "stepId": "s13",
+        "evidenceIds": [],
+        "id": "s13-travel",
+        "kind": "access",
+        "status": "proposal",
+        "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+        "needsResearch": false
+      }
+    ],
+    "unknown": 0,
+    "failed": 0,
+    "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+  },
+  "journeyAssessment": {
+    "version": 1,
+    "required": true,
+    "planHash": "8b33ee8d5b22396853f680d3aeed63af471ea4ba01fcf1b6bac6264a617cfdef",
+    "status": "passed",
+    "issues": [],
+    "warnings": [
+      "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+    ],
+    "legs": [
+      {
+        "stepId": "s0",
+        "mode": "walk",
+        "from": "浜松駅",
+        "to": "浜松市楽器博物館",
+        "straightLineMeters": 436,
+        "estimatedMeters": 567,
+        "recommendedMinutes": 9,
+        "allocatedMinutes": 30,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s2",
+        "mode": "walk",
+        "from": "浜松市楽器博物館",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 143,
+        "estimatedMeters": 187,
+        "recommendedMinutes": 3,
+        "allocatedMinutes": 10,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s4",
+        "mode": "walk",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "浜松ジオラマファクトリー",
+        "straightLineMeters": 725,
+        "estimatedMeters": 943,
+        "recommendedMinutes": 15,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s6",
+        "mode": "walk",
+        "from": "浜松ジオラマファクトリー",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 725,
+        "estimatedMeters": 943,
+        "recommendedMinutes": 15,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      },
+      {
+        "stepId": "s9",
+        "mode": "indoor",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 10,
+        "allocatedMinutes": 13,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s11",
+        "mode": "indoor",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "オークラアクトシティホテル浜松",
+        "straightLineMeters": 0,
+        "recommendedMinutes": 10,
+        "allocatedMinutes": 13,
+        "historySamples": 0,
+        "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+      },
+      {
+        "stepId": "s13",
+        "mode": "walk",
+        "from": "オークラアクトシティホテル浜松",
+        "to": "浜松駅",
+        "straightLineMeters": 307,
+        "estimatedMeters": 399,
+        "recommendedMinutes": 7,
+        "allocatedMinutes": 20,
+        "historySamples": 0,
+        "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+      }
+    ],
+    "stays": [
+      {
+        "place": "浜松市楽器博物館",
+        "category": "museum",
+        "minutes": 140,
+        "minimumMinutes": 60,
+        "suggestedRange": [
+          90,
+          150
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "meal",
+        "minutes": 60,
+        "minimumMinutes": 40,
+        "suggestedRange": [
+          60,
+          90
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "浜松ジオラマファクトリー",
+        "category": "museum",
+        "minutes": 100,
+        "minimumMinutes": 60,
+        "suggestedRange": [
+          90,
+          150
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "cafe",
+        "minutes": 50,
+        "minimumMinutes": 30,
+        "suggestedRange": [
+          45,
+          75
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "rest",
+        "minutes": 15,
+        "minimumMinutes": 10,
+        "suggestedRange": [
+          15,
+          30
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "viewpoint",
+        "minutes": 77,
+        "minimumMinutes": 25,
+        "suggestedRange": [
+          35,
+          60
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      },
+      {
+        "place": "オークラアクトシティホテル浜松",
+        "category": "meal",
+        "minutes": 92,
+        "minimumMinutes": 40,
+        "suggestedRange": [
+          60,
+          90
+        ],
+        "historySamples": 0,
+        "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+      }
+    ],
+    "walkingMetersEstimate": 3039,
+    "walkingMinutes": 85,
+    "historySamples": 0
+  },
+  "steps": 79,
+  "elapsedMs": 234598,
+  "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'partial'\n- 'succeeded'\n",
+  "finishedAt": "2026-12-12T05:12:07.356Z",
+  "events": [
+    {
+      "at": "2026-12-12T05:08:14.854Z",
+      "type": "codex_auth"
+    },
+    {
+      "at": "2026-12-12T05:08:14.913Z",
+      "type": "codex_thread"
+    },
+    {
+      "at": "2026-12-12T05:08:14.919Z",
+      "type": "model_turn"
+    },
+    {
+      "at": "2026-12-12T05:08:21.601Z",
+      "type": "invalid_tool_call"
+    },
+    {
+      "at": "2026-12-12T05:08:21.615Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:21.878Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:22.120Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:22.307Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:31.406Z",
+      "type": "plan_task"
+    },
+    {
+      "at": "2026-12-12T05:08:31.430Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:31.453Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:31.475Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:31.499Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:31.521Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:31.541Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:31.640Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:31.858Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:32.072Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:39.558Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:39.594Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:39.641Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:39.671Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:39.715Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:39.748Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:39.775Z",
+      "type": "invalid_tool_call"
+    },
+    {
+      "at": "2026-12-12T05:08:39.790Z",
+      "type": "deepen_details"
+    },
+    {
+      "at": "2026-12-12T05:08:39.815Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:43.451Z",
+      "type": "read_page"
+    },
+    {
+      "at": "2026-12-12T05:08:43.491Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:08:43.779Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:08:43.990Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:08:44.206Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:08:44.612Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:08:50.351Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:50.403Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:50.438Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:50.473Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:50.503Z",
+      "type": "read_page"
+    },
+    {
+      "at": "2026-12-12T05:08:50.570Z",
+      "type": "read_task_state"
+    },
+    {
+      "at": "2026-12-12T05:08:56.181Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:08:56.220Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T05:08:57.330Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T05:08:57.368Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T05:08:58.284Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T05:08:58.349Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T05:08:59.019Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T05:08:59.092Z",
+      "type": "locate_place"
+    },
+    {
+      "at": "2026-12-12T05:09:00.431Z",
+      "type": "geographic_capture"
+    },
+    {
+      "at": "2026-12-12T05:09:00.488Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:09:00.642Z",
+      "type": "open_page"
+    },
+    {
+      "at": "2026-12-12T05:09:11.766Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:09:11.806Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:09:11.923Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:09:11.969Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:09:12.011Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:09:12.050Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:09:12.098Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:09:12.146Z",
+      "type": "read_journey_state"
+    },
+    {
+      "at": "2026-12-12T05:09:12.177Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:09:15.666Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:09:19.432Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:09:19.575Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:09:19.623Z",
+      "type": "inspect_photo"
+    },
+    {
+      "at": "2026-12-12T05:10:01.060Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T05:10:01.066Z",
+      "type": "tool_error",
+      "data": {
+        "tool": "stage_plan",
+        "error": "cafe: 掲載単価1500円が根拠引用で確認できません。単価の引用を追加するか未確認の見積と区別してください"
+      }
+    },
+    {
+      "at": "2026-12-12T05:10:10.460Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:10:10.483Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T05:10:10.490Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "6d0fcf5d900137f2fb62b30449fb714905e5342630e2f9625e4365fc9756a214",
+        "status": "needs_detail",
+        "issues": [
+          "journeyStateに場所・移動・滞在の状態が必要です。移動時間を距離・手段・乗換・待ち・余裕から組み立ててください"
+        ],
+        "warnings": [],
+        "legs": [],
+        "stays": [],
+        "walkingMetersEstimate": 0,
+        "walkingMinutes": 0,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T05:10:10.516Z",
+      "type": "verify_steps"
+    },
+    {
+      "at": "2026-12-12T05:10:10.519Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "6d0fcf5d900137f2fb62b30449fb714905e5342630e2f9625e4365fc9756a214",
+        "status": "needs_detail",
+        "issues": [
+          "journeyStateに場所・移動・滞在の状態が必要です。移動時間を距離・手段・乗換・待ち・余裕から組み立ててください"
+        ],
+        "warnings": [],
+        "legs": [],
+        "stays": [],
+        "walkingMetersEstimate": 0,
+        "walkingMinutes": 0,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T05:10:10.519Z",
+      "type": "step_verification",
+      "data": {
+        "version": 1,
+        "planHash": "6d0fcf5d900137f2fb62b30449fb714905e5342630e2f9625e4365fc9756a214",
+        "required": true,
+        "ready": false,
+        "checks": [
+          {
+            "stepId": "s0",
+            "evidenceIds": [],
+            "id": "s0-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s1",
+            "venueUrl": "https://www.gakkihaku.jp/guide/",
+            "evidenceIds": [
+              "ev-1",
+              "ev-2",
+              "ev-11",
+              "ev-21"
+            ],
+            "id": "os1",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある09:30〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s1",
+            "venueUrl": "https://www.gakkihaku.jp/guide/",
+            "evidenceIds": [
+              "ev-2"
+            ],
+            "id": "s1-price-museum",
+            "kind": "price",
+            "status": "passed",
+            "detail": "museum：2×掲載単価800円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s2",
+            "evidenceIds": [],
+            "id": "s2-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s3",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [
+              "ev-3",
+              "ev-14",
+              "ev-22"
+            ],
+            "id": "os3",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s3",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [
+              "ev-14"
+            ],
+            "id": "s3-price-lunch",
+            "kind": "price",
+            "status": "passed",
+            "detail": "lunch：2×掲載単価2400円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s3",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [],
+            "id": "s3-seating",
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s4",
+            "evidenceIds": [],
+            "id": "s4-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s5",
+            "venueUrl": "https://hamamatsu-diorama.com/",
+            "evidenceIds": [
+              "ev-6",
+              "ev-7",
+              "ev-23"
+            ],
+            "id": "os5",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある10:00〜20:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s5",
+            "venueUrl": "https://hamamatsu-diorama.com/",
+            "evidenceIds": [
+              "ev-6"
+            ],
+            "id": "s5-price-diorama",
+            "kind": "price",
+            "status": "passed",
+            "detail": "diorama：2×掲載単価300円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s6",
+            "evidenceIds": [],
+            "id": "s6-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s7",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [
+              "ev-3",
+              "ev-13",
+              "ev-22"
+            ],
+            "id": "os7",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s7",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [
+              "ev-24"
+            ],
+            "id": "s7-price-cafe",
+            "kind": "price",
+            "status": "passed",
+            "detail": "苺ショートケーキ：2×掲載単価750円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s7",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [
+              "ev-13"
+            ],
+            "id": "s7-price-coffee",
+            "kind": "price",
+            "status": "passed",
+            "detail": "ケーキセットコーヒー追加：2×掲載単価750円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s7",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [],
+            "id": "s7-seating",
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s8",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [
+              "ev-3"
+            ],
+            "id": "os8",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある11:00〜17:00の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s8",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/cafe/",
+            "evidenceIds": [],
+            "id": "s8-rest-place",
+            "kind": "fact",
+            "status": "unknown",
+            "needsResearch": true,
+            "detail": "休憩場所の同一施設の引用にあるベンチ・椅子・席数・休憩所等の具体語をfactのtermsに指定してください。施設の営業時間だけでは座れる場所を確認できません"
+          },
+          {
+            "stepId": "s9",
+            "evidenceIds": [],
+            "id": "s9-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s10",
+            "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+            "evidenceIds": [
+              "ev-8",
+              "ev-9",
+              "ev-10",
+              "ev-22"
+            ],
+            "id": "os10",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "failed",
+            "detail": "手順・検査・引用の対象が一致しないか、引用の完全性を確認できません"
+          },
+          {
+            "stepId": "s10",
+            "venueUrl": "https://www.act-okura.co.jp/facilities/gallery/",
+            "evidenceIds": [
+              "ev-9"
+            ],
+            "id": "s10-price-gallery",
+            "kind": "price",
+            "status": "passed",
+            "detail": "gallery：2×掲載単価1200円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s11",
+            "evidenceIds": [],
+            "id": "s11-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s12",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+            "evidenceIds": [
+              "ev-15",
+              "ev-16",
+              "ev-22"
+            ],
+            "id": "os12",
+            "kind": "opening",
+            "needsResearch": false,
+            "status": "passed",
+            "detail": "予定が引用にある17:00〜22:30の数値枠に収まります。曜日・提供枠・臨時変更の意味解釈は別途必要です"
+          },
+          {
+            "stepId": "s12",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+            "evidenceIds": [
+              "ev-16"
+            ],
+            "id": "s12-price-dinner",
+            "kind": "price",
+            "status": "passed",
+            "detail": "五目あんかけ焼きそば：2×掲載単価2000円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s12",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+            "evidenceIds": [
+              "ev-16"
+            ],
+            "id": "s12-price-spring",
+            "kind": "price",
+            "status": "passed",
+            "detail": "春巻2本：1×掲載単価800円。合算と引用内数値は共通の予算検査で照合します",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s12",
+            "venueUrl": "https://www.act-okura.co.jp/restaurant/lounge/",
+            "evidenceIds": [],
+            "id": "s12-seating",
+            "kind": "seating",
+            "status": "arrival-check",
+            "detail": "席・提供・当日の受付は現地判断。予約完了や空席確約として扱いません",
+            "needsResearch": false
+          },
+          {
+            "stepId": "s13",
+            "evidenceIds": [],
+            "id": "s13-travel",
+            "kind": "access",
+            "status": "proposal",
+            "detail": "移動時間は提案の見積。道路経路・当日の交通状況を確認済みにはしません",
+            "needsResearch": false
+          }
+        ],
+        "unknown": 1,
+        "failed": 1,
+        "scope": "引用・対象・数値・時間枠の契約検査。自然言語の意味全体、当日の営業・席・道路経路を証明するものではない"
+      }
+    },
+    {
+      "at": "2026-12-12T05:10:10.521Z",
+      "type": "step_deepresearch",
+      "data": {
+        "stepIds": [
+          "s8"
+        ],
+        "pagesOpened": 0,
+        "rounds": 0,
+        "additionalCount": 0
+      }
+    },
+    {
+      "at": "2026-12-12T05:10:25.884Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:10:25.907Z",
+      "type": "invalid_tool_call"
+    },
+    {
+      "at": "2026-12-12T05:10:29.203Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T05:10:29.213Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "c40da7747e8ea97c9e13bb41acf33515b086e556e279caa7f50446cfeeae134c",
+        "status": "needs_detail",
+        "issues": [
+          "浜松駅: 座標とlabelに対応する引用が必要です。labelは引用にある施設名だけを使い、階数はfloorへ分けてください",
+          "浜松市楽器博物館: 座標とlabelに対応する引用が必要です。labelは引用にある施設名だけを使い、階数はfloorへ分けてください",
+          "オークラアクトシティホテル浜松: 座標とlabelに対応する引用が必要です。labelは引用にある施設名だけを使い、階数はfloorへ分けてください",
+          "浜松ジオラマファクトリー: 座標とlabelに対応する引用が必要です。labelは引用にある施設名だけを使い、階数はfloorへ分けてください",
+          "オークラアクトシティホテル浜松: 座標とlabelに対応する引用が必要です。labelは引用にある施設名だけを使い、階数はfloorへ分けてください",
+          "s0: 距離を求める引用座標、掲載経路時間、または同条件の履歴が不足しています",
+          "s2: 距離を求める引用座標、掲載経路時間、または同条件の履歴が不足しています",
+          "s4: 距離を求める引用座標、掲載経路時間、または同条件の履歴が不足しています",
+          "s6: 距離を求める引用座標、掲載経路時間、または同条件の履歴が不足しています",
+          "s9: オークラアクトシティホテル浜松→オークラアクトシティホテル浜松は移動本体を10分以上見積もる基準です（現在7分）。行程を再配分してください",
+          "s11: オークラアクトシティホテル浜松→オークラアクトシティホテル浜松は移動本体を10分以上見積もる基準です（現在7分）。行程を再配分してください",
+          "s13: 距離を求める引用座標、掲載経路時間、または同条件の履歴が不足しています",
+          "s2: 休める枠なしで190分続きます。待ち行列を休憩に数えず15分以上の休憩を挿入してください"
+        ],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s0",
+            "mode": "walk",
+            "from": "浜松駅",
+            "to": "浜松市楽器博物館",
+            "allocatedMinutes": 30,
+            "historySamples": 0,
+            "basis": "未確認"
+          },
+          {
+            "stepId": "s2",
+            "mode": "walk",
+            "from": "浜松市楽器博物館",
+            "to": "オークラアクトシティホテル浜松",
+            "allocatedMinutes": 10,
+            "historySamples": 0,
+            "basis": "未確認"
+          },
+          {
+            "stepId": "s4",
+            "mode": "walk",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "浜松ジオラマファクトリー",
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "未確認"
+          },
+          {
+            "stepId": "s6",
+            "mode": "walk",
+            "from": "浜松ジオラマファクトリー",
+            "to": "オークラアクトシティホテル浜松",
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "未確認"
+          },
+          {
+            "stepId": "s9",
+            "mode": "indoor",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "オークラアクトシティホテル浜松",
+            "recommendedMinutes": 10,
+            "allocatedMinutes": 10,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s11",
+            "mode": "indoor",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "オークラアクトシティホテル浜松",
+            "recommendedMinutes": 10,
+            "allocatedMinutes": 10,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s13",
+            "mode": "walk",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "浜松駅",
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "浜松市楽器博物館",
+            "category": "museum",
+            "minutes": 150,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "meal",
+            "minutes": 50,
+            "minimumMinutes": 40,
+            "suggestedRange": [
+              60,
+              90
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "浜松ジオラマファクトリー",
+            "category": "museum",
+            "minutes": 100,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "cafe",
+            "minutes": 50,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "viewpoint",
+            "minutes": 80,
+            "minimumMinutes": 25,
+            "suggestedRange": [
+              35,
+              60
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "meal",
+            "minutes": 95,
+            "minimumMinutes": 40,
+            "suggestedRange": [
+              60,
+              90
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 0,
+        "walkingMinutes": 85,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T05:10:44.615Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:10:44.640Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:10:44.663Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:10:44.694Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:10:44.718Z",
+      "type": "stage_plan"
+    },
+    {
+      "at": "2026-12-12T05:10:44.724Z",
+      "type": "journey_verification",
+      "data": {
+        "version": 1,
+        "required": true,
+        "planHash": "8b33ee8d5b22396853f680d3aeed63af471ea4ba01fcf1b6bac6264a617cfdef",
+        "status": "passed",
+        "issues": [],
+        "warnings": [
+          "参照できる同条件・期限内の実績はありません。過去に生成した計画を実績として学習していません"
+        ],
+        "legs": [
+          {
+            "stepId": "s0",
+            "mode": "walk",
+            "from": "浜松駅",
+            "to": "浜松市楽器博物館",
+            "straightLineMeters": 436,
+            "estimatedMeters": 567,
+            "recommendedMinutes": 9,
+            "allocatedMinutes": 30,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s2",
+            "mode": "walk",
+            "from": "浜松市楽器博物館",
+            "to": "オークラアクトシティホテル浜松",
+            "straightLineMeters": 143,
+            "estimatedMeters": 187,
+            "recommendedMinutes": 3,
+            "allocatedMinutes": 10,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s4",
+            "mode": "walk",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "浜松ジオラマファクトリー",
+            "straightLineMeters": 725,
+            "estimatedMeters": 943,
+            "recommendedMinutes": 15,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s6",
+            "mode": "walk",
+            "from": "浜松ジオラマファクトリー",
+            "to": "オークラアクトシティホテル浜松",
+            "straightLineMeters": 725,
+            "estimatedMeters": 943,
+            "recommendedMinutes": 15,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          },
+          {
+            "stepId": "s9",
+            "mode": "indoor",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "オークラアクトシティホテル浜松",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 10,
+            "allocatedMinutes": 13,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s11",
+            "mode": "indoor",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "オークラアクトシティホテル浜松",
+            "straightLineMeters": 0,
+            "recommendedMinutes": 10,
+            "allocatedMinutes": 13,
+            "historySamples": 0,
+            "basis": "館内・上下移動の初期見積。エレベーター待ち等は別内訳"
+          },
+          {
+            "stepId": "s13",
+            "mode": "walk",
+            "from": "オークラアクトシティホテル浜松",
+            "to": "浜松駅",
+            "straightLineMeters": 307,
+            "estimatedMeters": 399,
+            "recommendedMinutes": 7,
+            "allocatedMinutes": 20,
+            "historySamples": 0,
+            "basis": "引用座標の直線距離×仮の迂回係数と歩速。道路距離は未確認"
+          }
+        ],
+        "stays": [
+          {
+            "place": "浜松市楽器博物館",
+            "category": "museum",
+            "minutes": 140,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "meal",
+            "minutes": 60,
+            "minimumMinutes": 40,
+            "suggestedRange": [
+              60,
+              90
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "浜松ジオラマファクトリー",
+            "category": "museum",
+            "minutes": 100,
+            "minimumMinutes": 60,
+            "suggestedRange": [
+              90,
+              150
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "cafe",
+            "minutes": 50,
+            "minimumMinutes": 30,
+            "suggestedRange": [
+              45,
+              75
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "rest",
+            "minutes": 15,
+            "minimumMinutes": 10,
+            "suggestedRange": [
+              15,
+              30
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "viewpoint",
+            "minutes": 77,
+            "minimumMinutes": 25,
+            "suggestedRange": [
+              35,
+              60
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          },
+          {
+            "place": "オークラアクトシティホテル浜松",
+            "category": "meal",
+            "minutes": 92,
+            "minimumMinutes": 40,
+            "suggestedRange": [
+              60,
+              90
+            ],
+            "historySamples": 0,
+            "basis": "カテゴリ別の初期計画仮定。過去の実測ではない"
+          }
+        ],
+        "walkingMetersEstimate": 3039,
+        "walkingMinutes": 85,
+        "historySamples": 0
+      }
+    },
+    {
+      "at": "2026-12-12T05:11:02.699Z",
+      "type": "invalid_tool_call"
+    },
+    {
+      "at": "2026-12-12T05:11:06.261Z",
+      "type": "stage_visual"
+    },
+    {
+      "at": "2026-12-12T05:11:33.149Z",
+      "type": "finish_task"
+    },
+    {
+      "at": "2026-12-12T05:11:33.184Z",
+      "type": "deepen_page"
+    },
+    {
+      "at": "2026-12-12T05:11:54.102Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:11:54.125Z",
+      "type": "finish_task"
+    },
+    {
+      "at": "2026-12-12T05:11:54.136Z",
+      "type": "deepen_page"
+    },
+    {
+      "at": "2026-12-12T05:11:56.748Z",
+      "type": "record_evidence"
+    },
+    {
+      "at": "2026-12-12T05:11:56.768Z",
+      "type": "finish_task"
+    },
+    {
+      "at": "2026-12-12T05:12:01.068Z",
+      "type": "finish_task"
+    },
+    {
+      "at": "2026-12-12T05:12:07.268Z",
+      "type": "codex_agent_message"
+    },
+    {
+      "at": "2026-12-12T05:12:07.305Z",
+      "type": "review_reflection"
+    },
+    {
+      "at": "2026-12-12T05:12:07.306Z",
+      "type": "task_end"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "open",
+      "description": "対象日の営業予定",
+      "required": true,
+      "weight": 3,
+      "appliesTo": [
+        "https://www.gakkihaku.jp/guide/",
+        "https://www.act-okura.co.jp/restaurant/cafe/",
+        "https://hamamatsu-diorama.com/",
+        "https://www.act-okura.co.jp/facilities/gallery/"
+      ]
+    },
+    {
+      "id": "price",
+      "description": "掲載料金",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.gakkihaku.jp/guide/",
+        "https://www.act-okura.co.jp/restaurant/cafe/",
+        "https://hamamatsu-diorama.com/",
+        "https://www.act-okura.co.jp/facilities/gallery/"
+      ]
+    },
+    {
+      "id": "experience",
+      "description": "地域の体験と所在地",
+      "required": true,
+      "weight": 2,
+      "appliesTo": [
+        "https://www.gakkihaku.jp/guide/",
+        "https://www.act-okura.co.jp/restaurant/cafe/",
+        "https://hamamatsu-diorama.com/",
+        "https://www.act-okura.co.jp/facilities/gallery/"
+      ]
+    }
+  ],
+  "evidenceCount": 31,
+  "pages": [
+    {
+      "url": "https://www.gakkihaku.jp/guide/",
+      "capturedAt": "2026-12-12T05:08:21.841Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant/cafe/",
+      "capturedAt": "2026-12-12T05:08:22.063Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://hamamatsu-diorama.com/access/index.html",
+      "capturedAt": "2026-12-12T05:08:22.267Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.actcity.jp/event/detail/?id=31508",
+      "capturedAt": "2026-12-12T05:08:22.504Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://hamamatsu-diorama.com/",
+      "capturedAt": "2026-12-12T05:08:31.614Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/facilities/gallery/",
+      "capturedAt": "2026-12-12T05:08:31.796Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafemenu202303/",
+      "capturedAt": "2026-12-12T05:08:32.037Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/calendar/",
+      "capturedAt": "2026-12-12T05:08:32.832Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant/lounge/",
+      "capturedAt": "2026-12-12T05:08:39.959Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.act-okura.co.jp/restaurant-plan/cafe_cocktailtime/",
+      "capturedAt": "2026-12-12T05:08:43.714Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE%E9%A7%85+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T05:08:57.329Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE%E5%B8%82%E6%A5%BD%E5%99%A8%E5%8D%9A%E7%89%A9%E9%A4%A8+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T05:08:58.265Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E3%82%AA%E3%83%BC%E3%82%AF%E3%83%A9%E3%82%A2%E3%82%AF%E3%83%88%E3%82%B7%E3%83%86%E3%82%A3%E3%83%9B%E3%83%86%E3%83%AB%E6%B5%9C%E6%9D%BE+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T05:08:59.009Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search?q=%E6%B5%9C%E6%9D%BE%E3%82%B8%E3%82%AA%E3%83%A9%E3%83%9E%E3%83%95%E3%82%A1%E3%82%AF%E3%83%88%E3%83%AA%E3%83%BC+%E6%B5%9C%E6%9D%BE%E5%B8%82&format=jsonv2&limit=3",
+      "capturedAt": "2026-12-12T05:09:00.431Z",
+      "kind": "public-json"
+    },
+    {
+      "url": "https://hamamatsu-diorama.com/newsrelease/index.html",
+      "capturedAt": "2026-12-12T05:09:00.606Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://www.gakkihaku.jp/news/",
+      "capturedAt": "2026-12-12T05:09:00.930Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://hamamatsu-diorama.com/index.html",
+      "capturedAt": "2026-12-12T05:11:33.303Z",
+      "kind": "public-html"
+    },
+    {
+      "url": "https://hamamatsu-diorama.com/gallery/index.html",
+      "capturedAt": "2026-12-12T05:11:54.224Z",
+      "kind": "public-html"
+    }
+  ],
+  "specificity": {
+    "version": 1,
+    "mode": "itinerary",
+    "status": "passed",
+    "issues": [],
+    "attempts": [
+      {
+        "number": 1,
+        "issues": []
+      },
+      {
+        "number": 2,
+        "issues": []
+      },
+      {
+        "number": 3,
+        "issues": []
+      },
+      {
+        "number": 4,
+        "issues": []
+      }
+    ]
+  },
+  "visualReview": {
+    "version": 1,
+    "status": "passed",
+    "issues": []
+  },
+  "budget": {
+    "scenario": "主案：大人2人、ジオラマ採用・公演は不採用、交通費別",
+    "totalYen": 17200,
+    "items": [
+      {
+        "id": "museum",
+        "label": "museum",
+        "unitYen": 800,
+        "quantity": 2,
+        "amountYen": 1600,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-2"
+        ]
+      },
+      {
+        "id": "lunch",
+        "label": "lunch",
+        "unitYen": 2400,
+        "quantity": 2,
+        "amountYen": 4800,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-14"
+        ]
+      },
+      {
+        "id": "diorama",
+        "label": "diorama",
+        "unitYen": 300,
+        "quantity": 2,
+        "amountYen": 600,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-6"
+        ]
+      },
+      {
+        "id": "gallery",
+        "label": "gallery",
+        "unitYen": 1200,
+        "quantity": 2,
+        "amountYen": 2400,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-9"
+        ]
+      },
+      {
+        "id": "cafe",
+        "label": "苺ショートケーキ",
+        "unitYen": 750,
+        "quantity": 2,
+        "amountYen": 1500,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-24"
+        ]
+      },
+      {
+        "id": "coffee",
+        "label": "ケーキセットコーヒー追加",
+        "unitYen": 750,
+        "quantity": 2,
+        "amountYen": 1500,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-13"
+        ]
+      },
+      {
+        "id": "dinner",
+        "label": "五目あんかけ焼きそば",
+        "unitYen": 2000,
+        "quantity": 2,
+        "amountYen": 4000,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-16"
+        ]
+      },
+      {
+        "id": "spring",
+        "label": "春巻2本",
+        "unitYen": 800,
+        "quantity": 1,
+        "amountYen": 800,
+        "basis": "published",
+        "evidenceIds": [
+          "ev-16"
+        ]
+      }
+    ]
+  },
+  "improvementDiagnosis": {
+    "complete": false,
+    "verifiedDetails": 4,
+    "supportedRequired": 9,
+    "supportedOptional": 0,
+    "gaps": [
+      {
+        "url": "https://www.act-okura.co.jp/restaurant/cafe/",
+        "fields": [
+          "対象日の営業予定"
+        ]
+      },
+      {
+        "url": "https://hamamatsu-diorama.com/",
+        "fields": [
+          "対象日の営業予定"
+        ]
+      },
+      {
+        "url": "https://www.act-okura.co.jp/facilities/gallery/",
+        "fields": [
+          "対象日の営業予定"
+        ]
+      }
+    ],
+    "causes": [
+      "required_unknown"
+    ],
+    "achievements": [
+      "detail:official-visit:hamamatsu-gakkihaku",
+      "official-visit:hamamatsu-gakkihaku:open",
+      "official-visit:hamamatsu-gakkihaku:price",
+      "official-visit:hamamatsu-gakkihaku:experience",
+      "detail:official-cafe:okura-hamamatsu-season",
+      "official-cafe:okura-hamamatsu-season:price",
+      "official-cafe:okura-hamamatsu-season:experience",
+      "detail:official-visit:hamamatsu-diorama",
+      "official-visit:hamamatsu-diorama:price",
+      "official-visit:hamamatsu-diorama:experience",
+      "detail:official-visit:okura-hamamatsu-observatory",
+      "official-visit:okura-hamamatsu-observatory:price",
+      "official-visit:okura-hamamatsu-observatory:experience",
+      "answer:interactive-visual-artifact",
+      "journey:consistent-plan-state",
+      "journey:covered-day-window",
+      "answer:concrete-action-plan"
+    ]
+  },
+  "publication": {
+    "source": "saved-live-run",
+    "displayOnly": true,
+    "renderRevision": "edd0c65560f1d4756b93f7014b3fb3b526e379a3f71005e63d05547499ab8731",
+    "answerEdited": false,
+    "answerSha256": "66fdbe32a46592674e15d77037a9904834a79ce17a75fe091e5b7cf17f223565",
+    "taskStatusPreserved": true,
+    "originalStrictVerdictPreserved": true
+  }
+}

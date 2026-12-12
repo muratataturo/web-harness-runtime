@@ -1,5 +1,7 @@
 # web-harness-runtime
 
+[ふたりの寄り道帖・浜松と名古屋の6コース](docs/local-journeys.html) ｜ [無人生成の結果と検査方法](docs/local-journeys.md)
+
 [浜松の一日と名古屋の午後を初回・再生成で比較](docs/winter-itineraries.html) — [検査と修正観点の引き継ぎ](docs/review-perspectives-runtime.md)。
 
 [背景地図の403画像対策](docs/map-background-fix.md) — ファイル直開き対応、HTTP状態検査、失敗時の概略表示を実装。

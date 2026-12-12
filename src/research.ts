@@ -54,6 +54,13 @@ export function deepeningActions(
       /メニュー|menu|料金|price|\.pdf/i.test(value)
     )
       score += 12;
+    if (
+      /企画|体験|地域|季節|催し|展示/.test(terms) &&
+      /体験|実演|催し|展示|企画|ワークショップ|event|calendar|exhibit/i.test(
+        value,
+      )
+    )
+      score += 15;
     if (/休憩/.test(terms) && /休憩|施設|facilit|faq/i.test(value)) score += 10;
     return score;
   };
