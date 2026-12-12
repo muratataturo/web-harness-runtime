@@ -1,3 +1,5 @@
+import { compareDates } from "./trip-calendar.js";
+import { dateComparisonSchema, stayIssues } from "./overnights.js";
 import {
   rangeComparisonSchema,
   compareDraftRanges,
@@ -239,9 +241,12 @@ export async function runTask(
       ? "\n過ごし方の契約: " +
         JSON.stringify(task.tripBrief) +
         "\n" +
+        (task.tripBrief.stay
+          ? "複数日ではactionPlan.startDateをYYYY-MM-DDで、steps.dayを1始まりで全手順へ。各stepChecks.visitDateは実訪問日。overnightsに各泊の{day,placeId,costItemId}。宿はjourneyState.placesに登録し、当日の終点と翌日の始点を同一IDに。1泊ずつ到着手順に宿代を結び付ける。日程を変えるときはcompare_trip_datesで定休、期間限定、代替先を比較し、日ごとの移動・空室・総額も再確認。日付未定は仮定を明記。"
+          : "") +
         rangeAdvice +
         travelResearchAdvice +
-        "timeBasis=user-specifiedなら開始・終了は指定通り。verification.dateは取得日ではなく訪問日。steps.kindはactivity/breakfast/lunch/dinner/cafe/move/rest/evening/return。営業を確認する実施設のsteps.venueUrlに取得済み個別URLを指定。stepChecksにid/stepId/kind=opening/venueUrl/evidenceIds/opens=09:00/closes=17:00/lastEntry=16:30のように実引用の営業枠を宣言。各手順のevidenceIdsにもその根拠を含める。verify_stepsで検査し不足ならdeepResearch:trueで追加調査して再提出。数字が引用にあっても曜日・対象日・臨時休業・提供時間の意味を読み分ける。時間は例なので流用しない。朝から夜の一日に昼食・夕食・帰路を作り、午後だけは短く絞る。事実の評価条件は住所・営業・価格などに分け、予約方式非公開と確認済み価格を一つのunknownにまとめない。未確認の運用は当日判断として分離し、未公開の予約方式を新たな必須事実にしない。"
+        "timeBasis=user-specifiedなら開始・終了は指定通り。verification.dateは旅の初日。steps.kindはactivity/breakfast/lunch/dinner/cafe/move/rest/evening/return。営業を確認する実施設のsteps.venueUrlに取得済み個別URLを指定。stepChecksにid/stepId/kind=opening/venueUrl/evidenceIds/opens=09:00/closes=17:00/lastEntry=16:30のように実引用の営業枠を宣言。各手順のevidenceIdsにもその根拠を含める。verify_stepsで検査し不足ならdeepResearch:trueで追加調査して再提出。数字が引用にあっても曜日・対象日・臨時休業・提供時間の意味を読み分ける。時間は例なので流用しない。朝から夜の一日に昼食・夕食・帰路を作り、午後だけは短く絞る。事実の評価条件は住所・営業・価格などに分け、予約方式非公開と確認済み価格を一つのunknownにまとめない。未確認の運用は当日判断として分離し、未公開の予約方式を新たな必須事実にしない。"
       : "") +
     "\n旅行はstage_planでactionPlan、stage_visualでvisualArtifactを先に提出してからfinish_taskで候補比較と結論を確定できる。finish_taskで省略してもstageした行程・写真は保持される。plan_taskの各条件には、役割が異なる施設へ条件を誤適用しないためappliesToに対象の個別URL配列を指定できる。対象外の条件はunknown・根拠なし・explanationは対象外とし、適用条件の確認率だけを集計する。必須条件を持つ対象候補そのものは省略できない。正式版を求められた旅程ではverification.dateとchecksをactionPlanに作る。checksのkindはopening/prices/seating/comparison/restを全て含め、detail/evidenceIds/stepIds、statusはpublished。ただしseatingだけarrival-checkとし、公式の予約・利用方法と満席時の判断を示す。空席あり・予約完了を作文しない。価格はPDFもopen_pageで読み、具体的な商品と資料の掲載単価だけで主案を作る。休憩は公式に確認できる施設名と位置を示す。" +
     "\n作業は取得→引用保存→行程→視覚→比較の順で小さく確定する。各主要ページを読んだ直後にrecord_evidenceを呼び、全ページ取得後まで引用保存を延期しない。read_task_stateで保存状態・直近エラー・次工程を確認できる。同じentityKeyの施設案内と休憩所ページは1候補にまとめる。主案の購入価格と、代替店の店頭確認付き支出上限は別の条件で扱う。代替店に主案の商品価格条件を課さない。税区分の明記がなければ掲載額と税区分未記載を示し、税込と補わない。PDF本文の後半はread_pageのterms/offsetで読む。カレンダーの色・価格の配置はinspect_pdf_pageで実画像を確認する。色を見ずに休園日と断定しない。季節品の価格対応が不明なら明確な定番を選び、取得済みの事実を全てunknownへ戻して放棄しない。\n" +
@@ -669,6 +674,16 @@ export async function runTask(
     ).size > 1;
   const tools: ToolDefinition[] = [
     defineTool({
+      name: "compare_trip_dates",
+      label: "Compare stay dates",
+      description:
+        "変更前後の出発日before/afterと各日の候補リストdaysを指定。泊数や優先順位も変える場合は変更案の全日分をafterDaysに指定。日ごとの希望順に候補を並べ、同じ体験は同一idにする。closedWeekdaysは日曜0、土曜6。日付はYYYY-MM-DD。営業・空室の証明には使えない。",
+      parameters: dateComparisonSchema,
+      execute: wrap("compare_trip_dates", (p) =>
+        compareDates(p.before, p.after, p.days, p.afterDays),
+      ),
+    }),
+    defineTool({
       name: "compare_trip_ranges",
       label: "Compare itinerary reach and return buffers",
       description:
@@ -918,6 +933,7 @@ export async function runTask(
         stagedVisual = undefined;
         return {
           staged: true,
+          stayIssues: stayIssues(task.query, p.actionPlan),
           steps: p.actionPlan.steps.length,
           stepVerification: task.stepVerification,
           journeyAssessment: task.journeyAssessment,

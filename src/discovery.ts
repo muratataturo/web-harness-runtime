@@ -60,6 +60,7 @@ export function validateDiscoveries(
   task: Task,
   items: Discovery[],
   anchors: string[],
+  eventDate?: (anchor: string) => string | undefined,
 ) {
   for (const d of items) {
     if (!anchors.includes(d.anchorId))
@@ -127,7 +128,10 @@ export function validateDiscoveries(
       const dates = rangeDates(evidence.map((e) => e.quote).join(" "));
       if (!dates.includes(d.validFrom) || !dates.includes(d.validTo))
         throw Error("開催期間の両日付が引用にありません");
-      const visit = isoDates(task.query)[0] ?? task.createdAt.slice(0, 10);
+      const visit =
+        eventDate?.(d.anchorId) ??
+        isoDates(task.query)[0] ??
+        task.createdAt.slice(0, 10);
       if (d.validTo < visit || d.validFrom > visit)
         throw Error(
           "対象日と開催期間が合いません。通常の体験を提案してください",
