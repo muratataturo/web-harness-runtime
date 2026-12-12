@@ -14,8 +14,27 @@ try {
     await p.goto(pathToFileURL("docs/local-journeys.html").href);
     for (const city of ["hamamatsu", "nagoya"]) {
       await p.locator('nav a[href="#' + city + '"]').click();
-      for (let i = 0; i < 3; i++) {
-        await p.locator(".choose a").nth(i).click();
+      for (const [label, expected] of [
+        ["徒歩で広げる", city === "hamamatsu" ? 1 : 4],
+        ["予算を抑える", city === "hamamatsu" ? 4 : 2],
+        ["遠くへ", 3],
+      ]) {
+        await p
+          .locator(".suggest")
+          .getByText(label, { exact: true })
+          .click({ timeout: 3000 });
+        await p
+          .locator(
+            '.choose a[aria-current=true][href="#' +
+              city +
+              "-" +
+              expected +
+              '"]',
+          )
+          .waitFor({ timeout: 3000 });
+      }
+      for (let i = 0; i < 5; i++) {
+        await p.locator('.choose a[href="#' + city + "-" + i + '"]').click();
         await p
           .locator(
             '.choose a[aria-current=true][href="#' + city + "-" + i + '"]',
@@ -33,6 +52,13 @@ try {
         assert.equal(state[0], width);
         assert.equal(state[1], 0);
         assert(state[2] >= 2);
+        if (i === 3 || (i === 4 && city === "hamamatsu")) {
+          assert.equal(await p.locator(".miss").count(), 1);
+          assert.match(
+            await p.locator(".maphead a").getAttribute("href"),
+            /travelmode=transit/,
+          );
+        }
         await p
           .locator("#caption")
           .getByText("略図")

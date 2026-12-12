@@ -187,6 +187,15 @@ export class ReviewPerspectiveStore {
       if (plan && task.answer) {
         const rests = plan.steps.filter((s) => s.kind === "rest");
         if (
+          p.id === "travel-range" &&
+          journey?.required &&
+          "range" in journey
+        ) {
+          issues = journey.issues
+            .concat(journey.warnings)
+            .filter((x) => /広域|徒歩圏外|移動待ち/.test(x));
+          scope = "straight-line reach to a visit and transfer load";
+        } else if (
           p.id === "local-variety" &&
           task.answer.visualArtifact?.kind === "journey-map"
         ) {
