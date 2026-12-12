@@ -7,8 +7,10 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from cpu_body import bake, carve, texture
+from cpu_body import carve, texture
 from cpu_bundle import solve
+from cpu_capture import camera_response, compensate, jpeg_profile
+from cpu_mesh import contact_shadow, refine_body
 from cpu_surface import refine
 from feature_tracks import frames
 from framing import texture_mask
@@ -44,7 +46,18 @@ def calibrate(cache, render, target):
     photos = {i: Image.open(path).convert("RGB") for i, path in native.items()}
     full = {i: np.asarray(Image.open(path).convert("RGB")) for i, path in high.items()}
     v, t = carve(photos, params)
-    rgb = bake(v, t, full, params)
+    refined, rgb = refine_body(v, t, full, params)
+    motion = np.linalg.norm(refined - v, axis=1)
+    v = refined
+    shadow = target / "contact-shadow.png"
+    Image.fromarray(contact_shadow(photos, params)).save(shadow)
+    meta.update(
+        shadow_sha256=digest(shadow),
+        displacement_median_m=float(np.median(motion)),
+        displacement_max_m=float(motion.max()),
+        turning_pose=True,
+    )
+
     hull = target / "metric-hull.npz"
     np.savez_compressed(
         hull,
@@ -86,6 +99,9 @@ def build(cache, render, stereo, out):
     target.mkdir()
     views.mkdir()
     params = calibrate(cache, render, target)
+    profile = jpeg_profile(
+        {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
+    )
     rig_hash = digest(target / "component-rig.json")
     for name, key in [("support.npz", "mesh"), ("projection-cameras.json", "cameras")]:
         shutil.copyfile(render / name, target / name)
@@ -121,6 +137,7 @@ def build(cache, render, stereo, out):
             raise ValueError("Invalid surface depth")
         surface = views / f"surface-{f:02}.npz"
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift)
+        pred = camera_response(compensate(f, params, pred, z, shift), profile)
         img = Image.fromarray(pred)
         img.save(views / name)
         img.putalpha(Image.fromarray(texture_mask(img).astype("uint8") * 255))

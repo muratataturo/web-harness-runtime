@@ -1,8 +1,9 @@
-"""Blender inspection file for the calibrated proxies. Never used as scoring input."""
+"""Export a parts inspection scene and a separate fixed-colour audit model."""
 
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
 import bpy
@@ -70,10 +71,17 @@ def smooth(ob):
         face.use_smooth = True
 
 
+vertices, faces = data["vertices"], data["faces"]
+if "bundle" in rig:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from mesh_topology import weld_body
+
+    vertices, faces, body_paint = weld_body(vertices, faces, data["rgb"])
+
 shell = mesh(
     f"{len(geometry['training_frames'])}-view visual hull",
-    data["vertices"].tolist(),
-    data["faces"].tolist(),
+    vertices.tolist(),
+    faces.tolist(),
     material("Envelope", (0.025, 0.33, 0.65), 0.1),
 )
 smooth(shell)
@@ -278,7 +286,7 @@ if "bundle" in rig:
     attr = shell.data.color_attributes.new(
         name="Paint", type="FLOAT_COLOR", domain="POINT"
     )
-    rgb = data["rgb"].astype("f") / 255
+    rgb = body_paint.astype("f") / 255
     linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
     attr.data.foreach_set("color", np.c_[linear, np.ones(len(rgb), dtype="f")].ravel())
     paint = material("Training-view colour bake", (0.2, 0.3, 0.4))
@@ -286,20 +294,43 @@ if "bundle" in rig:
     links = paint.node_tree.links
     node = nodes.new("ShaderNodeVertexColor")
     node.layer_name = attr.name
-    bsdf = nodes.get("Principled BSDF")
-    bsdf.inputs["Roughness"].default_value = 0.42
-    bsdf.inputs["Specular IOR Level"].default_value = 0.025
-    links.new(node.outputs[0], bsdf.inputs["Base Color"])
-    emitted = nodes.new("ShaderNodeEmission")
-    links.new(node.outputs[0], emitted.inputs[0])
-    mix = nodes.new("ShaderNodeMixShader")
-    mix.inputs[0].default_value = 0.74
-    links.new(bsdf.outputs[0], mix.inputs[1])
-    links.new(emitted.outputs[0], mix.inputs[2])
-    links.new(mix.outputs[0], nodes.get("Material Output").inputs[0])
+
+    def fixed_colour(mat, socket):
+        # Colours already include the studio illumination in the training photos.
+        tree = mat.node_tree
+        emit = tree.nodes.new("ShaderNodeEmission")
+        tree.links.new(socket, emit.inputs[0])
+        tree.links.new(emit.outputs[0], tree.nodes.get("Material Output").inputs[0])
+
+    fixed_colour(paint, node.outputs[0])
     shell.data.materials[0] = paint
     shell.visible_shadow = True
-    scene.name = "Baked surface | unscored"
+    for ob in scene.objects:
+        if ob.name.startswith("Profiled rim "):
+            mat = ob.active_material
+            image = next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE")
+            fixed_colour(mat, image.outputs[0])
+
+    # Keep the shaded sidewalls, with a matte rubber surface.
+    tire = rubber.node_tree.nodes.get("Principled BSDF")
+    tire.inputs["Roughness"].default_value = 0.85
+    tire.inputs["Base Color"].default_value = (0.009, 0.009, 0.009, 1)
+    tire.inputs["Specular IOR Level"].default_value = 0.035
+    floor_path = out / "contact-shadow.png"
+    if hashlib.sha256(floor_path.read_bytes()).hexdigest() != geometry["shadow_sha256"]:
+        raise ValueError("Stale studio shadow")
+    floor.scale = (0.0641, 0.0361, 1)
+    mat = floor.active_material
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(floor_path))
+    tex.image.pack()
+    fixed_colour(mat, tex.outputs[0])
+    scene.world.node_tree.nodes.get("Background").inputs[0].default_value = (1, 1, 1, 1)
+    scene.view_settings.view_transform = "Standard"
+    scene.cycles.use_denoising = False
+    scene.cycles.samples = 16
+    scene.cycles.filter_width = 1.1
+    scene.name = "Fixed colour | calibrated studio"
     scene.render.filepath = "//bodywork.png"
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "bodywork.blend"))
     bpy.ops.render.render(write_still=True)

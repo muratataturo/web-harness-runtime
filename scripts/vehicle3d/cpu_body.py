@@ -73,42 +73,6 @@ def carve(photos, x, step=0.012):
     return (verts * step + origin).astype("f"), faces
 
 
-def bake(vertices, faces, photos, x):
-    if set(photos) != set(TRAIN):
-        raise ValueError("Invalid paint views")
-    norm = np.zeros_like(vertices)
-    a, b, c = vertices[faces].transpose(1, 0, 2)
-    crosses = np.cross(b - a, c - a)
-    for i in range(3):
-        np.add.at(norm, faces[:, i], crosses)
-    if (norm * (vertices - vertices.mean(0))).sum() < 0:
-        norm *= -1
-    norm /= np.maximum(1.0e-9, np.linalg.norm(norm, axis=1, keepdims=True))
-    total = np.zeros((len(vertices), 1), "f")
-    result = np.zeros_like(vertices)
-    for f in TRAIN:
-        M = projection(f, x)
-        uv = project(M, vertices)
-        zi = (vertices @ M[2, :3] + M[2, 3]).astype("f")
-        xx, yy = np.rint(uv).astype(int).T
-        buf = np.full((652, 1160), 1000.0, "f")
-        np.minimum.at(buf, (yy, xx), zi)
-        front = cv2.erode(buf, np.ones((5, 5), "uint8"))[yy, xx]
-        camera = -np.linalg.solve(M[:, :3], M[:, 3])
-        ray = camera - vertices
-        cosine = (ray * norm).sum(1) / np.linalg.norm(ray, axis=1)
-        color = np.empty_like(vertices)
-        for i in range(0, len(vertices), 24000):
-            unit = slice(i, i + 24000)
-            m = ((uv[unit] + 0.5) * SCALE - 0.5).astype("f")
-            color[unit] = cv2.remap(photos[f], m[:, None], None, cv2.INTER_LINEAR)[:, 0]
-        w = np.exp(17 * (cosine - 1) - np.clip((zi - front - 0.025) * 28, 0, 22))
-        w *= np.clip((255.0 - color.min(1)) / 30, 0.0001, 1)
-        result += color * w[:, None]
-        total += w[:, None]
-    return result / np.maximum(total, 1e-18)
-
-
 SIZE = 241
 RADIUS = 0.26
 

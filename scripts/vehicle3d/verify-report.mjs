@@ -278,6 +278,9 @@ try {
   const bundle = rig.bundle;
   assert.deepEqual(bundle.training_frames, refinement.training_frames);
   assert.equal(bundle.device, "CPU");
+  assert.equal(bundle.turning_pose, true);
+  assert.match(bundle.shadow_sha256, /^[a-f0-9]{64}$/);
+  assert.ok(bundle.displacement_median_m > 0 && bundle.displacement_median_m <= bundle.displacement_max_m);
   assert.ok(bundle.points > 0 && bundle.observations >= 3 * bundle.points);
   assert.ok(
     bundle.objective.every(
@@ -381,7 +384,11 @@ try {
     const selected = page.locator(".example:visible");
     assert.equal(await selected.count(), 1);
     assert.equal(await selected.getAttribute("id"), "view-" + label);
-    assert.equal(await selected.locator("img").count(), 6);
+    assert.equal(await selected.locator("img").count(), 9);
+    const fixedScore = baked.rows.find((v) => v.frame === row.frame).metrics.reference_roi;
+    assert.ok((await selected.innerText()).includes(
+      fixedScore.psnr_db.toFixed(2) + " dB / " + fixedScore.ssim.toFixed(3),
+    ));
     const region = row.metrics.reference_roi;
     assert.ok(
       (await selected.innerText()).includes(

@@ -109,3 +109,85 @@ class CpuTests(unittest.TestCase):
             verify_orbit({}, None, {"3": {"prior_surface_sha256": "abc"}})
         with self.assertRaisesRegex(ValueError, "Invalid CPU bundle"):
             verify_orbit({"bundle": {"training_frames": TRAIN + [21]}}, None, {})
+
+    def test_peak_requires_two_strong_opposite_slopes(self):
+        from cpu_bundle import projection
+        from cpu_capture import peak_pitch, turning_pose
+
+        for samples in ([1, 2, 4, 5], [1, 1.2, 1.1, 1], [6, 5, 4, 3]):
+            self.assertEqual(peak_pitch(samples), 0.0)
+        self.assertAlmostEqual(peak_pitch([2, 3, 3, 2]), 2 / 3)
+        self.assertAlmostEqual(peak_pitch([3, 2, 2, 3]), -2 / 3)
+        np.testing.assert_array_equal(
+            turning_pose(3, self.params), projection(3, self.params)
+        )
+        self.params[9:13] = [2, 3, 3, 2]
+        self.assertFalse(
+            np.allclose(turning_pose(3, self.params), projection(3, self.params))
+        )
+
+    def test_capture_rejects_extra_photo(self):
+        from cpu_capture import jpeg_profile
+        from cpu_mesh import contact_shadow, fit
+
+        images = {i: None for i in TRAIN + [3]}
+        with self.assertRaisesRegex(ValueError, "training JPEGs"):
+            jpeg_profile(images)
+        with self.assertRaisesRegex(ValueError, "training photos"):
+            contact_shadow(images, self.params)
+        with self.assertRaisesRegex(ValueError, "Training images"):
+            fit(None, None, images, self.params)
+
+    def test_jpeg_consistency(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from cpu_capture import camera_response, jpeg_profile
+
+        with TemporaryDirectory() as d:
+            im = Image.new("RGB", (17, 15), "white")
+            p = Path(d) / "native.jpg"
+            im.save(p, quality=80)
+            files = dict.fromkeys(TRAIN, p)
+            profile = jpeg_profile(files)
+            rgb = np.asarray(im)
+            np.testing.assert_array_equal(camera_response(rgb, profile), rgb)
+            other = Path(d) / "other.jpg"
+            im.save(other, quality=50)
+            files[TRAIN[-1]] = other
+            with self.assertRaisesRegex(ValueError, "Inconsistent JPEG"):
+                jpeg_profile(files)
+
+    def test_displacement_regularization(self):
+        from cpu_mesh import deform, smooth_matrix
+
+        points = np.array(
+            [[0, 0.8, 0.45], [0.01, 0.8, 0.45], [0.01, 0.8, 0.46], [0, 0.8, 0.46]], "f"
+        )
+        triangles = np.array([[0, 1, 2], [2, 3, 0]])
+        np.testing.assert_allclose(smooth_matrix(points, triangles) @ np.ones(4), 1)
+        change = np.zeros_like(points)
+        change[2, 2] = -0.08
+        after = deform(points, triangles, change)
+
+        def sides(v):
+            a, b, c = v[triangles].transpose(1, 0, 2)
+            return np.cross(b - a, c - a)
+
+        self.assertTrue(((sides(after) * sides(points)).sum(1) > 0).all())
+        self.assertTrue(np.any(after != points))
+
+
+class TopologyTest(unittest.TestCase):
+    def test_exact_weld_and_open_edge(self):
+        from mesh_topology import weld_body
+
+        pts = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]], "f")
+        faces = np.array([[4, 2, 1], [0, 1, 3], [0, 3, 2], [3, 1, 2], [0, 4, 1]])
+        colors = np.arange(15).reshape(5, 3)
+        v, t, c = weld_body(pts, faces, colors)
+        np.testing.assert_array_equal(v, pts[:4])
+        np.testing.assert_array_equal(c, colors[:4])
+        self.assertEqual(t.shape, (4, 3))
+        with self.assertRaisesRegex(ValueError, "Open"):
+            weld_body(pts, faces[1:], colors)

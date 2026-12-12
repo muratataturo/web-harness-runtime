@@ -16,7 +16,7 @@ scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.samples = 16
-scene.cycles.filter_width = 0.30
+scene.cycles.filter_width = 1.10
 scene.render.dither_intensity = 0
 scene.render.film_transparent = True
 scene.render.image_settings.file_format = "PNG"
@@ -24,13 +24,12 @@ scene.render.image_settings.color_mode = "RGBA"
 scene.render.resolution_x = 1160
 scene.render.resolution_y = 652
 scene.render.resolution_percentage = 100
-bpy.data.objects["Studio floor"].is_shadow_catcher = True
-# Use a diffuse white studio sweep for the white background audit.
-floor = bpy.data.objects["Studio floor"].active_material
-surface = floor.node_tree.nodes.get("Principled BSDF")
-surface.inputs["Base Color"].default_value = (0.85, 0.85, 0.85, 1)
-surface.inputs["Roughness"].default_value = 1
-surface.inputs["Specular IOR Level"].default_value = 0
+# The packed studio floor already carries the fixed training-view shadow.
+if (
+    scene.view_settings.view_transform != "Standard"
+    or bpy.data.objects["Studio floor"].is_shadow_catcher
+):
+    raise ValueError("Expected the calibrated fixed-colour studio")
 camera = scene.camera
 camera.data.type = "PERSP"
 camera.data.sensor_fit = "HORIZONTAL"
@@ -54,8 +53,9 @@ for label, view in views.items():
         (np.linalg.inv(transform) @ np.diag([1, -1, -1, 1])).tolist()
     )
     camera.data.lens = view["focal"] * 36 / 1160
-    camera.data.shift_x = (580 - view["cx"]) / 1160
-    camera.data.shift_y = (view["cy"] - 326) / 1160
+    # Integer OpenCV coordinates denote pixel centres. Blender measures from the edge.
+    camera.data.shift_x = (579.5 - view["cx"]) / 1160
+    camera.data.shift_y = (view["cy"] - 325.5) / 1160
     path = out / f"frame-{int(label):02}.png"
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)

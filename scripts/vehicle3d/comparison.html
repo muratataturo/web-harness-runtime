@@ -19,15 +19,15 @@ th:first-child,td:first-child{{text-align:left}}a{{color:#026a72}}.scroll{{overf
 <div class="panel"><table>
 <tr><th>評価対象</th><th>PSNR (dB)</th><th>SSIM</th><th>結果</th></tr>
 <tr><td>元画像・学習に使用</td><td>{input_db}</td><td>{a[ssim]:.3f}</td><td>{input_status}</td></tr>
-<tr><td>Blender・固定メッシュ</td><td>{blind_db}</td><td>{b[mean_ssim]:.3f}</td><td>{blind_status}（{count}/12）</td></tr>
-{extra}</table><p><b>Blenderの12方向でPSNR達成は{psnr_count}/12、SSIM達成は{ssim_count}/12です。</b> 集計値の右に、両目標を満たした方向数を示します。総合判定では元画像とBlenderの12方向すべてが個別に両目標を満たす必要があります。</p></div>
+<tr><td>Blender・写真投影</td><td>{blind_db}</td><td>{b[mean_ssim]:.3f}</td><td>{blind_status}（{count}/12）</td></tr>
+{extra}</table><p><b>写真投影の12方向でPSNR達成は{psnr_count}/12、SSIM達成は{ssim_count}/12です。</b> 集計値の右に、両目標を満たした方向数を示します。総合判定では元画像とBlenderの12方向すべてが個別に両目標を満たす必要があります。</p></div>
 {showcase}
 <h2>検証用モデルと参照写真</h2>
 <p>下の番号で、元画像と検証用の12方向に切り替えられます。橙色が鮮やかな部分ほど局所SSIMが低く、0.35以下で最も強い色になります。採点範囲外は暗く表示しています。</p>
 <nav aria-label="視点を選択">{buttons}</nav>
 {figures}
 <section><h2>全視点の比較</h2><p>番号を選ぶと画像を表示します。判定は丸める前の値を使います。</p>
-<div class="scroll"><table><tr><th>視点</th><th>Blender dB</th><th>SSIM</th><th>両目標</th>{headers}</tr>{rows}</table></div></section>
+<div class="scroll"><table><tr><th>視点</th><th>写真投影 dB</th><th>SSIM</th><th>両目標</th>{headers}</tr>{rows}</table></div></section>
 <section><h2>計測方法と制限</h2>
 <p>検証用のBlenderモデルには、公式24枚と元画像、隣接する学習写真から合成した中間12方向を投影します。掲載したPython推定画像はこの中間投影の素材です。元画像の得点は学習画像への適合です。形状や寸法の正確さは保証できません。</p>
 <p>Python では、前後の学習写真2枚とカメラの位置・向きから、各視点の光線上で色が一致する奥行きを探索します。{interpolation}視点ごとに奥行きが変わるため、Python の数値は参考値です。合否は元の構図で描画したBlenderの画像から計算します。車輪、ミラー、隠れていた面に欠けやにじみが残ることがあります。</p>

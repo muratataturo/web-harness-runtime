@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from cpu_bundle import projection
+from cpu_capture import turning_pose
 from image_metrics import aggregate, compare_images
 from part_study import save
 from PIL import Image
@@ -21,7 +22,7 @@ def poses(bundle):
     x = np.r_[bundle["parameters"], np.ravel(bundle["camera_corrections"])]
     result = {}
     for f in TEST:
-        matrix = projection(f, x)
+        matrix = turning_pose(f, x) if bundle.get("turning_pose") else projection(f, x)
         cx, cy = matrix[:2, :3] @ matrix[2, :3]
         K = np.array([[x[0], 0, cx], [0, x[0], cy], [0, 0, 1]])
         extrinsics = np.linalg.solve(K, matrix)

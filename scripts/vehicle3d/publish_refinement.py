@@ -200,6 +200,21 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         (destination / "refinement-stereo.json").write_bytes(
             (stereo / "stereo-metrics.json").read_bytes()
         )
+    baked = None
+    if comparison and "prior" in comparison:
+        from audit_baked import evaluate as evaluate_baked
+
+        baked = evaluate_baked(render.parent, cache)
+        report = render.parent / "baked" / "metrics.json"
+        if baked != json.loads(report.read_text()):
+            raise ValueError("Invalid fixed-colour measurements")
+        for main, sample in zip(result["rows"][1:], baked["rows"], strict=True):
+            if (
+                main["source_sha256"] != sample["source_sha256"]
+                or main["metrics"]["reference_roi_xyxy"]
+                != sample["metrics"]["reference_roi_xyxy"]
+            ):
+                raise ValueError("Different fixed-colour reference or ROI")
     figures = []
     buttons = []
     for index, frame in enumerate(["input"] + TEST):
@@ -228,10 +243,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         )
         items = [
             ("reference", reference, "参照写真"),
-            ("render", image, "Blender 固定メッシュ"),
-            ("diff", diff, "Blender 絶対差分 ×4"),
+            ("render", image, "Blender 写真投影"),
+            ("diff", diff, "写真投影 絶対差分 ×4"),
         ]
-        summary = f"Blender　{db(row['psnr_db'])} dB / {row['ssim']:.3f}　{verdict(passes(row))}"
+        summary = f"写真投影　{db(row['psnr_db'])} dB / {row['ssim']:.3f}　{verdict(passes(row))}"
         if index and comparison:
             score = comparison["rows"][index - 1]["metrics"]["reference_roi"]
             stereo_image = Image.open(stereo / f"frame-{label}.png").convert("RGB")
@@ -252,11 +267,42 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             light, contrast, structure = ssim_deficit(
                 reference, image, result["rows"][index]["metrics"]
             )
-            summary += f"<br>BlenderのSSIM低下分（1 − SSIM）　明るさ {light:.4f} ／ コントラスト {contrast:.4f} ／ 構造 {structure:.4f}"
+            summary += f"<br>写真投影のSSIM低下分（1 − SSIM）　明るさ {light:.4f} ／ コントラスト {contrast:.4f} ／ 構造 {structure:.4f}"
             if ssim_dir:
                 ssim_dir.mkdir(parents=True, exist_ok=True)
                 overlay.save(ssim_dir / f"ssim-{label}.png")
-            items.insert(3, ("ssim", overlay, "局所SSIMの低下（橙）"))
+            items.insert(3, ("ssim", overlay, "写真投影 局所SSIMの低下（橙）"))
+        if index and baked:
+            fixed_metrics = baked["rows"][index - 1]["metrics"]
+            metric = fixed_metrics["reference_roi"]
+            native = Image.open(render.parent / "baked" / f"frame-{label}.png").convert(
+                "RGBA"
+            )
+            background = Image.new("RGBA", native.size, "white")
+            background.alpha_composite(native)
+            body = background.convert("RGB")
+            error = np.abs(
+                np.asarray(reference, dtype=int) - np.asarray(body, dtype=int)
+            )
+            body_diff = Image.fromarray(np.clip(error * 4, 0, 255).astype(np.uint8))
+            body_map = ssim_overlay(reference, body, fixed_metrics)
+            if ssim_dir:
+                body_map.save(ssim_dir / f"fixed-{label}.png")
+            # Compare both models directly in the first row, with a matching
+            # heat map and error image on each of the two rows below it.
+            photos = {key: (key, img, title) for key, img, title in items}
+            items = [
+                photos["reference"],
+                photos["render"],
+                ("fixed", body, "Blender 固定色の車体"),
+                photos["depth"],
+                photos["ssim"],
+                ("fixed-map", body_map, "固定色 局所SSIMの低下（橙）"),
+                photos["error"],
+                photos["diff"],
+                ("fixed-diff", body_diff, "固定色 絶対差分 ×4"),
+            ]
+            summary += f"<br>固定色の車体（別計測）　{db(metric['psnr_db'])} dB / {metric['ssim']:.3f}　{verdict(passes(metric))}"
         pictures = []
         for name, item, title in items:
             item.thumbnail((540, 360))
@@ -349,19 +395,11 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         )
         old = measured["blind_test"]["reference_roi"]
         interpolation += f"さらにCPUで学習24方向のカメラと3D点{rig['points']}個を同時に調整し、前後4方向の写真から投影色を推定しました。今回の投影画像を従来の描画設定にすると平均SSIMは{old['mean_ssim']:.6f}、集計PSNRは{old['pooled_psnr_db']:.3f} dBです。採点モデルではCyclesのフィルター幅を0.65から0.30に変更し、ディザをオフにしました。"
-        from audit_baked import evaluate as evaluate_baked
-
-        baked = evaluate_baked(render.parent, cache)
-        report = render.parent / "baked" / "metrics.json"
-        if baked != json.loads(report.read_text()):
-            raise ValueError("Invalid fixed-colour measurements")
-        for main, sample in zip(result["rows"][1:], baked["rows"], strict=True):
-            if (
-                main["source_sha256"] != sample["source_sha256"]
-                or main["metrics"]["reference_roi_xyxy"]
-                != sample["metrics"]["reference_roi_xyxy"]
-            ):
-                raise ValueError("Different fixed-colour reference or ROI")
+        if rig.get("turning_pose"):
+            shadow = render / "contact-shadow.png"
+            if hashlib.sha256(shadow.read_bytes()).hexdigest() != rig["shadow_sha256"]:
+                raise ValueError("Studio shadow mismatch")
+            interpolation += "学習写真から仰角が急に折り返す地点を推定し、奥行きに応じて補正しました。学習写真に共通のJPEG量子化表を使って、鮮鋭度が異なる3通りの予測と元の推定画像を平均しました。"
         (destination / "refinement-baked.json").write_bytes(report.read_bytes())
         fixed = baked["aggregate"]["reference_roi"]
         extra += f"<tr><td>固定色の車体・別計測</td><td>{db(fixed['pooled_psnr_db'])}</td><td>{fixed['mean_ssim']:.3f}</td><td>{verdict(baked['views_passing'] == 12)}（{baked['views_passing']}/12）</td></tr>"

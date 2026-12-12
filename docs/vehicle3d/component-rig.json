@@ -328,7 +328,7 @@
       ]
     ]
   ],
-  "hull_sha256": "06d5599511ba949bbf18b5c95175ffb51eb90424d2cb13923ccaf07ee65355d8",
+  "hull_sha256": "58a182a528ec94fc25d82c8cf64370b56e1662c7485bde605ff9f4ae789e9c55",
   "rife_sha256": "6a31074c0f588648982b5e828aee6c27e005015a712a46ea63da48c65fa9a26b",
   "orbit_fit": {
     "matches": 6512,
@@ -872,6 +872,10 @@
         ]
       }
     },
+    "shadow_sha256": "be270ad17d2aee1a33deedacfe58d710be336330086cb2751704678a0453872d",
+    "displacement_median_m": 0.004856814630329609,
+    "displacement_max_m": 0.07636304944753647,
+    "turning_pose": true,
     "vertices": 228414,
     "faces": 456824,
     "spacing_m": 0.012
