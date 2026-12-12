@@ -49,6 +49,31 @@ def verify_renders(rendered, cache=None):
     if checks.get("derived"):
         if set(checks["derived"]) != {str(f) for f in TEST}:
             raise ValueError("Expected one synthesized projector per training pair")
+        hashes = {row.get("rig_sha256") for row in checks["derived"].values()}
+        if hashes != {None}:
+            from novel_view import MODEL_SHA256
+            from part_geometry import LANDMARK_VIEWS
+
+            rig = (rendered / "component-rig.json").read_bytes()
+            meta = json.loads(rig)
+            if (
+                hashes != {hashlib.sha256(rig).hexdigest()}
+                or cache is None
+                or meta["rife_sha256"] != MODEL_SHA256
+                or meta["hull_sha256"]
+                != hashlib.sha256(
+                    (rendered / "metric-hull.npz").read_bytes()
+                ).hexdigest()
+                or meta["training_frames"] != list(LANDMARK_VIEWS)
+                or meta["training_sha256"]
+                != [
+                    hashlib.sha256(
+                        (cache / "references" / f"spin-{i:02}.jpg").read_bytes()
+                    ).hexdigest()
+                    for i in LANDMARK_VIEWS
+                ]
+            ):
+                raise ValueError("Invalid component calibration sources")
         high = bool(checks["derived"][str(TEST[0])].get("high_res_sha256"))
         tracks = bool(checks["derived"][str(TEST[0])].get("track_frames"))
         for f in TEST:
@@ -147,7 +172,7 @@ def gate(fitted, blind, views):
     )
 
 
-def evaluate(cache, rendered):
+def evaluate(cache, rendered, *, write=True):
     checks = verify_renders(rendered, cache)
     rows = []
     for frame in ["input"] + TEST:
@@ -205,9 +230,10 @@ def evaluate(cache, rendered):
             {r["frame"]: r["metrics"]["reference_roi"] for r in rows[1:]},
         ),
     )
-    (rendered / "refinement-metrics.json").write_text(
-        json.dumps(result, indent=2) + "\n"
-    )
+    if write:
+        (rendered / "refinement-metrics.json").write_text(
+            json.dumps(result, indent=2) + "\n"
+        )
     return result
 
 

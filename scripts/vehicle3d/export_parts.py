@@ -1,0 +1,235 @@
+"""Blender inspection file for the calibrated proxies. Never used as scoring input."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+out = Path(os.environ["VEHICLE3D_OUT"])
+cache = Path(os.environ["VEHICLE3D_CACHE"])
+rig = json.loads((out / "component-rig.json").read_text())
+p = rig["parameters"]
+hull = out / "metric-hull.npz"
+if hashlib.sha256(hull.read_bytes()).hexdigest() != rig["hull_sha256"]:
+    raise ValueError("Stale component mesh")
+data = np.load(hull)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.name = "Component inspection | approximate"
+scene["physical_accuracy_certified"] = False
+scene.unit_settings.system = "METRIC"
+scene.render.engine = "CYCLES"
+scene.cycles.samples = 48
+scene.cycles.transparent_max_bounces = 32
+scene.cycles.use_denoising = True
+scene.world = bpy.data.worlds.new("Studio")
+scene.world.use_nodes = True
+scene.world.node_tree.nodes.get("Background").inputs[0].default_value = (
+    0.34,
+    0.43,
+    0.53,
+    1,
+)
+
+
+def material(name, rgb, opacity=1):
+    m = bpy.data.materials.new(name)
+    m.diffuse_color = (*rgb, opacity)
+    m.use_nodes = True
+    nodes = m.node_tree.nodes
+    links = m.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*rgb, 1)
+    if opacity < 1:
+        mix = nodes.new("ShaderNodeMixShader")
+        mix.inputs[0].default_value = opacity
+        links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
+        links.new(bsdf.outputs[0], mix.inputs[2])
+        links.new(mix.outputs[0], nodes.get("Material Output").inputs[0])
+    return m
+
+
+def mesh(name, verts, faces, mat):
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(verts, [], faces)
+    data.update()
+    ob = bpy.data.objects.new(name, data)
+    scene.collection.objects.link(ob)
+    ob.data.materials.append(mat)
+    return ob
+
+
+def smooth(ob):
+    for face in ob.data.polygons:
+        face.use_smooth = True
+
+
+shell = mesh(
+    "20-view visual hull",
+    data["vertices"].tolist(),
+    data["faces"].tolist(),
+    material("Envelope", (0.025, 0.33, 0.65), 0.1),
+)
+smooth(shell)
+# Plane sections make the actual carved surface visible through the transparent skin.
+shader = shell.data.materials[0].node_tree
+separate = shader.nodes.new("ShaderNodeSeparateXYZ")
+shader.links.new(
+    shader.nodes.new("ShaderNodeNewGeometry").outputs["Position"], separate.inputs[0]
+)
+
+
+def op(kind, first, second=0.0):
+    node = shader.nodes.new("ShaderNodeMath")
+    node.operation = kind
+    shader.links.new(first, node.inputs[0])
+    if isinstance(second, float):
+        node.inputs[1].default_value = second
+    else:
+        shader.links.new(second, node.inputs[1])
+    return node.outputs[0]
+
+
+sections = [
+    op("LESS_THAN", op("FRACT", op("MULTIPLY", separate.outputs[i], freq)), 0.017)
+    for i, freq in [(0, 5.0), (1, 5.0), (2, 7.0)]
+]
+lines = op("MAXIMUM", sections[0], op("MAXIMUM", sections[1], sections[2]))
+factor = op("ADD", op("MULTIPLY", lines, 0.42), 0.042)
+shader.links.new(
+    factor, next(n for n in shader.nodes if n.type == "MIX_SHADER").inputs[0]
+)
+shell.visible_shadow = False
+glass = material("Glazing bounds", (0.025, 0.28, 0.29), 0.78)
+for name, face in zip(
+    [
+        "Front side L",
+        "Rear side L",
+        "Front side R",
+        "Rear side R",
+        "Windscreen",
+        "Rear screen",
+    ],
+    rig["windows"],
+    strict=True,
+):
+    mesh(name, face, [list(range(len(face)))], glass)
+
+rubber = material("Nominal tire profile", (0.017, 0.021, 0.026))
+
+
+def disk_material(f):
+    path = cache / "references" / f"spin-{f:02}.jpg"
+    index = rig["training_frames"].index(f)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != rig["training_sha256"][index]:
+        raise ValueError("Rim texture changed")
+    mat = material(f"Side photo {f}", (0.25, 0.25, 0.25))
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(path))
+    tex.image.pack()
+    mat.node_tree.links.new(
+        tex.outputs[0], mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
+    )
+    return mat
+
+
+def wheel(sign, axle, mat):
+    name = ("Front" if axle == 1 else "Rear") + (" L" if sign > 0 else " R")
+    y = sign * (p[5] + axle * p[6])
+    x = p[4] * axle
+    # Nominal 225/45 R19 cross-section. Shoulder profile is illustrative.
+    r = 19 * 0.0254 / 2 + 0.225 * 0.45
+    profile = [
+        (0.244, 0),
+        (0.26, 0.005),
+        (0.305, 0.002),
+        (r - 0.008, -0.01),
+        (r, -0.028),
+        (r, -0.195),
+        (r - 0.008, -0.212),
+        (0.305, -0.22),
+        (0.244, -0.22),
+    ]
+    n = 96
+    angles = np.arange(n) * 2 * np.pi / n
+    verts = [
+        (x + rad * np.cos(a), y + sign * offset, rad * np.sin(a))
+        for rad, offset in profile
+        for a in angles
+    ]
+    faces = []
+    for i in range(len(profile)):
+        for j in range(n):
+            a, b = i * n, ((i + 1) % len(profile)) * n
+            k = (j + 1) % n
+            quad = [a + j, a + k, b + k, b + j]
+            faces.append(quad if sign > 0 else quad[::-1])
+    ob = mesh("Tire " + name, verts, faces, rubber)
+    smooth(ob)
+    # A textured disk is a plane of estimated visible rim colour, not CAD spokes.
+    pts = np.array(
+        [(x, y, 0)] + [(x + 0.253 * np.cos(a), y, 0.253 * np.sin(a)) for a in angles]
+    )
+    faces = [[0, (j + 1) % n + 1, j + 1] for j in range(n)]
+    face = mesh(
+        "Rim plane " + name,
+        pts.tolist(),
+        faces if sign > 0 else [f[::-1] for f in faces],
+        mat,
+    )
+    layer = face.data.uv_layers.new()
+    pitch = np.deg2rad(rig["elevation_deg"]["5" if sign > 0 else "23"])
+    X, Y, Z = pts.T
+    depth = p[1] - sign * Y * np.cos(pitch) - (Z - p[3]) * np.sin(pitch)
+    u = p[7] - sign * p[0] * (X + p[2]) / depth
+    v = p[8] + p[0] * (sign * Y * np.sin(pitch) - (Z - p[3]) * np.cos(pitch)) / depth
+    for loop in face.data.loops:
+        i = loop.vertex_index
+        layer.data[loop.index].uv = ((u[i] + 0.5) / 1160, 1 - (v[i] + 0.5) / 652)
+
+
+for sign, f in [(1, 5), (-1, 23)]:
+    mat = disk_material(f)
+    for axle in [1, -1]:
+        wheel(sign, axle, mat)
+
+
+def point(ob, position):
+    ob.location = position
+    ob.rotation_euler = (
+        (Vector((0, 0, 0.4)) - ob.location).to_track_quat("-Z", "Y").to_euler()
+    )
+
+
+bpy.ops.mesh.primitive_plane_add(size=100, location=(0, 0, -0.345))
+floor = bpy.context.object
+floor.name = "Studio floor"
+floor.data.materials.append(material("Slate", (0.008, 0.013, 0.025)))
+for i, position in enumerate([(4, -4, 6), (-2, 4, 4), (-3, -3, 3)]):
+    bpy.ops.object.light_add(type="AREA")
+    light = bpy.context.object
+    point(light, position)
+    light.data.energy = [850, 1100, 450][i]
+    light.data.size = 5
+bpy.ops.object.camera_add()
+scene.camera = bpy.context.object
+point(scene.camera, (4.2, -8.5, 3.3))
+scene.camera.data.type = "ORTHO"
+scene.camera.data.ortho_scale = 5.75
+scene.render.resolution_x = 1280
+scene.render.resolution_y = 760
+scene.render.resolution_percentage = 100
+for area in bpy.context.screen.areas:
+    if area.type == "VIEW_3D":
+        space = area.spaces.active
+        space.region_3d.view_perspective = "CAMERA"
+        space.region_3d.view_distance = 4.5
+        space.overlay.show_overlays = False
+        space.shading.type = "RENDERED"
+scene.render.filepath = "//components.png"
+bpy.ops.wm.save_as_mainfile(filepath=str(out / "components.blend"))
+bpy.ops.render.render(write_still=True)

@@ -162,6 +162,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 != projector.get("source_frames", projector["pair"])
                 or row.get("high_res_sha256", [])
                 != projector.get("high_res_sha256", [])
+                or row.get("rig_sha256") != projector.get("rig_sha256")
                 or row.get("track_frames", []) != projector.get("track_frames", [])
                 or row.get("track_sha256", []) != projector.get("track_sha256", [])
                 or row.get("flow_sha256") != projector.get("flow_sha256")
@@ -297,6 +298,11 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         interpolation += "学習用24方向に限り同じ写真の1980×1114画素版も使いました。通常版と高解像度版の補間結果を重ね、動きの往復で対応が取れた場所に学習写真の色を反映しています。採点用の写真とカメラは従来と同じです。"
     if comparison and comparison["rows"][0].get("track_frames"):
         interpolation += "前後4枚で特徴点を往復追跡し、カメラの上下移動と局所的な位置ずれを分けて補正しました。12番と30番は反対側の学習写真も使い、側面の色を補いました。"
+    if comparison and comparison["rows"][0].get("rig_sha256"):
+        interpolation += "さらに学習20方向で車輪中心とカメラ姿勢を推定しました。車輪面への再投影、窓の範囲での81段階の奥行き探索、車体の立体形状から推定した画像を重ねています。部品確認用のモデルは採点に含めません。"
+        (destination / "component-rig.json").write_bytes(
+            (render / "component-rig.json").read_bytes()
+        )
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
         showcase=showcase_panel(showcase, destination, target),
@@ -336,7 +342,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 sha256=hashlib.sha256((render / name).read_bytes()).hexdigest(),
                 included_in_git=False,
             )
-            for name in ["projective.blend"]
+            for name in ["projective.blend", "components.blend"]
+            if name == "projective.blend" or (render / name).is_file()
         },
         review_files={
             p.name: dict(
@@ -344,7 +351,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
             )
             for p in sorted(destination.glob("*"))
-            if p.name.startswith(("refinement-", "photometric-"))
+            if (
+                p.name.startswith(("refinement-", "photometric-"))
+                or p.name == "component-rig.json"
+            )
             and p.name != "refinement-receipt.json"
         },
     )

@@ -259,7 +259,9 @@ def evaluate(cache, out, records):
         row["passed"] = passes(row["metrics"]["reference_roi"])
     summary = aggregate([r["metrics"] for r in records])
     return dict(
-        method="multiscale calibrated stereo + RIFE + RAFT + subpixel tracks"
+        method="multiscale calibrated stereo + RIFE + RAFT + subpixel tracks + wheel and cabin reprojection"
+        if tracks and records[0].get("rig_sha256")
+        else "multiscale calibrated stereo + RIFE + RAFT + subpixel tracks"
         if tracks
         else "multiscale calibrated stereo + RIFE + RAFT"
         if high_res

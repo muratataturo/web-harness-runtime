@@ -225,6 +225,30 @@ try {
       meets(row.metrics.reference_roi.psnr_db, row.metrics.reference_roi.ssim),
     ).length,
   );
+  const rigBytes = await readFile(resolve("docs/vehicle3d/component-rig.json"));
+  const rig = JSON.parse(rigBytes.toString("utf8"));
+  const rigHash = createHash("sha256").update(rigBytes).digest("hex");
+  const sourceHashes = new Map();
+  for (const row of stereo.rows) {
+    assert.equal(row.rig_sha256, rigHash);
+    row.source_frames.forEach((frame, i) =>
+      sourceHashes.set(frame, row.source_sha256[i]),
+    );
+  }
+  assert.equal(rig.training_frames.length, 20);
+  assert.equal(new Set(rig.training_frames).size, 20);
+  assert.deepEqual(
+    rig.training_sha256,
+    rig.training_frames.map((frame) => {
+      assert.ok(refinement.training_frames.includes(frame));
+      return sourceHashes.get(frame);
+    }),
+  );
+  assert.equal(rig.wheel_errors_px.length, 20);
+  for (const pair of rig.wheel_errors_px) {
+    assert.equal(pair.length, 2);
+    assert.ok(pair.every((x) => Number.isFinite(x) && x >= 0 && x < 5));
+  }
   const fullSize = stereo.rows.flatMap((r) => r.high_res_sha256);
   assert.equal(new Set(fullSize).size, 24);
   const trainingHashes = new Map(
