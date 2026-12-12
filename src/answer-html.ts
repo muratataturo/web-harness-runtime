@@ -1,3 +1,4 @@
+import { walkPreview } from "./walk-preview.js";
 import { assessJourneyState } from "./journey-state.js";
 import { renderJourneyState } from "./journey-state-html.js";
 import { renderReviewPerspectives } from "./review-perspectives-html.js";
@@ -55,11 +56,22 @@ export function renderAnswerHtml(
   const artifact = answer?.visualArtifact;
   const isExample = task.model?.startsWith("操作例") ?? false;
   if (artifact) validateVisualArtifact(task, artifact, answer.actionPlan);
+  const route =
+    artifact?.kind === "journey-map" && plan ? walkPreview(plan) : [];
+  const world = route.length
+    ? readFileSync(
+        new URL("../web/tokai-world.js", import.meta.url),
+        "utf8",
+      ).replace(/\r\n?/g, "\n")
+    : "";
+  const worldCss = route.length
+    ? readFileSync(new URL("../web/tokai-world.css", import.meta.url), "utf8")
+    : "";
   const client = artifact
     ? readFileSync(
         new URL("../web/artifact-client.bundle.js", import.meta.url),
         "utf8",
-      ).replace(/\r\n?/g, "\n")
+      ).replace(/\r\n?/g, "\n") + world
     : "";
   const artifactCss = artifact
     ? readFileSync(
@@ -264,10 +276,11 @@ export function renderAnswerHtml(
         `<details class="source" id="source-${i}"><summary><span class="source-id">${esc(e.id)}</span>${esc(task.pages.find((p) => p.id === e.pageId)?.title ?? new URL(e.url).hostname)}</summary><blockquote>${esc(e.quote).replaceAll("\n", "<br>")}</blockquote><div class="source-footer">${external(e.url, "掲載元を開く")}<span>取得 ${esc(e.capturedAt)}</span></div></details>`,
     )
     .join("");
-  return `<!doctype html><html lang="ja" data-astryx-theme="neutral" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${scriptHash}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cyberjapandata.gsi.go.jp; frame-src https://www.google.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>${esc(title)}｜生成回答</title><style>${artifactCss}\n${styles}</style></head><body class="${artifact ? "has-visual" : ""}">
+  return `<!doctype html><html lang="ja" data-astryx-theme="neutral" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${scriptHash}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cyberjapandata.gsi.go.jp; frame-src https://www.google.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>${esc(title)}｜生成回答</title><style>${artifactCss}\n${styles}\n${worldCss}</style></head><body class="${artifact ? "has-visual" : ""}">
   <header class="masthead"><a class="wordmark" href="#top"><span class="brand-mark">h</span>harness<span class="wordmark-small">RESEARCH NOTE</span></a><span class="saved-label">${isExample ? "架空条件の操作例" : task.authorship ? "資料照合・編集済みの回答" : "保存された実生成回答"}</span></header>
   <main id="top"><section class="hero"><div class="eyebrow">YOUR NEXT GOOD CHOICE <span>／ 調査からの提案</span></div><div class="hero-grid"><div><div class="hero-tags">${date ? `<span>${esc(date)}</span>` : ""}${contract.timeRange ? `<span>${esc(contract.timeRange.join("–"))}・提案</span>` : ""}<span class="${plan?.verification && task.status === "succeeded" ? "verified" : "partial"}">${task.status === "succeeded" ? (plan?.verification ? "調査済みの実行プラン" : "取得時点の掲載情報を確認") : "未確認を含む暫定案"}</span></div><h1>${esc(title)}</h1><p class="lead">${esc(lead)}</p><p class="snapshot">${isExample ? "作成" : "取得"}：${esc(new Date(captured).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }))} JST · ${task.evidence.length}件の引用</p></div>${budget ? `<aside class="budget-hero"><span class="eyebrow">${plan?.verification ? "主案の掲載額合計" : "このプランの予算見積"}</span><div class="amount"><small>¥</small>${money(budget.totalYen)}</div><p>${esc(budget.scenario ?? "対象案は未確認")}</p>${contract.ceilingYen !== undefined ? `<div class="remaining">上限 ${money(contract.ceilingYen)}円${contract.ceilingYen >= budget.totalYen ? "まで" : "を"} <strong>${money(Math.abs(contract.ceilingYen - budget.totalYen))}円${budget.totalYen > contract.ceilingYen ? "超過" : ""}</strong></div>` : ""}<small>${estimated ? `未確認の見積${money(estimated)}円を含みます。` : "掲載価格で計算しています。"}</small><a class="budget-link" href="#budget">内訳と出典を見る ↓</a></aside>` : ""}</div>
   ${highlights.length > 1 ? `<div class="trip-preview">${highlights.join("")}</div>` : ""}
+  ${route.length ? `<button id="walk-generated" class="walk-launch" data-route="${esc(JSON.stringify(route))}">✦　旅先を3Dで歩く</button><p class="section-note">旅先を題材にした創作の島です。建物・地形・距離は現地と異なります。</p>` : ""}
   ${visual}<nav class="section-nav" aria-label="回答の目次">${verification ? '<a href="#verification">出発前の確認</a><a href="#candidate-comparison">候補比較</a>' : ""}${inspiration ? '<a href="#discoveries">ひとつ違う楽しみ方</a>' : ""}${rests ? '<a href="#review-perspectives">休憩・注意点</a>' : ""}${steps ? '<a href="#itinerary">行程と進め方</a>' : ""}${budget ? '<a href="#budget">予算</a>' : ""}<a href="#conditions">${plan?.verification ? "当日の変更・切り替え" : "未確認・変更時の行動"}</a><a href="#full-answer">回答全文</a><a href="#sources">引用・出典</a></nav></section>
   <div class="content-grid"><div class="main-column">${artifact?.proposalSet ? '<div id="proposal-comparison"></div>' : ""}${inspiration}${renderJourneyState(task)}${rests}${renderTripRhythm(task, refs)}${steps ? `<section id="itinerary" class="section"><div class="section-heading"><div><span class="eyebrow">01 / YOUR DAY</span><h2>${story ? "この日を、こんなふうに楽しむ。" : "いつ、どこで、どう過ごすか。"}</h2></div><span class="section-count">${plan!.steps.length}の手順</span></div><p class="section-note">${plan?.verification ? "時刻・移動時間・楽しみ方は提案です。所在地と営業予定は、下の確認項目と出典で確かめられます。" : "時刻・所要時間・観察や休憩の方法は提案です。未確認の場所や当日の利用を保証しません。"}</p>${story ? `<div class="experience-grid">${story}</div>${journeyStory}` : `<div class="timeline">${steps}</div>`}</section>` : ""}
 ${verification}${budget ? `<section id="budget" class="section"><span class="eyebrow">02 / BUDGET</span><h2>${plan?.verification ? "主案の注文内容と、掲載価格。" : "掲載料金と、未確認の見積を分ける。"}</h2><p class="section-note">${esc(budget.scenario ?? "")}</p><div class="table-wrap"><table><thead><tr><th>内訳</th><th>数量 × 単価</th><th>小計</th><th>区分</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="2">合計</th><td colspan="2">${money(budget.totalYen)}円</td></tr></tfoot></table></div><p class="budget-note">${plan?.verification && !estimated ? `掲載額 ${money(published)}円で組んだ主案です。注文前に店頭の表示価格と総額をご確認ください。` : `掲載額 ${money(published)}円 ＋ 未確認の見積 ${money(estimated)}円。実際の支払額を保証するものではありません。`}</p></section>` : ""}

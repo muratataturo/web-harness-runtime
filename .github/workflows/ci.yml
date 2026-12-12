@@ -37,8 +37,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/local-journeys/generate.mjs --check
       - run: node scripts/local-journeys/check-ui.mjs
+      - run: node scripts/stay-planner/world/build.mjs --check
       - run: node scripts/stay-planner/generate.mjs --check
       - run: node scripts/stay-planner/check-ui.mjs
+      - run: node --import tsx scripts/stay-planner/world/check.mjs
       - run: npm run test:ui
       - run: npm run test:chat
       - run: npm run test:chat:runtime
@@ -56,6 +58,7 @@ jobs:
           name: ux-screenshots
           path: |
             .runtime/days/screen*.png
+            .runtime/walk/*.jpg
             .runtime/ui-qa
             .runtime/chat-qa
             .runtime/chat-runtime-fixture
