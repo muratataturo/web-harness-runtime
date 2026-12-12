@@ -30,6 +30,7 @@ def record_sources(request, records):
         projector.update(
             source_frames=record["source_frames"],
             model_sha256=record["model_sha256"],
+            flow_sha256=record.get("flow_sha256"),
         )
 
 
@@ -48,7 +49,17 @@ def verify_renders(rendered):
         for f in TEST:
             row = checks["derived"][str(f)]
             file = rendered / f"derived-{f:02}.png"
-            if row.get("model_sha256") is not None:
+            if row.get("flow_sha256") is not None:
+                from dense_motion import FLOW_HASH, inputs
+                from novel_view import MODEL_SHA256
+
+                if (
+                    row["flow_sha256"] != FLOW_HASH
+                    or row.get("model_sha256") != MODEL_SHA256
+                    or row.get("source_frames") != inputs(f)
+                ):
+                    raise ValueError(f"Invalid motion sources for {f}")
+            elif row.get("model_sha256") is not None:
                 from novel_view import MODEL_SHA256
                 from novel_view import sources as expected_sources
 
@@ -103,6 +114,11 @@ def gate(fitted, blind, views):
         accepted=a and b,
         status=status,
         views_passing=len(TEST) - len(failed),
+        psnr_passing=sum(
+            m["psnr_db"] is None or m["psnr_db"] >= TARGET["psnr_db"]
+            for m in views.values()
+        ),
+        ssim_passing=sum(m["ssim"] >= TARGET["ssim"] for m in views.values()),
         failed_frames=failed,
     )
 
@@ -144,7 +160,7 @@ def evaluate(cache, rendered):
     blind = aggregate([row["metrics"] for row in rows[1:]])
     fitted = rows[0]["metrics"]["reference_roi"]
     result = dict(
-        schema_version=3,
+        schema_version=4,
         derived_projectors=len(checks.get("derived", {})),
         review_cameras=len(checks.get("review_margins", {})),
         target=TARGET,
@@ -187,7 +203,12 @@ def main():
         help="Use training-only stereo projections and save their separate scores",
     )
     parser.add_argument("--rife", type=Path, help="Pinned RIFE ONNX file for --stereo")
+    parser.add_argument(
+        "--raft", type=Path, help="Pinned RAFT checkpoint for motion refinement"
+    )
     args = parser.parse_args()
+    if args.raft and not args.rife:
+        parser.error("--raft requires --rife")
     if args.rife and not args.stereo:
         parser.error("--rife requires --stereo")
     if args.evaluate_only and args.stereo:
@@ -320,7 +341,7 @@ def main():
             original_cameras = Path(request["cameras"])
             # Build all projections from the training photos before opening test RGB.
             records = generate(
-                cache, original_mesh, original_cameras, stereo, args.rife
+                cache, original_mesh, original_cameras, stereo, args.rife, args.raft
             )
             request = prepare_projectors(request, stereo, render)
             record_sources(request, records)

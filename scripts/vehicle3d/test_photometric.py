@@ -89,6 +89,7 @@ class PhotometricTests(unittest.TestCase):
             result = gate(good, summary, views)
             self.assertFalse(result["accepted"])
             self.assertEqual(result["views_passing"], 11)
+            self.assertEqual(result["ssim_passing"] + result["psnr_passing"], 23)
             self.assertEqual(result["failed_frames"], [36])
         del views[36]
         with self.assertRaises(ValueError):

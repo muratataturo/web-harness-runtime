@@ -64,10 +64,7 @@ def bounds(rgb):
     return int(x.min()), int(y.min()), int(x.max()), int(y.max())
 
 
-def complete_flank(prediction, axial, opposite, distance, grid):
-    """Only the emerging flank is mirrored. Keep plate, lettering and grille central."""
-    # Mirrors can protrude unequally. Estimate the reflection axis from all
-    # axial training pixels within a small neighborhood of the box center.
+def reflection_offset(axial):
     x0, y0, x1, y1 = bounds(axial)
     gray = cv2.cvtColor(axial, cv2.COLOR_RGB2GRAY)
     center = (x0 + x1) // 2
@@ -78,9 +75,14 @@ def complete_flank(prediction, axial, opposite, distance, grid):
         reflected = gray[y0:y1, stop - (x1 - x0) : stop][:, ::-1]
         return cv2.absdiff(gray[y0:y1, x0:x1], reflected).mean()
 
-    dx = (
-        2 * center + min(range(-radius, radius + 1), key=cost) + 1 - prediction.shape[1]
-    )
+    return 2 * center + min(range(-radius, radius + 1), key=cost) + 1 - axial.shape[1]
+
+
+def complete_flank(prediction, axial, opposite, distance, grid):
+    """Only the emerging flank is mirrored. Keep plate, lettering and grille central."""
+    # Mirrors can protrude unequally. Estimate the reflection axis from all
+    # axial training pixels within a small neighborhood of the box center.
+    dx = reflection_offset(axial)
     mirrored = opposite[:, ::-1]
     xl, top, xr, bottom = bounds(mirrored)
     x, y = grid.transpose(2, 0, 1)

@@ -176,6 +176,17 @@ try {
     const m = r.metrics.reference_roi;
     assert.equal(r.passed, meets(m.psnr_db, m.ssim));
   }
+  const scores = refinement.rows.slice(1).map((r) => r.metrics.reference_roi);
+  assert.equal(
+    refinement.psnr_passing,
+    scores.filter(
+      (s) => s.psnr_db === null || s.psnr_db >= refinement.target.psnr_db,
+    ).length,
+  );
+  assert.equal(
+    refinement.ssim_passing,
+    scores.filter((s) => s.ssim >= refinement.target.ssim).length,
+  );
   const missed = refinement.rows.slice(1).filter((r) => !r.passed);
   assert.equal(refinement.views_passing, 12 - missed.length);
   assert.deepEqual(
@@ -241,7 +252,7 @@ try {
     const selected = page.locator(".example:visible");
     assert.equal(await selected.count(), 1);
     assert.equal(await selected.getAttribute("id"), "view-" + label);
-    assert.equal(await selected.locator("img").count(), 5);
+    assert.equal(await selected.locator("img").count(), 6);
     const region = row.metrics.reference_roi;
     assert.ok(
       (await selected.innerText()).includes(

@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 from quality import passes
 from refine_photometric import TEST, evaluate
+from skimage.metrics import structural_similarity
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -72,7 +73,34 @@ def showcase_panel(showcase, destination, target):
     <p>鑑賞用には全写真を投影しました。公式36方向への適合は {db(scores["pooled_psnr_db"])} dB / SSIM {scores["mean_ssim"]:.3f}（{fit["official_views_passing"]}/36）。この値は元の構図で測った学習画像への適合です。下の12方向の検証には別のモデルを使っています。<a href="refinement-showcase.json">全方向の記録</a></p></section>"""
 
 
-def publish(cache, render, destination, stereo=None, showcase=None):
+def ssim_overlay(reference, image, metrics):
+    """Use exactly the native centers and RGB window from the published score."""
+    _, local = structural_similarity(
+        np.asarray(reference, dtype=float) / 255,
+        np.asarray(image, dtype=float) / 255,
+        data_range=1.0,
+        channel_axis=-1,
+        gaussian_weights=True,
+        sigma=1.5,
+        use_sample_covariance=False,
+        full=True,
+    )
+    x0, y0, x1, y1 = metrics["reference_roi_xyxy"]
+    region = np.s_[y0 + 5 : y1 - 5, x0 + 5 : x1 - 5]
+    values = local[region].mean(2)
+    if not np.isclose(
+        values.mean(), metrics["reference_roi"]["ssim"], rtol=0, atol=1e-10
+    ):
+        raise ValueError("SSIM overlay disagrees with the native ROI score")
+    rgb = np.asarray(image, dtype=float) * 0.15
+    heat = np.clip((1 - values) / 0.65, 0, 1)[..., None]
+    rgb[region] = np.asarray(image.convert("L"))[region][..., None] * 0.42 * (
+        1 - heat
+    ) + heat * [255, 83, 33]
+    return Image.fromarray(rgb.round().astype(np.uint8))
+
+
+def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=None):
     result = evaluate(cache, render)
     comparison = None
     if stereo:
@@ -98,6 +126,7 @@ def publish(cache, render, destination, stereo=None, showcase=None):
                 or row["render_sha256"] != hashlib.sha256(rgb.read_bytes()).hexdigest()
                 or row["source_frames"]
                 != projector.get("source_frames", projector["pair"])
+                or row.get("flow_sha256") != projector.get("flow_sha256")
                 or row.get("model_sha256") != projector.get("model_sha256")
                 or not np.array_equal(
                     np.asarray(Image.open(rgb).convert("RGB")),
@@ -172,6 +201,12 @@ def publish(cache, render, destination, stereo=None, showcase=None):
                 )
             )
             summary += f"<br>Python　{db(score['psnr_db'])} dB / {score['ssim']:.3f}　{verdict(passes(score))}"
+        if index:
+            overlay = ssim_overlay(reference, image, result["rows"][index]["metrics"])
+            if ssim_dir:
+                ssim_dir.mkdir(parents=True, exist_ok=True)
+                overlay.save(ssim_dir / f"ssim-{label}.png")
+            items.insert(3, ("ssim", overlay, "局所SSIMの低下（橙）"))
         pictures = []
         for name, item, title in items:
             item.thumbnail((540, 360))
@@ -214,6 +249,8 @@ def publish(cache, render, destination, stereo=None, showcase=None):
         if neural
         else ""
     )
+    if comparison and comparison["rows"][0].get("flow_sha256"):
+        interpolation += "RAFTで学習写真との画素の対応を求め、車体各部のずれを補正しました。奥側のタイヤが見える側面では、学習写真に手作業で印を付けた接地点からタイヤ下端の円弧を推定しました。"
     template = (Path(__file__).with_name("comparison.html")).read_text()
     html = template.format(
         showcase=showcase_panel(showcase, destination, target),
@@ -226,6 +263,8 @@ def publish(cache, render, destination, stereo=None, showcase=None):
         input_status=verdict(result["input_target_met"]),
         blind_status=verdict(result["blind_target_met"]),
         count=count,
+        psnr_count=result["psnr_passing"],
+        ssim_count=result["ssim_passing"],
         interpolation=interpolation,
         extra=extra,
         buttons="".join(buttons),
@@ -279,6 +318,7 @@ if __name__ == "__main__":
         "--stereo", type=Path, help="Optional view-specific depth renderer output"
     )
     parser.add_argument("--showcase", type=Path)
+    parser.add_argument("--ssim-dir", type=Path, help="Local full-size SSIM overlays")
     args = parser.parse_args()
     publish(
         args.cache_dir.resolve(),
@@ -286,4 +326,5 @@ if __name__ == "__main__":
         args.destination.resolve(),
         args.stereo,
         args.showcase,
+        args.ssim_dir,
     )

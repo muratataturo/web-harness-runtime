@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import cv2
+import dense_motion
 import numpy as np
 from image_metrics import aggregate, compare_images
 from novel_view import MODEL_SHA256, load_model, sources, synthesize
@@ -130,7 +131,10 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def generate(cache, mesh, camera_file, out, rife=None):
+def generate(cache, mesh, camera_file, out, rife=None, raft=None):
+    if raft and not rife:
+        raise ValueError("RAFT requires RIFE")
+    flow = dense_motion.load_flow(raft) if raft else None
     session = load_model(rife) if rife else None
     vertices = np.load(mesh)["vertices"]
     poses = json.loads(camera_file.read_text())
@@ -141,13 +145,22 @@ def generate(cache, mesh, camera_file, out, rife=None):
         if any(f not in TRAIN or c.get("interpolated") for f, c in zip(pair, cameras)):
             raise ValueError("Incomplete training pair")
         used = sources(frame) if session else pair
+        count = len(used)
+        if flow:
+            used = dense_motion.inputs(frame)
         if not set(used).issubset(TRAIN):
             raise ValueError("Unexpected held-out source")
         files = [cache / "references" / f"spin-{f:02}.jpg" for f in used]
         images = [np.asarray(Image.open(file).convert("RGB")) for file in files]
-        rgb, data = render(vertices, cameras, images[:2])
+        stereo, data = render(vertices, cameras, images[:2])
+        rgb = stereo
         if session:
-            rgb = synthesize(session, frame, images, cameras, data)
+            rgb = synthesize(session, frame, images[:count], cameras, data)
+        if flow:
+            refined = dense_motion.refine(
+                frame, rgb, dict(zip(used, images, strict=True)), flow
+            )
+            rgb = dense_motion.complete_edges(refined, rgb, stereo)
         image = out / f"frame-{frame:02}.png"
         layer = out / f"depth-{frame:02}.npz"
         Image.fromarray(rgb).save(image)
@@ -157,6 +170,7 @@ def generate(cache, mesh, camera_file, out, rife=None):
                 frame=frame,
                 source_frames=used,
                 model_sha256=MODEL_SHA256 if session else None,
+                flow_sha256=dense_motion.FLOW_HASH if flow else None,
                 source_sha256=list(map(digest, files)),
                 render_sha256=digest(image),
                 depth_sha256=digest(layer),
@@ -173,11 +187,18 @@ def evaluate(cache, out, records):
         r.get("model_sha256") != model for r in records
     ):
         raise ValueError("Unexpected interpolation model")
+    flow = records[0].get("flow_sha256")
+    if (flow is not None and (flow != dense_motion.FLOW_HASH or not model)) or any(
+        r.get("flow_sha256") != flow for r in records
+    ):
+        raise ValueError("Invalid motion model")
     for row in records:
         frame = row["frame"]
         image = out / f"frame-{frame:02}.png"
         pair = [frame - 1, frame % 36 + 1]
         used = sources(frame) if model else pair
+        if flow:
+            used = dense_motion.inputs(frame)
         if row["source_frames"] != used or row["source_sha256"] != [
             digest(cache / "references" / f"spin-{f:02}.jpg") for f in used
         ]:
@@ -196,7 +217,9 @@ def evaluate(cache, out, records):
         row["passed"] = passes(row["metrics"]["reference_roi"])
     summary = aggregate([r["metrics"] for r in records])
     return dict(
-        method="calibrated stereo + RIFE"
+        method="calibrated stereo + RIFE + RAFT"
+        if flow
+        else "calibrated stereo + RIFE"
         if model
         else "view-dependent calibrated stereo depth, Python/OpenCV",
         target=TARGET,
@@ -215,10 +238,15 @@ def main():
     for key in ["cache-dir", "mesh", "cameras", "output"]:
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--rife", type=Path)
+    parser.add_argument("--raft", type=Path)
     args = parser.parse_args()
+    if args.raft and not args.rife:
+        parser.error("--raft requires --rife")
     out = args.output
     out.mkdir(parents=True, exist_ok=False)
-    records = generate(args.cache_dir, args.mesh, args.cameras, out, args.rife)
+    records = generate(
+        args.cache_dir, args.mesh, args.cameras, out, args.rife, args.raft
+    )
     result = evaluate(args.cache_dir, out, records)
     result.update(mesh_sha256=digest(args.mesh), cameras_sha256=digest(args.cameras))
     (out / "stereo-metrics.json").write_text(

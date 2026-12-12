@@ -8,7 +8,7 @@ h1{{font-size:clamp(21px,4vw,32px);margin:6px 0}}h2{{font-size:20px;margin:0}}p{
 section,.panel{{background:white;border-radius:12px;padding:20px;margin:14px 0}}
 summary{{cursor:pointer;color:#026a72;padding:8px 0}}nav{{display:flex;flex-wrap:wrap;gap:6px}}button{{font:inherit;min-width:44px;padding:7px;border:1px solid #a5bac1;background:white;color:#174d5a;border-radius:7px;cursor:pointer}}
 button[aria-pressed=true]{{color:white;background:#006960}}figure{{margin:0;text-align:center}}img{{width:100%;height:auto;display:block}}figcaption{{font-size:14px}}
-.compare{{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}}figure{{grid-column:span 2}}figure:nth-child(n+4){{grid-column:span 3}}
+.compare{{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}}figure{{grid-column:span 2}}
 table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}td,th{{padding:9px;border-bottom:1px solid #deeaed;text-align:right}}
 th:first-child,td:first-child{{text-align:left}}a{{color:#026a72}}.scroll{{overflow:auto}}small{{color:#9be8d8}}
 @media(max-width:700px){{main{{padding:10px}}section,.panel,header{{padding:12px}}.compare{{display:block}}figure{{margin-bottom:14px}}td,th{{font-size:13px;padding:6px}}}}
@@ -20,10 +20,10 @@ th:first-child,td:first-child{{text-align:left}}a{{color:#026a72}}.scroll{{overf
 <tr><th>評価対象</th><th>PSNR (dB)</th><th>SSIM</th><th>結果</th></tr>
 <tr><td>元画像・学習に使用</td><td>{input_db}</td><td>{a[ssim]:.3f}</td><td>{input_status}</td></tr>
 <tr><td>Blender・固定メッシュ</td><td>{blind_db}</td><td>{b[mean_ssim]:.3f}</td><td>{blind_status}（{count}/12）</td></tr>
-{extra}</table><p>集計値の右に、両目標を満たした方向数を示します。総合判定では元画像とBlenderの12方向すべてが個別に両目標を満たす必要があります。</p></div>
+{extra}</table><p><b>Blenderの12方向でPSNR達成は{psnr_count}/12、SSIM達成は{ssim_count}/12です。</b> 集計値の右に、両目標を満たした方向数を示します。総合判定では元画像とBlenderの12方向すべてが個別に両目標を満たす必要があります。</p></div>
 {showcase}
 <h2>検証用モデルと参照写真</h2>
-<p>下の番号で、元画像と検証用の12方向に切り替えられます。</p>
+<p>下の番号で、元画像と検証用の12方向に切り替えられます。橙色が鮮やかな部分ほど局所SSIMが低く、0.35以下で最も強い色になります。採点範囲外は暗く表示しています。</p>
 <nav aria-label="視点を選択">{buttons}</nav>
 {figures}
 <section><h2>全視点の比較</h2><p>番号を選ぶと画像を表示します。判定は丸める前の値を使います。</p>
