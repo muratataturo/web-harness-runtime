@@ -33,9 +33,8 @@ async function fetchFile(url, path) {
   ]);
   renameSync(path + ".part", path);
 }
-export async function tiles(id) {
-  const area = areas[id],
-    { geo, xy } = axes(area),
+export async function tiles(id, area = areas[id]) {
+  const { geo, xy } = axes(area),
     { halfX: X, halfZ: Z } = area,
     home = dir + id + "/";
   mkdirSync(home, { recursive: true });
@@ -89,7 +88,7 @@ export async function tiles(id) {
       });
   for (let u = Math.floor(a / 4); u < c / 4; u++)
     for (let v = Math.floor(b / 4); v < d / 4; v++)
-      if (!(id === "yokohama" && u === 58189 && v === 25856))
+      if (!((id === "yokohama" || id === "port") && u === 58189 && v === 25856))
         /* open water northeast of Shinko, no road tile */ roads.push({
           u: u * 4 - a,
           v: v * 4 - b,

@@ -6,10 +6,18 @@ import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { gzipSync } from "node:zlib";
 import { VectorTile } from "@mapbox/vector-tile";
 import { PbfReader } from "pbf";
-for (const name of process.argv.length > 2
-  ? process.argv.slice(2)
-  : Object.keys(areas)) {
-  const set = await tiles(name),
+import { pathToFileURL } from "node:url";
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  for (const name of process.argv.length > 2
+    ? process.argv.slice(2)
+    : Object.keys(areas))
+    await prepare(name, areas[name]);
+}
+export async function prepare(name, region) {
+  const set = await tiles(name, region),
     { area, home } = set;
   const features = [];
   const { halfX: X, halfZ: Z } = area;
@@ -92,7 +100,8 @@ for (const name of process.argv.length > 2
         const img = await loadImage(images[idx]);
         const factor = Math.min(
           1,
-          (name === "asakusa" ? 1536 : name === "oshiage" ? 896 : 2048) /
+          (region.atlasSize ??
+            (name === "asakusa" ? 1536 : name === "oshiage" ? 896 : 2048)) /
             Math.max(img.width, img.height),
         );
         const can = createCanvas(
