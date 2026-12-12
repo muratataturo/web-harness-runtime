@@ -79,7 +79,8 @@ export function glazing() {
  vec2 skyUV=vec2(.5+atan(dir.x,-dir.z)*.158,.127+abs(dir.y)*.756);
  vec3 sky=pow(texture2D(panorama,skyUV).rgb,vec3(2.2));
  sky=mix(sky.bgr*.61,sky,smoothstep(-.071,.028,dir.y));
- outgoingLight=mix(outgoingLight,sky*diffuseColor.rgb,.74);
+ float shine=dot(sky,vec3(.21,.72,.07));
+ outgoingLight=mix(outgoingLight,vec3(.82,.89,.95)*(.15+shine*.56),.56);
  #include <opaque_fragment>`,
       );
   };

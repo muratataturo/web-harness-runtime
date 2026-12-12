@@ -110,7 +110,10 @@ export function scenery(scene, clock, small) {
  vec3 grass=textile(vec2(0.,.5),tex/4.8);
  float boundary=smoothstep(.15,.88,path+grass.g*.25);
  vec3 base=mix(grass*vec3(.84,1.16,1.13),paving*vec3(1.26,1.24,1.28),boundary);
- diffuseColor.rgb=mix(diffuseColor.rgb,base*(.72+.64*diffuseColor.rgb),.86*smoothstep(.62,1.35,terrain.y));`,
+ diffuseColor.rgb=mix(diffuseColor.rgb,base*(.72+.64*diffuseColor.rgb),.86*smoothstep(.62,1.35,terrain.y));
+ float beach=(1.-smoothstep(8.,10.,tex.y))*(1.-smoothstep(39.,48.,abs(tex.x)));
+ float sand=.04*sin(tex.y*14.+sin(tex.x*5.))+.08*fract(dot(floor(tex*82.),vec2(.25661,.629)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,(vec3(.88,.714,.51)+sand)*(.58+.42*smoothstep(0.,.54,terrain.y)),beach);`,
       );
   };
   const terrain = new T.Mesh(ground, groundMat);
@@ -137,7 +140,11 @@ export function scenery(scene, clock, small) {
         (0.08 + 0.83 * gap);
       for (let j = 0; j < 4; j++) {
         const k = 1 - j * 0.065;
-        verts.push(x * k, peak * (1 - j / 3) - 1, 63 + (z - 63) * k);
+        verts.push(
+          x * k,
+          (Math.cos(a) > 0.08 ? 0 : peak) * (1 - j / 3) - 1,
+          63 + (z - 63) * k,
+        );
         const c = color([0x457d7d, 0x547395, 0x666c94][layer]).multiplyScalar(
           0.76 + rand() * 0.3 + j * 0.12,
         );
@@ -232,23 +239,13 @@ export function scenery(scene, clock, small) {
       for (let i = 0; i < 53; i++) rand();
     }
   }
-  for (const args of [
-    [-8.3, 16, 8.4, 0],
-    [9.2, 12, 8, 1],
-    [9.6, 22, 9, 0],
-    [-12, 10, 7, 1],
-    [14, 6, 7, 4],
-    [-8, 25, 8, 2],
-    [-18, 18, 12, 4],
-    [9, 32, 7, 3],
-  ])
-    maple(...args);
   function reserved(x, z) {
     return (
+      (Math.abs(x) < 55 && z < 27) ||
       (Math.abs(x) < 20 && z < 36) ||
       (Math.abs(x + 63) < 16 && Math.abs(z - 55) < 26) ||
-      distance(x, z, 64, 50) < 18 ||
-      distance(x, z, -13, 91) < 20 ||
+      (Math.abs(x - 64) < 17 && z > 22 && z < 83) ||
+      (Math.abs(x + 13) < 19 && z > 71 && z < 127) ||
       (Math.abs(x + 13) < 7 && z > 92) ||
       distance(x, z, 46, 106) < 14 ||
       (Math.abs(x - 46 - (z - 106) * 0.446) < 5 && z > 70 && z <= 106) ||
@@ -267,7 +264,13 @@ export function scenery(scene, clock, small) {
     const x = rand() * 210 - 105,
       z = rand() * 150 - 14,
       y = land(x, z);
-    if (y < -1 || (Math.abs(x) < 3 && z < 8)) continue;
+    if (
+      (Math.abs(x) < 45 && z < 22) ||
+      y < -1 ||
+      (Math.abs(x - 64) < 12 && z > 37 && z < 82) ||
+      (Math.abs(x + 13) < 16 && z > 85 && z < 124)
+    )
+      continue;
     const r = road(x, z),
       s =
         r < 2
@@ -312,6 +315,9 @@ export function scenery(scene, clock, small) {
       x = near ? rand() * 31 - 15 : rand() * 196 - 98,
       z = near ? rand() * 33 + 5 : rand() * 148 - 6;
     if (
+      (Math.abs(x - 64) < 12 && z >= 37 && z <= 82) ||
+      (Math.abs(x + 13) < 16 && z >= 85 && z <= 124) ||
+      (Math.abs(x) < 44 && z < 22) ||
       land(x, z) < 1.25 ||
       road(x, z) < 2.25 ||
       (Math.abs(x + 63) < 5 && Math.abs(z - 55) < 25)
@@ -448,17 +454,19 @@ export function scenery(scene, clock, small) {
     if (kind === "tree" && key !== "spray") continue;
     const group = new T.InstancedMesh(
       geos[key],
-      kind === "glass"
-        ? glass
-        : key === "spray"
-          ? sprayMat
-          : kind === "lamp"
-            ? glow
-            : key === "orb"
-              ? soft
-              : key === "box"
-                ? timber
-                : lit,
+      kind === "cement"
+        ? lit
+        : kind === "glass"
+          ? glass
+          : key === "spray"
+            ? sprayMat
+            : kind === "lamp"
+              ? glow
+              : key === "orb"
+                ? soft
+                : key === "box"
+                  ? timber
+                  : lit,
       items.length,
     );
     items.forEach(([matrix, c], i) => {

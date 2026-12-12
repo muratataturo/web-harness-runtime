@@ -88,11 +88,11 @@ export function createGame(canvas) {
       stop.key === "hill"
         ? 0.4
         : stop.key === "art"
-          ? -0.061
+          ? -0.098
           : stop.key === "lake"
-            ? 0.025
+            ? 0.055
             : 0.045;
-    range = 5.36;
+    range = stop.key === "lake" ? 6.08 : 5.68;
     grounded = true;
     frame = 0;
   }

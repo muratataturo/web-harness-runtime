@@ -73,6 +73,15 @@ try {
     );
   };
   await snap("arrival");
+  await op("field");
+  assert.match(
+    await page.locator(".fieldLinks").innerText(),
+    /ストリートビュー/,
+  );
+  await page.locator(".memory").evaluate((img) => img.decode());
+  await page.keyboard.press("Escape");
+  await page.locator(".sheet").waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#journey-walk").isVisible());
   await page.keyboard.down("Shift");
   await page.keyboard.down("w");
   await page.waitForFunction(
@@ -86,11 +95,18 @@ try {
   assert.match(await page.locator(".sheet").innerText(), /弁天島の記憶/);
   await op("next");
   await ready("east");
+  await op("field");
+  assert.equal(await page.locator(".fieldLinks a").count(), 2);
+  await page.keyboard.press("Escape");
+  await page.locator(".sheet").waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#journey-walk").isVisible());
   await op("sound");
   await op("sound");
   await op("time");
   await op("help");
   await page.keyboard.press("Escape");
+  await page.locator(".sheet").waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#journey-walk").isVisible());
   await op("list");
   await page.click('[data-warp="4"]');
   await ready("hill");

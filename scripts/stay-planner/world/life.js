@@ -22,64 +22,7 @@ export function inhabitants(scene) {
     g.position.set(x, y, z);
     return g;
   }
-  const fauna = [],
-    visitors = [];
-  for (let i = 0; i < 7; i++) {
-    const s = i % 2 ? 1 : -1,
-      x = 64 + s * (i < 2 ? 2.57 : 5.9 + rand() * 4.3),
-      z = i < 2 ? 57 + i * 2 : 49 + rand() * 11;
-    const body = group(scene, x, 6, z),
-      neck = group(body, 0, 1.17, 0.36);
-    body.scale.setScalar(0.81 + rand() * 0.45);
-    const hide = i % 2 ? 0xb7693a : 0xd98d4d;
-    part(body, 0, 0.99, 0, 0.34, 0.413, 0.745, hide);
-    part(body, 0, 0.88, -0.08, 0.326, 0.36, 0.64, 0xffdfad);
-    part(body, 0, 1.16, -0.638, 0.134, 0.18, 0.185, 0xfff0d5);
-    part(neck, 0, 0.23, 0.075, 0.197, 0.5, 0.23, hide).rotation.x = 0.36;
-    part(neck, 0, 0.64, 0.3, 0.231, 0.23, 0.306, hide);
-    part(neck, 0, 0.57, 0.497, 0.147, 0.14, 0.18, 0xffe4ba);
-    part(neck, 0, 0.631, 0.66, 0.111, 0.072, 0.067, 0x392b32);
-    for (const a of [-1, 1]) {
-      for (let j = 0; j < 8; j++)
-        part(
-          body,
-          0.303 * a,
-          1.06 + rand() * 0.115,
-          rand() * 0.62 - 0.37,
-          0.04,
-          0.036,
-          0.047,
-          0xfff2c5,
-        );
-      part(
-        neck,
-        a * 0.194,
-        0.878,
-        0.198,
-        0.102,
-        0.236,
-        0.057,
-        hide,
-      ).rotation.z = -a * 0.67;
-      part(
-        neck,
-        a * 0.216,
-        0.889,
-        0.231,
-        0.057,
-        0.16,
-        0.043,
-        0xffc6a4,
-      ).rotation.z = -a * 0.67;
-      part(neck, a * 0.18, 0.685, 0.47, 0.047, 0.06, 0.039, 0x291f24);
-      part(neck, a * 0.177, 0.71, 0.504, 0.016, 0.02, 0.012, 0xfff8ee);
-      for (const b of [-1, 1]) {
-        part(body, 0.17 * a, 0.48, b * 0.439, 0.074, 0.57, 0.093, hide);
-        part(body, 0.17 * a, 0.072, b * 0.439, 0.077, 0.094, 0.124, 0x54352c);
-      }
-    }
-    fauna.push({ body, neck, s });
-  }
+  const visitors = [];
   for (let i = 0; i < 9; i++) {
     const sign = i % 2 ? 1 : -1;
     const body = group(
@@ -171,23 +114,6 @@ export function inhabitants(scene) {
     visitors.push({ body, legs, sign });
   }
   return (t, eye) => {
-    for (const [i, { body, neck, s }] of fauna.entries()) {
-      const p = body.position;
-      body.visible = p.distanceTo(eye) < 65;
-      if (!body.visible) continue;
-      const near = p.distanceTo(eye) < 7;
-      const a = Math.sin(0.67 * t + i * 2.7);
-      body.rotation.y = -s * (0.79 + a * 0.15);
-      neck.rotation.y = near
-        ? Math.max(
-            -1,
-            Math.min(1, Math.atan2(eye.x - p.x, eye.z - p.z) - body.rotation.y),
-          )
-        : 0.27 * Math.sin(t + i);
-      neck.rotation.x = near
-        ? -0.11 + 0.071 * Math.sin(t * 2.1 + i)
-        : Math.max(0, a) * 1.9;
-    }
     for (const [i, { body, legs, sign }] of visitors.entries()) {
       body.visible = body.position.distanceTo(eye) < 59;
       if (!body.visible) continue;

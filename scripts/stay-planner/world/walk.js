@@ -1,3 +1,4 @@
+import { views, fieldLinks } from "./references.js";
 import { textureReady } from "./textures.js";
 import { createGame } from "./game.js";
 import { paths, stops, clamp, land } from "./atlas.js";
@@ -12,7 +13,7 @@ function mount() {
  <div class="vignette"></div>
  <div class="way"><div class="chapter"></div><strong></strong><div class="task"></div></div>
  <div class="tools">
- <button data-op="time" title="時刻を変更">夕景</button>
+ <button data-op="field">実景</button><button data-op="time" title="時刻を変更">夕景</button>
  <button data-op="sound" aria-pressed="false">音 OFF</button>
  <button data-op="photo">撮影</button>
  <button data-op="help" aria-label="操作方法">?</button>
@@ -114,12 +115,18 @@ function mount() {
         : "旅程外の寄り道";
   }
   function go(stop, walk = false) {
+    q('[data-op="field"]').hidden = !views[stop.key];
+    if (!walk && time !== 3) {
+      time = stop.key === "lake" ? 0 : 1;
+      changeTime();
+    }
+
     visit = stop;
     if (walk) game.aim(stop);
     else game.warp(stop);
     stampKey = "";
     q(".chapter").textContent =
-      routeName(stop) + (stop.key === "hill" ? "" : "　/　創作の島");
+      routeName(stop) + (stop.key === "hill" ? "" : "　/　現地参考");
     q(".way strong").textContent = stop.name + "　" + stop.title;
     q(".trail").innerHTML =
       plan
@@ -308,6 +315,18 @@ function mount() {
     if (op === "exit") return close();
     if (!game) return close();
     if (op === "resume") return resume();
+    if (op === "field") {
+      const v = views[visit.key];
+      if (!v) return;
+      const img = plan[0].fieldPhotos?.[visit.key];
+      const photo =
+        img?.startsWith("answer-assets/") || img?.startsWith("data:image/")
+          ? `<figure><img class="memory" src="${esc(img)}" alt="${v.subject}"><figcaption>現地写真　${v.subject}</figcaption></figure>`
+          : "";
+      return show(
+        `<small>現地の眺め</small><h2>${v.name}</h2>${photo}<p>${v.note}</p><div class="fieldLinks">${fieldLinks(visit.key)}</div><p>地図・資料はオンラインで開きます。ゲーム内の道は演出用です。</p><button data-op="resume">散策に戻る</button>`,
+      );
+    }
     if (op === "list") return menu();
     if (op === "help")
       return show(`<small>風景を歩く　/　操作</small><h2>光る印を探そう</h2>
@@ -359,6 +378,15 @@ function mount() {
     else close();
   };
   window.addEventListener("keydown", (e) => {
+    if (active && e.code === "Escape") {
+      // Consume Escape before repeated native dialog cancels can dismiss the parent.
+      e.preventDefault();
+      if (!e.repeat) {
+        if (paused && game && !q(".sheet").hidden) resume();
+        else close();
+      }
+      return;
+    }
     if (!active || paused || e.ctrlKey || e.metaKey || e.altKey) return;
     if (
       e.code === "Space" &&

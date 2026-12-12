@@ -539,3 +539,56 @@ body:has(#journey-walk[open]) {
     padding: 4px 3px;
   }
 }
+
+#journey-walk .fieldLinks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#journey-walk .fieldLinks a {
+  padding: 10px 12px;
+  background: #ffefc9;
+  color: #172a38;
+  border-radius: 5px;
+  font-weight: 650;
+}
+#journey-walk figure {
+  margin: 0;
+}
+#journey-walk figcaption {
+  color: #ffebb9;
+  font-size: 12px;
+}
+#journey-walk .tools [data-op="field"] {
+  background: #fff0c9;
+  color: #192a37;
+}
+#journey-walk .tools [hidden] {
+  display: none;
+}
+@media (max-width: 445px) {
+  #journey-walk .tools button {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  #journey-walk .tools {
+    gap: 3px;
+    right: 6px;
+  }
+  #journey-walk .tools svg {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (max-width: 920px) {
+  #journey-walk .trail {
+    width: max-content;
+  }
+  #journey-walk .stick {
+    bottom: 56px;
+  }
+}
+@media (min-width: 921px) and (max-width: 998px) {
+  #journey-walk .tools button {
+    padding-inline: 8px;
+  }
+}

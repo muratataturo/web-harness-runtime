@@ -267,7 +267,18 @@ ${link("https://www.google.com/maps/dir/" + ids.map((k) => encodeURIComponent(pl
 <strong>${d.hotel ? link(hotelsUrl[d.index ? 1 : 0], d.hotel) : "18:00　名古屋駅で解散"}</strong><p>${d.hotel ? "1室・2人で " + money(d.lodging) + " の仮置き。日付を変更したら空室と料金を再確認してください。" : "名古屋駅からご自宅までの交通費は含みません。"}</p></aside>`;
   function startWalk(index) {
     window.tokaiWalk(
-      destinations(p).map((s) => ({ ...s, photo: images[s.step?.img]?.[0] })),
+      destinations(p).map((s) => ({
+        ...s,
+        photo: images[s.step?.img]?.[0],
+        fieldPhotos: Object.fromEntries(
+          Object.entries({
+            lake: "sunset",
+            osu: "brico",
+            east: "gate",
+            art: "rocket",
+          }).map(([k, id]) => [k, images[id][0]]),
+        ),
+      })),
       index,
       (day) =>
         document.querySelector('[data-index="' + (day - 1) + '"]')?.click(),
@@ -289,7 +300,24 @@ ${link("https://www.google.com/maps/dir/" + ids.map((k) => encodeURIComponent(pl
         "背景地図を取得できないため略図で表示。線は実際の経路と異なります。";
     }
   });
-  layer.addTo(m);
+  // Defer tile requests until the user actually opens the itinerary.
+  const activate = () => {
+    if (map !== m) return;
+    if (
+      navigator.onLine === false ||
+      document.documentElement.hasAttribute("data-offline")
+    ) {
+      $("#caption").textContent =
+        "オフラインのため略図で表示。線は実際の経路と異なります。";
+      return;
+    }
+    layer.addTo(m);
+  };
+  requestAnimationFrame(() => {
+    const walk = document.querySelector("#journey-walk[open]");
+    if (walk) walk.addEventListener("close", activate, { once: true });
+    else activate();
+  });
   L.polyline(coords, { color: "#115752", dashArray: "5 6", weight: 3 }).addTo(
     m,
   );

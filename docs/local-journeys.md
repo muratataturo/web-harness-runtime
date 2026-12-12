@@ -6,7 +6,7 @@
 
 [3Dの島から始める](stay-planner.html?walk) ／ [旅行プランを編集する](stay-planner.html)
 
-弁天島の水辺、大須の町家街、東山の温室、白川公園の科学館を題材にした、徒歩でつながる創作の島。旅程の出発日・泊数・優先体験を変えると、日ごとの行き先、時刻、印を集めたときの説明が連動する。全域図には旅程外の場所も表示する。地形と距離はゲーム用に圧縮した。動物や星夜の演出は創作であり、現地の展示・催事や交通案内の根拠には使えない。
+弁天島の水辺、大須の東仁王門通、東山動植物園の正門、白川公園の科学館を題材にした、徒歩でつながる創作の島。旅程の出発日・泊数・優先体験を変えると、日ごとの行き先、時刻、印を集めたときの説明が連動する。全域図には旅程外の場所も表示する。地形と距離はゲーム用に圧縮した。風見の丘や星夜の演出は創作であり、現地の展示・催事や交通案内の根拠には使えない。
 
 |したいこと|操作|
 |---|---|
@@ -19,6 +19,19 @@
 
 WebGL 2 対応ブラウザで動作。地図タイルを読み込めなくても3D空間は読み込める。通常の生成回答でも、地図付き旅程に対応する施設名と根拠を伴う訪問がある場合に3Dの入口を表示する。現在の対象は上の4地区で、他地域の地形を生成する機能はない。
 
+### 実景と見比べる
+
+各地区の「実景」から現地資料と地図を開ける。撮影時期や潮位、季節によって見え方は変わる。パノラマは撮影位置を開き直して目印を確認した地点だけに設定した。リンク先のパノラマは公開者による変更や削除、Google マップによる選択変更の可能性がある。Google の画像は同梱しない。
+
+| 地区 | 確認した資料 | 表現した部分 |
+|---|---|---|
+| 弁天島 | [湖岸の公開パノラマ](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=34.68806,137.60389&heading=240&pitch=0&fov=92) と [静岡県の海岸・航空写真](https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/071/881/08shiryo53.pdf#page=41) | 砂浜、ヤシ並木、護岸、干潟、赤鳥居の左に伸びる浜名大橋。鳥居と岸の距離は圧縮した。 |
+| 白川公園 | [広場の公開パノラマ](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=35.16417,136.89987&heading=185&pitch=0&fov=92) と [科学館の案内](https://www.ncsm.city.nagoya.jp/visit/visitors_guide/guide_japanese_2025nov.pdf) | 広場の舗装、左手の噴水、斜めの構造物、球体と両側の建物。 |
+| 大須 | [珈琲ぶりこの店舗写真](https://osu.nagoya/ja/shop.php?s=3OoboP) | アーケード、格子と緑ののれん。別の店舗の屋内が表示されたパノラマは採用していない。 |
+| 東山 | [正門案内所](https://www.google.com/maps/search/?api=1&query=35.158862,136.974303) と [園内図](https://www.higashiyama.city.nagoya.jp/document/map_omote.pdf) | 正門の階段と横長の看板。園内の高架とスカイタワーは演出用に近づけた。 |
+
+地区を追加するときは目印の視認と撮影地点を照合し、資料とゲーム内の変更点を `world/references.js` に記録する。近くの別施設しか見えない場合は該当施設の案内と地図を使う。
+
 ### 再生成と動作確認
 
 ```sh
@@ -27,7 +40,7 @@ node scripts/stay-planner/generate.mjs --portable
 node --import tsx scripts/stay-planner/world/check.mjs
 ```
 
-最初のコマンドで Three.js と自作の描画・操作処理を `web/tokai-world.js` と CSS にまとめる。次のコマンドで公開用 HTML と写真内蔵の `.runtime/days/explore.html` を生成する。3番目は Playwright Chromium でオフライン時の探索、旅程への復帰、滑空、撮影、収集、画面幅の変更、保存済み回答の起動を検査する。Chrome を指定する場合は環境変数 `CHROME_PATH` に実行ファイルのパスを設定する。
+最初のコマンドで Three.js と自作の描画・操作処理を `web/tokai-world.js` と CSS にまとめる。次のコマンドで公開用 HTML と写真内蔵の `.runtime/days/explore.html` 、およびタイルを取得しない略図版の `.runtime/days/offline.html` を生成する。3番目は Playwright Chromium でオフライン時の探索、旅程への復帰、滑空、撮影、収集、画面幅の変更、保存済み回答の起動を検査する。Chrome を指定する場合は環境変数 `CHROME_PATH` に実行ファイルのパスを設定する。
 
 ## 日程を変えたときの比較
 
