@@ -1,4 +1,5 @@
 import * as T from "three";
+import { spaceFor } from "./spaces.js";
 import { launch } from "../stay-planner/city/runtime.js";
 import { decorate as hall } from "../stay-planner/journeys/hall.js";
 import { decorate } from "../stay-planner/journeys/scenery.js";
@@ -10,7 +11,7 @@ const id = window.cityId,
   items = window.neighborhoodFacts[id],
   area = regions[id],
   net = network(id, items);
-const query = new URLSearchParams(location.search);
+const query = new URLSearchParams((window.viewRoute ?? location).search);
 const pick = (k) => items[k].find((x) => x.id === query.get(k)) || items[k][0];
 const home = pick("homes"),
   hotel = pick("hotels"),
@@ -46,6 +47,25 @@ const stops = [...names].map(([k, label], i) => {
 const activeKey = () =>
   document.querySelector("nav [aria-pressed=true]")?.dataset.key;
 const source = document.querySelector("#source");
+const enter = document.createElement("button");
+enter.id = "enter";
+enter.textContent = "建物に入る →";
+enter.style.cssText =
+  "pointer-events:auto;background:#ffdea1;color:#173637;padding:7px 10px;font-size:12px;margin-right:5px;";
+source.before(enter);
+enter.onclick = () =>
+  window.parent.postMessage(
+    {
+      type: "neighborhood-enter",
+      role:
+        activeKey() === home.node
+          ? "homes"
+          : activeKey() === hotel.node
+            ? "hotels"
+            : "cafes",
+    },
+    "*",
+  );
 const targets = {
   [home.node]: [home.url, "SUUMO ・ " + home.name + " " + home.layout],
   [hotel.node]: [hotel.plan, "じゃらん ・ 宿泊プラン"],
@@ -54,6 +74,21 @@ const targets = {
 function refreshSource() {
   const target = targets[activeKey()];
   source.hidden = !target;
+  enter.hidden =
+    !target ||
+    window.parent === window ||
+    !spaceFor(
+      activeKey() === home.node
+        ? home
+        : activeKey() === hotel.node
+          ? hotel
+          : cafe,
+      activeKey() === home.node
+        ? "homes"
+        : activeKey() === hotel.node
+          ? "hotels"
+          : "cafes",
+    );
   if (target) {
     source.href = target[0];
     source.textContent = target[1] + " ↗";
@@ -221,7 +256,7 @@ area.decorate = (root) => {
 launch({
   areas: { [id]: area },
   stops,
-  initial: names.has(location.hash.slice(1))
-    ? location.hash.slice(1)
+  initial: names.has((window.viewRoute ?? location).hash.slice(1))
+    ? (window.viewRoute ?? location).hash.slice(1)
     : home.node,
 });

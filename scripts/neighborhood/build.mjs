@@ -84,7 +84,7 @@ for (const [id, a] of Object.entries(regions)) {
     );
   emit(dest + "Walk.html", html);
 }
-for (const name of ["scene", "guide"]) {
+for (const name of ["scene", "guide", "visit"]) {
   const result = await build({
     entryPoints: [src + name + ".js"],
     bundle: true,
@@ -95,7 +95,7 @@ for (const name of ["scene", "guide"]) {
     minify: true,
   });
   const license =
-    name === "scene"
+    name !== "guide"
       ? "/*! " + read("node_modules/three/LICENSE", "utf8") + "*/\n"
       : "";
   emit(

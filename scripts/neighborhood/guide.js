@@ -1,3 +1,4 @@
+import { spaceFor } from "./spaces.js";
 import { rank, defaults, clock, quoteKey, addDays } from "./plan.js";
 import { network } from "./streets.js";
 const $ = (q) => document.querySelector(q);
@@ -39,6 +40,7 @@ let id,
   plan,
   choices,
   saved = read("saved") || [];
+const asset = (path) => window.embeddedMedia?.[path] ?? path;
 const photo = () =>
   id === "port" ? "../journeys/yokohama/" : "../journeys/asakusa/";
 const setCity = (key) => {
@@ -49,7 +51,7 @@ const setCity = (key) => {
   for (const el of document.querySelectorAll("[data-city]"))
     el.setAttribute("aria-pressed", el.dataset.city === key);
   $("#hero").style.backgroundImage =
-    `linear-gradient(90deg,#092b34ec, #0c343e9c 38%,transparent 76%),url(${photo()}${key === "port" ? "wheel" : "gate"}.jpg)`;
+    `linear-gradient(90deg,#092b34ec, #0c343e9c 38%,transparent 76%),url(${asset(photo() + (key === "port" ? "wheel" : "gate") + ".jpg")})`;
   $("#hero").innerHTML =
     `<small>TRIAL STAY　 /　${net.en}</small><h1>住む前に、泊まる。</h1><p>${net.title}・${net.area}　｜　${id === "port" ? "港の夕景を、いつもの帰り道に。" : "観光客が来る前の、朝の顔を知る。"}</p><button data-walk="${net.anchor}">▷　${net.title}を3Dで歩く</button><span>3Dイメージ</span>`;
   $("#asOf").textContent =
@@ -134,14 +136,17 @@ function show(p, message = "") {
       choices.valid[0] === p ? reason + "を優先" : "手動で選択中",
     );
   $("#pick").innerHTML = [
-    ["住", h.name + " " + h.layout, h.node],
+    ["住", (h.building || h.name) + " " + h.layout, h.node],
     ["泊", b.name, b.node],
     ["食", c.name, c.id],
   ]
-    .map(
-      ([label, title, key]) =>
-        `<button data-walk="${key}"><b>${label}</b>${esc(title)}　↗</button>`,
-    )
+    .map(([label, title, key], i) => {
+      const role = roles[i],
+        item = [h, b, c][i];
+      return spaceFor(item, role)
+        ? `<button data-space="${role}" style="background-image:linear-gradient(0deg,#0a2228f5,transparent 94%),url(${asset("views/" + item.id + ".jpg")})"><small>${["住まい", "客室", "店内"][i]}　▷ 3D内覧</small><span>${esc(title)}</span></button>`
+        : `<button data-walk="${key}">${label}　${esc(title)}　周辺を歩く</button>`;
+    })
     .join("");
   const group = (key, i, title, mark, rows) =>
     `<div class="group"><div class="heading"><h2><em>0${i}</em> ${title}</h2><small>${mark}</small></div>${items[
@@ -149,7 +154,7 @@ function show(p, message = "") {
     ]
       .map((x) => {
         const [name, price, info, bottom] = rows(x);
-        return `<article class="${x.id === selected(p, key) ? "chosen" : ""}"><button data-key="${key}" data-id="${x.id}" aria-pressed="${x.id === selected(p, key)}"><b>${esc(name)}</b><strong>${price}</strong><span>${esc(info)}</span></button><div>${esc(bottom)}　${link(x.plan || x.url, key === "homes" ? "募集を見る" : key === "hotels" ? "宿泊プラン" : "お店を見る")}</div></article>`;
+        return `<article class="${x.id === selected(p, key) ? "chosen" : ""}"><button data-key="${key}" data-id="${x.id}" aria-pressed="${x.id === selected(p, key)}"><b>${esc(name)}</b><strong>${price}</strong><span>${esc(info)}</span></button><div>${spaceFor(x, key) ? `<button class="tour" data-space="${key}" data-preview="${x.id}">▷ 外観・${key === "hotels" ? "客室" : key === "cafes" ? "店内" : "室内"}</button>` : ""}${esc(bottom)}　${link(x.plan || x.url, key === "homes" ? "募集を見る" : key === "hotels" ? "宿泊プラン" : "お店を見る")}</div></article>`;
       })
       .join("")}</div>`;
   $("#options").innerHTML =
@@ -248,7 +253,7 @@ function draw() {
   $("#route").innerHTML =
     `<div class="heading"><h2>${d.title}</h2><small>DAY　0${day + 1}</small></div>
  <div class="tabs">${plan.days.map((x, i) => `<button aria-pressed="${day === i}" data-day="${i}">${i + 1}日目　${x.date.slice(5).replace("-", "/")}</button>`).join("")}</div>
- <div class="map" style="aspect-ratio:${w}/${h};background-image:url(${id}/map.webp)"><svg viewBox="0 0 ${w} ${h}"><polyline points="${points}" stroke="white" stroke-width="8"/><polyline points="${points}" stroke="#00778a" stroke-width="5"/></svg>${stops}<small>国土地理院 空中写真（加工）</small></div>
+ <div class="map" style="aspect-ratio:${w}/${h};background-image:url(${asset(id + "/map.webp")})"><svg viewBox="0 0 ${w} ${h}"><polyline points="${points}" stroke="white" stroke-width="8"/><polyline points="${points}" stroke="#00778a" stroke-width="5"/></svg>${stops}<small>国土地理院 空中写真（加工）</small></div>
  <div class="pins">${order.map((k, i) => `<button data-walk="${k}"><b>${i + 1}</b>${esc(net.nodes[k][2])} ↗</button>`).join("")}</div>
  <p>番号から3Dへ。線は概略です。${link(maps, (d.stops.length > 5 ? "最初の5地点" : "この順路") + "をGoogle マップで確認")}</p>`;
   $("#agenda").innerHTML =
@@ -257,7 +262,7 @@ function draw() {
     d.steps
       .map(
         (x) =>
-          `<div class="step ${x.kind}"><time>${clock(x.time)}<span>${x.end - x.time}分</span></time><div><b>${esc(x.title)}</b><p>${esc(x.detail)}</p>${x.kind === "view" ? `<button data-walk="${x.node}" class="viewpic" style="background-image:url(${photo()}${id === "port" ? (day ? "pier" : "sky") : day ? "hall" : "street"}.jpg)">▷　3Dで周辺を見る</button>` : ""}</div></div>`,
+          `<div class="step ${x.kind}"><time>${clock(x.time)}<span>${x.end - x.time}分</span></time><div><b>${esc(x.title)}</b><p>${esc(x.detail)}</p>${x.kind === "view" ? `<button data-walk="${x.node}" class="viewpic" style="background-image:url(${asset(photo() + (id === "port" ? (day ? "pier" : "sky") : day ? "hall" : "street") + ".jpg")})">▷　3Dで周辺を見る</button>` : ""}</div></div>`,
       )
       .join("");
 }
@@ -317,23 +322,102 @@ $("#save").onclick = () => {
 };
 const modal = $("#walk"),
   frame = $("iframe");
-function openWalk(k) {
+function loadView(address) {
+  if (!window.embeddedViews) {
+    frame.src = address;
+    return;
+  }
+  const [name] = address.split("?");
+  const url = new URL(address, location.href);
+  const state = JSON.stringify({
+    search: url.search,
+    hash: url.hash,
+  }).replaceAll("<", "\\u003c");
+  frame.srcdoc = window.embeddedViews[name].replace(
+    "/*ROUTE*/null",
+    () => state,
+  );
+}
+let preview, streetKey;
+function mark(active) {
+  for (const el of document.querySelectorAll("#switch button"))
+    el.setAttribute("aria-pressed", String(el.dataset.space === active));
+  $("#adopt").hidden = !active || preview.item.id === selected(plan, active);
+  for (const el of document.querySelectorAll("#switch [data-space]")) {
+    const role = el.dataset.space;
+    el.disabled = !spaceFor(
+      items[role].find((x) => x.id === selected(plan, role)),
+      role,
+    );
+  }
+  if (!modal.open) modal.showModal();
+  frame.focus();
+}
+function openRoom(role, num, inside = false) {
   if (!plan) return;
-  frame.src =
+  const item = items[role].find((x) => x.id === (num || selected(plan, role)));
+  if (!item || !spaceFor(item, role)) return;
+  preview = { role, item };
+  streetKey = item.node || item.id;
+  frame.title = "3D内覧 " + item.name;
+  loadView(
+    "Visit.html?" +
+      new URLSearchParams({
+        city: id,
+        role,
+        id: item.id,
+        view: num && !inside ? "front" : "inside",
+      }),
+  );
+  mark(role);
+}
+$("#outdoor").onclick = () => openWalk(streetKey, preview);
+$("#adopt").onclick = () => {
+  const { role, item } = preview;
+  modal.close();
+  choose(role, item.id);
+  $("#notice").scrollIntoView({ block: "center" });
+};
+function openWalk(k, tour = null) {
+  if (!plan) return;
+  loadView(
     id +
-    "/Walk.html?" +
-    new URLSearchParams(
-      Object.fromEntries(roles.map((role) => [role, selected(plan, role)])),
-    ) +
-    "#" +
-    k;
-  modal.showModal();
+      "/Walk.html?" +
+      new URLSearchParams(
+        Object.fromEntries(
+          roles.map((role) => [
+            role,
+            tour?.role === role ? tour.item.id : selected(plan, role),
+          ]),
+        ),
+      ) +
+      "#" +
+      k,
+  );
+  preview = tour;
+  streetKey = k;
+  frame.title = "3D街歩き";
+  mark(undefined);
 }
 $("#close").onclick = () => modal.close();
 modal.onclose = () => {
+  frame.removeAttribute("srcdoc");
   frame.src = "about:blank";
 };
 window.addEventListener("message", (e) => {
+  if (
+    modal.open &&
+    e.source === frame.contentWindow &&
+    e.data?.type === "neighborhood-enter" &&
+    roles.includes(e.data.role)
+  ) {
+    openRoom(
+      e.data.role,
+      preview?.role === e.data.role ? preview.item.id : undefined,
+      true,
+    );
+    return;
+  }
   if (
     !modal.open ||
     e.source !== frame.contentWindow ||
@@ -369,6 +453,7 @@ document.addEventListener("click", (e) => {
     day = +a.day;
     draw();
   }
+  if (a.space) openRoom(a.space, a.preview);
   if (a.walk) openWalk(a.walk);
   if (a.remove !== undefined) {
     saved.splice(+a.remove, 1);

@@ -642,20 +642,51 @@ body:has(dialog[open]) {
 }
 
 #pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 20px;
 }
 #pick button {
-  padding: 5px 10px;
-  background: white;
-  font-size: 13px;
+  height: clamp(120px, 13vw, 171px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: start;
+  background-color: #173c3b;
+  background-position: center;
+  background-size: cover;
+  color: white;
+  padding: 15px 16px;
   text-align: left;
+  font-size: 15px;
+  border-radius: 16px;
+  text-shadow: 0 1px 3px #102625;
 }
-#pick b {
-  color: #9a3b18;
-  padding-right: 8px;
+#pick small {
+  color: #ffe3ab;
+  font-size: 13px;
+}
+#pick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  #pick {
+    gap: 5px;
+  }
+  #pick button {
+    padding: 7px 6px;
+    font-size: 11px;
+    border-radius: 11px;
+    height: 108px;
+  }
+  #pick small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
 }
 #feedback:not(:empty) {
   position: fixed;
@@ -671,4 +702,37 @@ body:has(dialog[open]) {
   width: max-content;
   max-width: 95%;
   pointer-events: none;
+}
+article button.tour {
+  display: inline-block;
+  width: auto;
+  padding: 4px 8px;
+  margin: 5px 9px 0 0;
+  background: #dcece4;
+  color: #0b574d;
+  font-weight: 700;
+}
+#switch button[aria-pressed="true"],
+#adopt {
+  background: #ffdd93;
+  color: #143337;
+}
+#switch button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 650px) {
+  dialog .bar {
+    padding: 0 4px;
+    gap: 1px;
+  }
+  #switch button,
+  #close,
+  #adopt {
+    font-size: 11px;
+    padding: 7px 5px;
+  }
+  #switch {
+    display: flex;
+    gap: 0;
+  }
 }
