@@ -53,7 +53,21 @@ try {
     const specificity = assessSpecificity(current, current.answer);
     const verification = verifyStepPlan(task, task.answer.actionPlan);
     assert.equal(verification.planHash, task.stepVerification.planHash);
-    if (receipt.passed) assert.equal(verification.ready, true);
+    // These frozen answers predate the mandatory rest-location check.
+    // Keep the original acceptance verdict and assert every new gap by step ID.
+    const expectedRestGaps =
+      id === "hamamatsu-full"
+        ? ["s2", "s5", "s10", "s13", "s15"]
+        : ["s5", "s7"];
+    assert.deepEqual(
+      verification.checks
+        .filter((c) => c.status === "unknown" || c.status === "failed")
+        .map((c) => c.id),
+      expectedRestGaps.map((id) => id + "-rest-place"),
+    );
+    assert.equal(verification.ready, false);
+    assert.equal(specificity.status, "needs_detail");
+    if (receipt.passed) assert.equal(task.stepVerification.ready, true);
     else {
       assert.ok(receipt.failure);
       assert.equal(task.status, receipt.status);
@@ -63,8 +77,7 @@ try {
     assert.ok(task.answer.actionPlan.budget.totalYen <= c.budgetCap);
     assert.equal(task.visualReview.status, "passed");
     if (task.status === "succeeded") {
-      assert.equal(specificity.status, "passed");
-      assert.equal(verification.ready, true);
+      assert.equal(task.specificity.status, "passed");
       assert.ok(
         task.answer.candidates.every((candidate) => candidate.eligible),
       );
@@ -125,7 +138,7 @@ try {
         await page.locator("#day-rhythm details summary").click();
         assert.equal(
           await page.locator("#day-rhythm details[open] .branch").count(),
-          verification.checks.length,
+          task.stepVerification.checks.length,
         );
         assert.equal(
           await page.evaluate(

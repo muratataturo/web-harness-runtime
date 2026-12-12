@@ -106,10 +106,7 @@ export class JourneyMemoryStore {
           if (e.code === "ENOENT") return [];
           throw e;
         })
-      )
-        .filter((f) => /^[a-zA-Z0-9-]+\.json$/.test(f))
-        .sort()
-        .slice(-512);
+      ).filter((f) => /^[a-zA-Z0-9-]+\.json$/.test(f));
     const observations: JourneyObservation[] = [];
     for (const f of await files("observations")) {
       const o: unknown = JSON.parse(
@@ -183,7 +180,7 @@ export class JourneyMemoryStore {
     return {
       version: 1,
       observations: observations
-        .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+        .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))
         .slice(0, 256),
       priorPlans: priorPlans
         .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
@@ -219,9 +216,13 @@ export class JourneyMemoryStore {
             minutes: s.durationMinutes ?? 0,
           }))
           .slice(0, 12),
-        venueKeys: task.urls.map((venueUrl) =>
-          placeKey({ venueUrl, label: "" }),
-        ),
+        venueKeys: [
+          ...new Set(
+            [...p.steps, ...(p.journeyState?.places ?? [])].flatMap((s) =>
+              s.venueUrl ? [placeKey({ venueUrl: s.venueUrl, label: "" })] : [],
+            ),
+          ),
+        ],
         minutes: p.steps.reduce((n, s) => n + (s.durationMinutes ?? 0), 0),
         journeyState: p.journeyState,
         report: task.journeyAssessment,

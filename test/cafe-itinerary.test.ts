@@ -250,3 +250,19 @@ test("walking to a cafe and reception do not become paid cafe stays", () => {
     true,
   );
 });
+
+test("walking to a cafe, queuing and resting at a table do not create extra orders", () => {
+  for (const kind of ["move", "wait", "return", "rest"])
+    assert.equal(
+      isCafeStay({
+        kind,
+        where: "カフェ入口",
+        action: "甘味と飲み物を注文するために並ぶ",
+      }),
+      false,
+    );
+  assert.equal(
+    isCafeStay({ kind: "cafe", where: "喫茶店", action: "コーヒーを頼む" }),
+    true,
+  );
+});

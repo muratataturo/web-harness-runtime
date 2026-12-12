@@ -151,3 +151,42 @@ itineraryCases["hamamatsu-rest-final"] = {
     itineraryCases["hamamatsu-rest-confirmed"].query +
     " 任意候補は調査して不採用にできます。不採用の公園・広場等はlimitationsに確認できない理由を残し、最終candidatesは主案に採用する場所と必須比較に必要な確認済み対象に絞ってください。新しい調査のcriteria.appliesToもそれらの対象に限定し、住所・営業・価格・体験の必須性は保持してください。明示的な必須訪問先を削除したり未確認をsupportedに変更してはいけません。展望回廊の一般料金は公式の￥記号による表記も引用で確認してください。",
 };
+
+itineraryCases["hamamatsu-winter"] = {
+  id: "hamamatsu-winter",
+  label: "冬の浜松・音楽と眺望を楽しむ一日",
+  output: "hamamatsu-winter",
+  snapshot: "visual-hamamatsu-winter-answer",
+  receipt: "hamamatsu-winter-e2e",
+  budgetCap: 20000,
+  minimumCandidates: 3,
+  query:
+    "2026年12月19日（土）、浜松駅発着、午前9時から午後8時まで大人2人で一日遊ぶプラン。楽器博物館で音の違いを楽しみ、夕方は展望回廊へ。ザ・シーズンカフェ＆ラウンジで昼食・甘味と飲物のカフェ・夕食を。比較対象はこの3施設で、同じ店の昼と夜は1候補です。交通費を除き合計2万円以内。公式の掲載商品単価で重複なく計算してください。アクセス・営業・価格・見どころも確認して。ゆっくり歩きたいので徒歩距離と館内の移動時間、正味15分以上座って休める場所と利用時間も知りたいです。雨・満席・疲れた場合の切替と待ち上限を具体的に。地図と写真を使って一日の流れがひと目で伝わるHTMLにしてください。予約や購入はせず、SNS調査は不要です。",
+  urls: itineraryCases["hamamatsu-state"].urls.filter(
+    (u) => !u.includes("www.actcity.jp"),
+  ),
+};
+
+itineraryCases["nagoya-winter"] = {
+  ...itineraryCases["nagoya-afternoon"],
+  id: "nagoya-winter",
+  label: "冬の名古屋・科学館とカフェの午後",
+  output: "nagoya-winter",
+  snapshot: "visual-nagoya-winter-answer",
+  receipt: "nagoya-winter-e2e",
+  query:
+    "2026年12月19日（土）、大人2人、名古屋の伏見駅発着。午後だけちょっとゆっくり遊ぶプランを地図と写真付きのHTMLで見たいです。FUJIなごや科学館の展示室と同館のカフェレストランの2施設について、アクセス・営業・料金・楽しみ方を比較してください。特別展とプラネタリウムは除外。館内で15分座って休みたいです。各自甘味1品と飲物1杯を楽しみ、2人合計1万円以内で掲載単価から計算。交通費は別です。雨・疲れた場合・満席の切替も具体的に。行列は休憩に数えないでください。夕食や夜の観光、予約や購入、SNS調査は不要です。",
+};
+
+for (const city of ["hamamatsu", "nagoya"]) {
+  const previousCase = city + "-winter";
+  const id = previousCase + "-reviewed";
+  itineraryCases[id] = {
+    ...itineraryCases[previousCase],
+    id,
+    previousCase,
+    output: id,
+    snapshot: "visual-" + id + "-answer",
+    receipt: id + "-e2e",
+  };
+}

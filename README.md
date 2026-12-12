@@ -1,5 +1,7 @@
 # web-harness-runtime
 
+[浜松の一日と名古屋の午後を初回・再生成で比較](docs/winter-itineraries.html) — [検査と修正観点の引き継ぎ](docs/review-perspectives-runtime.md)。
+
 [背景地図の403画像対策](docs/map-background-fix.md) — ファイル直開き対応、HTTP状態検査、失敗時の概略表示を実装。
 
 [3案比較と10秒レビューの改善ループ](docs/proposal-comparison-runtime.md) — [旅行の実生成](docs/comparison-travel.html#proposal-comparison) / [人生計画の実生成](docs/comparison-life.html#proposal-comparison)。

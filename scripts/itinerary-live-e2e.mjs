@@ -60,20 +60,32 @@ await writeFile(
   JSON.stringify({ attempt, ...receipt }, null, 2),
 );
 const store = new Store(join(attempt, "store"));
-if (selected.id.startsWith("hamamatsu-rest-")) {
+if (
+  selected.previousCase ||
+  selected.id.startsWith("hamamatsu-rest-") ||
+  selected.id === "hamamatsu-winter"
+) {
+  const previousCase =
+    itineraryCases[
+      selected.previousCase ??
+        (selected.id === "hamamatsu-winter"
+          ? "hamamatsu-rest-confirmed"
+          : "hamamatsu-state-improved")
+    ];
   const previous = JSON.parse(
-    await readFile(
-      "examples/visual-hamamatsu-state-improved-answer.json",
-      "utf8",
-    ),
+    await readFile(`examples/${previousCase.snapshot}.json`, "utf8"),
   );
   const original = JSON.parse(
-    await readFile("docs/evidence/hamamatsu-state-improved-e2e.json", "utf8"),
+    await readFile(`docs/evidence/${previousCase.receipt}.json`, "utf8"),
   );
   assert.equal(
     createHash("sha256").update(JSON.stringify(previous.answer)).digest("hex"),
     original.publication.answerSha256,
   );
+  if (selected.previousCase) {
+    assert.equal(receipt.inputSha256, original.inputSha256);
+    receipt.previousTaskId = previous.id;
+  }
   delete previous.evaluation;
   const perspectives = new ReviewPerspectiveStore(store);
   previous.reviewContext = await perspectives.context(previous);

@@ -454,6 +454,18 @@ test("published durations require the exact amount, mode and direction in the sa
   leg.mode = "walk";
   leg.evidenceIds = ["ev-3"];
   leg.publishedMinutes = 35;
+  const mixed = addEvidence(
+    task,
+    "route",
+    task.pages.find((p) => p.id === "route")!.text,
+  );
+  leg.evidenceIds = [mixed.id];
+  assert.ok(
+    assessJourneyState(task, plan).issues.some((s) =>
+      s.includes("掲載移動時間"),
+    ),
+  );
+  leg.evidenceIds = ["ev-3"];
   assert.ok(
     assessJourneyState(task, plan).issues.some((s) =>
       s.includes("掲載移動時間"),
@@ -554,4 +566,25 @@ test("the self-improvement judge rewards consistent state without trading away v
     ),
     false,
   );
+});
+
+test("leg waiting and buffer are counted exactly once in the visible time allocation", () => {
+  const { task, plan } = fixture();
+  Object.assign(plan.journeyState!.legs[0]!, {
+    movementMinutes: 31,
+    waitMinutes: 7,
+    boardingMinutes: 2,
+    bufferMinutes: 5,
+  });
+  task.answer = {
+    summary: "旅程",
+    limitations: [],
+    candidates: [],
+    actionPlan: plan,
+  };
+  const html = renderJourneyState(task);
+  assert.match(html, /移動・乗降 <strong>33分/);
+  assert.match(html, /待ち <strong>7分/);
+  assert.match(html, /余裕 <strong>5分/);
+  assert.match(html, /移動 31分 · 乗降 2分 · 待ち 7分 · 余裕 5分/);
 });

@@ -343,3 +343,18 @@ for (const fix of [true, false, "abort"] as const)
       await rm(root, { recursive: true, force: true });
     }
   });
+
+test("a correct sum can still exceed the requested shared budget", () => {
+  const t = fixture();
+  t.query = "上野の旅程、２人合計０．２５万円以内";
+  const result = assessSpecificity(t, { ...t.answer!, actionPlan: plan() });
+  assert.ok(result.issues.some((i) => i.includes("500円超過")));
+  assert.equal(
+    specificityContract("旅程、1人あたり予算2000円").ceilingYen,
+    undefined,
+  );
+  assert.equal(
+    specificityContract("旅程、１人予算2000円、合計4,000円以内").ceilingYen,
+    4000,
+  );
+});

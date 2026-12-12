@@ -29,7 +29,8 @@ export function renderTripRhythm(task: Task, refs: (ids: string[]) => string) {
     b.mode === "full-day" ||
     (task.journeyPolicy?.fullDay &&
       b.timeRange &&
-      Number(b.timeRange[0]!.split(":")[0]) < 12);
+      Number(b.timeRange[0]!.split(":")[0]) < 12 &&
+      b.timeRange[1]! >= "19:00");
   const groups = wholeDay
     ? ([
         ["MORNING", "午前", 0, 12],

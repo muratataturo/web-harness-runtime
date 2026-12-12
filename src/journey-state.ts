@@ -401,24 +401,32 @@ export function assessJourneyState(task: Task, plan: ActionPlan) {
         const quotes = l.evidenceIds.map((id) =>
           assertEvidenceIntegrity(task, id).quote.normalize("NFKC"),
         );
-        const supported = quotes.some((quote) => {
-          const from = quote.indexOf(a.label.normalize("NFKC"));
-          const to = quote.indexOf(
-            b.label.normalize("NFKC"),
-            from + a.label.length,
-          );
-          return (
-            from >= 0 &&
-            to > from &&
-            /から|より|→|\bto\b/i.test(
-              quote.slice(from + a.label.length, to),
-            ) &&
-            [...quote.matchAll(/(\d+(?:\.\d+)?)\s*分/g)].some(
-              (m) => Number(m[1]) === l.publishedMinutes,
-            ) &&
-            !!routeModeWords[l.mode]?.test(quote)
-          );
-        });
+        const supported = quotes.some((quote) =>
+          quote.split(/[。\n;!?]/).some((clause) => {
+            const origin = a.label.normalize("NFKC"),
+              destination = b.label.normalize("NFKC");
+            const from = clause.indexOf(origin),
+              to = clause.indexOf(destination, from + origin.length);
+            if (
+              from < 0 ||
+              to <= from ||
+              !/から|より|→|\bto\b/i.test(
+                clause.slice(from + origin.length, to),
+              )
+            )
+              return false;
+            const route = clause.slice(from);
+            const durations = [...route.matchAll(/(\d+(?:\.\d+)?)\s*分/g)];
+            return (
+              durations.length === 1 &&
+              Number(durations[0]![1]) === l.publishedMinutes &&
+              !!routeModeWords[l.mode]?.test(route) &&
+              !Object.entries(routeModeWords).some(
+                ([mode, re]) => mode !== l.mode && re.test(route),
+              )
+            );
+          }),
+        );
         if (!supported) throw Error();
         recommended = Math.max(recommended ?? 0, l.publishedMinutes);
         basis += "／同一方向の掲載分数を照合";

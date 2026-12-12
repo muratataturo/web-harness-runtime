@@ -2,7 +2,14 @@ import { assertEvidenceIntegrity } from "./provenance.js";
 import { entityKey, cafeRequested, cafeTerms } from "./sources.js";
 export { cafeRequested, cafeTerms } from "./sources.js";
 import type { Task, Answer } from "./types.js";
-export function isCafeStay(step: { where: string; action: string }) {
+export function isCafeStay(step: {
+  where: string;
+  action: string;
+  kind?: string;
+}) {
+  if (["move", "return", "wait", "rest"].includes(step.kind ?? ""))
+    return false;
+  if (step.kind === "cafe") return true;
   if (!cafeTerms.test(step.where + " " + step.action)) return false;
   if (
     /飲食|昼食|朝食|夕食|ランチ|ティータイム|カフェ休憩|甘味|食べ|味わ|注文する|注文して/.test(
@@ -35,7 +42,7 @@ export function cafePlanIssues(task: Task, answer: Answer): string[] {
       const e = assertEvidenceIntegrity(task, id);
       const page = task.pages.find((p) => p.id === e.pageId)!;
       const key = entityKey(page.url);
-      if (!key) continue; // Directory pages cannot prove a single cafe's facts.
+      if (!key || (s.venueUrl && entityKey(s.venueUrl) !== key)) continue; // Directory pages cannot prove a single cafe's facts.
       groups.set(key, [...(groups.get(key) ?? []), e.quote]);
     }
     const verified = [...groups.values()].some((quotes) => {

@@ -220,7 +220,7 @@ export async function runTask(
   const instructions =
     SYSTEM_PROMPT +
     (task.reviewContext?.perspectives.length
-      ? "\n過去の修正から保存したメタ認知の観点。生成前にquestionへ答えるための調査を計画し、最終化前に再確認する。これは手順の知識で、営業時間など今回の事実や証拠ではない。休憩場所の引用を別施設・駐車場・受付へ流用しない。公開された24時間開放はstepChecksのaccess:always-openで同一公園の引用を検査できる。" +
+      ? "\n過去の修正から保存した確認観点。旅行で営業の調査は、通常の曜日別営業時間と該当日の変更告知を調べ、当日の空席・臨時休業を分けて扱う。対象日を指定されたら公式カレンダー・最新告知も追加調査し、併設店が施設営業日に準じる場合は店舗の準拠条件と施設の対象日カレンダーをそれぞれの候補で引用し、通常の営業予定・変更告知・空席を区別。対象日が未確認ならその旨を表示。日付別の確約を通常営業から推論しない。priorityIdsにある未解決の観点のactionを先に実行。必須比較と任意の下調べはplan_taskの前に区別し、必須の条件・候補を保持。各restに同じ施設の椅子・ベンチ・席数・休憩所などの明示語をtermsに指定したfactと利用枠のopeningが必要。開店前の待ち時間を店内休憩にしない。昼・夜の別枠をまたがず、入場締切は営業時間と同じ引用に含める。生成前にquestionへ答えるための調査を計画し、最終化前に再確認する。これは手順の知識で、営業時間など今回の事実や証拠ではない。休憩場所の引用を別施設・駐車場・受付へ流用しない。公開された24時間開放はstepChecksのaccess:always-openで同一公園の引用を検査できる。" +
         JSON.stringify(task.reviewContext)
       : "") +
     (task.journeyPolicy
@@ -232,7 +232,7 @@ export async function runTask(
     (task.tripBrief
       ? "\n過ごし方の契約: " +
         JSON.stringify(task.tripBrief) +
-        "。これは時刻未指定時の提案。steps.kindはactivity/breakfast/lunch/dinner/cafe/move/rest/evening/return。営業を確認する実施設のsteps.venueUrlに取得済み個別URLを指定。stepChecksにid/stepId/kind=opening/venueUrl/evidenceIds/opens=09:00/closes=17:00/lastEntry=16:30のように実引用の営業枠を宣言。各手順のevidenceIdsにもその根拠を含める。verify_stepsで検査し不足ならdeepResearch:trueで追加調査して再提出。数字が引用にあっても曜日・対象日・臨時休業・提供時間の意味を読み分ける。時間は例なので流用しない。朝から夜の一日に昼食・夕食・帰路を作り、午後だけは短く絞る。事実の評価条件は住所・営業・価格などに分け、予約方式非公開と確認済み価格を一つのunknownにまとめない。未確認の運用は当日判断として分離し、未公開の予約方式を新たな必須事実にしない。"
+        "。timeBasis=user-specifiedなら開始・終了は指定通り。verification.dateは取得日ではなく訪問日。steps.kindはactivity/breakfast/lunch/dinner/cafe/move/rest/evening/return。営業を確認する実施設のsteps.venueUrlに取得済み個別URLを指定。stepChecksにid/stepId/kind=opening/venueUrl/evidenceIds/opens=09:00/closes=17:00/lastEntry=16:30のように実引用の営業枠を宣言。各手順のevidenceIdsにもその根拠を含める。verify_stepsで検査し不足ならdeepResearch:trueで追加調査して再提出。数字が引用にあっても曜日・対象日・臨時休業・提供時間の意味を読み分ける。時間は例なので流用しない。朝から夜の一日に昼食・夕食・帰路を作り、午後だけは短く絞る。事実の評価条件は住所・営業・価格などに分け、予約方式非公開と確認済み価格を一つのunknownにまとめない。未確認の運用は当日判断として分離し、未公開の予約方式を新たな必須事実にしない。"
       : "") +
     "\n旅行はstage_planでactionPlan、stage_visualでvisualArtifactを先に提出してからfinish_taskで候補比較と結論を確定できる。finish_taskで省略してもstageした行程・写真は保持される。plan_taskの各条件には、役割が異なる施設へ条件を誤適用しないためappliesToに対象の個別URL配列を指定できる。対象外の条件はunknown・根拠なし・explanationは対象外とし、適用条件の確認率だけを集計する。必須条件を持つ対象候補そのものは省略できない。正式版を求められた旅程ではverification.dateとchecksをactionPlanに作る。checksのkindはopening/prices/seating/comparison/restを全て含め、detail/evidenceIds/stepIds、statusはpublished。ただしseatingだけarrival-checkとし、公式の予約・利用方法と満席時の判断を示す。空席あり・予約完了を作文しない。価格はPDFもopen_pageで読み、具体的な商品と資料の掲載単価だけで主案を作る。休憩は公式に確認できる施設名と位置を示す。" +
     "\n作業は取得→引用保存→行程→視覚→比較の順で小さく確定する。各主要ページを読んだ直後にrecord_evidenceを呼び、全ページ取得後まで引用保存を延期しない。read_task_stateで保存状態・直近エラー・次工程を確認できる。同じentityKeyの施設案内と休憩所ページは1候補にまとめる。主案の購入価格と、代替店の店頭確認付き支出上限は別の条件で扱う。代替店に主案の商品価格条件を課さない。税区分の明記がなければ掲載額と税区分未記載を示し、税込と補わない。PDF本文の後半はread_pageのterms/offsetで読む。カレンダーの色・価格の配置はinspect_pdf_pageで実画像を確認する。色を見ずに休園日と断定しない。季節品の価格対応が不明なら明確な定番を選び、取得済みの事実を全てunknownへ戻して放棄しない。\n" +
@@ -571,6 +571,10 @@ export async function runTask(
               "メニュー",
               "ラストオーダー",
               "休憩",
+              "ベンチ",
+              "椅子",
+              "席数",
+              "利用時間",
             ],
             maxChars: 2400,
           }),
@@ -584,9 +588,9 @@ export async function runTask(
       task.research!.rounds < task.research!.maxRounds &&
       task.research!.pagesOpened < task.research!.maxPages
     ) {
-      task.research!.rounds++;
       // Existing pages first; fetch only discovered links for the same venue.
-      for (const key of venues.slice(0, Math.min(count, 2))) {
+      for (const key of venues) {
+        if (additional.length >= Math.min(count, 2)) break;
         const pages = task.pages.filter((p) => entityKey(p.url) === key);
         const fields = [
           "営業時間",
@@ -596,14 +600,22 @@ export async function runTask(
           "価格",
           "メニュー",
           "休憩",
+          "ベンチ",
+          "椅子",
+          "席数",
+          "利用時間",
         ];
         const page = pages.find((p) =>
           deepeningActions(p, fields, attempted).some(
             (a) => task.security?.mode !== "hardened" || a.mode !== "render",
           ),
         );
-        if (page) additional.push(await deepen(page.id, fields, 1));
+        if (page) {
+          const result = await deepen(page.id, fields, 1);
+          if (result.results.length) additional.push(result);
+        }
       }
+      if (additional.length) task.research!.rounds++;
       await store.event(task.id, "step_deepresearch", {
         stepIds: gaps.map((c) => c.stepId),
         pagesOpened: task.research!.pagesOpened,
@@ -631,6 +643,7 @@ export async function runTask(
         "引用をrecord_evidenceで保存し、stepChecksとsteps.evidenceIdsを直してstage_planを再提出。営業時間の数値照合だけでは曜日・休業・商品提供の意味は保証できません。取得できないものはunknown。",
     };
   };
+  let candidateRepairs = 0;
   let specificityRepairs = 0;
   let visualRepairs = 0;
   let geoLookups = 0;
@@ -1016,11 +1029,12 @@ export async function runTask(
           task.limits.maxSteps - task.steps >= 4
         ) {
           const verification = await verifySteps(answer.actionPlan, true);
-          return {
-            accepted: false,
-            qualityGate: "step-deepresearch",
-            ...verification,
-          };
+          if (verification.additional.length)
+            return {
+              accepted: false,
+              qualityGate: "step-deepresearch",
+              ...verification,
+            };
         }
         if (
           assessment.status === "needs_detail" &&
@@ -1134,26 +1148,51 @@ export async function runTask(
           task.research!.pagesOpened < task.research!.maxPages &&
           task.pages.length < task.limits.maxPages
         ) {
-          task.research!.rounds++;
           const additional = [];
           for (const gap of gaps.slice(0, 2))
             additional.push({
               gap,
               ...(await deepen(gap.pageId, gap.fields, 1)),
             });
-          if (additional.some((r) => r.results.length))
+          if (additional.some((r) => r.results.length)) {
+            task.research!.rounds++;
             return {
               accepted: false,
               reason:
                 "不足項目を追加取得しました。根拠を記録し、全条件を再評価してfinish_taskを呼んでください。",
               additional,
             };
+          }
+        }
+        if (
+          task.tripBrief?.requiresStepResearch &&
+          !options.benchmark &&
+          !candidateRepairs &&
+          task.limits.maxSteps - task.steps >= 5 &&
+          gaps.length
+        ) {
+          candidateRepairs++;
+          return {
+            accepted: false,
+            qualityGate: "candidate-review",
+            gaps,
+            instruction:
+              "未解決の候補があります。既存の必須条件・比較・指定件数を保ち、取得済み同一施設の詳細と引用を再確認。任意で必須比較に含まれない不採用先だけは理由をlimitationsに残してください。根拠のない項目をsupportedに変えず、解消できなければunknownで再提出してください。",
+          };
         }
         task.answer = answer;
         if (gaps.length)
           task.answer.limitations.push(
             "追加確認しても未確認の項目: " +
-              gaps.map((g) => g.fields.join("・")).join(" / "),
+              gaps
+                .map(
+                  (g) =>
+                    (answer.candidates.find((c) => c.url === g.url)?.name ??
+                      g.url) +
+                    "／" +
+                    g.fields.join("・"),
+                )
+                .join(" / "),
           );
         const incomplete = task.answer.candidates.filter(
           (c) => !task.retrieval?.verifiedDetailUrls.includes(c.url),
