@@ -182,3 +182,40 @@ test("内覧の全視点を家具や壁を通り抜けずに移動できる", ()
   assert(modeled > 0);
   assert.equal(spaceFor({ id: "unknown" }, "homes"), null);
 });
+
+test("内覧用の全素材と新旧比較の画像をオフラインで読み込める", () => {
+  const root = "docs/neighborhood/";
+  const html = readFileSync(root + "Visit.html", "utf8");
+  const parts = Array.from(
+    html.matchAll(/src="(materials\/maps-\d+\.js)"/g),
+    (m) => {
+      const data = readFileSync(root + m[1], "utf8");
+      assert(data.startsWith("window.surfaceParts.push("));
+      return JSON.parse(data.slice("window.surfaceParts.push(".length, -3));
+    },
+  );
+  const media = JSON.parse(parts.join(""));
+  const manifest = JSON.parse(
+    readFileSync("scripts/neighborhood/materials.json", "utf8"),
+  );
+  for (const [id, asset] of Object.entries(manifest)) {
+    for (const channel of Object.keys(asset.files)) {
+      const url = media[id + channel];
+      assert(url.startsWith("data:image/webp;base64,"));
+      const image = Buffer.from(url.split(",")[1], "base64");
+      assert.equal(image.subarray(8, 12).toString(), "WEBP");
+    }
+  }
+  for (const id of [
+    "100522651035",
+    "100522651035-front",
+    "322644",
+    "J001284849",
+    "J000126595",
+    "100537522060-front",
+  ]) {
+    const sample = (tag: string) =>
+      readFileSync(root + "comparison/" + id + "-" + tag + ".jpg");
+    assert(!sample("old").equals(sample("new")));
+  }
+});

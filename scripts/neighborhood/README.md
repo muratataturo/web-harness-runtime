@@ -49,3 +49,13 @@ node scripts/neighborhood/check.mjs
 ## 1ファイルで持ち歩く
 
 `node scripts/neighborhood/standalone.mjs` で、写真・地図・街区・室内と操作画面を `.runtime/Neighborhood.html` にまとめます。配布にはこの1ファイルだけを使えます。2種類のブラウザ検査はそれぞれ `--standalone` を付けると単体版が対象になります。
+
+## 内装・外観の見え方と再生成
+
+[変更前後の6場面](../../docs/neighborhood/compare.html) は、同じ候補をChromeの同じ画面幅で表示して記録しました。外観では視点と建物の高さも調整しています。
+
+- 床・壁・織物・舗装には色・法線・粗さのマップを使い、実寸に合わせて繰り返しを調整します。布団やカーテンのひだは立体形状です。窓からの直射光、環境光、接地部の陰影を視点ごとに描きます。
+- 外観用の階数は、住まいの掲載図と [クロスゲート](https://ymm21.jp/database/crossgate/)、[浅草東武ホテルの開業資料](https://www.tobuhotel.co.jp/pdf/asakusa_open.pdf)、[浅草セントラルホテル本館](https://lifullhomes-index.jp/buildings/b-5749903/)、横浜ベイタワーの掲載情報を参照しています。寸法・壁面・玄関・植栽・窓の外の建物は下見用の演出です。共用部や周辺の正確な配置は再現していません。
+- 建物と街路の素材は既存の街歩き用データを併用しています。表面と環境光は [Poly Haven の CC0 素材](https://polyhaven.com/license) を加工しました。[素材台帳](materials.json)に出典URL・取得ファイルのサイズ・配布元のチェックサムを収録しました。環境光用画像は反射の計算に使用し、現地の写真としては表示しません。
+
+素材を取得し直す場合は `node scripts/neighborhood/materials.mjs --download` を使います。画像はWebPに変換し、ローカルで読み込めるように分割します。通常の表示と検証には同梱データを使用します。

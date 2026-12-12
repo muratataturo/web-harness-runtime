@@ -1,3 +1,5 @@
+import { lens } from "./lens.js";
+import { loadSurfaces } from "./surfaces.js";
 import * as T from "three";
 import { architect, facade } from "./architecture.js";
 import { interior } from "./interior.js";
@@ -12,13 +14,13 @@ const item = window.neighborhoodFacts[city]?.[role]?.find?.(
 const p = item && spaceFor(item, role);
 if (!p) $("#load").textContent = "この候補には建物資料がありません。";
 else
-  try {
-    start();
-  } catch (err) {
-    $("#load").textContent = "3D表示にはWebGL 2対応のブラウザが必要です。";
-    throw err;
-  }
-function start() {
+  loadSurfaces()
+    .then(start)
+    .catch((err) => {
+      $("#load").textContent = "3D表示にはWebGL 2対応のブラウザが必要です。";
+      throw err;
+    });
+function start(env) {
   const { width: w, depth: d } = p;
   $("h1").textContent = p.title;
   $("#summary").textContent = p.summary;
@@ -41,6 +43,8 @@ function start() {
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(72, 1, 0.024, 650);
+  const draw = lens(renderer, scene, cam);
+  scene.environment = env.city;
   const a = architect(),
     r = interior(p, a),
     front = facade(p, a);
@@ -157,27 +161,30 @@ function start() {
     g.fillStyle = gradient;
     g.fillRect(0, 0, 8, 512);
     sky.needsUpdate = true;
+    scene.background = dusk || mode === "plan" ? sky : env.sky;
+    scene.backgroundIntensity = 1.3;
+    scene.environmentIntensity = dusk ? 0.24 : outer ? 0.56 : 0.38;
     scene.fog = new T.FogExp2(
       dusk ? 0xbe8b84 : 0xd5e6ef,
-      outer ? 0.0025 : 0.023,
+      outer ? Math.min(0.0029, 0.165 / front.height) : 0.013,
     );
-    hemi.intensity = dusk ? 1.11 : 1.97;
+    hemi.intensity = dusk ? 0.49 : outer ? 0.87 : 0.96;
     hemi.color.set(dusk ? 0xa4bfff : 0xfffaf0);
-    sun.intensity = dusk ? 1.42 : 2.45;
+    sun.intensity = dusk ? 1.64 : 3.15;
     sun.color.set(dusk ? 0xffaf6f : 0xffedd5);
     lamp.position.set(0, outer ? 2.35 : 2.24, outer ? 2 : 1.68);
     entry.position.set(0, 2.23, outer ? 4 : d - 1.76);
     lamp.intensity = entry.intensity =
-      (outer ? 3 : p.cafe ? 10 : 3.3) * (dusk ? 1.8 : 1);
+      (outer ? 2 : p.cafe ? 8 : 2.2) * (dusk ? 1.8 : 1);
     sun.target.position.set(
       0,
       outer ? front.height * 0.3 : 0,
       outer ? 0 : d * 0.5,
     );
     sun.position.set(
-      outer ? 24 : 2.6,
-      outer ? front.height + 20 : 5,
-      outer ? 29 : -7,
+      outer ? 29 : p.cafe ? 4.4 : 3.4,
+      outer ? front.height + 12 : 5,
+      outer ? 24 : dusk ? -12 : -5.2,
     );
     const rad = outer ? Math.max(16, front.height) : Math.max(7, d);
     Object.assign(sun.shadow.camera, {
@@ -382,13 +389,13 @@ function start() {
       } else if (mode === "front") {
         const dist =
           distance *
-          Math.max(front.height * 1.38, ((front.w + 4) * 1.3) / cam.aspect);
+          Math.max(front.height * 1.21, ((front.w + 4) * 1.23) / cam.aspect);
         cam.position.set(
-          Math.sin(0.27 + spin) * dist,
-          1.6 + distance * front.height * 0.28,
-          7 + Math.cos(0.27 + spin) * dist,
+          Math.sin(0.37 + spin) * dist,
+          1.6 + distance * Math.min(front.height * 0.28, 11),
+          7 + Math.cos(0.37 + spin) * dist,
         );
-        cam.lookAt(0, 1.6 + Math.min(distance, 1) * front.height * 0.44, 0);
+        cam.lookAt(0, 1.6 + Math.min(distance, 1) * front.height * 0.435, 0);
       } else {
         const dist =
           Math.max(d * 1.52, ((d * 0.46 + w) * 1.26) / cam.aspect) * distance;
@@ -399,7 +406,7 @@ function start() {
         );
         cam.lookAt(0, 0.68, d / 2);
       }
-      renderer.render(scene, cam);
+      draw(mode, dusk);
       canvas.dataset.mode = mode;
       canvas.dataset.position = (approach ? [streetX, streetZ] : [x, z])
         .map((n) => n.toFixed(2))

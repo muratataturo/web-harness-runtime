@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>内外装の比較 ｜ 街のしおり</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #f6f5ee;
+      color: #153b3c;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font:
+        700 clamp(24px, 4vw, 42px)/1.3 "Yu Mincho",
+        serif;
+      margin: 8px 0;
+    }
+    small {
+      letter-spacing: 0.17em;
+      color: #83501d;
+      font-weight: bold;
+    }
+    a,
+    button {
+      cursor: pointer;
+      border: none;
+      font: inherit;
+      background: #e1e7da;
+      color: inherit;
+      border-radius: 19px;
+      padding: 6px 16px;
+      text-decoration: none;
+    }
+    a,
+    [aria-pressed="true"] {
+      color: white;
+      background: #075c53;
+    }
+    button:hover,
+    a:hover {
+      text-decoration: underline;
+    }
+    nav {
+      justify-content: flex-start;
+      margin: 14px 0;
+    }
+    figure {
+      --cut: 44%;
+      position: relative;
+      aspect-ratio: 1140/766;
+      margin: 0;
+      background: #263f40;
+      border-radius: 16px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    img,
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+    #before {
+      clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+    }
+    i {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #ffdc92;
+      left: var(--cut);
+      width: 3px;
+    }
+    i:after {
+      content: "◀ ▶";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #ffdc92;
+      font: 15px/48px system-ui;
+      text-align: center;
+      color: #0a4541;
+      border-radius: 50%;
+      width: 48px;
+      box-shadow: 0 2px 13px #13242c73;
+    }
+    input {
+      appearance: none;
+      cursor: ew-resize;
+      opacity: 0;
+    }
+    figure:focus-within {
+      outline: 3px solid #a34d19;
+      outline-offset: 3px;
+    }
+    footer {
+      margin-top: 12px;
+    }
+    p {
+      font-size: 14px;
+    }
+    @media (max-width: 650px) {
+      body {
+        padding: 12px;
+      }
+      button,
+      a {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+      nav {
+        gap: 4px;
+      }
+      i:after {
+        line-height: 34px;
+        width: 34px;
+        font-size: 10px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>3D WALK　 /　BEFORE &amp; AFTER</small>
+      <h1>光と素材を見比べる。</h1>
+    </div>
+    <a href="index.html">実際に歩く ↗</a>
+  </header>
+  <nav aria-label="建物を選ぶ"></nav>
+  <figure>
+    <img id="after" alt="改善後の内覧画面" />
+    <img id="before" alt="改善前の内覧画面" />
+    <i aria-hidden="true"></i>
+    <input
+      aria-label="改善前の表示割合"
+      type="range"
+      min="0"
+      max="100"
+      value="44"
+    />
+  </figure>
+  <footer>
+    <button id="old">← 改善前を表示</button
+    ><span>中央の線を左右に動かして比較</span
+    ><button id="new">改善後を表示 →</button>
+  </footer>
+  <p id="caption"></p>
+  <p>
+    横浜・浅草の下見用3Dから撮影しました。左右は同じ候補の同じ表示モードです。外観は画角や周辺の演出も調整しています。実際の眺望、日照、内装や建物の現況を保証するものではありません。
+  </p>
+  <script>
+    const samples = [
+      [
+        "100522651035-front",
+        "住まいの外観",
+        "バルコニーの手すり、窓の奥行き、歩道や植栽とその影を見比べてください。",
+      ],
+      [
+        "100522651035",
+        "1Kの室内",
+        "布の折り目、木目の方向、床に落ちる窓枠の影が変わりました。",
+      ],
+      [
+        "322644",
+        "ホテルの客室",
+        "窓の光を受ける寝具と布地、ベッド脇の照明や金属の反射を確認できます。",
+      ],
+      [
+        "J001284849",
+        "横浜のカフェ",
+        "レンガの目地と床の反射、棚の間接照明を見比べてください。",
+      ],
+      [
+        "J000126595",
+        "浅草の喫茶店",
+        "淡い木の天板、ベンチの布地、カウンター周りの陰影を比較できます。",
+      ],
+      [
+        "100537522060-front",
+        "高層住宅の外観",
+        "高層階の輪郭と空、周辺の建物との距離感を見比べてください。",
+      ],
+    ];
+    const q = (s) => document.querySelector(s);
+    function update(n) {
+      q("input").value = n;
+      q("figure").style.setProperty("--cut", n + "%");
+    }
+    q("input").oninput = (e) => update(e.target.value);
+    q("#old").onclick = () => update(100);
+    q("#new").onclick = () => update(0);
+    for (const [id, title, note] of samples) {
+      const b = document.createElement("button");
+      b.textContent = title;
+      b.onclick = () => {
+        for (const btn of q("nav").children)
+          btn.setAttribute("aria-pressed", btn === b);
+        q("#before").src = "comparison/" + id + "-old.jpg";
+        q("#after").src = "comparison/" + id + "-new.jpg";
+        q("#caption").textContent = note;
+        update(44);
+      };
+      q("nav").appendChild(b);
+    }
+    q("nav button").click();
+  </script>
+</html>
