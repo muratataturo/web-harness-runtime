@@ -1,0 +1,11 @@
+# 東海の旅の島
+
+空と素材集は組み込みの imagegen で新規生成。既存作品からの転用なし。原画を cwebp で圧縮し、ビルド時に HTML 内のデータ URL に変換する。島の配置・距離・人物は創作で、実景の再現や経路案内には使わない。
+
+## dawn.webp
+
+Use case: stylized-concept. Asset type: ultrawide 2.5:1 detailed matte painting for an original high-budget Japanese fantasy travel RPG skybox on Lake Hamana. Enormous glorious luminous late-afternoon azure sky with towering white and apricot cumulus clouds, intricate little filigrees of vapor, saturated cyan at zenith, wisps, majestic shafts of warm sun beaming through gold-edged clouds, sparks of light. The radiant bright golden glow of sun low at center just above horizon, golden pastel peach near horizon, eye-catching sky. Bottom 15 percent only, distant layers of hazy ultramarine craggy tree-covered Japanese mountains, far tiny lakeside hamlets and glimmer of broad lake at very bottom. Entire top 80 percent sky. Vast deep atmosphere, grand scale, moving sense of adventure. Impeccable hand-painted anime background craft, subtle directional brushwork and crisp edges. No foreground or middle ground objects whatsoever. No characters text frame or logo.
+
+## materials.webp
+
+Use case: stylized-concept. Asset type: EXACTLY FOUR seamless material game textures in a perfectly square 2-by-2 texture atlas, absolutely no margin no gutters no lines no lettering. Tile division at x=50% y=50% precisely. Flat orthographic overhead views full bleed, diffuse albedo, even light. A high-end painterly Japanese open world adventure RPG, detailed rich expressive small brushwork, lush nuanced color variation and exquisite handpainted surface detail, neither photoreal nor cartoon. TOP LEFT: wild meadow ground, subtle small blades, warm lime sage and leaf green with occasional tiny yellow and white flowers, verdant and lush. TOP RIGHT: old pale warm beige worn flagstone footpath, hand-shaped slightly irregular interlocking stones, cracks with grass and moss, few fallen ochre maple leaves. BOTTOM LEFT: dark chestnut brown well-worn cedar plank surface with horizontal wood boards, warm wood grain, knots, carved scratches. BOTTOM RIGHT: dark teal blue and indigo woven silk brocade fabric with elegant subtle intricate pale turquoise and bright gold stylised Japanese wind wave motifs and clouds. Four equal square seamless textures. No perspective, no scenes, no highlights, no symbols.

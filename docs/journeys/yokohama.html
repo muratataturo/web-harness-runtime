@@ -1,0 +1,609 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>横浜・みなとみらい ｜ 街のしおり</title><style>* {
+  box-sizing: border-box;
+}
+body {
+  --ink: #23493f;
+  margin: 0;
+  background: #f9f7f1;
+  color: #242c2a;
+  font:
+    16px/1.8 "Hiragino Sans",
+    "Yu Gothic",
+    sans-serif;
+}
+main,
+header,
+footer {
+  width: min(1160px, 91%);
+  margin: auto;
+}
+header,
+footer,
+.tabs,
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header,
+footer {
+  padding: 18px 0;
+  border-bottom: 1px solid #d5d6cb;
+  font-weight: bold;
+  color: var(--ink);
+}
+small,
+time {
+  font:
+    bold 13px/1.5 Arial,
+    sans-serif;
+  letter-spacing: 0.115em;
+  color: var(--ink);
+}
+a {
+  color: var(--ink);
+  text-underline-offset: 5px;
+}
+header a,
+.card,
+.btn,
+.primary {
+  text-decoration: none;
+}
+h1,
+h2,
+h3,
+strong {
+  margin: 0;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+h1,
+h2 {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+h1 {
+  font-size: clamp(34px, 4.25vw, 62px);
+  letter-spacing: 0.03em;
+  margin: 18px 0;
+  line-break: strict;
+}
+h2 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  margin: 10px 0;
+}
+h3 {
+  font-size: 20px;
+}
+p {
+  margin: 12px 0 20px;
+}
+button,
+.btn,
+.primary {
+  color: var(--ink);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid #c0c9c6;
+  border-radius: 30px;
+  background: none;
+  padding: 10px 20px;
+  text-align: center;
+  display: inline-block;
+}
+button:hover,
+.btn:hover,
+.primary:hover {
+  filter: brightness(0.88);
+  text-decoration: underline;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 4px solid #de8612;
+  outline-offset: 3px;
+}
+.primary,
+[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+section {
+  padding: 46px 0;
+  border-bottom: 1px solid #d5d6cb;
+}
+.hero,
+.terrain {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 5%;
+  align-items: center;
+}
+figure {
+  position: relative;
+  margin: 0;
+}
+img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 15px;
+}
+.hero img {
+  aspect-ratio: 1.38;
+  min-height: 370px;
+}
+figcaption,
+.tile span {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  color: #fff;
+  background: #132321eb;
+  border-radius: 30px;
+  font-size: 12px;
+  letter-spacing: 0.055em;
+  padding: 6px 14px;
+}
+.buttons {
+  justify-content: start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.tabs button {
+  font-size: 15px;
+  padding: 8px 21px;
+  margin-left: 5px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 6%;
+  padding-top: 24px;
+  align-items: start;
+}
+aside {
+  background: #efede5;
+  padding: 25px;
+  border-radius: 18px;
+  font-size: 14px;
+  position: sticky;
+  top: 16px;
+}
+aside label {
+  font-size: 16px;
+  font-weight: bold;
+}
+input {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--ink);
+}
+aside .primary {
+  display: block;
+  margin-top: 16px;
+  padding-inline: 7px;
+}
+#summary {
+  margin-bottom: 16px;
+}
+strong {
+  display: block;
+  font-size: 38px;
+  color: var(--ink);
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li {
+  display: flex;
+}
+time {
+  min-width: 92px;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+time span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+article {
+  position: relative;
+  border-left: 1px solid #bec6c0;
+  padding: 0 0 32px 30px;
+  flex: 1;
+  min-width: 0;
+}
+article:before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -7px;
+  background: var(--ink);
+  height: 13px;
+  width: 13px;
+  border-radius: 100%;
+  outline: 5px solid #f9f7f1;
+}
+article a,
+article b {
+  font-size: 14px;
+  margin-right: 15px;
+}
+article p {
+  margin: 7px 0;
+  color: #47514d;
+}
+.tile {
+  display: block;
+  position: relative;
+  margin-top: 15px;
+  padding: 0;
+  width: 100%;
+  border: 0;
+}
+.tile img {
+  aspect-ratio: 2.5;
+}
+#gallery,
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin: 26px 0 42px;
+}
+#gallery button,
+.card {
+  display: block;
+  text-align: left;
+  font-size: 14px;
+  font-weight: normal;
+  border: none;
+  padding: 0;
+}
+#gallery h3 {
+  margin: 14px 0 5px;
+}
+.terrain {
+  grid-template-columns: 1fr 1.15fr;
+  font-size: 15px;
+}
+.terrain figure {
+  isolation: isolate;
+}
+.terrain p:last-child,
+.fine {
+  font-size: 13px;
+}
+#pins i {
+  position: absolute;
+  background: #fff;
+  height: 3px;
+  transform-origin: left;
+  box-shadow: 0 0 3px #000;
+}
+#pins i:before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  left: -4px;
+  top: -3px;
+}
+#pins button {
+  z-index: 1;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: bold 16px Arial;
+  background: var(--ink);
+  border: 2px solid white;
+  color: white;
+  box-shadow: 0 1px 6px #0009;
+  padding: 0;
+}
+#pins button:hover,
+#pins button:focus {
+  z-index: 1;
+}
+dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  background: #12242a;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: calc(100% - 52px);
+  border: 0;
+}
+#back {
+  color: white;
+  border: 0;
+  height: 52px;
+}
+.home {
+  padding: 28px 0;
+}
+.cards {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 36px;
+}
+.card {
+  color: #29322f;
+  font-size: 16px;
+}
+.card h2 {
+  font-size: 29px;
+  margin: 3px 0;
+}
+.card img {
+  aspect-ratio: 1.95;
+  margin-bottom: 13px;
+  transition: filter 0.25s;
+}
+.card:hover img {
+  filter: saturate(1.4);
+}
+@media (max-width: 830px) {
+  .hero,
+  .layout,
+  .terrain,
+  #gallery,
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  aside {
+    position: static;
+    padding: 18px;
+  }
+  section {
+    padding: 26px 0;
+  }
+  .hero figure {
+    grid-row: 1;
+  }
+  .hero img {
+    aspect-ratio: 1.72;
+    min-height: 0;
+  }
+  .tabs {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tile img {
+    aspect-ratio: 1.5;
+  }
+  .tile span {
+    font-size: 11px;
+    left: 6px;
+    bottom: 6px;
+  }
+  time {
+    min-width: 65px;
+    font-size: 16px;
+  }
+  article {
+    padding-left: 18px;
+  }
+  h3 {
+    font-size: 18px;
+  }
+  header small,
+  footer {
+    font-size: 11px;
+  }
+  .buttons > * {
+    padding: 9px 14px;
+  }
+  .cards {
+    margin-top: 25px;
+  }
+}
+@media (max-height: 720px) {
+  aside {
+    position: static;
+  }
+}
+
+.photo img {
+  max-height: 320px;
+  margin-top: 14px;
+}
+.photo a {
+  font-size: 12px;
+  color: #3a4f48;
+}
+.photo {
+  margin-bottom: 8px;
+}
+</style><body style="--ink:#175861"><header><a href="index.html">‹　街のしおり</a><small>YOKOHAMA　 /　JAPAN</small></header>
+ <main><section class="hero"><div><small>横浜・みなとみらい　 /　大人 2 人</small><h1>海風と、空の上の十五分。</h1><p>汽車道でレールをたどり、自分だけのカップを描いたら、赤レンガ倉庫でコーヒーを。最後は観覧車から、今日歩いた道を探そう。</p>
+ <div class="buttons"><button class="primary" data-view="wheel">▶　3Dで街を歩く</button><a class="btn" href="#plan">行程を見る ↓</a></div></div>
+ <figure id="cover"></figure></section>
+ <section id="plan"><small>01　 /　 YOUR DAY</small><div class="tabs"><h2>今日の歩き方</h2><div><button aria-pressed="true" id="full">一日</button><button id="short" aria-pressed="false">午後だけ</button></div></div>
+ <div class="layout"><aside><div id="summary" aria-live="polite"></div>
+ <label><input type="checkbox" id="skip">観覧車に乗らない</label>
+ <a id="route" class="primary" target="_blank" rel="noopener">主要地点を Google マップで開く ↗</a>
+ <p id="note"></p><p>料金は大人2人分。掲載額と予算枠の合計で、現地までの交通費や買い物は別。日付指定・予約なし。通常営業時間を基にした案で、空席・催事・臨時休業は出発前に各リンクで確認してください。</p>
+ <a href="#map">3Dの収録範囲を見る ↓</a></aside><ol id="list"></ol></div></section>
+ <section id="map"><small>02　 /　 FIELD NOTES</small><h2>この街の、三つの視点</h2>
+ <div id="gallery"></div>
+ <div class="terrain"><figure><img src="yokohama/yokohama.webp" alt="みなとみらい・新港の空中写真、北が上"><div id="pins"></div></figure>
+ <div><h3>みなとみらい・新港</h3><p>航空写真の番号を選ぶと、その地点から散策できます。ドラッグで見回し、矢印キーか画面のスティックで移動。「現地を見比べる」で現在位置に近いストリートビューを開けます。</p>
+ <p>3Dの範囲は東西1104 m、南北684 m。2024年度の建物データ118件のうち、画像付きは118件（屋根のみも含む）。新港の運河を中心に収録。観覧車と水面の動き、護岸の形は近似。赤レンガ倉庫の全域は含みません。 地面は平坦で、樹木・空・画像のない外壁を補っています。</p>
+ <p><a href="https://docs.plateauview.mlit.go.jp/datasets/3d-tiles/" target="_blank" rel="noopener">国土交通省 Project PLATEAU</a> 建築物・道路を加工（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）と <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院 シームレス空中写真</a> を加工。</p></div></div></section></main>
+ <footer>街のしおり　 /　YOKOHAMA　　<a href="index.html">地域を選び直す ↑</a></footer>
+ <dialog><button id="back">←　旅程に戻る</button></dialog>
+ <script>const food={"13:45":{"credit":"横浜赤レンガ倉庫","url":"https://www.yokohama-akarenga.jp/assets/img/upload/20260319/img_cafe11_detail01.png"},"19:00":{"credit":"よこはまコスモワールド","url":"https://cosmoworld.jp/wp-content/uploads/2025/03/fv-image01-2.jpg"}},plan={"name":"横浜・みなとみらい","finish":"観覧車前","en":"YOKOHAMA","pmNote":"ミュージアム横の公園から出発し、赤レンガ倉庫で解散。入館券は不要です。雨天なら象の鼻パークへの往復を館内の散策に置き換えます。","color":"#175861","hero":"wheel","title":"海風と、空の上の十五分。","lead":"汽車道でレールをたどり、自分だけのカップを描いたら、赤レンガ倉庫でコーヒーを。最後は観覧車から、今日歩いた道を探そう。","note":"ミュージアムは原則火曜休（祝日は翌日）、年末年始も休館。観覧車の営業日は別途確認。強風時は赤レンガ倉庫で過ごす時間を延ばす。","short":["13:00","17:30"],"routes":[["桜木町駅","汽車道","カップヌードルミュージアム 横浜","横浜赤レンガ倉庫","コスモクロック21"],["カップヌードルミュージアムパーク","横浜赤レンガ倉庫","象の鼻パーク","横浜赤レンガ倉庫"]],"rows":[["09:00","桜木町駅から汽車道へ","駅前から約1.4 km。運河を渡るレールと橋を見つけ、夜に乗る観覧車の方へ歩く。",0,null,"wheel"],["10:00","カップヌードルミュージアム 横浜","10〜18時、入館は17時まで。入館したら先に体験の整理券を確認。展示のパッケージから好きな配色を選ぶ。",1000,"https://www.cupnoodles-museum.jp/ja/yokohama/guide/admission/"],["11:00","二人で別々のカップを作る","マイカップヌードルファクトリーで、お互いのために味と具材を考える。実際の体験時刻は整理券を優先。",1000,"https://www.cupnoodles-museum.jp/ja/yokohama/guide/admission/"],["12:00","世界の麺で食べ比べ","館内のNOODLES BAZAARでハーフサイズを二人で計4食。辛さと香りを比べてお気に入りを一つ決める。",2000,"https://www.cupnoodles-museum.jp/ja/yokohama/guide/admission/"],["13:00","新港の海沿いを歩く","カップヌードルミュージアムパークから赤レンガ倉庫へ約1 km。海沿いが閉鎖中なら道路側の歩道へ。",0,null,"sky"],["13:45","赤レンガ倉庫でコーヒー","1号館のUNI COFFEE ROASTERYで限定メニューをチェック。9〜20時、最終注文19時。座って足を休める。",-2200,"https://www.yokohama-akarenga.jp/cafe/shop01-05/"],["14:35","象の鼻パークへ小さな遠回り","新港橋を渡り、対岸から倉庫の形を見る。往復約1.4 km。風が強ければ早めに倉庫へ戻る。"],["15:40","赤レンガの壁に残る跡を探す","倉庫の外周を一周し、建物の端から端まで違うレンガの色を探す。広場がイベント中なら館内へ。"],["16:25","港を望む広場で一息","ベンチで一休み。海を背にして、観覧車へ戻る方角を確かめる。夕食前に2号館をひと巡り。"],["17:30","KUA’AINAで早めの夕食","2号館。バーガーとポテトを囲み、夜の運河に備える。11〜21時、食事の最終注文20時半。",-5000,"https://www.yokohama-akarenga.jp/cafe/shop02-10/"],["18:35","夜の新港を観覧車へ","よこはまコスモワールドまで約1 km、25分。到着前に営業カレンダーと最終受付を確認する。",0,"https://cosmoworld.jp/","pier"],["19:00","コスモクロック21","一周約15分。待ち時間に余裕を持ち、頂上で朝の汽車道を探す。20時に観覧車前で解散。",2000,"https://cosmoworld.jp/cosmoclock21/"]]},alt=["19:00","観覧車に乗らない","汽車道の入口で夜景を見る","観覧車の外から水面に伸びる光を眺める。風が強ければワールドポーターズ側の屋内で休む。"],photos=[{"key":"wheel","name":"観覧車","x":27.536231884057973,"z":67.39766081871345,"caption":"水際からコスモクロック21と空の色を見比べる。","src":"yokohama/wheel.jpg"},{"key":"pier","name":"新港","x":49.54710144927536,"z":32.01754385964912,"caption":"橋から遊園地の方へ視線を移す。","src":"yokohama/pier.jpg"},{"key":"sky","name":"港の上空","x":44.7463768115942,"z":61.69590643274854,"caption":"新港を囲む運河と街の輪郭を上空から。","src":"yokohama/sky.jpg"}];const el = (id) => document.getElementById(id);
+const photo = (key) => photos.find((p) => p.key === key);
+const yen = (value) => "¥" + value.toLocaleString("ja-JP");
+const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+function render(short) {
+  const [start, end] = short ? plan.short : ["09:00", "20:00"];
+  const rows = plan.rows.filter(([t]) => t >= start && t < end);
+  el("note").textContent = short ? plan.pmNote : plan.note;
+  el("full").setAttribute("aria-pressed", !short);
+  el("short").setAttribute("aria-pressed", short);
+  const skip = el("skip");
+  skip.parentElement.hidden = !rows.some(([t]) => t === alt[0]);
+  let fee = 0,
+    budget = 0;
+  const alternative = !skip.parentElement.hidden && skip.checked;
+  el("list").innerHTML =
+    rows
+      .map(([time, name, text, cost = 0, url, key], i) => {
+        if (alternative && time === alt[0]) {
+          name = alt[2];
+          text = alt[3];
+          cost = 0;
+          url = null;
+          key = null;
+        }
+        if (alternative && plan.en === "OSAKA") {
+          if (time === "14:15") {
+            name = "太左衛門橋を渡る";
+            text = "約450 m歩いて北岸へ。船に乗らず、橋の上から航跡を見送る。";
+            url = null;
+          }
+          if (time === "16:00") {
+            name = "北岸で小休止";
+            text = "太左衛門橋の近くで座って一休み。水分補給を済ませる。";
+            url = null;
+          }
+        }
+        if (alternative && plan.en === "OSHIAGE" && time === "15:05")
+          text = "東武橋から塔を見上げて4階へ戻る。往復約800 m。";
+        if (alternative && plan.en === "YOKOHAMA" && time === "18:35")
+          text = "運河に沿って約1 km歩き、観覧車の見える場所へ。";
+        if (cost > 0) fee += cost;
+        else budget -= cost;
+        const reference = alternative && time === alt[0] ? null : food[time];
+        const duration = mins(rows[i + 1]?.[0] || end) - mins(time);
+        return `<li><time>${time}<span>${duration}分</span></time><article><h3>${name}</h3><p>${text}</p>
+ ${reference?.src ? `<figure class="photo"><img src="${reference.src}" alt="${reference.credit}の公式写真"><a href="${reference.url}" target="_blank" rel="noopener">写真出典　${reference.credit} ↗</a></figure>` : reference ? `<a href="${reference.url}" target="_blank" rel="noopener">${reference.credit}の写真 ↗</a>` : ""}
+ ${cost ? "<b>" + (cost < 0 ? "予算枠 " : "掲載額 ") + yen(Math.abs(cost)) + "</b>" : ""}
+ ${url ? '<a rel="noopener" target="_blank" href="' + url + '">施設情報 ↗</a>' : ""}
+ ${key ? '<button class="tile" data-view="' + key + '"><img src="' + photo(key).src + '" alt=""><span>▶　' + photo(key).name + "を3Dで見る</span></button>" : ""}</article></li>`;
+      })
+      .join("") +
+    `<li><time>${end}</time><article><h3>${short ? plan.routes[1].at(-1) : plan.finish}で解散</h3></article></li>`;
+  el("summary").innerHTML =
+    `<small>${start} — ${end}　 /　${rows.length} 行程</small><strong>${yen(fee + budget)} <small>／ 2人</small></strong>掲載額 ${yen(fee)} ＋ 予算枠 ${yen(budget)}`;
+  const route = [...plan.routes[+short]];
+  if (alternative && plan.en === "KYOTO")
+    route.splice(
+      route.findIndex((name) => name.startsWith("高台寺")),
+      1,
+      "ねねの道 京都",
+    );
+  el("route").href =
+    "https://www.google.com/maps/dir/?" +
+    new URLSearchParams({
+      api: "1",
+      travelmode: "walking",
+      origin: route[0],
+      waypoints: route.slice(1, -1).join("|"),
+      destination: route.at(-1),
+    });
+}
+el("full").onclick = () => render(false);
+el("short").onclick = () => render(true);
+el("skip").onchange = () =>
+  render(el("short").getAttribute("aria-pressed") === "true");
+el("cover").innerHTML =
+  `<img alt="${photo(plan.hero).name}の3D風景" src="${photo(plan.hero).src}"><figcaption>3D PREVIEW　 /　${photo(plan.hero).name}</figcaption>`;
+el("gallery").innerHTML = photos
+  .map(
+    ({ key, name, caption, src }, i) =>
+      `<button data-view="${key}"><img alt="" src="${src}"><h3>0${i + 1}　${name} ↗</h3>${caption}</button>`,
+  )
+  .join("");
+// Place controls around tightly grouped sites without changing their geographic anchors.
+const pins = el("pins");
+pins.innerHTML = photos
+  .map(
+    ({ key, name, x, z }, i) =>
+      `<i style="left:${x}%;top:${z}%"></i><button aria-label="${name}" data-view="${key}">${i + 1}</button>`,
+  )
+  .join("");
+new ResizeObserver(() => {
+  const rect = pins.parentElement.getBoundingClientRect();
+  const placed = [];
+  photos.forEach(({ x, z }, i) => {
+    const left = (x * rect.width) / 100,
+      top = (z * rect.height) / 100;
+    const line = pins.children[i * 2],
+      button = line.nextElementSibling;
+    for (let r = 0; r < 240; r += 24) {
+      let found = false;
+      for (let d = 0; d < 8; d++) {
+        const a = -Math.PI / 2 + (d * Math.PI) / 4,
+          u = left + r * Math.cos(a),
+          v = top + r * Math.sin(a);
+        if (
+          u < 24 ||
+          v < 24 ||
+          u > rect.width - 24 ||
+          v > rect.height - 24 ||
+          placed.some(([p, q]) => Math.hypot(p - u, q - v) < 50)
+        )
+          continue;
+        placed.push([u, v]);
+        button.style.left = u + "px";
+        button.style.top = v + "px";
+        line.style.width = r + "px";
+        line.style.transform = "rotate(" + a + "rad)";
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+  });
+}).observe(pins.parentElement);
+const dialog = document.querySelector("dialog");
+document.addEventListener("click", (event) => {
+  const key = event.target.closest("[data-view]")?.dataset.view;
+  if (!key || !photo(key)) return;
+  const frame = document.createElement("iframe");
+  frame.title = plan.name + " 3D街歩き";
+  const world = JSON.parse(el("world").textContent);
+  if (!world)
+    frame.src = new URL(
+      "Walk.html#" + key,
+      new URL(photo(key).src, document.baseURI),
+    ).href;
+  else
+    frame.srcdoc = world.replace(
+      "<body>",
+      "<body><script>window.initialStop=" + JSON.stringify(key) + "<\/script>",
+    );
+  dialog.append(frame);
+  dialog.showModal();
+  frame.focus();
+});
+el("back").onclick = () => dialog.close();
+dialog.onclose = () => dialog.querySelector("iframe")?.remove();
+render(false);
+</script><script type="application/json" id="world">null</script></body></html>

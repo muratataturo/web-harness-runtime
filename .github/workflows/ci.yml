@@ -37,6 +37,23 @@ jobs:
       - run: node dist/cli.js benchmark check
       # Hosted CI has no account-bound model/VM. Its package is an unverified preview.
       - run: node scripts/package-cli.mjs --preview
+  journeys:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium || npx playwright install chromium
+      - run: node scripts/stay-planner/journeys/generate.mjs --docs --check
+      - run: node scripts/stay-planner/journeys/check.mjs --docs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey-walks
+          path: .runtime/journeys/*-walk*.jpg
   ux:
     runs-on: ubuntu-24.04
     steps:
@@ -46,11 +63,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium || npx playwright install chromium
       - run: node scripts/local-journeys/generate.mjs --check
       - run: node scripts/local-journeys/check-ui.mjs
+      - run: node scripts/stay-planner/world/build.mjs --check
       - run: node scripts/stay-planner/generate.mjs --check
+      - run: node scripts/stay-planner/city/build.mjs --check
+      - run: node scripts/stay-planner/city/check.mjs
       - run: node scripts/stay-planner/check-ui.mjs
+      - run: node --import tsx scripts/stay-planner/world/check.mjs
       - run: npm run test:ui
       - run: npm run test:chat
       - run: npm run test:chat:runtime
@@ -70,6 +91,8 @@ jobs:
           path: |
             .runtime/vehicle3d/report-qa
             .runtime/days/screen*.png
+            .runtime/city/screen-*.jpg
+            .runtime/walk/*.jpg
             .runtime/ui-qa
             .runtime/chat-qa
             .runtime/chat-runtime-fixture

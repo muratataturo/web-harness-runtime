@@ -1,0 +1,609 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大阪・道頓堀 ｜ 街のしおり</title><style>* {
+  box-sizing: border-box;
+}
+body {
+  --ink: #23493f;
+  margin: 0;
+  background: #f9f7f1;
+  color: #242c2a;
+  font:
+    16px/1.8 "Hiragino Sans",
+    "Yu Gothic",
+    sans-serif;
+}
+main,
+header,
+footer {
+  width: min(1160px, 91%);
+  margin: auto;
+}
+header,
+footer,
+.tabs,
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header,
+footer {
+  padding: 18px 0;
+  border-bottom: 1px solid #d5d6cb;
+  font-weight: bold;
+  color: var(--ink);
+}
+small,
+time {
+  font:
+    bold 13px/1.5 Arial,
+    sans-serif;
+  letter-spacing: 0.115em;
+  color: var(--ink);
+}
+a {
+  color: var(--ink);
+  text-underline-offset: 5px;
+}
+header a,
+.card,
+.btn,
+.primary {
+  text-decoration: none;
+}
+h1,
+h2,
+h3,
+strong {
+  margin: 0;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+h1,
+h2 {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+h1 {
+  font-size: clamp(34px, 4.25vw, 62px);
+  letter-spacing: 0.03em;
+  margin: 18px 0;
+  line-break: strict;
+}
+h2 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  margin: 10px 0;
+}
+h3 {
+  font-size: 20px;
+}
+p {
+  margin: 12px 0 20px;
+}
+button,
+.btn,
+.primary {
+  color: var(--ink);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid #c0c9c6;
+  border-radius: 30px;
+  background: none;
+  padding: 10px 20px;
+  text-align: center;
+  display: inline-block;
+}
+button:hover,
+.btn:hover,
+.primary:hover {
+  filter: brightness(0.88);
+  text-decoration: underline;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 4px solid #de8612;
+  outline-offset: 3px;
+}
+.primary,
+[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+section {
+  padding: 46px 0;
+  border-bottom: 1px solid #d5d6cb;
+}
+.hero,
+.terrain {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 5%;
+  align-items: center;
+}
+figure {
+  position: relative;
+  margin: 0;
+}
+img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 15px;
+}
+.hero img {
+  aspect-ratio: 1.38;
+  min-height: 370px;
+}
+figcaption,
+.tile span {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  color: #fff;
+  background: #132321eb;
+  border-radius: 30px;
+  font-size: 12px;
+  letter-spacing: 0.055em;
+  padding: 6px 14px;
+}
+.buttons {
+  justify-content: start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.tabs button {
+  font-size: 15px;
+  padding: 8px 21px;
+  margin-left: 5px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 6%;
+  padding-top: 24px;
+  align-items: start;
+}
+aside {
+  background: #efede5;
+  padding: 25px;
+  border-radius: 18px;
+  font-size: 14px;
+  position: sticky;
+  top: 16px;
+}
+aside label {
+  font-size: 16px;
+  font-weight: bold;
+}
+input {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--ink);
+}
+aside .primary {
+  display: block;
+  margin-top: 16px;
+  padding-inline: 7px;
+}
+#summary {
+  margin-bottom: 16px;
+}
+strong {
+  display: block;
+  font-size: 38px;
+  color: var(--ink);
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li {
+  display: flex;
+}
+time {
+  min-width: 92px;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+time span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+article {
+  position: relative;
+  border-left: 1px solid #bec6c0;
+  padding: 0 0 32px 30px;
+  flex: 1;
+  min-width: 0;
+}
+article:before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -7px;
+  background: var(--ink);
+  height: 13px;
+  width: 13px;
+  border-radius: 100%;
+  outline: 5px solid #f9f7f1;
+}
+article a,
+article b {
+  font-size: 14px;
+  margin-right: 15px;
+}
+article p {
+  margin: 7px 0;
+  color: #47514d;
+}
+.tile {
+  display: block;
+  position: relative;
+  margin-top: 15px;
+  padding: 0;
+  width: 100%;
+  border: 0;
+}
+.tile img {
+  aspect-ratio: 2.5;
+}
+#gallery,
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin: 26px 0 42px;
+}
+#gallery button,
+.card {
+  display: block;
+  text-align: left;
+  font-size: 14px;
+  font-weight: normal;
+  border: none;
+  padding: 0;
+}
+#gallery h3 {
+  margin: 14px 0 5px;
+}
+.terrain {
+  grid-template-columns: 1fr 1.15fr;
+  font-size: 15px;
+}
+.terrain figure {
+  isolation: isolate;
+}
+.terrain p:last-child,
+.fine {
+  font-size: 13px;
+}
+#pins i {
+  position: absolute;
+  background: #fff;
+  height: 3px;
+  transform-origin: left;
+  box-shadow: 0 0 3px #000;
+}
+#pins i:before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  left: -4px;
+  top: -3px;
+}
+#pins button {
+  z-index: 1;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: bold 16px Arial;
+  background: var(--ink);
+  border: 2px solid white;
+  color: white;
+  box-shadow: 0 1px 6px #0009;
+  padding: 0;
+}
+#pins button:hover,
+#pins button:focus {
+  z-index: 1;
+}
+dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  background: #12242a;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: calc(100% - 52px);
+  border: 0;
+}
+#back {
+  color: white;
+  border: 0;
+  height: 52px;
+}
+.home {
+  padding: 28px 0;
+}
+.cards {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 36px;
+}
+.card {
+  color: #29322f;
+  font-size: 16px;
+}
+.card h2 {
+  font-size: 29px;
+  margin: 3px 0;
+}
+.card img {
+  aspect-ratio: 1.95;
+  margin-bottom: 13px;
+  transition: filter 0.25s;
+}
+.card:hover img {
+  filter: saturate(1.4);
+}
+@media (max-width: 830px) {
+  .hero,
+  .layout,
+  .terrain,
+  #gallery,
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  aside {
+    position: static;
+    padding: 18px;
+  }
+  section {
+    padding: 26px 0;
+  }
+  .hero figure {
+    grid-row: 1;
+  }
+  .hero img {
+    aspect-ratio: 1.72;
+    min-height: 0;
+  }
+  .tabs {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tile img {
+    aspect-ratio: 1.5;
+  }
+  .tile span {
+    font-size: 11px;
+    left: 6px;
+    bottom: 6px;
+  }
+  time {
+    min-width: 65px;
+    font-size: 16px;
+  }
+  article {
+    padding-left: 18px;
+  }
+  h3 {
+    font-size: 18px;
+  }
+  header small,
+  footer {
+    font-size: 11px;
+  }
+  .buttons > * {
+    padding: 9px 14px;
+  }
+  .cards {
+    margin-top: 25px;
+  }
+}
+@media (max-height: 720px) {
+  aside {
+    position: static;
+  }
+}
+
+.photo img {
+  max-height: 320px;
+  margin-top: 14px;
+}
+.photo a {
+  font-size: 12px;
+  color: #3a4f48;
+}
+.photo {
+  margin-bottom: 8px;
+}
+</style><body style="--ink:#923e35"><header><a href="index.html">‹　街のしおり</a><small>OSAKA　 /　JAPAN</small></header>
+ <main><section class="hero"><div><small>大阪・道頓堀　 /　大人 2 人</small><h1>役者絵から、光る川へ。</h1><p>浮世絵の中の芝居町を歩き、昼は出汁、午後は喫茶店へ。同じ橋を、舟の上と夜の川岸からもう一度眺める。</p>
+ <div class="buttons"><button class="primary" data-view="bridge">▶　3Dで街を歩く</button><a class="btn" href="#plan">行程を見る ↓</a></div></div>
+ <figure id="cover"></figure></section>
+ <section id="plan"><small>01　 /　 YOUR DAY</small><div class="tabs"><h2>今日の歩き方</h2><div><button aria-pressed="true" id="full">一日</button><button id="short" aria-pressed="false">午後だけ</button></div></div>
+ <div class="layout"><aside><div id="summary" aria-live="polite"></div>
+ <label><input type="checkbox" id="skip">船に乗らない</label>
+ <a id="route" class="primary" target="_blank" rel="noopener">主要地点を Google マップで開く ↗</a>
+ <p id="note"></p><p>料金は大人2人分。掲載額と予算枠の合計で、現地までの交通費や買い物は別。日付指定・予約なし。通常営業時間を基にした案で、空席・催事・臨時休業は出発前に各リンクで確認してください。</p>
+ <a href="#map">3Dの収録範囲を見る ↓</a></aside><ol id="list"></ol></div></section>
+ <section id="map"><small>02　 /　 FIELD NOTES</small><h2>この街の、三つの視点</h2>
+ <div id="gallery"></div>
+ <div class="terrain"><figure><img src="osaka/osaka.webp" alt="道頓堀・戎橋の空中写真、北が上"><div id="pins"></div></figure>
+ <div><h3>道頓堀・戎橋</h3><p>航空写真の番号を選ぶと、その地点から散策できます。ドラッグで見回し、矢印キーか画面のスティックで移動。「現地を見比べる」で現在位置に近いストリートビューを開けます。</p>
+ <p>3Dの範囲は東西610 m、南北352 m。2025年度の建物データ800件のうち、画像付きは0件（屋根のみも含む）。対象区画の外壁画像は未収録。外装や看板、橋の欄干と水面は演出。実在する店舗や広告とは対応しません。 地面は平坦で、樹木・空・画像のない外壁を補っています。</p>
+ <p><a href="https://docs.plateauview.mlit.go.jp/datasets/3d-tiles/" target="_blank" rel="noopener">国土交通省 Project PLATEAU</a> 建築物・道路を加工（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）と <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院 シームレス空中写真</a> を加工。</p></div></div></section></main>
+ <footer>街のしおり　 /　OSAKA　　<a href="index.html">地域を選び直す ↑</a></footer>
+ <dialog><button id="back">←　旅程に戻る</button></dialog>
+ <script>const food={"12:00":{"credit":"道頓堀 今井","url":"https://www.d-imai.com/app/uploads/2020/10/kitsune-udon.png"},"13:15":{"credit":"純喫茶アメリカン","url":"https://www.junkissa-american.com/shared/img/index/open_slide01.jpg"}},plan={"name":"大阪・道頓堀","finish":"戎橋","en":"OSAKA","pmNote":"千日前の純喫茶から川へ。喫茶店の木曜休みに注意し、船に乗る場合は16時半の便の空席を先に確認します。","color":"#923e35","hero":"bridge","title":"役者絵から、光る川へ。","lead":"浮世絵の中の芝居町を歩き、昼は出汁、午後は喫茶店へ。同じ橋を、舟の上と夜の川岸からもう一度眺める。","note":"金曜が組みやすいコース。船は午後に空席と運航を確認。満席や欠航なら太左衛門橋から戎橋まで水辺を往復して乗船代を節約。","short":["13:15","17:30"],"routes":[["大阪難波駅","法善寺 大阪","道頓堀 今井 本店","太左衛門橋","戎橋"],["純喫茶アメリカン 大阪","太左衛門橋","戎橋","太左衛門橋船着場"]],"rows":[["09:00","大阪難波駅から法善寺へ","千日前方面に約600 m。混み合う前の石畳を歩き、水掛不動尊にお参りする。"],["09:45","浮世小路で昔の盛り場を読む","路地を抜け、道頓堀の芝居や寄席を伝える展示から、気に入った一場面を探す。",0,"https://www.dotonbori.or.jp/ukiyo/"],["10:20","戎橋の朝を記録する","約500 mの寄り道。欄干と看板が一緒に入る構図を覚え、法善寺前へ戻る。",0,null,"bridge"],["11:00","上方浮世絵館","役者絵の目元や指先から役柄を想像する。11〜18時、最終入館17時半。月曜休、祝日は翌日。",1400,"https://www.manabi.city.osaka.lg.jp/yoyaku/shisetsuInfoDetailInfo.html?kubunno=112&searchmode=2&shisetsu_code=262"],["12:00","道頓堀 今井 本店でお昼","徒歩約5分。きつねうどんを二杯。通常11時半〜21時半、水曜と第4火曜は休みが基本。待ち時間も含めて75分。",1860,"https://www.d-imai.com/shops/honten/"],["13:15","純喫茶アメリカン","千日前でホットケーキを分け、コーヒーで一休み。通常10〜22時、月に約3回木曜休み。",-2500,"https://www.junkissa-american.com/"],["14:15","太左衛門橋で便を決める","約450 m歩いて川の北岸へ。乗船希望は16時半。窓口で残席と乗り場を確認し、満席なら川辺の散策に変更。",0,"https://www.ipponmatsu.co.jp/cruise/tombori.html"],["14:45","橋の上と下で音を比べる","戎橋を渡り、遊歩道から看板を見上げる。約1 km。にぎやかな区間と静かな区間で歩く速度を変えてみる。",0,null,"sky"],["16:00","船着場へ戻り休憩","太左衛門橋の北岸に戻る。トイレと水分補給を済ませ、指定の集合時刻を優先。",0,"https://www.ipponmatsu.co.jp/cruise/tombori.html"],["16:30","とんぼりリバークルーズ","約20分。橋の裏を見上げ、戎橋の欄干を水面近くから探す。通常料金で大人二人。",4000,"https://www.ipponmatsu.co.jp/cruise/tombori.html"],["16:50","川面の文字を探す","北岸をゆっくり歩き、色が一番長く水に残る看板を二人で選ぶ。太左衛門橋へ戻る。",0,null,"river"],["17:30","千房 道頓堀ビル店","歩いて道頓堀通へ。お好み焼きと焼きそばを一つずつ頼んで取り分ける。通常11〜23時。行列は30分まで。",-5000,"https://shop.chibo.com/detail/28/"],["19:10","戎橋で朝の一枚を撮り直す","約600 m。朝と同じ向きで撮り、二枚を並べてから20時に戎橋で解散。"]]},alt=["16:30","船に乗らない","川岸を歩いて戎橋へ","太左衛門橋から遊歩道を西へ約200 m。欄干越しに船を見送ってから折り返す。"],photos=[{"key":"bridge","name":"戎橋","x":45.24590163934426,"z":42.61363636363636,"caption":"橋の真ん中から東へ。川面の色を見比べる。","src":"osaka/bridge.jpg"},{"key":"river","name":"川沿い","x":62.62295081967213,"z":38.06818181818182,"caption":"水面すれすれの遊歩道。看板は架空の演出。","src":"osaka/river.jpg"},{"key":"sky","name":"道頓堀上空","x":50,"z":41.47727272727273,"caption":"街を横切る川と橋を上からたどる。","src":"osaka/sky.jpg"}];const el = (id) => document.getElementById(id);
+const photo = (key) => photos.find((p) => p.key === key);
+const yen = (value) => "¥" + value.toLocaleString("ja-JP");
+const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+function render(short) {
+  const [start, end] = short ? plan.short : ["09:00", "20:00"];
+  const rows = plan.rows.filter(([t]) => t >= start && t < end);
+  el("note").textContent = short ? plan.pmNote : plan.note;
+  el("full").setAttribute("aria-pressed", !short);
+  el("short").setAttribute("aria-pressed", short);
+  const skip = el("skip");
+  skip.parentElement.hidden = !rows.some(([t]) => t === alt[0]);
+  let fee = 0,
+    budget = 0;
+  const alternative = !skip.parentElement.hidden && skip.checked;
+  el("list").innerHTML =
+    rows
+      .map(([time, name, text, cost = 0, url, key], i) => {
+        if (alternative && time === alt[0]) {
+          name = alt[2];
+          text = alt[3];
+          cost = 0;
+          url = null;
+          key = null;
+        }
+        if (alternative && plan.en === "OSAKA") {
+          if (time === "14:15") {
+            name = "太左衛門橋を渡る";
+            text = "約450 m歩いて北岸へ。船に乗らず、橋の上から航跡を見送る。";
+            url = null;
+          }
+          if (time === "16:00") {
+            name = "北岸で小休止";
+            text = "太左衛門橋の近くで座って一休み。水分補給を済ませる。";
+            url = null;
+          }
+        }
+        if (alternative && plan.en === "OSHIAGE" && time === "15:05")
+          text = "東武橋から塔を見上げて4階へ戻る。往復約800 m。";
+        if (alternative && plan.en === "YOKOHAMA" && time === "18:35")
+          text = "運河に沿って約1 km歩き、観覧車の見える場所へ。";
+        if (cost > 0) fee += cost;
+        else budget -= cost;
+        const reference = alternative && time === alt[0] ? null : food[time];
+        const duration = mins(rows[i + 1]?.[0] || end) - mins(time);
+        return `<li><time>${time}<span>${duration}分</span></time><article><h3>${name}</h3><p>${text}</p>
+ ${reference?.src ? `<figure class="photo"><img src="${reference.src}" alt="${reference.credit}の公式写真"><a href="${reference.url}" target="_blank" rel="noopener">写真出典　${reference.credit} ↗</a></figure>` : reference ? `<a href="${reference.url}" target="_blank" rel="noopener">${reference.credit}の写真 ↗</a>` : ""}
+ ${cost ? "<b>" + (cost < 0 ? "予算枠 " : "掲載額 ") + yen(Math.abs(cost)) + "</b>" : ""}
+ ${url ? '<a rel="noopener" target="_blank" href="' + url + '">施設情報 ↗</a>' : ""}
+ ${key ? '<button class="tile" data-view="' + key + '"><img src="' + photo(key).src + '" alt=""><span>▶　' + photo(key).name + "を3Dで見る</span></button>" : ""}</article></li>`;
+      })
+      .join("") +
+    `<li><time>${end}</time><article><h3>${short ? plan.routes[1].at(-1) : plan.finish}で解散</h3></article></li>`;
+  el("summary").innerHTML =
+    `<small>${start} — ${end}　 /　${rows.length} 行程</small><strong>${yen(fee + budget)} <small>／ 2人</small></strong>掲載額 ${yen(fee)} ＋ 予算枠 ${yen(budget)}`;
+  const route = [...plan.routes[+short]];
+  if (alternative && plan.en === "KYOTO")
+    route.splice(
+      route.findIndex((name) => name.startsWith("高台寺")),
+      1,
+      "ねねの道 京都",
+    );
+  el("route").href =
+    "https://www.google.com/maps/dir/?" +
+    new URLSearchParams({
+      api: "1",
+      travelmode: "walking",
+      origin: route[0],
+      waypoints: route.slice(1, -1).join("|"),
+      destination: route.at(-1),
+    });
+}
+el("full").onclick = () => render(false);
+el("short").onclick = () => render(true);
+el("skip").onchange = () =>
+  render(el("short").getAttribute("aria-pressed") === "true");
+el("cover").innerHTML =
+  `<img alt="${photo(plan.hero).name}の3D風景" src="${photo(plan.hero).src}"><figcaption>3D PREVIEW　 /　${photo(plan.hero).name}</figcaption>`;
+el("gallery").innerHTML = photos
+  .map(
+    ({ key, name, caption, src }, i) =>
+      `<button data-view="${key}"><img alt="" src="${src}"><h3>0${i + 1}　${name} ↗</h3>${caption}</button>`,
+  )
+  .join("");
+// Place controls around tightly grouped sites without changing their geographic anchors.
+const pins = el("pins");
+pins.innerHTML = photos
+  .map(
+    ({ key, name, x, z }, i) =>
+      `<i style="left:${x}%;top:${z}%"></i><button aria-label="${name}" data-view="${key}">${i + 1}</button>`,
+  )
+  .join("");
+new ResizeObserver(() => {
+  const rect = pins.parentElement.getBoundingClientRect();
+  const placed = [];
+  photos.forEach(({ x, z }, i) => {
+    const left = (x * rect.width) / 100,
+      top = (z * rect.height) / 100;
+    const line = pins.children[i * 2],
+      button = line.nextElementSibling;
+    for (let r = 0; r < 240; r += 24) {
+      let found = false;
+      for (let d = 0; d < 8; d++) {
+        const a = -Math.PI / 2 + (d * Math.PI) / 4,
+          u = left + r * Math.cos(a),
+          v = top + r * Math.sin(a);
+        if (
+          u < 24 ||
+          v < 24 ||
+          u > rect.width - 24 ||
+          v > rect.height - 24 ||
+          placed.some(([p, q]) => Math.hypot(p - u, q - v) < 50)
+        )
+          continue;
+        placed.push([u, v]);
+        button.style.left = u + "px";
+        button.style.top = v + "px";
+        line.style.width = r + "px";
+        line.style.transform = "rotate(" + a + "rad)";
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+  });
+}).observe(pins.parentElement);
+const dialog = document.querySelector("dialog");
+document.addEventListener("click", (event) => {
+  const key = event.target.closest("[data-view]")?.dataset.view;
+  if (!key || !photo(key)) return;
+  const frame = document.createElement("iframe");
+  frame.title = plan.name + " 3D街歩き";
+  const world = JSON.parse(el("world").textContent);
+  if (!world)
+    frame.src = new URL(
+      "Walk.html#" + key,
+      new URL(photo(key).src, document.baseURI),
+    ).href;
+  else
+    frame.srcdoc = world.replace(
+      "<body>",
+      "<body><script>window.initialStop=" + JSON.stringify(key) + "<\/script>",
+    );
+  dialog.append(frame);
+  dialog.showModal();
+  frame.focus();
+});
+el("back").onclick = () => dialog.close();
+dialog.onclose = () => dialog.querySelector("iframe")?.remove();
+render(false);
+</script><script type="application/json" id="world">null</script></body></html>

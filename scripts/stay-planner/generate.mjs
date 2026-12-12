@@ -59,7 +59,7 @@ const data = {
   places,
   images: Object.fromEntries(used.map((k) => [k, images[k]])),
 };
-const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>冬の寄り道帖 ｜ 浜松から名古屋へ</title><style>${asset(".css")}</style><body><main></main><script type="application/json" id="data">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script><script>${asset(".js").replaceAll("</script", "<\\/script")}</script></body></html>\n`;
+const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>冬の寄り道帖 ｜ 浜松から名古屋へ</title><style>${asset(".css")}${readFileSync("web/tokai-world.css", "utf8")}</style><body><main></main><script type="application/json" id="data">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script><script>${readFileSync("web/tokai-world.js", "utf8")}</script><script>${asset(".js").replaceAll("</script", "<\\/script")}</script></body></html>\n`;
 const file = "docs/stay-planner.html";
 if (process.argv.includes("--check")) {
   if (readFileSync(file, "utf8") !== html)
@@ -68,7 +68,8 @@ if (process.argv.includes("--check")) {
 if (process.argv.includes("--portable")) {
   mkdirSync(".runtime/days", { recursive: true });
   const output = ".runtime/days/itinerary.html";
-  let standalone = html;
+  await import("./city/build.mjs");
+  let standalone = html.replaceAll("tokai-city.html", "../city/Tokai.html");
   for (const [src] of Object.values(data.images)) {
     const mime = src.endsWith(".png")
       ? "png"
@@ -84,4 +85,20 @@ if (process.argv.includes("--portable")) {
     );
   }
   writeFileSync(output, standalone);
+  writeFileSync(
+    ".runtime/days/offline.html",
+    standalone
+      .replace('<html lang="ja">', '<html lang="ja" data-offline>')
+      .replace(
+        "</body>",
+        "<script>document.getElementById('walkAll').click()</script></body>",
+      ),
+  );
+  writeFileSync(
+    ".runtime/days/explore.html",
+    standalone.replace(
+      "</body>",
+      "<script>document.getElementById('walkAll').click()</script></body>",
+    ),
+  );
 }
