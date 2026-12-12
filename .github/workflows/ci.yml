@@ -41,6 +41,8 @@ jobs:
       - run: node scripts/stay-planner/generate.mjs --check
       - run: node scripts/stay-planner/city/build.mjs --check
       - run: node scripts/stay-planner/city/check.mjs
+      - run: node scripts/stay-planner/journeys/generate.mjs --docs --check
+      - run: node scripts/stay-planner/journeys/check.mjs --docs
       - run: node scripts/stay-planner/check-ui.mjs
       - run: node --import tsx scripts/stay-planner/world/check.mjs
       - run: npm run test:ui
@@ -61,6 +63,7 @@ jobs:
           path: |
             .runtime/days/screen*.png
             .runtime/city/screen-*.jpg
+            .runtime/journeys/*-walk*.jpg
             .runtime/walk/*.jpg
             .runtime/ui-qa
             .runtime/chat-qa

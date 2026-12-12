@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>浅草、二つの光。｜東京ふたり旅</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #162e32;
+      background: #f9f7f0;
+      font:
+        15px/1.8 "Hiragino Kaku Gothic ProN",
+        "Yu Gothic",
+        system-ui,
+        sans-serif;
+    }
+    button,
+    a {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button {
+      border: none;
+      background: transparent;
+    }
+    main {
+      width: min(1200px, 92%);
+      margin: auto;
+    }
+    header,
+    nav,
+    .line,
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 22px 0;
+    }
+    header b {
+      font:
+        700 21px "Yu Mincho",
+        serif;
+      letter-spacing: 0.2em;
+    }
+    header i {
+      color: #a33420;
+      margin-right: 10px;
+    }
+    nav {
+      padding: 4px;
+      border: 1px solid #dadcd3;
+      border-radius: 32px;
+      gap: 0;
+    }
+    nav button {
+      font-size: 13px;
+      font-weight: 650;
+      padding: 9px 18px;
+      border-radius: 25px;
+    }
+    nav button[aria-pressed="true"] {
+      background: #153e3d;
+      color: white;
+    }
+    .hero {
+      border-radius: 5px;
+      position: relative;
+      isolation: isolate;
+      background: #162e32;
+      color: white;
+      padding: 55px 5%;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .hero img,
+    .hero:before {
+      position: absolute;
+      inset: 0;
+      object-fit: cover;
+      object-position: 50% 12%;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+    .hero img {
+      width: 76%;
+      left: auto;
+    }
+    .hero:before {
+      content: "";
+      background: linear-gradient(
+        90deg,
+        #0f292c 2%,
+        #10292af7 25%,
+        #10292a99 46%,
+        #10292a05 78%
+      );
+      z-index: -1;
+    }
+    .hero p {
+      width: min(386px, 46%);
+      margin: 0 0 23px;
+      font-weight: 500;
+      text-shadow: 0 1px 5px #092224;
+    }
+    .hero em {
+      position: absolute;
+      bottom: 13px;
+      right: 15px;
+      font: 11px system-ui;
+      background: #10282ad9;
+      padding: 5px 10px;
+      border-radius: 3px;
+    }
+    small {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      font-weight: 750;
+      color: #a33a29;
+    }
+    .hero small {
+      color: #ffda98;
+      letter-spacing: 0.2em;
+    }
+    h1,
+    h2 {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      line-height: 1.4;
+      margin: 12px 0 18px;
+    }
+    h1 {
+      font-size: clamp(38px, 4.2vw, 63px);
+      letter-spacing: 0.08em;
+    }
+    h2 {
+      font-size: clamp(24px, 2.6vw, 34px);
+    }
+    .actions {
+      justify-content: flex-start;
+    }
+    .actions a,
+    .actions button,
+    .enter {
+      background: #f9d396;
+      color: #142829;
+      font-weight: 700;
+      border-radius: 24px;
+      padding: 11px 19px;
+      font-size: 14px;
+    }
+    .actions a {
+      background: #fff1;
+      border: 1px solid #ffffff8a;
+      color: #fff;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 0 0 40px;
+      padding: 23px 0;
+      border-bottom: 1px solid #c9cfc3;
+    }
+    dl div {
+      border-right: 1px solid #c9cfc3;
+      padding-left: 15%;
+    }
+    dl div:first-child {
+      padding-left: 4px;
+    }
+    dl div:last-child {
+      border: 0;
+    }
+    dt {
+      font-size: 12px;
+      color: #58645e;
+    }
+    dd {
+      margin: 0;
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    #story {
+      display: grid;
+      grid-template-columns: minmax(0, 1.86fr) minmax(282px, 1fr);
+      gap: 6%;
+      align-items: start;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      border-top: 1px solid #ccd3c9;
+      padding: 23px 0 23px 0;
+    }
+    time {
+      color: #a03521;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    time span {
+      display: block;
+      font-size: 12px;
+      color: #5d6a6b;
+      font-weight: 400;
+    }
+    article h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+    article p {
+      margin: 7px 0 12px;
+      font-size: 14px;
+    }
+    article img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 2.4;
+      object-fit: cover;
+      margin: 14px 0;
+      border-radius: 5px;
+      background: #ede4d7;
+    }
+    article img.food {
+      object-fit: contain;
+    }
+    article a,
+    aside a,
+    footer a {
+      color: #075d60;
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .enter {
+      padding: 8px 15px;
+      background: #173e40;
+      color: white;
+      margin-right: 16px;
+      font-size: 12px;
+    }
+    .charge {
+      font-size: 13px;
+      color: #863529;
+      margin: 9px 0;
+      font-weight: bold;
+    }
+    aside {
+      position: sticky;
+      top: 14px;
+      background: #edefe7;
+      padding: 22px;
+      border-radius: 8px;
+    }
+    aside h3 {
+      margin: 6px 0 9px;
+      font-size: 18px;
+    }
+    aside p {
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    aside .line {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .map {
+      position: relative;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 295px;
+      background: #132829;
+    }
+    .map img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      filter: brightness(0.77);
+    }
+    .map img {
+      object-fit: contain;
+    }
+    .map svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .map button {
+      font-weight: bold;
+      position: absolute;
+      left: 52%;
+      color: #122f32;
+      background: #fff6da;
+      box-shadow: 0 2px 10px #10242888;
+      border-radius: 18px;
+      font-size: 12px;
+      padding: 5px 12px;
+    }
+    .map button:hover,
+    .enter:hover {
+      background: #a43821;
+      color: white;
+    }
+    details {
+      margin-top: 18px;
+      border-top: 1px solid #bcc6b9;
+      padding-top: 10px;
+      font-size: 13px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    footer {
+      padding: 24px 0 45px;
+      border-top: 1px solid #c9cfc3;
+      color: #506466;
+      font-size: 12px;
+    }
+    dialog {
+      color: white;
+      background: #142d32;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      padding: 0;
+      border: 0;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: calc(100% - 46px);
+      border: none;
+    }
+    #close {
+      width: 100%;
+      font-weight: 700;
+      height: 46px;
+      text-align: left;
+      padding-left: 20px;
+    }
+    body:has(dialog[open]) {
+      overflow: hidden;
+    }
+    @media (max-width: 780px) {
+      #story {
+        display: flex;
+        flex-direction: column;
+      }
+      aside {
+        width: 100%;
+        position: static;
+        order: -1;
+        margin: 0 0 24px;
+      }
+      .map {
+        height: 235px;
+      }
+      nav button {
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+      header {
+        padding: 14px 0;
+      }
+      header b {
+        font-size: 18px;
+      }
+      .hero {
+        padding: 21px 20px;
+        min-height: 565px;
+        justify-content: flex-end;
+      }
+      .hero img {
+        width: 100%;
+        height: 56%;
+        object-position: center 45%;
+      }
+      .hero:before {
+        background: linear-gradient(0deg, #10292b 0% 44%, transparent 73%);
+      }
+      .hero p {
+        width: 100%;
+        font-size: 13px;
+        margin: 0 0 18px;
+      }
+      .hero em {
+        bottom: auto;
+        top: 9px;
+        right: 9px;
+        font-size: 10px;
+      }
+      h1 {
+        font-size: 36px;
+        margin: 7px 0 11px;
+      }
+      dl {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px 0;
+        margin-bottom: 18px;
+        padding: 17px 0;
+      }
+      dl div:nth-child(odd) {
+        padding-left: 4px;
+      }
+      dl div:nth-child(2) {
+        border: none;
+      }
+      dd {
+        font-size: 18px;
+      }
+      article {
+        grid-template-columns: 56px 1fr;
+      }
+      article img {
+        aspect-ratio: 1.55;
+      }
+      article h3 {
+        font-size: 17px;
+      }
+      article p {
+        font-size: 14px;
+      }
+      .actions a,
+      .actions button {
+        font-size: 13px;
+        padding: 10px 15px;
+      }
+    }
+  </style>
+  <body>
+    <main>
+      <header>
+        <a href="index.html">‹ 街のしおり</a><b>東京ふたり旅</b>
+        <nav aria-label="滞在時間"></nav>
+      </header>
+      <section class="hero">
+        <img alt="" /><small>TOKYO　 /　ASAKUSA　＋　OSHIAGE</small>
+        <h1></h1>
+        <p></p>
+        <div class="actions">
+          <button data-go="gate">▷　雷門から歩く</button
+          ><a href="#story">旅程を見る ↓</a>
+        </div>
+        <em></em>
+      </section>
+      <dl></dl>
+      <section id="story">
+        <div>
+          <small>01　 /　YOUR DAY</small>
+          <h2></h2>
+          <div id="rows"></div>
+        </div>
+        <aside>
+          <small>02　 /　WALK IN 3D</small>
+          <h3>雷門から本堂へ、約400m</h3>
+          <div class="map">
+            <img id="map" alt="地理院の航空写真に重ねた参道の略図" /><svg
+              viewBox="0 0 380 674"
+            >
+              <path
+                d="M180 518 L185 445 L192 345 L204 217 L210 171"
+                fill="none"
+                stroke="#ffbc50"
+                stroke-width="8"
+                stroke-dasharray="10,5"
+              />
+            </svg>
+            <button style="top: 20%" data-go="hall">③ 浅草寺 ↗</button
+            ><button style="top: 53%" data-go="street">② 仲見世 ↗</button
+            ><button style="top: 72%" data-go="gate">① 雷門 ↗</button>
+          </div>
+          <p>
+            地点を押すと3Dで移動。矢印キーや画面のパッドで歩き、ドラッグで見渡せます。線は位置関係の目安です。押上は旅程と経路リンクでご案内します。
+          </p>
+          <div class="line">
+            <button class="enter" data-go="sky">上空から見る</button
+            ><a id="route" target="_blank" rel="noopener">経路を確認 ↗</a>
+          </div>
+          <details open>
+            <summary>予算の内訳・2人分</summary>
+            <div id="money"></div>
+          </details>
+          <details>
+            <summary>実景との違い</summary>
+            実寸の対象は浅草の380 ×
+            674m。台東区の2025年度データを用いた地上モデルです。地面は平坦で、本堂正面の装飾や樹木、足元は補完しています。店舗の開閉や現況は再現していません。押上は旅程と経路リンクのみです。
+          </details>
+        </aside>
+      </section>
+      <footer>
+        大人2人・日付指定なしの提案例です。時刻、徒歩、待ち時間は見積もりです。営業変更・空席・入場枠は訪問前に公式情報で確認してください。予約・購入はしていません。<br />
+        掲載写真の出典　<a href="https://www.maruka.net/">雷門 満留賀</a> ・
+        <a href="https://www.sumida-aquarium.com/floor/">すみだ水族館</a
+        >　／　3D画面と航空写真は
+        <a href="https://docs.plateauview.mlit.go.jp/datasets/3d-tiles/"
+          >国土交通省 Project PLATEAU 台東区 2025</a
+        >（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
+        >）と
+        <a href="https://maps.gsi.go.jp/development/ichiran.html"
+          >国土地理院 シームレス空中写真</a
+        >
+        を加工。
+      </footer>
+    </main>
+    <dialog><button id="close">←　旅程に戻る</button></dialog>
+    <script>
+      const { images, plans, routes } = PAYLOAD;
+      const q = (s) => document.querySelector(s),
+        money = (n) => n.toLocaleString("ja-JP") + "円";
+      q("#map").src = images.map;
+      q("#route").href = routes.approach;
+      for (const [i, t] of plans.entries()) {
+        let b = document.createElement("button");
+        b.textContent = t.name;
+        b.onclick = () => pick(i);
+        q("nav").append(b);
+      }
+      function pick(i) {
+        const p = plans[i],
+          day = p.rows;
+        q("h1").innerHTML = [
+          "浅草、<br>二つの光。",
+          "雷門から、<br>蕎麦の香りへ。",
+          "押上、<br>水の午後。",
+        ][i];
+        q(".hero small").textContent = [
+          "TOKYO　 /　ASAKUSA　＋　OSHIAGE",
+          "TOKYO　 /　ASAKUSA",
+          "TOKYO　 /　OSHIAGE",
+        ][i];
+        q(".hero p").textContent = p.desc;
+        q(".hero img").src = images[i === 2 ? "aquarium" : "gate"];
+        q(".hero em").textContent =
+          i === 2 ? "すみだ水族館の参考写真" : "浅草・雷門　3D再構成";
+        q(".hero button").textContent =
+          i === 2 ? "浅草の3Dも見る" : "▷　雷門から歩く";
+        document
+          .querySelectorAll("nav button")
+          .forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+        q("dl").innerHTML = [
+          ["滞在時間", day[0][0] + " – " + p.end],
+          ["移動・休憩込み", day.length + " 手順"],
+          ["大人2人の予算目安", money(p.cost)],
+          ["16,000円までの余裕", money(16000 - p.cost)],
+        ]
+          .map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>")
+          .join("");
+        q("h2").textContent = [
+          "朝の参道から、夜の展望テラスへ。",
+          "浅草をひと巡り。",
+          "水槽の前で、足を止める。",
+        ][i];
+        q("#rows").innerHTML = day
+          .map(
+            ([t, title, note, url, img, cost, item, _, end]) =>
+              `<article><time>${t}<span>– ${end}</span></time><div><h3>${title}</h3>${img ? '<img alt="' + title + 'の参考画像" class="' + (img === "maruka" ? "food" : "") + '" src="' + images[img] + '">' : ""}<p>${note}</p>${cost ? '<div class="charge">' + item + "　" + money(cost) + "</div>" : ""}${["gate", "hall", "street", "sky"].includes(img) ? '<button class="enter" data-go="' + img + '">ここを3Dで見る</button>' : ""}<a href="${url}" rel="noopener" target="_blank">${url.includes("google.com") ? "地図を開く" : "公式情報"} ↗</a></div></article>`,
+          )
+          .join("");
+        q("#money").innerHTML =
+          day
+            .filter((a) => a[5])
+            .map(
+              (a) =>
+                '<div class="line"><span>' +
+                a[6] +
+                "</span><span>" +
+                money(a[5]) +
+                "</span></div>",
+            )
+            .join("") +
+          '<p>「枠」は上限の目安。その他は公式掲載額をもとに計算。自宅からの交通費・買い物は含みません。</p><a target="_blank" rel="noopener" href="https://www.sumida-aquarium.com/about/price/">水族館の料金 ↗</a>';
+      }
+      pick(0);
+      const dlg = q("dialog");
+      document.onclick = (e) => {
+        const k = e.target.dataset.go;
+        if (!k) return;
+        const frame = document.createElement("iframe");
+        frame.title = "浅草の街歩き";
+        const world = ENGINE;
+        if (!world) frame.src = "asakusa/Walk.html#" + k;
+        else
+          frame.srcdoc = world.replace(
+            "<body>",
+            '<body><script>window.initialStop="' + k + '"<\/script>',
+          );
+        dlg.append(frame);
+        dlg.showModal();
+        frame.onload = () => frame.focus();
+      };
+      q("#close").onclick = () => dlg.close();
+      dlg.onclose = () => dlg.querySelector("iframe")?.remove();
+    </script>
+  </body>
+</html>
