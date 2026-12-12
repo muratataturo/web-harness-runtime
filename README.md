@@ -1,6 +1,40 @@
 # web-harness-runtime
 
-[街のしおり・京都、大阪、横浜、押上、浅草の旅程と3D散策](docs/journeys/index.html) ｜ [開き方と生成手順](scripts/stay-planner/journeys/README.md)
+自然言語の相談と複数の公開URLを受け取り、ページの詳細取得・引用・条件の照合を行う自律調査runtimeです。同じ調査を **Chat UI・CLI・MCP** から利用できます。Recruit／楽天の美容、宿泊、飲食、住居、車、求人などを対象にしています。予約・購入・応募は行いません。
+
+## 街のしおり　旅先を3Dで下見する
+
+![街のしおりの表紙イラスト。京都の五重塔、大阪の運河、横浜の観覧車、押上の東京スカイツリー、浅草の雷門](docs/screenshots/journeys-cover.jpg)
+
+**9時から20時までの一日**と**午後だけ**。同じ街でも、使える時間に合わせて立ち寄り先や休憩、二人分の予算が変わります。京都・大阪・横浜・押上・浅草の5地域で、計16か所の視点から街を歩いてみましょう。
+
+**試してみる**　[リポジトリをZIPで取得](https://github.com/muratataturo/web-harness-runtime/archive/refs/heads/main.zip)して展開し、[`docs/journeys/index.html`](docs/journeys/index.html) をブラウザで開きます。インストールやAPIキーは不要です。
+
+### 大阪・道頓堀で午後を過ごすなら
+
+![大阪の実画面。旅程の表紙から「午後だけ」を選んで二人分の予算を確認し、夕暮れの戎橋を3Dで歩く](docs/screenshots/journeys-osaka.jpg)
+
+「午後だけ」を選ぶと、**13:15に純喫茶で集合し、17:30に川辺で解散**する6行程に切り替わります。クルーズ込みで二人分の目安は **6,500円**。満席なら「船に乗らない」にチェックすると、水辺を歩くコースに変わり、予算も **2,500円** に更新されます。
+
+「3Dで街を歩く」を押したら、ドラッグで周囲を見渡し、矢印キーか画面のスティックで移動します。「現地を見比べる」からは、その場所と向きに近い Google ストリートビューを開けます。
+
+### 5地域の一日プランを比べる
+
+| 地域 | 見どころ | 2人分の目安 |
+| --- | --- | ---: |
+| [京都・東山](docs/journeys/kyoto.html) | 清水の舞台、町家のコーヒー、高台寺の竹林 | 13,400円 |
+| [大阪・道頓堀](docs/journeys/osaka.html) | 朝の戎橋と、船上や夜の川岸から見る戎橋 | 14,760円 |
+| [横浜・みなとみらい](docs/journeys/yokohama.html) | 赤レンガ倉庫で休憩し、夜の観覧車から汽車道を探す | 13,200円 |
+| [東京・押上](docs/journeys/oshiage.html) | 十間橋で逆さツリーを探し、水族館と天望デッキへ | 16,000円 |
+| [東京・浅草](docs/journeys/asakusa.html) | 浅草寺から押上の水族館へ。朝と夜の雷門を撮り比べる | 14,870円 |
+
+予算は大人2人分で、施設の掲載額と食事などの見積もりを合わせたものです。出発地から現地までの交通費と買い物は別です。日付や空席は確定していないので、訪問前に各行程の施設リンクでご確認ください。
+
+表紙は5地域をつないだイラストです。実画面の3Dは [国土交通省 PLATEAU](https://docs.plateauview.mlit.go.jp/datasets/3d-tiles/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）と[国土地理院の空中写真](https://maps.gsi.go.jp/development/ichiran.html)を加工し、主要な街区を再現しています。地面は平坦で、外壁や看板の一部は補っています。
+
+[生成手順とブラウザ検証](scripts/stay-planner/journeys/README.md)　｜　旅程と3Dはオフライン対応。3Dには WebGL 2、地図・ストリートビュー・施設情報の閲覧には通信が必要です。
+
+## その他の実例と検証記録
 
 [ふたりの寄り道帖・浜松と名古屋の10コース](docs/local-journeys.html) ｜ [無人生成の結果と検査方法](docs/local-journeys.md)
 
@@ -33,7 +67,7 @@
 
 [公開harnessの比較調査・品質改善・実生成での比較](docs/harness-quality-study.md) — 本文の部分読取、引用完全性、自己改善の計測と再現可能な評価。
 
-自然言語の相談と複数の公開URLを受け取り、ページの詳細取得・引用・条件の照合を行う自律調査runtimeです。同じ調査を **Chat UI・CLI・MCP** から利用できます。Recruit／楽天の美容、宿泊、飲食、住居、車、求人などを対象にしています。予約・購入・応募は行いません。
+## 調査の対象と実行環境
 
 NemoClaw・OpenShell・NeMo Fabricと照合した現状分析、Recruit／楽天runtimeの成立範囲、境界強化の実装順序は[セキュリティ境界の設計](docs/security-boundary-design.md)を参照してください。
 
