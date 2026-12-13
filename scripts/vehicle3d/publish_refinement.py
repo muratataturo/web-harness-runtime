@@ -82,6 +82,32 @@ def check_details(data, f, training):
             or not 0.009 < wheel[5] < 0.023
         ):
             raise ValueError("Unexpected cockpit geometry")
+    if any(k.startswith("windshield_") for k in data):
+        required = {
+            "windshield_" + field
+            for field in ("weight", "origin", "sources", "pillars", "wheel")
+        }
+        if not required.issubset(data.keys()):
+            raise ValueError("Incomplete windshield evidence")
+        sources = list(data["windshield_sources"])
+        lines = np.asarray(data["windshield_pillars"])
+        wheel = np.asarray(data["windshield_wheel"])
+        weight = data["windshield_weight"]
+        patch(data["windshield_origin"], weight)
+        if (
+            f not in (30, 33, 36)
+            or sources != [1, 2, 19, 20, 22, 28, 29, 31, 32, 34, 35]
+            or not set(sources).issubset(training)
+            or lines.shape != (2, 4)
+            or not np.isfinite(lines).all()
+            or not lines[1, 0] < 0 < lines[0, 0]
+            or wheel.shape != (6,)
+            or not np.isfinite(wheel).all()
+            or not 0.15 < wheel[3] < 0.21
+            or not 0.009 < wheel[5] < 0.023
+            or not 0 < weight.max() <= 0.92001
+        ):
+            raise ValueError("Unexpected windshield layers")
     if "cap_shift_px" in data:
         shift = data["cap_shift_px"]
         if (

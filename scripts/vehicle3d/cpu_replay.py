@@ -9,6 +9,7 @@ import cockpit
 import cv2
 import numpy as np
 import side_bound
+import windshield
 from cpu_study import control
 from framing import texture_mask
 from part_study import checked, render_models, save, score
@@ -40,7 +41,9 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
     from cpu_capture import turning_pose
     from cpu_detail import reflection_angle
 
-    if "detail_weight" not in layers or any(k.startswith("cockpit_") for k in layers):
+    if "detail_weight" not in layers or any(
+        k.startswith(("cockpit_", "windshield_")) for k in layers
+    ):
         raise ValueError("Missing detail or cockpit already processed")
     if after_bumpers:
         if ("cap_shift_px" in layers) != (abs(turning_pose(f, x)[2, 1]) >= 0.75):
@@ -116,6 +119,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
             layers.update(side_bound.composite(pred, f, x, body, faces, photos, maps))
             pred = pred.round().clip(0, 255).astype("f")
         layers.update(cockpit.composite(pred, f, x, photos, aperture))
+        layers.update(windshield.composite(pred, f, x, photos))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
@@ -140,7 +144,9 @@ if __name__ == "__main__":
         help="Use the previous run with the opposite-side pass already applied",
     )
     stages.add_argument(
-        "--after-bumpers", action="store_true", help="Repeat only the cockpit pass"
+        "--after-bumpers",
+        action="store_true",
+        help="Repeat the cockpit and windshield passes",
     )
     args = parser.parse_args()
     out = args.output.resolve()

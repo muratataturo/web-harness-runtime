@@ -17,6 +17,7 @@ import side_aperture
 import side_bound
 import sill_gap
 import studio_floor
+import windshield
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
 from cpu_bundle import solve
@@ -252,6 +253,7 @@ def build(cache, render, stereo, out, learn_detail=False):
             pred = adjusted.round().clip(0, 255).astype("uint8")
             adjusted = pred.astype("f")
             layers.update(cockpit.composite(adjusted, f, params, full, aperture))
+            layers.update(windshield.composite(adjusted, f, params, full))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
