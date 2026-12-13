@@ -117,12 +117,14 @@ export function film(renderer, world, camera) {
  vec2 s=vec2(1.,0.)/size;
  vec3 sharp=c*4.-texture2D(source,v+s).rgb-texture2D(source,v-s).rgb-texture2D(source,v+s.yx).rgb-texture2D(source,v-s.yx).rgb;
  c+=clamp(sharp,-c*.5,c*.65)*.14;
- if(focus>0.&&dist>.83){
-   float coc=focus*smoothstep(.83,1.74,dist);
+ // Defocus depends on diopter difference to the surface under the reticle.
+ float plane=focus>0.?max(.25,-point(vec2(.5)).z):1.;
+ float coc=focus*smoothstep(.27,.98,abs(1./plane-1./max(.1,dist)));
+ if(coc>.001){
    vec3 acc=c;
    for(int j=0;j<22;j++){
     dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
-    acc+=texture2D(source,v+dir*sqrt(float(j)+1.)*.00162*coc).rgb;
+    acc+=texture2D(source,v+dir*sqrt(float(j)+1.)*vec2(size.y/size.x,1.)*.00155*coc).rgb;
    }
    c=acc/23.;
  }

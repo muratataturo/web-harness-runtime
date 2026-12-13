@@ -2,7 +2,7 @@ import * as T from "three";
 import { architect } from "../neighborhood/architecture.js";
 
 // The right-hand counter is 1.168 m high. All place settings share the café frame.
-export function counter(world, r, cafe) {
+export function counter(world, r, cafe, foam) {
   const p = r.frame(cafe, 3),
     g = new T.Group(),
     a = architect();
@@ -20,8 +20,19 @@ export function counter(world, r, cafe) {
       metalness,
       envMapIntensity: 1.28,
     });
-  const key = new T.PointLight(0xffe2b1, 0.91, 1.64, 2);
-  key.position.set(-0.39, 0.63, 0.23);
+  // A tightly bounded, cached shadow for the table. The city shadow map
+  // spans 68 m, too coarse to resolve the lip of a cup or the spoon.
+  const key = new T.SpotLight(0xffe7c4, 1.19, 1.8, 0.72, 0.56, 2);
+  key.target.position.set(0, 0.03, 0);
+  place.add(key.target);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.1;
+  key.shadow.bias = -0.00022;
+  key.shadow.normalBias = 0.00059;
+  key.shadow.autoUpdate = false;
+  key.shadow.needsUpdate = true;
+  key.position.set(-0.48, 0.58, -0.24);
   place.add(key);
   const brass = material(0xb8874c, 0.21, 0.75),
     cream = material(0xfff2cb, 0.53),
@@ -31,6 +42,37 @@ export function counter(world, r, cafe) {
   const glaze = material(0x136565, 0.15),
     caramel = material(0x953209, 0.114),
     fruit = material(0xb20f10, 0.14);
+  // Iron flecks and bands in the fired glaze catch the light as the eye moves.
+  glaze.map = a.canvas(768, 384, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 384);
+    for (const [offset, color] of [
+      [0, "#c6bb95"],
+      [0.35, "#fbffea"],
+      [0.72, "#bfebdd"],
+      [1, "#5d7c81"],
+    ])
+      g.addColorStop(offset, color);
+    c.fillStyle = g;
+    c.fillRect(0, 0, 768, 384);
+    for (let i = 0; i < 320; i++) {
+      c.fillStyle = i % 2 ? "#ffedc407" : "#3526090d";
+      c.fillRect(0, a.rand() * 384, 768, a.rand() * 4);
+    }
+    for (let i = 0; i < 10200; i++) {
+      c.fillStyle = i % 7 ? "#ffefc53a" : "#2f220eb0";
+      c.beginPath();
+      c.arc(
+        a.rand() * 768,
+        a.rand() * 384,
+        a.rand() ** 3 * 1.6,
+        0,
+        Math.PI * 2,
+      );
+      c.fill();
+    }
+  });
+  glaze.bumpMap = glaze.map;
+  glaze.bumpScale = 0.00032;
   function mesh(mat, geo, x, y, z) {
     const o = new T.Mesh(geo, mat);
     o.position.set(x, y, z);
@@ -131,55 +173,13 @@ export function counter(world, r, cafe) {
     ],
     0.0067,
   );
-  const foam = a.canvas(512, 512, (c) => {
-    const grad = c.createRadialGradient(253, 255, 106, 256, 256, 256);
-    grad.addColorStop(0, "#b05d29");
-    grad.addColorStop(0.76, "#cf8843");
-    grad.addColorStop(0.91, "#f1bb7c");
-    grad.addColorStop(0.98, "#9c4821");
-    grad.addColorStop(1, "#fff0c5");
-    c.fillStyle = grad;
-    c.fillRect(0, 0, 512, 512);
-    c.translate(256, 256);
-    c.rotate(-0.38);
-    c.fillStyle = "#fff6e1";
-    for (const k of [-1, 1]) {
-      c.save();
-      c.scale(k, 1);
-      for (let i = 0; i < 13; i++) {
-        const y = 91 - 17 * i,
-          w = 144 * Math.sqrt(1 - ((i - 4) / 9.4) ** 2);
-        c.beginPath();
-        c.moveTo(0, y + 24);
-        c.bezierCurveTo(0.12 * w, y - 14, w, y + 9, w, y - 58);
-        c.bezierCurveTo(w * 1.01, y + 13, 0.49 * w, y + 4, 0, y + 31);
-        c.fill();
-      }
-      c.beginPath();
-      c.moveTo(0, -117);
-      c.bezierCurveTo(51, -181, 72, -121, 0, -67);
-      c.fill();
-      c.restore();
-    }
-    c.beginPath();
-    c.moveTo(0, -96);
-    c.quadraticCurveTo(-15, 140, 11, 164);
-    c.quadraticCurveTo(3, 134, 0, -96);
-    c.fill();
-    for (let i = 0; i < 21000; i++) {
-      const ang = a.rand() * 6.28,
-        r = 250 * Math.sqrt(a.rand());
-      c.fillStyle = i % 2 ? "#8337171a" : "#fff0ad3b";
-      c.fillRect(
-        r * Math.cos(ang),
-        r * Math.sin(ang),
-        1 + a.rand() * 2,
-        1 + a.rand(),
-      );
-    }
-  });
   const coffee = mesh(
-    new T.MeshStandardMaterial({ map: foam, roughness: 0.26 }),
+    new T.MeshStandardMaterial({
+      map: foam,
+      roughness: 0.32,
+      bumpMap: foam,
+      bumpScale: 0.00012,
+    }),
     new T.CircleGeometry(0.062, 72),
     x,
     0.117,
@@ -201,7 +201,35 @@ export function counter(world, r, cafe) {
     0.034,
     v,
   );
-  const custard = material(0xffbb58, 0.25);
+  const custard = material(0xffdf9b, 0.27);
+  custard.map = a.canvas(768, 512, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 512);
+    for (const [t, color] of [
+      [0, "#91300a"],
+      [0.36, "#b74916"],
+      [0.46, "#f1a44b"],
+      [0.58, "#fff6d2"],
+      [0.9, "#ffe9c1"],
+      [1, "#a74114"],
+    ])
+      g.addColorStop(t, color);
+    c.fillStyle = g;
+    c.fillRect(0, 0, 768, 512);
+    for (let i = 0; i < 9000; i++) {
+      c.fillStyle = i % 5 ? "#bb773413" : "#62230438";
+      c.beginPath();
+      c.arc(
+        768 * a.rand(),
+        512 * a.rand(),
+        a.rand() ** 4 * 1.77,
+        0,
+        Math.PI * 2,
+      );
+      c.fill();
+    }
+  });
+  custard.bumpMap = custard.map;
+  custard.bumpScale = 0.00019;
   lathe(
     custard,
     [
@@ -228,6 +256,17 @@ export function counter(world, r, cafe) {
     0.115,
     v,
   );
+  // Fine rivulets of syrup follow the flared side of the custard.
+  for (let i = 0; i < 13; i++) {
+    const angle = i * 2.39996,
+      dist = 0.005 + 0.042 * a.rand() ** 3;
+    const points = [0, 0.1, 0.55, 0.94, 1].map((t) => {
+      const rad = 0.0466 + 0.15 * t * dist,
+        a = angle + t * 0.04;
+      return [u + rad * Math.cos(a), 0.116 - t * dist, v + rad * Math.sin(a)];
+    });
+    tube(caramel, points, 0.0005 + a.rand() * 0.00085);
+  }
   const swirl = [];
   for (let i = 0; i <= 64; i++) {
     const t = i / 64,
@@ -241,29 +280,32 @@ export function counter(world, r, cafe) {
       ),
     );
   }
-  mesh(
-    cream,
-    new T.TubeGeometry(new T.CatmullRomCurve3(swirl), 96, 0.0105, 12),
-    0,
-    0,
-    0,
+  // Star nozzle ridges taper into the top of the whipped cream.
+  const piping = new T.TubeGeometry(
+    new T.CatmullRomCurve3(swirl),
+    152,
+    0.012,
+    36,
   );
-  mesh(fruit, new T.SphereGeometry(0.019, 36, 24), u, 0.185, v);
-  for (let n = 0; n < 9; n++) {
-    const theta = (n * Math.PI * 2) / 9;
-    const points = [];
-    for (let j = 0; j < 8; j++) {
-      const v0 = j / 7,
-        angle = theta + 1.6 * v0,
-        rad = 0.027 * (1 - v0 * 0.91);
-      points.push([
-        u + rad * Math.cos(angle),
-        0.133 + v0 * 0.034,
-        v + rad * Math.sin(angle),
-      ]);
+  const coords = piping.attributes.position,
+    axis = new T.Vector3(),
+    point = new T.Vector3();
+  for (let i = 0; i <= 152; i++) {
+    axis.copy(piping.parameters.path.getPointAt(i / 152));
+    for (let j = 0; j <= 36; j++) {
+      const k = i * 37 + j;
+      point.fromBufferAttribute(coords, k).sub(axis);
+      point.multiplyScalar(
+        (1 + 0.19 * Math.sin((j * Math.PI) / 3 + i * 0.14)) *
+          (1 - 0.72 * (i / 152) ** 7),
+      );
+      coords.setXYZ(k, axis.x + point.x, axis.y + point.y, axis.z + point.z);
     }
-    tube(cream, points, 0.0084);
   }
+  piping.computeVertexNormals();
+  mesh(cream, piping, 0, 0, 0);
+  const cherry = mesh(fruit, new T.SphereGeometry(0.018, 48, 32), u, 0.185, v);
+  cherry.scale.set(1, 0.92, 1.02);
   for (let i = 0; i < 135; i++) {
     const t = a.rand() * Math.PI * 2,
       m = 0.002 + a.rand() * 0.0027;
@@ -288,7 +330,7 @@ export function counter(world, r, cafe) {
     ],
     0.0015,
   );
-  const spoon = material(0xb2af99, 0.24, 0.63);
+  const spoon = material(0xd4d0bd, 0.17, 0.83);
   const bowl = lathe(
     spoon,
     [
@@ -321,7 +363,10 @@ export function counter(world, r, cafe) {
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
   });
-  for (const [cx, cz, r] of [
+  for (const [cx, cz, r, depth = r] of [
+    [-0.074, 0.141, 0.083, 0.047],
+    [0.035, 0.141, 0.218, 0.025],
+    [0.115, 0.141, 0.07, 0.034],
     [x, z, 0.236],
     [u, v, 0.271],
   ]) {
@@ -331,7 +376,7 @@ export function counter(world, r, cafe) {
         transparent: true,
         depthWrite: false,
       }),
-      new T.PlaneGeometry(r, r),
+      new T.PlaneGeometry(r, depth),
       cx,
       0.026,
       cz,

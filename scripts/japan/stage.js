@@ -1,3 +1,4 @@
+import { attachLook } from "./look.js";
 import { relief } from "./relief.js";
 import * as T from "three";
 import { loadSurfaces } from "../neighborhood/surfaces.js";
@@ -54,9 +55,19 @@ async function init() {
     pose,
     dirty = true,
     live = false;
+  const look = attachLook(canvas, {
+    change: () => {
+      dirty = true;
+    },
+  });
   function render(moving = false) {
+    const fov = look.fov(cam.aspect < 0.85 ? 85 : 62);
+    if (cam.fov !== fov) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
     cam.position.set(pose.x, pose.y, pose.z);
-    cam.rotation.set(pose.pitch, pose.yaw, 0, "YXZ");
+    cam.rotation.set(look.elevation(pose.pitch), pose.yaw + look.yaw, 0, "YXZ");
     draw(inside ? "inside" : "front", dusk, moving);
     dirty = false;
   }
@@ -102,6 +113,7 @@ async function init() {
     dirty = true;
   }
   function jump(i) {
+    look.reset();
     pose = { ...model.views[i] };
     if (!model.clear(pose.x, pose.z)) {
       outer: for (let d = 0.05; d < 3; d += 0.05)
@@ -238,27 +250,10 @@ async function init() {
   });
   addEventListener("keyup", (e) => keys.delete(e.code));
   addEventListener("blur", () => keys.clear());
-  let x, y;
-  canvas.onpointerdown = (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    x = e.clientX;
-    y = e.clientY;
-  };
-  canvas.onpointermove = (e) => {
-    if (!canvas.hasPointerCapture(e.pointerId)) return;
-    pose.yaw -= (e.clientX - x) * 0.005;
-    pose.pitch = T.MathUtils.clamp(
-      pose.pitch - (e.clientY - y) * 0.005,
-      -1.35,
-      1.35,
-    );
-    x = e.clientX;
-    y = e.clientY;
-    dirty = true;
-  };
   const key = (a, b) => Number(keys.has(a) || keys.has(b));
   let now = performance.now();
   function loop(time) {
+    look.frame(Math.min(0.1, (time - now) / 1000));
     const side = dx + key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft");
     const ahead = dy + key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown");
     const moving = !!(side || ahead || canvas.hasPointerCapture?.(1));
@@ -267,8 +262,8 @@ async function init() {
       Math.max(1, Math.hypot(side, ahead));
     now = time;
     if (side || ahead) {
-      const c = Math.cos(pose.yaw),
-        s = Math.sin(pose.yaw);
+      const c = Math.cos(pose.yaw + look.yaw),
+        s = Math.sin(pose.yaw + look.yaw);
       const u = pose.x + step * (side * c - ahead * s),
         v = pose.z - step * (ahead * c + side * s);
       if (model.clear(u, pose.z)) pose.x = u;

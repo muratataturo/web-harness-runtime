@@ -14,6 +14,7 @@ try {
   for (const width of [1280, 390]) {
     const p = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 820 },
+      hasTouch: width === 390,
       reducedMotion: process.env.CI ? "reduce" : "no-preference",
       deviceScaleFactor: process.env.CI ? 0.48 : 1,
     });
@@ -60,6 +61,24 @@ try {
     const max = Number(await track.getAttribute("max"));
     assert(compact ? max < 1400 : max > 1600);
     const world = await f.locator("#view").elementHandle();
+    const camera = async () =>
+      (await world.getAttribute("data-camera")).split(",").map(Number);
+    const changed = async (before) => {
+      await f
+        .locator('#view:not([data-camera="' + before + '"])')
+        .waitFor({ timeout: 10000 });
+    };
+    const dragView = async () => {
+      const bounds = await world.boundingBox();
+      const x = bounds.x + bounds.width * 0.42,
+        y = bounds.y + bounds.height * 0.5;
+      const before = await world.getAttribute("data-camera");
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      await p.mouse.move(x + 90, y - 53, { steps: 3 });
+      await p.mouse.up();
+      await changed(before);
+    };
     const seek = async (d) => {
       await track.evaluate((el, d) => {
         el.value = d;
@@ -74,6 +93,33 @@ try {
     const station = await street.getAttribute("href");
     assert(station.startsWith("https://www.google.com/maps/@?"));
     await shot("station");
+    if (compact && !process.env.CI) {
+      // Two independent touches on the two pads, then release only the right one.
+      const cdp = await p.context().newCDPSession(p);
+      const finger = async (id, selector, dx, dy) => {
+        const b = await f.locator(selector).boundingBox();
+        return { id, x: b.x + b.width / 2 + dx, y: b.y + b.height / 2 + dy };
+      };
+      const drive = await finger(1, "#pad", 0, -21);
+      const pan = await finger(2, "#gaze", 22, 0);
+      const send = (type, ...touchPoints) =>
+        cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+      const initial = await camera();
+      await send("touchStart", drive, pan);
+      await p.waitForTimeout(730);
+      await send("touchEnd", pan);
+      await p.waitForTimeout(210);
+      const looking = await camera();
+      const from = Number(await body.getAttribute("data-distance"));
+      await p.waitForTimeout(620);
+      await send("touchEnd");
+      await cdp.detach();
+      assert(Math.abs(looking[0] - initial[0]) > 0.25);
+      assert(Math.abs((await camera())[0] - looking[0]) < 0.12);
+      assert(Number(await body.getAttribute("data-distance")) > from);
+      console.log("Dual touch walk and pan", from);
+      await stop(0);
+    }
     if (!compact && !process.env.CI) {
       await f.locator("#pier").click();
       await f.locator('body[data-roam="port"]').waitFor();
@@ -86,6 +132,11 @@ try {
         .locator('body:not([data-position="' + start + '"])')
         .waitFor({ timeout: 15000 });
       await p.keyboard.up("w");
+      const pier = await body.getAttribute("data-position");
+      await dragView();
+      await f.locator("#aim").click();
+      assert.equal(await body.getAttribute("data-position"), pier);
+      assert.equal(await body.getAttribute("data-roam"), "port");
       await shot("pier");
       await f.locator("#light").click();
       await shot("dusk");
@@ -210,6 +261,58 @@ try {
       await f.locator("#seat").click();
       await f.locator('body[data-seated="true"]').waitFor();
       await shot("seat");
+      const seated = await camera(),
+        place = await body.getAttribute("data-position");
+      if (compact) {
+        const cdp = await p.context().newCDPSession(p);
+        const { x, y, width, height } = await world.boundingBox();
+        const touch = (type, offsets) =>
+          cdp.send("Input.dispatchTouchEvent", {
+            type,
+            touchPoints: offsets.map((delta, id) => ({
+              x: x + width * 0.49 + delta,
+              y: y + height * 0.47,
+              id,
+            })),
+          });
+        await touch("touchStart", [-38, 38]);
+        await touch("touchMove", [-70, 70]);
+        await touch("touchEnd", []);
+        await f
+          .locator('#scale:not(:text-is("1×"))')
+          .waitFor({ timeout: 12000 });
+        assert((await camera())[2] < seated[2] - 8);
+        await touch("touchStart", [-50]);
+        await touch("touchMove", [35]);
+        await touch("touchEnd", []);
+        await cdp.detach();
+      } else {
+        await dragView();
+        const turned = await camera();
+        assert(turned[0] < seated[0] - 0.4 && turned[1] > seated[1] + 0.2);
+        await p.mouse.wheel(0, -320);
+        await f
+          .locator('#scale:not(:text-is("1×"))')
+          .waitFor({ timeout: 12000 });
+        assert((await camera())[2] < seated[2] - 7);
+      }
+      await p.waitForTimeout(350);
+      assert(Math.abs((await camera())[0] - seated[0]) > 0.18);
+      await shot("look");
+      await f.locator("#aim").click();
+      await f.locator('#scale:text-is("1×")').waitFor();
+      await f.locator("body[data-seated=true]").waitFor();
+      await world.evaluate(
+        (el) =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => resolve(true)),
+            ),
+          ),
+      );
+      assert.deepEqual(await camera(), seated);
+      assert.equal(await body.getAttribute("data-position"), place);
+      console.log("Seated camera, zoom, reset", width);
       await checkFit();
       await f.locator("#seat").click();
       await f.locator("#door").waitFor();

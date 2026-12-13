@@ -2,8 +2,52 @@ import * as T from "three";
 import { architect } from "../neighborhood/architecture.js";
 import { facadeMap } from "../neighborhood/surfaces.js";
 
+// Derive a tangent-space normal field from the same stone as the albedo.
+// Dark mortar recesses more strongly than the mineral grain. Mirror at tile edges.
+function paving(map) {
+  const canvas = document.createElement("canvas");
+  const w = (canvas.width = map.image.width),
+    h = (canvas.height = map.image.height);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(map.image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, w, h);
+  const height = new Float32Array(w * h);
+  for (let i = 0; i < height.length; i++) {
+    const y = pixels.data[4 * i + 1] / 255;
+    height[i] = y * 0.21 + T.MathUtils.smoothstep(y, 0.09, 0.37) * 0.89;
+  }
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const dx = x === 0 || x === w - 1 ? 0 : height[i - 1] - height[i + 1];
+      const dy = y === 0 || y === h - 1 ? 0 : height[i + w] - height[i - w];
+      const inv = 127.5 / Math.sqrt(1 + dx * dx + dy * dy);
+      pixels.data[4 * i] = 127.5 + dx * inv;
+      pixels.data[4 * i + 1] = 127.5 + dy * inv;
+      pixels.data[4 * i + 2] = 127.5 + inv;
+    }
+  ctx.putImageData(pixels, 0, 0);
+  const normalMap = new T.CanvasTexture(canvas);
+  for (const t of [map, normalMap]) {
+    t.wrapS = t.wrapT = T.MirroredRepeatWrapping;
+    t.repeat.set(1.5, 1.5);
+    t.anisotropy = 8;
+  }
+  return new T.MeshStandardMaterial({
+    map,
+    normalMap,
+    normalScale: new T.Vector2(0.57, 0.57),
+    roughness: 0.64,
+  });
+}
+
 // All objects share the same East/South grid. Place local +X along the path.
-export function quays(world, { route: r, h, random, nearest, prints }, shops) {
+export function quays(
+  world,
+  { route: r, h, random, nearest, prints },
+  shops,
+  granite,
+) {
   const a = architect(),
     { texture, sign } = a;
   const stone = texture("cement", "#d5cec0"),
@@ -135,7 +179,9 @@ export function quays(world, { route: r, h, random, nearest, prints }, shops) {
     buf.setAttribute("position", new T.Float32BufferAttribute(surface, 3));
     buf.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     buf.computeVertexNormals();
-    const path = new T.Mesh(buf, tile);
+    const pavingStone = paving(granite);
+    shops.coat(pavingStone);
+    const path = new T.Mesh(buf, pavingStone);
     path.receiveShadow = true;
     world.add(path);
     for (let s = 0; s < r.end; s += 1.45) {
