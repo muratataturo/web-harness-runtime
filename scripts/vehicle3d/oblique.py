@@ -137,11 +137,23 @@ def rim_patch(m, x, sign, axle, profile, sources):
     return (u - half, v - half), cv2.resize(rgba, (n, n), interpolation=cv2.INTER_AREA)
 
 
+def detail_gain(patch, target):
+    """Only add detail missing from the near-broadside prediction."""
+
+    def strength(a):
+        return blur(abs(a - blur(a, 1.05)).mean(2), 2)
+
+    current = strength(patch)
+    return np.clip(3 * (strength(target) - current) / (current + 1), 0, 1)
+
+
 def rim_detail(result, f, x, profiles, photos):
-    """Correct the single-sample rim projection only on foreshortened faces."""
+    """Integrate foreshortened rims and recover missing side-view detail."""
     if f in TRAIN or set(photos) != set(TRAIN):
         raise ValueError("Expected training photos and an unseen camera")
-    if abs(axis_distance(f)) > 2:
+    m = turning_pose(f, x)
+    oblique = abs(axis_distance(f)) <= 2
+    if not oblique and abs(m[2, 1]) < 0.75:
         return {}
     sign = side(f)
     ids = sorted(
@@ -149,7 +161,6 @@ def rim_detail(result, f, x, profiles, photos):
         key=lambda i: min((i - f) % 36, (f - i) % 36),
     )[:2]
     sources = [(projection(i, x), photos[i]) for i in ids]
-    m = turning_pose(f, x)
     origins, weights = [], []
     for axle in (-1, 1):
         name = ("Front" if axle == 1 else "Rear") + (" L" if sign > 0 else " R")
@@ -161,6 +172,8 @@ def rim_detail(result, f, x, profiles, photos):
         delta = rgba[:, :, :3] - rgba[:, :, 3:] * patch
         # Retain low-frequency illumination and suppress conflicting projections.
         weight = 0.68 * np.exp(-blur(abs(delta).mean(2), 1.7) / 45)
+        if not oblique:
+            weight *= detail_gain(patch, patch + delta)
         patch += weight[:, :, None] * (delta - blur(delta, 1.05))
         origins.append((u, v))
         weights.append(weight)

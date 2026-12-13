@@ -6,7 +6,7 @@ from cpu_bundle import TRAIN, projection
 from cpu_capture import turning_pose
 from feature_tracks import frames
 from orbit_refinement import avg, project_ray, rays_to
-from panel_optics import sample
+from panel_optics import pane_rays, sample
 from part_geometry import blur, grid, rays, side
 from perimeter import REGION, surface
 from scipy.special import expit
@@ -99,6 +99,37 @@ def interior(image, m, x, f, pair, params):
     return {"dash_origin": [u, v], "dash_weight": weight, "dash_lateral_m": mean}
 
 
+def windscreen(image, m, x, pair):
+    """Trace longitudinal planes through the windscreen from oblique views."""
+    (u, v), uv, _, mask = pane_rays(m, 4)
+    eye, ray = rays(m, uv)
+    h, w = mask.shape
+    patch = image[v : v + h, u : u + w]
+    mapped = [(rays_to(m, projection(i, x), uv), im) for i, im in pair]
+
+    def hypotheses():
+        for position in np.arange(-1.74, 1.01, 0.018):
+            d = ((position - eye[0]) / ray[:, :, 0]).astype("f")
+            a, b = [blur(sample(im, project_ray(p, d)), 0.53) for p, im in mapped]
+            # Soft priors for the front head restraints, dash and rear bench.
+            penalty = min(
+                abs(position + 0.15) * 5,
+                abs(position - 0.55) * 10 + 1,
+                abs(position + 1.1) * 6 + 1.75,
+                4.5,
+            )
+            yield float(position), a, b, penalty
+
+    delta, conf, mean, _ = mixture(patch, hypotheses(), 1.25)
+    weight = 0.93 * mask * conf
+    patch += weight[:, :, None] * delta
+    return {
+        "screen_origin": [u, v],
+        "screen_weight": weight,
+        "screen_longitudinal_m": mean,
+    }
+
+
 def composite(image, f, x, body, faces, photos, params):
     if f in TRAIN or set(photos) != set(TRAIN):
         raise ValueError("Expected training photos and an unseen camera")
@@ -110,6 +141,10 @@ def composite(image, f, x, body, faces, photos, params):
         layers.update(peak(image, m, x, body, faces, pair))
     if abs(m[2, 1]) >= 0.90:
         layers.update(interior(image, m, x, f, pair, params))
+    # Keep the symmetric projection near the front axis, where the two
+    # neighbours see different seats through the same area of glass.
+    if 0.60 <= -m[2, 0] <= 0.96:
+        layers.update(windscreen(image, m, x, pair))
     if layers:
         layers["mixture_sources"] = ids
     return layers

@@ -35,6 +35,11 @@ REGIONS = [
     (33, "windshield", "フロントガラス", (417, 119, 671, 196)),
     (3, "rearcorner", "リアバンパー下端", (878, 306, 942, 357)),
     (6, "frontcorner", "フロントバンパー下端", (217, 332, 273, 379)),
+    (21, "rearrim", "後輪のリムとスポーク", (350, 319, 460, 428)),
+    (24, "frontrim", "前輪のリムとスポーク", (748, 302, 860, 416)),
+    (36, "frontseats", "窓越しの前席", (365, 125, 625, 190)),
+    (33, "frontplate", "前の車名プレート", (450, 267, 542, 325)),
+    (12, "backplate", "後ろの車名プレート", (672, 208, 756, 263)),
     (21, "hoodline", "ボンネットの上端", (748, 137, 845, 194)),
     (21, "side", "前席の側窓", (575, 140, 754, 218)),
 ]
@@ -125,6 +130,16 @@ def fit_summary(bundle):
             "窓越しの明るさは12枚ずつ入れ替えて検証し、"
             f"室内は1 mあたり{cabin['cells']}区画、窓は{cabin['resolution']}区画を選びました。"
         )
+    plates = bundle.get("plate_fit", {})
+    if plates.get("accepted"):
+        summary += f"</p><p>車名プレート付近の{plates['changed_vertices']}頂点を動かし、色を再推定しました。"
+        for key, label in [("front", "前"), ("rear", "後ろ")]:
+            plane = plates[key]
+            if plane["accepted"]:
+                summary += (
+                    f"{label}は学習写真{len(plane['frames'])}枚のうち1枚ずつを外して平面を推定し、"
+                    f"外した写真への四隅の投影誤差の中央値は{plane['omitted_corner_median_px']:.2f}画素でした。"
+                )
     gap = bundle.get("gap_fit", {})
     if gap.get("accepted"):
         summary += (
@@ -217,6 +232,8 @@ def depth_summary(stereo):
                 labels.append("屋根・ガラス・車体前後")
             if "dash_weight" in data:
                 labels.append("窓越しの室内")
+            if "screen_weight" in data:
+                labels.append("フロントガラス越しの室内")
             rows.append(
                 f"<li>{f}番 ← 学習写真{left}・{right}番　{'、'.join(labels)}</li>"
             )
@@ -224,7 +241,7 @@ def depth_summary(stereo):
         return ""
     return (
         '<section id="depth"><h2>奥行きの候補を重ねた範囲</h2>'
-        "<p>仰角の折り返しでは車体の奥行きの前後53通り、側窓越しの室内では車幅方向80通りを調べました。前後の学習写真で色が近い候補を重くし、カメラごとに見え方が大きく異なる部分では元の予測を残します。</p>"
+        "<p>仰角の折り返しでは車体の奥行きの前後53通り、側窓では車幅方向80通り、フロントガラスでは車体の前後方向153通りを調べました。前後の学習写真で色が近い候補を重くし、カメラごとに見え方が大きく異なる部分では元の予測を残します。</p>"
         + "<ul>"
         + "".join(rows)
         + "</ul></section>"

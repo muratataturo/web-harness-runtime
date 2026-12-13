@@ -452,7 +452,19 @@ try {
   for (const key of ["panorama", "dashboard", "hatch"]) assert.equal(panelScores[key].frame, 21);
   const depthViews = await page.locator("#depth li").allInnerTexts();
   assert.deepEqual(depthViews.map(t => t.split("　")[0]),
-    ["3番 ← 学習写真2・4番", "6番 ← 学習写真5・7番", "21番 ← 学習写真20・22番", "24番 ← 学習写真23・25番"]);
+    ["3番 ← 学習写真2・4番", "6番 ← 学習写真5・7番", "21番 ← 学習写真20・22番", "24番 ← 学習写真23・25番",
+      "27番 ← 学習写真26・28番", "30番 ← 学習写真29・31番", "36番 ← 学習写真35・1番"]);
+  assert.equal(depthViews.filter(t => t.includes("フロントガラス")).length, 3);
+  const plates = bundle.plate_fit;
+  assert.ok(plates.accepted && plates.changed_vertices > 0);
+  for (const plane of [plates.front, plates.rear]) {
+    assert.ok(plane.accepted && plane.frames.length >= 5);
+    assert.ok(plane.frames.every(i => bundle.training_frames.includes(i)));
+    assert.ok(plane.omitted_corner_median_px < 2 && plane.omitted_corner_max_px < 4);
+  }
+  assert.ok((await page.locator("#fit").innerText()).includes(plates.changed_vertices + "頂点"));
+  assert.equal(panelScores.frontplate.frame, 33);
+  assert.equal(panelScores.backplate.frame, 12);
   assert.equal(depthViews.filter(t => t.includes("屋根")).length, 1);
   assert.match(depthViews[2], /屋根/);
   assert.equal(panelScores.eaves.frame, 33);

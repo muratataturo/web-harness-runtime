@@ -43,20 +43,37 @@ def raster(v, t, m):
     return pixel[keep], tri[keep], bary[keep] / inv[keep, None]
 
 
-def fit(v, t, base, x, photos):
+def fit(v, t, base, x, photos, active=None):
     """Solve for one RGB triplet per vertex with robust, damped reweighting."""
     if set(photos) != set(TRAIN) or any(
         p.shape != (652, 1160, 3) for p in photos.values()
     ):
         raise ValueError("Expected 24 native training photos")
+    if active is not None:
+        # A one-ring halo supports interpolation at the edit boundary.
+        # Rasterize the whole body before selecting the visible local faces.
+        halo = active.copy()
+        halo[t[active[t].any(1)].ravel()] = True
+        local = np.flatnonzero(halo)
+        lookup = np.full(len(v), -1, dtype="i")
+        lookup[local] = np.arange(len(local))
     blocks = []
     samples = []
     for f in TRAIN:
         p, tri, w = raster(v, t, projection(f, x))
+        if active is not None:
+            tri = lookup[tri]
+            valid = (tri >= 0).all(1)
+            p, tri, w = p[valid], tri[valid], w[valid]
         samples.append(photos[f].reshape(-1, 3)[p])
         blocks.append((tri, w))
     sample = np.concatenate(samples).astype("f")
     tri, weights = [np.concatenate(y) for y in zip(*blocks)]
+    if active is not None:
+        result = base.astype("f")
+        if not len(tri):
+            return result, []
+        v, base = v[local], base[local]
     W = csr_matrix(
         (weights.ravel(), tri.ravel(), np.arange(0, 3 * len(tri) + 1, 3)),
         shape=(len(tri), len(v)),
@@ -83,6 +100,9 @@ def fit(v, t, base, x, photos):
         18,
         18,
     ]
+    if active is not None:
+        result[active] = rgb[active[local]]
+        return result, history
     return rgb, history
 
 

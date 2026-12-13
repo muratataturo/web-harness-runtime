@@ -9,7 +9,8 @@ from urllib.parse import quote
 
 import numpy as np
 from panel_report import REGIONS, plate, window_score
-from scipy.ndimage import gaussian_filter
+from quality import TARGET
+from scipy.ndimage import gaussian_filter, maximum_filter
 
 
 def read_scores(folder, references, expected):
@@ -52,7 +53,7 @@ def scored_box(box, roi):
     return x, y, u, v
 
 
-def deficit(a, b, ssim):
+def breakdown(a, b, ssim):
     """Decompose 1 - L*C*S in this order on complete Gaussian windows."""
 
     def smooth(array):
@@ -77,7 +78,28 @@ def deficit(a, b, ssim):
     ]
     if not abs(sum(terms) - (1 - ssim)) < 1e-9:
         raise ValueError("Decomposition differs from the official SSIM")
-    return terms
+    return terms, (luminance * contrast * structure).mean(2)
+
+
+def deficit(a, b, ssim):
+    return breakdown(a, b, ssim)[0]
+
+
+def revision_bound(local, changed):
+    """Upper bound if the next edit can only touch this revision's RGB pixels."""
+    if (
+        tuple(np.array(changed.shape) - 10) != local.shape
+        or not np.isfinite(local).all()
+    ):
+        raise ValueError("Inconsistent SSIM support")
+    affected = maximum_filter(changed, size=11, mode="constant")[5:-5, 5:-5]
+    ceiling = float(np.where(affected, 1.0, local).mean())
+    return {
+        "pixels": int(changed.sum()),
+        "windows": int(affected.sum()),
+        "ceiling": ceiling,
+        "outside_gap": max(0.0, TARGET["ssim"] - ceiling),
+    }
 
 
 def diagnostics(current, references, data, expected):
@@ -114,11 +136,17 @@ def compare(current, previous, references):
     ]:
         data[key] = read_scores(directory, references, expected)
     data["deficits"] = {}
+    data["bounds"] = {}
     for f, roi in expected.items():
         ref = plate(references / f"spin-{f}.jpg").crop(roi)
         for model, folder in [("scores", "render"), ("fixed", "baked")]:
             rgb = plate(current / folder / f"frame-{f}.png").crop(roi)
-            data["deficits"][model + f] = deficit(ref, rgb, data[model][f]["ssim"])
+            terms, local = breakdown(ref, rgb, data[model][f]["ssim"])
+            data["deficits"][model + f] = terms
+            old = plate(previous / folder / f"frame-{f}.png").crop(roi)
+            data["bounds"][model + f] = revision_bound(
+                local, np.any(np.asarray(rgb) != np.asarray(old), axis=2)
+            )
         for kind in ("ssim", "fixed"):
             if not (current / "overlays" / f"{kind}-{f}.png").is_file():
                 raise ValueError("Generate the full resolution SSIM overlays first")
@@ -127,6 +155,9 @@ def compare(current, previous, references):
         old=quote(os.path.relpath(previous, current)),
         refs=quote(os.path.relpath(references, current)),
         zones=diagnostics(current, references, data, expected),
+    )
+    (current / "revision-bounds.json").write_text(
+        json.dumps(data["bounds"], indent=2, allow_nan=False) + "\n"
     )
     template = Path(__file__).with_name("native.html").read_text()
     html = template.replace("/*results*/", json.dumps(data, allow_nan=False))

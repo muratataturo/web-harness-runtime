@@ -11,6 +11,7 @@ import depth_blend
 import mirror_hull
 import numpy as np
 import perimeter
+import plate_fit
 import side_aperture
 import sill_gap
 import studio_floor
@@ -68,6 +69,14 @@ def calibrate(cache, render, target):
     refined, rgb = refine_body(v, t, full, params)
     refined, rgb, meta["colour_fit"] = bake(
         refined, t, rgb, params, {f: np.asarray(photo) for f, photo in photos.items()}
+    )
+    refined, rgb, meta["plate_fit"] = plate_fit.refine(
+        refined,
+        t,
+        rgb.round().clip(0, 255).astype("uint8"),
+        params,
+        {f: np.asarray(photo) for f, photo in photos.items()},
+        full,
     )
     motion = np.linalg.norm(refined - v, axis=1)
     v = refined

@@ -108,3 +108,19 @@ class ComparisonTests(unittest.TestCase):
             (path / "spin-03.jpg").write_bytes(b"modified")
             with self.assertRaisesRegex(ValueError, "changed since scoring"):
                 read_scores(path, path, {})
+
+    def test_changed_pixels_bound_counts_overlapping_windows_once(self):
+        from compare_runs import revision_bound
+
+        changed = np.zeros((28, 29), bool)
+        local = np.full((18, 19), 0.84)
+        self.assertAlmostEqual(revision_bound(local, changed)["ceiling"], 0.84)
+        changed[13, 13:15] = True
+        info = revision_bound(local, changed)
+        self.assertEqual(info["windows"], 11 * 12)
+        self.assertAlmostEqual(info["ceiling"], 0.84 + 0.16 * 132 / local.size)
+        self.assertAlmostEqual(info["outside_gap"], 0.95 - info["ceiling"])
+        changed[:] = True
+        self.assertEqual(revision_bound(local, changed)["outside_gap"], 0)
+        with self.assertRaises(ValueError):
+            revision_bound(local[:-1], changed)

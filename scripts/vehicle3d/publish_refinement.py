@@ -29,12 +29,13 @@ def check_details(data, f, training):
         ):
             raise ValueError("Invalid detail footprint")
 
-    if any(key in data for key in ("mixture_sources", "dash_weight", "peak_weight")):
+    weights = ("peak_weight", "dash_weight", "screen_weight")
+    if any(key in data for key in ("mixture_sources", *weights)):
         sources = data.get("mixture_sources", [])
         if (
             list(sources) != [(f - 2) % 36 + 1, f % 36 + 1]
             or not set(sources).issubset(training)
-            or ("peak_weight" not in data and "dash_weight" not in data)
+            or not any(key in data for key in weights)
         ):
             raise ValueError("Invalid mixture sources")
         if "peak_weight" in data:
@@ -47,6 +48,15 @@ def check_details(data, f, training):
                 or not ((depth >= -0.229) & (depth <= 0.401)).all()
             ):
                 raise ValueError("Invalid peak depth mixture")
+        if "screen_weight" in data:
+            weight = data["screen_weight"]
+            depth = data["screen_longitudinal_m"]
+            patch(data["screen_origin"], weight)
+            if (
+                depth.shape != weight.shape
+                or not ((depth >= -1.741) & (depth <= 1.011)).all()
+            ):
+                raise ValueError("Invalid windscreen depth mixture")
         if "dash_weight" in data:
             weight = data["dash_weight"]
             depth = data["dash_lateral_m"]
