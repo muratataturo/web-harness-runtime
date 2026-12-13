@@ -17,6 +17,40 @@ ROOT = Path(__file__).resolve().parents[2]
 TIRE_VIEWS = {9, 12, 15, 18, 30, 33, 36}
 
 
+def check_underbody(data, f, training):
+    ids = [10, 11, 13, 14, 16, 17] if f < 27 else [28, 29, 31, 32, 34, 35]
+    if (
+        f not in TIRE_VIEWS
+        or "tire_inputs" not in data
+        or not set(ids).issubset(training)
+        or {k for k in data if k.startswith("underbody_")}
+        != {
+            "underbody_sources",
+            "underbody_origin",
+            "underbody_weight",
+            "underbody_height_m",
+        }
+        or not np.array_equal(data["underbody_sources"], ids)
+    ):
+        raise ValueError("Unexpected shadow sources")
+    w = data["underbody_weight"]
+    z = data["underbody_height_m"]
+    origin = np.asarray(data["underbody_origin"])
+    if (
+        origin.shape != (2,)
+        or origin.dtype.kind not in "iu"
+        or w.ndim != 2
+        or not np.any(w)
+        or not ((w >= 0) & (w <= 0.86001)).all()
+        or z.shape != (227, 188)
+        or not ((z >= -0.17501) & (z <= -0.07499)).all()
+    ):
+        raise ValueError("Invalid underbody evidence")
+    u, v = origin
+    if u < 0 or v < 250 or u + w.shape[1] > 1160 or v + w.shape[0] > 652:
+        raise ValueError("Underbody outside projection")
+
+
 def check_tires(data, f, training):
     ids = [(f - 2) % 36 + 1, f % 36 + 1]
     count = 2 if f in (12, 15, 30, 33) else 1
@@ -302,6 +336,8 @@ def check_details(data, f, training):
             raise ValueError("Invalid stereo residual")
     if any(k.startswith("tire_") for k in data):
         check_tires(data, f, training)
+    if any(k.startswith("underbody_") for k in data):
+        check_underbody(data, f, training)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
         check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):
@@ -914,6 +950,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             filters = []
             roofs = {}
             tire_views = set()
+            floors = {}
             front_views = set()
             ends = set()
             doors = set()
@@ -931,6 +968,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     check_details(data, f, rig["training_frames"])
                     if "tire_inputs" in data:
                         tire_views.add(f)
+                    if "underbody_sources" in data:
+                        floors[f] = data["underbody_height_m"]
                     if "front_transfer_source" in data:
                         front_views.add(f)
                     if "end_sources" in data:
@@ -1005,6 +1044,13 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if tire_views != TIRE_VIEWS:
                     raise ValueError("Incomplete tread projections")
                 interpolation += "7方向で丸みを付けたタイヤを投影し、隣り合う学習写真の色が一致するほど車体下のタイヤ下部を強く補いました。"
+            if floors:
+                if set(floors) != TIRE_VIEWS or any(
+                    not np.array_equal(h, floors[12 if f < 27 else 30])
+                    for f, h in floors.items()
+                ):
+                    raise ValueError("Missing or inconsistent underbody heights")
+                interpolation += "前後各6枚から推定した車体の下端とタイヤの投影範囲を使い、車体の下から見える床の影を補正しました。"
             if front_views:
                 if front_views != {30, 33}:
                     raise ValueError("Missing front projection")

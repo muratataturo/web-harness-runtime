@@ -20,6 +20,7 @@ import stereo_residual
 import studio_floor
 import tangent_filter
 import tire_projection
+import underbody
 import windshield
 from cpu_study import control
 from framing import texture_mask
@@ -70,6 +71,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "front_transfer_",
                 "front_pane_",
                 "tire_",
+                "underbody_",
             )
         )
         for k in layers
@@ -118,6 +120,9 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         )
         for i in TRAIN
     }
+    shadow = np.asarray(
+        Image.open(checked(target / "contact-shadow.png", meta["shadow_sha256"]))
+    )
     mirror = mirror_hull.carve(photos, x)
     if len(mirror[0]) != meta["mirror_vertices"]:
         raise ValueError("Mirror reconstruction changed since the earlier run")
@@ -180,6 +185,12 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(front_transfer.apply(pred, f, x, body, faces, photos, layers))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(tire_projection.apply(pred, f, x, photos))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(
+            underbody.apply(
+                pred, f, x, photos, shadow, meta["floor_fit"]["z_m"], layers
+            )
+        )
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
