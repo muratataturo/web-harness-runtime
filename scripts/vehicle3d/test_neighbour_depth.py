@@ -1,6 +1,7 @@
 import unittest
 
 import angular_contrast as ac
+import depth_agreement as da
 import neighbour_depth as nd
 import numpy as np
 from audit_pairs import neighbours
@@ -22,7 +23,7 @@ class NeighbourTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 nd.apply(None, f, None, None, None, files, depth)
         with self.assertRaises(ValueError):
-            neighbours(2, None, None, None, None, dict.fromkeys([35, 1, 2, 5]))
+            neighbours(2, None, None, None, None, dict.fromkeys([35, 1, 2, 5]), None)
 
     def test_uniform_projection(self):
         z = np.full((24, 32), 10, "f")
@@ -78,6 +79,42 @@ class NeighbourTests(unittest.TestCase):
         self.assertGreater(delta[:, ::4].mean(), 0)
         self.assertLess(delta[:, 2::4].mean(), 0)
 
+    def test_depth_and_camera_weights(self):
+        shape = (2, 3)
+        offsets = np.zeros((3, *shape), np.int16)
+        side = np.zeros((2, *shape), np.int16)
+        shifts = np.zeros((3, 2), "f")
+        height = np.array([[0.3] * 3, [1.3] * 3])
+        views = da.BracketingViews([], offsets, shifts, height, 0)
+        trust, mirror, keep = da.weights(views, side)
+        np.testing.assert_allclose(trust, 1)
+        self.assertAlmostEqual(mirror, 1)
+        self.assertTrue((keep > 0.99).all())
+        shifts[0, 0] = 1.5
+        trust, mirror, keep = da.weights(views, side + 180)
+        np.testing.assert_allclose(trust, 0.12, atol=1e-5)
+        self.assertAlmostEqual(mirror, 1)
+        self.assertTrue((keep[0] > 0.99).all())
+        self.assertTrue((keep[1] < 0.06).all())
+        shifts[1:, 1] = 0.9
+        self.assertLess(da.weights(views, side)[1], 0.02)
+        cam = np.eye(3, 4)
+        cam[2, 2] = 0
+        other = cam.copy()
+        other[2, 2] = np.sin(np.radians(8))
+        self.assertAlmostEqual(da.pitch_difference(cam, other), 8)
+
+    def test_constant_patch_and_no_mutation(self):
+        patch = np.full((24, 32, 3), 120, "f")
+        offsets = np.zeros((3, 24, 32), np.int16)
+        views = da.BracketingViews(
+            [(patch, patch)] * 3, offsets, np.zeros((3, 2)), np.zeros((24, 32)), 4
+        )
+        for d in da.correction(patch, views, (patch, patch), offsets[:2]):
+            self.assertEqual(d.dtype, np.int8)
+            np.testing.assert_array_equal(d, 0)
+        np.testing.assert_array_equal(patch, 120)
+
     def test_neighbour_audit(self):
         shape = (370, 880)
         data = {
@@ -104,6 +141,29 @@ class NeighbourTests(unittest.TestCase):
             {"neighbour_contrast": np.full(shape, -14, np.int8)},
             {"neighbour_contrast": np.zeros(shape, np.float32)},
             {"neighbour_contrast": np.zeros(shape[::-1], np.int8)},
+        ]:
+            with self.assertRaises(ValueError):
+                check_neighbours(data | change, 36, TRAIN)
+
+        data.update(
+            pair_sources=[35, 1, 28],
+            neighbour_proposal=np.full(shape, 15, np.int8),
+            neighbour_agreement=np.full(shape, 12, np.int8),
+        )
+        check_neighbours(data, 36, TRAIN)
+        for key in [
+            "neighbour_proposal",
+            "neighbour_agreement",
+            "neighbour_contrast",
+            "pair_sources",
+        ]:
+            with self.assertRaises(ValueError):
+                check_neighbours({k: v for k, v in data.items() if k != key}, 36, TRAIN)
+        for change in [
+            {"neighbour_proposal": np.full(shape, 16, np.int8)},
+            {"neighbour_proposal": np.full(shape, 11, np.int8)},
+            {"neighbour_agreement": np.full(shape, -12, np.int8)},
+            {"neighbour_agreement": np.full(shape, 3, np.float32)},
         ]:
             with self.assertRaises(ValueError):
                 check_neighbours(data | change, 36, TRAIN)

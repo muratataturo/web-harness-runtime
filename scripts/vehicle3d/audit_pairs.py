@@ -6,6 +6,7 @@ from pathlib import Path
 
 import angular_contrast
 import cv2
+import depth_agreement as da
 import neighbour_depth as nd
 import numpy as np
 import pair_confidence as pc
@@ -76,22 +77,24 @@ def candidates(f, x, body, faces, photos):
 
     uniform = np.full_like(wt, 1 / 3)
     paired, shifts = correct(base + off, wt)
-    pairs = pc.aligned_pairs(
-        vp.PAIRS, tex, maps, base, (off * 1000).round().astype("int16"), shifts
-    )
+    mm = (off * 1000).round().astype("int16")
+    pairs = list(pc.aligned_pairs(vp.PAIRS, tex, maps, base, mm, shifts))
     proposed = pc.proposal(patch, pairs, side)
     height = (eye + ray * z[..., None])[..., 2]
     result, _ = pc.refine(patch, paired.round().clip(0, 255), proposed, height, shifts)
+    views = da.BracketingViews(
+        pairs, mm, shifts, height, da.pitch_difference(m, mats[2])
+    )
     return [
         patch,
         correct(np.stack([z] * 3), uniform)[0],
         correct(base + off, uniform)[0],
         paired,
         result,
-    ]
+    ], views
 
 
-def neighbours(f, x, body, faces, patch, photos):
+def neighbours(f, x, body, faces, patch, photos, views):
     # With the centre removed, there are two training views on each side
     # within three steps. The near views have unequal angular distances.
     ids = [(f + k - 1) % 36 + 1 for k in (-3, -1, 2, 3)]
@@ -102,12 +105,20 @@ def neighbours(f, x, body, faces, patch, photos):
     uv = grid(140, 70, *z.shape[::-1])
     maps = [rays_to(m, projection(i, x), uv) for i in ids]
     prior = patch.round().clip(0, 255).astype("f")
-    obs, shifts, _ = nd.project_pairs(prior, [photos[i] for i in ids], maps, z, z)
+    obs, shifts, mm = nd.project_pairs(prior, [photos[i] for i in ids], maps, z, z)
     near = (prior + nd.guide(prior, obs, shifts)).round().clip(0, 255)
     sharp = nd.sharpen(near, obs[0][1], obs[1][0])
     detail = (near + sharp[..., None]).round().clip(0, 255)
     change = angular_contrast.refine(detail, obs)
-    return near, detail, detail + change[..., None]
+    updated = (detail + change[..., None]).round().clip(0, 255)
+    proposal, final = da.correction(updated, views, (obs[0][1], obs[1][0]), mm)
+    return (
+        near,
+        detail,
+        updated,
+        updated + proposal[..., None],
+        updated + final[..., None],
+    )
 
 
 def assess(p, ref, fg):
@@ -136,9 +147,9 @@ def audit(root, cache):
     rows = []
     for f in CENTRES:
         photos = {i: read("high-res", i) for i in sources(f)}
-        results = candidates(f, x, body, faces, photos)
+        results, views = candidates(f, x, body, faces, photos)
         four = {i: read("high-res", i) for i in TRAIN if (i - f) % 36 in (33, 35, 2, 3)}
-        results.extend(neighbours(f, x, body, faces, results[-1], four))
+        results.extend(neighbours(f, x, body, faces, results[-1], four, views))
         ref = read("references", f)
         fg = foreground(Image.fromarray(ref))
         metrics = np.array([assess(p, ref, fg) for p in results])
@@ -148,17 +159,20 @@ def audit(root, cache):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail and angular contrast",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement and roof protection",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
     print("Refined above weighted", (scores[:, 4] > scores[:, 3]).sum(0))
     print(
-        "Neighbours, detail and contrast above refined",
+        "Stages from neighbours onward above refined",
         (scores[:, 5:] > scores[:, 4:5]).sum(0),
     )
     print("Detail above neighbours", (scores[:, 6] > scores[:, 5]).sum(0))
     print("Contrast above detail", (scores[:, 7] > scores[:, 6]).sum(0))
+    print("Agreement above contrast", (scores[:, 8] > scores[:, 7]).sum(0))
+    print("Protected above contrast", (scores[:, 9] > scores[:, 7]).sum(0))
+    print("Protected above agreement", (scores[:, 9] > scores[:, 8]).sum(0))
     return scores
 
 

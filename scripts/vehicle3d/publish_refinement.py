@@ -136,6 +136,12 @@ def check_neighbours(data, f, training):
     if "neighbour_contrast" in data:
         keys.add("neighbour_contrast")
         corrections.append(("neighbour_contrast", 13, (370, 880)))
+    agreement = {"neighbour_proposal", "neighbour_agreement"}
+    if agreement.intersection(data):
+        if "neighbour_contrast" not in data or "pair_sources" not in data:
+            raise ValueError("Missing projections for depth agreement")
+        keys.update(agreement)
+        corrections.extend((key, 15, (370, 880)) for key in agreement)
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -169,6 +175,10 @@ def check_neighbours(data, f, training):
             or delta.max() > limit
         ):
             raise ValueError("Invalid neighbour correction")
+    if "neighbour_agreement" in data:
+        before, after = data["neighbour_proposal"], data["neighbour_agreement"]
+        if np.any(abs(after) > abs(before)) or np.any(before.astype("i") * after < 0):
+            raise ValueError("Invalid roof attenuation")
 
 
 def check_edges(data, f, training):
@@ -1443,6 +1453,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             reweighted = set()
             neighbours = set()
             contrast_views = set()
+            agreement_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1476,6 +1487,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         neighbours.add(f)
                     if "neighbour_contrast" in data:
                         contrast_views.add(f)
+                    if "neighbour_agreement" in data:
+                        agreement_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1592,6 +1605,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if contrast_views != set(TEST):
                     raise ValueError("Incomplete angular contrast corrections")
                 interpolation += "広い範囲の明暗と細部を別々に補正しました。模様が強く、前後の写真で一致度が大きく違う場所では補正を抑えました。"
+            if agreement_views:
+                if agreement_views != set(TEST):
+                    raise ValueError("Incomplete depth agreement corrections")
+                interpolation += "前後を別々に使った場合と一緒に使った場合の奥行きが近いほど、細部を補いました。位置ずれが大きいときは屋根付近の補正を弱めました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

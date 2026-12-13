@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 from cpu_bundle import projection
 from cpu_capture import turning_pose
+from depth_agreement import BracketingViews, pitch_difference
 from edge_consensus import sources
 from framing import texture_mask
 from orbit_refinement import SCALE, project_ray, rays_to
@@ -177,12 +178,20 @@ def apply(image, f, x, body, faces, photos, depth):
     observations = aligned_pairs(
         PAIRS, textures, maps, base, data["pair_offset_mm"], data["pair_shift_px"]
     )
+    observations = list(observations)
     proposed = proposal(patch, observations, side)
     refined, extra = refine(
         patch, paired, proposed, points[..., 2], data["pair_shift_px"]
     )
     patch[:] = refined
-    return data | extra, Image.fromarray(intermediate.astype("uint8"))
+    views = BracketingViews(
+        observations,
+        data["pair_offset_mm"],
+        data["pair_shift_px"],
+        points[..., 2],
+        pitch_difference(m, cameras[2]),
+    )
+    return data | extra, Image.fromarray(intermediate.astype("uint8")), views
 
 
 def coverage(before, image, intermediate=None):

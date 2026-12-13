@@ -1,6 +1,7 @@
 """Estimate visibility separately before and after the requested turntable angle."""
 
 import angular_contrast
+import depth_agreement
 import numpy as np
 import visibility_pairs as vp
 from cpu_bundle import TRAIN, projection
@@ -118,24 +119,37 @@ def apply(image, f, x, body, faces, photos, depth):
     patch[:] = (patch + detail[..., None]).round().clip(0, 255)
     previous = Image.fromarray(image.astype("uint8"))
     change = angular_contrast.refine(patch, obs)
-    patch += change[..., None]
-    return {
-        "neighbour_sources": ids,
-        "neighbour_shift": shifts,
-        "neighbour_offset_mm": mm,
-        "neighbour_trust": registration(shifts),
-        "neighbour_delta": delta.round().astype("int8"),
-        "neighbour_detail": detail.round().astype("int8"),
-        "neighbour_contrast": change.round().astype("int8"),
-    }, texture_mask(intermediate) | texture_mask(previous)
+    patch[:] = (patch + change[..., None]).round().clip(0, 255)
+    adjacent = (obs[0][1], obs[1][0])
+    return (
+        {
+            "neighbour_sources": ids,
+            "neighbour_shift": shifts,
+            "neighbour_offset_mm": mm,
+            "neighbour_trust": registration(shifts),
+            "neighbour_delta": delta.round().astype("int8"),
+            "neighbour_detail": detail.round().astype("int8"),
+            "neighbour_contrast": change.round().astype("int8"),
+        },
+        texture_mask(intermediate) | texture_mask(previous),
+        adjacent,
+    )
 
 
 def finish(image, f, x, body, faces, photos, depth):
     """Keep coverage from every intermediate estimate of the projector."""
     before = image.copy()
-    pairs, middle = vp.apply(image, f, x, body, faces, photos, depth)
+    pairs, middle, views = vp.apply(image, f, x, body, faces, photos, depth)
     image[:] = image.round().clip(0, 255)
     mask = vp.coverage(before, Image.fromarray(image.astype("uint8")), middle)
-    neighbours, coverage = apply(image, f, x, body, faces, photos, depth)
-    final = Image.fromarray(image.round().clip(0, 255).astype("uint8"))
-    return pairs | neighbours, final, mask | coverage | texture_mask(final)
+    neighbours, coverage, adjacent = apply(image, f, x, body, faces, photos, depth)
+    mask |= coverage | texture_mask(Image.fromarray(image.astype("uint8")))
+    patch = image[REGION]
+    proposal, change = depth_agreement.correction(
+        patch, views, adjacent, neighbours["neighbour_offset_mm"]
+    )
+    patch[:] = (patch + change[..., None]).clip(0, 255)
+    neighbours["neighbour_proposal"] = proposal
+    neighbours["neighbour_agreement"] = change
+    final = Image.fromarray(image.astype("uint8"))
+    return pairs | neighbours, final, mask | texture_mask(final)
