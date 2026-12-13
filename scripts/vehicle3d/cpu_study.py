@@ -9,6 +9,7 @@ import cabin_rays
 import cockpit
 import cv2
 import depth_blend
+import lateral_layers
 import mirror_hull
 import numpy as np
 import perimeter
@@ -258,6 +259,7 @@ def build(cache, render, stereo, out, learn_detail=False):
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(side_bound.apply(adjusted, f, params, maps, front=True))
             layers.update(spoke_depth.apply(adjusted, f, params, meta["rims"], full))
+            layers.update(lateral_layers.apply(adjusted, f, params, full, aperture))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

@@ -213,6 +213,33 @@ def check_details(data, f, training):
         weight = data["gap_weight"]
         if weight.shape != (148, 896) or not ((weight >= 0) & (weight <= 1)).all():
             raise ValueError("Invalid gap footprint")
+    if any(k.startswith(("lateral_", "sidewall_")) for k in data):
+        expected = {3: [2, 2], 6: [7], 24: [25, 23, 25]}
+        fields = {"lateral_origin", "lateral_weights", "lateral_sources"}
+        tire = {"sidewall_origin", "sidewall_weight"}
+        if (
+            f not in expected
+            or not fields.issubset(data.keys())
+            or (tire.intersection(data.keys()) != (tire if f == 24 else set()))
+        ):
+            raise ValueError("Incomplete lateral evidence")
+        ids = list(data["lateral_sources"])
+        weights = data["lateral_weights"]
+        if (
+            ids != expected[f]
+            or not set(ids).issubset(training)
+            or weights.ndim != 3
+            or len(weights) != len(ids)
+            or weights.max() > 0.96001
+        ):
+            raise ValueError("Invalid lateral projection")
+        for layer in weights:
+            patch(data["lateral_origin"], layer)
+        if f == 24:
+            weight = data["sidewall_weight"]
+            if weight.shape != (76, 188) or weight.max() > 0.99001:
+                raise ValueError("Invalid tire footprint")
+            patch(data["sidewall_origin"], weight)
     if any(k.startswith("spoke_") for k in data):
         required = {
             "spoke_" + name
