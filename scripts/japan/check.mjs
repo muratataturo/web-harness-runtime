@@ -13,6 +13,17 @@ try {
     const p = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 880 },
     });
+    // SwiftShader on CI can take seconds per frame. Step the same scene
+    // deterministically instead of competing with a continuous WebGL loop.
+    p.setDefaultTimeout(90000);
+    if (process.env.CI) {
+      const time = new Date("2026-12-13T00:00:00Z");
+      await p.clock.install({ time });
+      await p.clock.pauseAt(new Date(time.getTime() + 60000));
+    }
+    const paint = async (frames = 1) => {
+      if (process.env.CI) await p.clock.runFor(16 * frames + 1);
+    };
     const issues = [];
     p.on("pageerror", (err) => {
       issues.push(err.message);
@@ -74,6 +85,8 @@ try {
       await ready();
       await p.click("#enter");
       const f = p.frameLocator("iframe");
+      await f.locator("h1").filter({ hasText: "駅周辺" }).waitFor();
+      await paint();
       await f
         .locator("#load[hidden]")
         .waitFor({ state: "attached", timeout: 45000 });
@@ -81,11 +94,16 @@ try {
       await shot("walk" + id);
       console.log(width, id, "walk");
       await f.locator("nav button").nth(1).click();
+      await f.locator("h1").filter({ hasText: "通りを歩く" }).waitFor();
+      await paint();
       await f.locator("#stats").filter({ hasText: "散策" }).waitFor();
       await f.locator("#eye").click();
+      // Walking HUD updates every fourth frame.
+      await paint(4);
       await f.locator("#stats").filter({ hasText: "一人称" }).waitFor();
       await p.keyboard.down("w");
-      await p.waitForTimeout(1000);
+      if (process.env.CI) await paint(2);
+      else await p.waitForTimeout(1000);
       await p.keyboard.up("w");
       await shot("eye" + id);
       assert(
