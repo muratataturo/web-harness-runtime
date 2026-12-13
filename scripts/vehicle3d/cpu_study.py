@@ -9,6 +9,7 @@ import cabin_rays
 import cv2
 import mirror_hull
 import numpy as np
+import perimeter
 import studio_floor
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
@@ -132,6 +133,7 @@ def build(cache, render, stereo, out):
     for name, key in [("support.npz", "mesh"), ("projection-cameras.json", "cameras")]:
         shutil.copyfile(render / name, target / name)
         request[key] = str(target / name)
+    gray = perimeter.channels(full)
     records = []
     for f, row in rows.items():
         print("Synthesizing", f, flush=True)
@@ -173,6 +175,8 @@ def build(cache, render, stereo, out):
         )
         layers.update(cabin_rays.composite(output, f, params, cabin))
         layers.update(mirror_hull.composite(output, f, params, *mirror, full))
+        layers.update(perimeter.opposite(output, f, params, body, faces, full))
+        layers["boundary_weight"] = perimeter.recover(output, f, params, full, gray)
         pred = output.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

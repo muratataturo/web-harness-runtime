@@ -450,6 +450,10 @@ try {
   assert.equal(floor.z_m, -floor.selected.height_mm * 0.001);
   assert.ok((await page.locator("#fit").innerText()).includes(floor.selected.height_mm + " mm"));
   assert.equal(panelScores.gap.frame, 30);
+  assert.equal(panelScores.frontcorner.frame, 6);
+  assert.equal(panelScores.rearcorner.frame, 3);
+  assert.equal(panelScores.hoodline.frame, 21);
+  assert.equal(panelScores.roofline.frame, 33);
   const colour = bundle.colour_fit;
   assert.equal(colour.training_body_psnr_db.length, 11);
   assert.ok(colour.training_body_psnr_db.every(Number.isFinite));

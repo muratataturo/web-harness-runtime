@@ -407,6 +407,46 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             publish_panels(cache, render, stereo, destination)
             link += ' · <a href="photometric-panels.html">窓の2層と側面の拡大比較</a>'
             interpolation += "側面パネルの幅とミラーの形状を分けて推定し、正面・背面の隣で反対側の模様を奥行きに沿って再投影しました。窓を正面に近い角度で見た方向では反射と透過を2層で推定しました。"
+        perimeter = False
+        if (stereo / "surface-03.npz").is_file():
+            with np.load(stereo / "surface-03.npz") as sample_surface:
+                perimeter = "boundary_weight" in sample_surface
+        if perimeter:
+            for row in comparison["rows"]:
+                f = row["frame"]
+                layer = stereo / f"surface-{f:02}.npz"
+                if (
+                    hashlib.sha256(layer.read_bytes()).hexdigest()
+                    != row["surface_sha256"]
+                ):
+                    raise ValueError("Surface evidence changed")
+                with np.load(layer) as data:
+                    edge = data["boundary_weight"]
+                    if (
+                        edge.shape != (652, 1160)
+                        or not ((edge >= 0) & (edge <= 1)).all()
+                    ):
+                        raise ValueError("Invalid edge projection")
+                    if "opposite_source" in data:
+                        source = int(data["opposite_source"])
+                        if (
+                            source not in rig["training_frames"]
+                            or source != (27 - f) % 36 + 1
+                        ):
+                            raise ValueError("Unexpected opposite view")
+                        weight = data["opposite_weight"]
+                        if (
+                            weight.shape != (370, 880)
+                            or not ((weight >= 0) & (weight <= 1)).all()
+                        ):
+                            raise ValueError("Invalid opposite view weights")
+                        depth = data["opposite_depth"]
+                        if (
+                            depth.shape != (370, 880)
+                            or not (np.isfinite(depth) & (depth > 0)).all()
+                        ):
+                            raise ValueError("Invalid opposite surface")
+            interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
         fixed = baked["aggregate"]["reference_roi"]
         extra += f"<tr><td>固定色の車体・別計測</td><td>{db(fixed['pooled_psnr_db'])}</td><td>{fixed['mean_ssim']:.3f}</td><td>{verdict(baked['views_passing'] == 12)}（{baked['views_passing']}/12）</td></tr>"
         link += ' · <a href="refinement-baked.json">固定色の車体</a> · <a href="refinement-control.json">従来の描画設定</a>'
@@ -434,30 +474,30 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         link=link,
     )
     (destination / "photometric-refinement.html").write_text(html)
-    receipt = dict(
-        schema_version=1,
-        accepted=result["accepted"],
-        input_target_met=result["input_target_met"],
-        blind_target_met=result["blind_target_met"],
-        source_files={
+    receipt = {
+        "schema_version": 1,
+        "accepted": result["accepted"],
+        "input_target_met": result["input_target_met"],
+        "blind_target_met": result["blind_target_met"],
+        "source_files": {
             str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted((ROOT / "scripts/vehicle3d").glob("*"))
             if p.is_file()
         },
-        generated_files={
-            name: dict(
-                bytes=(render / name).stat().st_size,
-                sha256=hashlib.sha256((render / name).read_bytes()).hexdigest(),
-                included_in_git=False,
-            )
+        "generated_files": {
+            name: {
+                "bytes": (render / name).stat().st_size,
+                "sha256": hashlib.sha256((render / name).read_bytes()).hexdigest(),
+                "included_in_git": False,
+            }
             for name in ["projective.blend", "components.blend", "bodywork.blend"]
             if name == "projective.blend" or (render / name).is_file()
         },
-        review_files={
-            p.name: dict(
-                bytes=p.stat().st_size,
-                sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
-            )
+        "review_files": {
+            p.name: {
+                "bytes": p.stat().st_size,
+                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+            }
             for p in sorted(destination.glob("*"))
             if (
                 p.name.startswith(("refinement-", "photometric-"))
@@ -465,7 +505,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             )
             and p.name != "refinement-receipt.json"
         },
-    )
+    }
     if any(v["bytes"] > 750000 for v in receipt["review_files"].values()):
         raise ValueError("Oversized review artifact")
     (destination / "refinement-receipt.json").write_text(
