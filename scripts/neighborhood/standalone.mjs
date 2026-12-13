@@ -52,7 +52,9 @@ const result = inline(
     ";window.embeddedViews=" +
     JSON.stringify(views) +
     ";",
-).replace("../journeys/index.html", "#hero");
+)
+  .replace("../journeys/index.html", "#hero")
+  .replace("../japan/index.html", "Japan.html");
 mkdirSync(".runtime", { recursive: true });
 write(".runtime/Neighborhood.html", result);
 console.log(".runtime/Neighborhood.html", Buffer.byteLength(result), "bytes");
