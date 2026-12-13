@@ -7,6 +7,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
 from cpu_bundle import solve
 from cpu_capture import camera_response, compensate, jpeg_profile
@@ -14,6 +15,7 @@ from cpu_mesh import contact_shadow, refine_body
 from cpu_surface import refine
 from feature_tracks import frames
 from framing import texture_mask
+from oblique import apply as apply_oblique
 from orbit_refinement import match
 from panel_optics import apply as apply_optics
 from part_geometry import LANDMARK_VIEWS, locate
@@ -48,13 +50,17 @@ def calibrate(cache, render, target):
     full = {i: np.asarray(Image.open(path).convert("RGB")) for i, path in high.items()}
     profile = panel_profile(points)
     meta.update(
-        panel_profile_m=dict(
-            height=profile[0].tolist(), half_width=profile[1].tolist()
-        ),
+        panel_profile_m={
+            "height": profile[0].tolist(),
+            "half_width": profile[1].tolist(),
+        },
         windshield_frames=[31, 32, 34],
     )
     v, t = carve(photos, params, profile=profile)
     refined, rgb = refine_body(v, t, full, params)
+    refined, rgb, meta["colour_fit"] = bake(
+        refined, t, rgb, params, {f: np.asarray(photo) for f, photo in photos.items()}
+    )
     motion = np.linalg.norm(refined - v, axis=1)
     v = refined
     shadow = target / "contact-shadow.png"
@@ -81,12 +87,12 @@ def calibrate(cache, render, target):
             offsets, atlas, ids = texture(params, full, sign, axle)
             path = target / ("rim-" + name.replace(" ", "-") + ".png")
             Image.fromarray(atlas).save(path)
-            meta["rims"][name] = dict(
-                file=path.name,
-                sha256=digest(path),
-                frames=ids,
-                offset_m=offsets.tolist(),
-            )
+            meta["rims"][name] = {
+                "file": path.name,
+                "sha256": digest(path),
+                "frames": ids,
+                "offset_m": offsets.tolist(),
+            }
     rig.update(
         bundle=meta,
         hull_sha256=digest(hull),
@@ -94,7 +100,7 @@ def calibrate(cache, render, target):
     )
     print("Bundle", meta["before"], meta["after"], flush=True)
     save(target / "component-rig.json", rig)
-    return params
+    return params, meta["rims"]
 
 
 def build(cache, render, stereo, out):
@@ -106,13 +112,13 @@ def build(cache, render, stereo, out):
     views = out / "stereo"
     target.mkdir()
     views.mkdir()
-    params = calibrate(cache, render, target)
+    params, profiles = calibrate(cache, render, target)
     profile = jpeg_profile(
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
     rig_hash = digest(target / "component-rig.json")
     with np.load(target / "metric-hull.npz") as model:
-        body = model["vertices"]
+        body, faces = model["vertices"], model["faces"]
     for name, key in [("support.npz", "mesh"), ("projection-cameras.json", "cameras")]:
         shutil.copyfile(render / name, target / name)
         request[key] = str(target / name)
@@ -148,18 +154,20 @@ def build(cache, render, stereo, out):
         surface = views / f"surface-{f:02}.npz"
         pred = camera_response(compensate(f, params, pred, z, shift), profile)
         pred, layers = apply_optics(f, params, body, photos, shift, pred)
+        pred, extra = apply_oblique(f, params, body, faces, profiles, photos, pred)
+        layers.update(extra)
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
         img.save(views / name)
         img.putalpha(Image.fromarray(texture_mask(img).astype("uint8") * 255))
         img.save(file)
         shutil.copyfile(src, views / f"prior-{f:02}.png")
-        metadata = dict(
-            rig_sha256=rig_hash,
-            surface_sha256=digest(surface),
-            base_sha256=digest(src),
-            prior_surface_sha256=digest(prior),
-        )
+        metadata = {
+            "rig_sha256": rig_hash,
+            "surface_sha256": digest(surface),
+            "base_sha256": digest(src),
+            "prior_surface_sha256": digest(prior),
+        }
         request["derived"][str(f)].update(sha256=digest(file), **metadata)
         record = {
             k: v

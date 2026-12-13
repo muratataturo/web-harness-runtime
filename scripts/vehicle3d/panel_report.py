@@ -10,6 +10,10 @@ from skimage.metrics import structural_similarity
 
 # Window centres, in the 1160 x 652 reference. Never imported by synthesis.
 REGIONS = [
+    (12, "receding", "後方から見た側面", (350, 105, 545, 415)),
+    (12, "wheel", "手前の後輪", (473, 260, 541, 410)),
+    (6, "sill", "ドア下端と接地影", (381, 292, 709, 405)),
+    (30, "oblique", "前方から見た側面", (355, 111, 548, 419)),
     (33, "flank", "車体側面", (685, 159, 764, 374)),
     (33, "windshield", "フロントガラス", (417, 119, 671, 196)),
     (21, "side", "前席の側窓", (575, 140, 754, 218)),
@@ -65,13 +69,37 @@ def layer_data(surface):
             raise ValueError("Empty glass estimate")
         raw = np.dstack([rgb, light])
         raw[~valid] = 0
-        return dict(
-            width=near.shape[1],
-            height=near.shape[0],
-            pixels=base64.b64encode(
+        return {
+            "width": near.shape[1],
+            "height": near.shape[0],
+            "pixels": base64.b64encode(
                 raw.round().clip(0, 255).astype("uint8").tobytes()
             ).decode("ascii"),
+        }
+
+
+def fit_summary(data):
+    """The training proxy is distinct from the reference ROI evaluation."""
+    if not data:
+        return ""
+    steps = data["training_body_psnr_db"]
+    summary = (
+        f"頂点色の調整で {steps[0]:.2f} から {steps[-1]:.2f} dB に上がり、"
+        f"最終ステップの変化は {steps[-1] - steps[-2]:+.4f} dB でした。"
+    )
+    if data["geometry_retry"]:
+        result = "採用" if data["accepted"] else "棄却"
+        summary += (
+            "伸びが鈍り、複数の写真でドア下端にずれがあったため、"
+            f"高さを見直して再試行しました。再試行後は {data['retry_training_body_psnr_db'][-1]:.2f} dB で、"
+            f"この変更を{result}しました。"
         )
+    return (
+        '<section id="fit"><h2>固定色モデルの再試行</h2><p>'
+        + summary
+        + "</p><p>ここでのPSNRは学習24方向でメッシュの見える部分を使った内部計測です。"
+        "形状によって画素数が変わります。合否は学習から外した12方向の固定範囲で判定します。</p></section>"
+    )
 
 
 def publish_panels(cache, render, stereo, destination):
@@ -80,7 +108,7 @@ def publish_panels(cache, render, stereo, destination):
     for f, key, title, box in REGIONS:
         label = f"{f:02}"
         ref = Image.open(cache / "references" / f"spin-{label}.jpg").convert("RGB")
-        row = dict(frame=f, box_xyxy=box)
+        row = {"frame": f, "box_xyxy": box}
         figures = []
         for kind, desc, image in [
             ("photo", "参照写真", ref),
@@ -100,11 +128,13 @@ def publish_panels(cache, render, stereo, destination):
         )
         scores[key] = row
     layers = {str(f): layer_data(stereo / f"surface-{f:02}.npz") for f in (21, 33)}
+    rig = json.loads((render / "component-rig.json").read_text())
+    summary = fit_summary(rig.get("bundle", {}).get("colour_fit"))
     tpl = Path(__file__).with_name("panels.html").read_text()
     (destination / "photometric-panels.html").write_text(
-        tpl.replace("<!--cards-->", "".join(cards)).replace(
-            "/*layers*/", json.dumps(layers)
-        )
+        tpl.replace("<!--fit-->", summary)
+        .replace("<!--cards-->", "".join(cards))
+        .replace("/*layers*/", json.dumps(layers))
     )
     (destination / "refinement-panels.json").write_text(
         json.dumps(scores, indent=2, allow_nan=False) + "\n"

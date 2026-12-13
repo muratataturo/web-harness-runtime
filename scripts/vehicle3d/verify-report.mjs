@@ -436,7 +436,18 @@ try {
   await page.waitForFunction(() =>
     [...document.images].every((i) => i.complete && i.naturalWidth > 0),
   );
-  assert.equal(await page.locator("article img").count(), 9);
+  assert.equal(await page.locator("article img").count(), 3 * Object.keys(panelScores).length);
+  assert.equal(panelScores.receding.frame, 12);
+  assert.equal(panelScores.sill.frame, 6);
+  const colour = bundle.colour_fit;
+  assert.equal(colour.training_body_psnr_db.length, 11);
+  assert.ok(colour.training_body_psnr_db.every(Number.isFinite));
+  if (colour.geometry_retry) {
+    const retry = colour.retry_training_body_psnr_db;
+    assert.equal(retry.length, 11);
+    assert.equal(colour.accepted, retry.at(-1) > colour.training_body_psnr_db.at(-1));
+    assert.ok((await page.locator("#fit").innerText()).includes(retry.at(-1).toFixed(2)));
+  }
   for (const [key, metrics] of Object.entries(panelScores)) {
     const card = await page.locator("article." + key).innerText();
     assert.ok(card.includes(metrics.projected.toFixed(4)));

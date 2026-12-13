@@ -1,14 +1,14 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KICKS　窓と車体側面の検証</title>
+<title>KICKS　車体下端・側面と窓の検証</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.6 system-ui;margin:0;background:#edf3f4;color:#112935}
-main{max-width:960px;margin:auto;padding:20px}header,article{padding:22px;margin-bottom:18px;background:white;border-radius:12px}
+main{max-width:960px;margin:auto;padding:20px}header,article,section{padding:22px;margin-bottom:18px;background:white;border-radius:12px}
 header{background:#102733;color:#eaf7fb}h1,h2{margin:0 0 14px;font-size:clamp(19px,3vw,26px)}h2{font-size:19px}
 a{color:#096863}header a,output{color:#98f6df}label,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 button,select{font:inherit;padding:6px 14px;background:#d3fff3;color:#142c34;border:0;border-radius:6px}
 label{flex:1 1 220px}input{flex:1;accent-color:#74e5cb;min-width:90px}output{font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}figure{margin:0;text-align:center;font-size:15px}
-img{display:block;width:100%;margin:0 auto 8px}.flank img{max-width:142px}
+img{display:block;width:100%;margin:0 auto 8px}.wheel img,.flank img{max-width:142px}
 canvas{max-width:100%;width:640px;display:block;margin:20px auto;background:#101010}
 p{margin:12px 0 0}small{color:#c4d1d8}
 @media(max-width:620px){main{padding:8px}article,header{padding:14px}.grid{gap:6px}figure{font-size:12px}article:not(.flank) .grid{grid-template-columns:1fr}article:not(.flank) img{max-width:380px}}
@@ -25,6 +25,7 @@ p{margin:12px 0 0}small{color:#c4d1d8}
 <p>透過を0%にすると、ガラス面で推定した反射だけを確認できます。反射を0%にすると、室内側の推定色が残ります。</p>
 <small>上は2層を足した試算で、黒い部分は推定範囲外です。表示倍率は物理的な反射率や透過率を表しません。採点用には推定の確かさに応じて元の予測と合成しています。</small>
 </header>
+<!--fit-->
 <h2>Blenderで描画した結果と局所SSIM</h2>
 <p>数値は元の解像度で、各範囲内の画素を中心とする11×11画素の窓で計算しています。上のスライダーを動かしても採点結果は変わりません。</p>
 <!--cards-->
