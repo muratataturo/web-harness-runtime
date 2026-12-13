@@ -51,6 +51,42 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_sweep(data, f, training):
+    expected = [(f - 2) % 36 + 1, f % 36 + 1, (27 - f) % 36 + 1]
+    if (
+        f not in TEST
+        or not set(expected).issubset(training)
+        or {k for k in data if k.startswith("sweep_")}
+        != {
+            "sweep_origin",
+            "sweep_sources",
+            "sweep_offset_m",
+            "sweep_spread_m",
+            "sweep_weight",
+        }
+        or not np.array_equal(data["sweep_sources"], expected)
+    ):
+        raise ValueError("Invalid glazing sweep sources")
+    origin = np.asarray(data["sweep_origin"])
+    weight = data["sweep_weight"]
+    offset, spread = data["sweep_offset_m"], data["sweep_spread_m"]
+    # The largest possible standard deviation is half the depth range.
+    if (
+        origin.shape != (2,)
+        or not np.issubdtype(origin.dtype, np.integer)
+        or weight.ndim != 2
+        or not weight.size
+        or np.any(origin < [140, 70])
+        or np.any(origin + weight.shape[::-1] > [1020, 440])
+        or not ((weight >= 0) & (weight <= 1)).all()
+        or offset.shape != weight.shape
+        or spread.shape != weight.shape
+        or not ((offset >= -0.16001) & (offset <= 2.44001)).all()
+        or not ((spread >= 0) & (spread <= 1.30001)).all()
+    ):
+        raise ValueError("Invalid glazing sweep depth or footprint")
+
+
 def check_chroma(data):
     keys = {"chroma_table", "chroma_sampling", "chroma_delta"}
     if {k for k in data if k.startswith("chroma_")} != keys:
@@ -534,6 +570,8 @@ def check_details(data, f, training):
         check_curve(data, f, training)
     if any(k.startswith("rear_pane_") for k in data):
         check_rear_pane(data, f, training)
+    if any(k.startswith("sweep_") for k in data):
+        check_sweep(data, f, training)
     if any(k.startswith("chroma_") for k in data):
         check_chroma(data)
     if any(k.startswith("joint_") for k in data):

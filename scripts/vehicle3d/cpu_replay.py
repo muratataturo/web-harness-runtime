@@ -11,6 +11,7 @@ import cv2
 import door_surface
 import end_surface
 import front_transfer
+import glazing_sweep
 import joint_projection
 import lateral_layers
 import mirror_hull
@@ -85,6 +86,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "rear_pane_",
                 "joint_",
                 "chroma_",
+                "sweep_",
             )
         )
         for k in layers
@@ -221,6 +223,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(joint_projection.apply(pred, f, x, photos, layers["depth"]))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(transfer_response.chroma(pred, layers, profile))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(glazing_sweep.apply(pred, f, x, body, faces, photos))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

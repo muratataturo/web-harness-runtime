@@ -13,6 +13,7 @@ import depth_blend
 import door_surface
 import end_surface
 import front_transfer
+import glazing_sweep
 import joint_projection
 import lateral_layers
 import mirror_hull
@@ -320,6 +321,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(joint_projection.apply(adjusted, f, params, full, z))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(transfer_response.chroma(adjusted, layers, profile))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(glazing_sweep.apply(adjusted, f, params, body, faces, full))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>キックスの窓と支柱 ｜ 奥行きの推定</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101923;
+      color: #edf4fb;
+      font: 16px/1.65 system-ui;
+      margin: auto;
+      max-width: 1040px;
+      padding: clamp(12px, 3vw, 36px);
+      font-variant-numeric: tabular-nums;
+    }
+    button,
+    select {
+      color: inherit;
+      background: #1e2f40;
+      border: 1px solid #52667b;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+    nav,
+    .row,
+    header,
+    .scale {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    header,
+    .row,
+    .scale {
+      justify-content: space-between;
+    }
+    a {
+      color: #8edcec;
+    }
+    h1 {
+      font-size: clamp(22px, 3.5vw, 32px);
+      margin-bottom: 6px;
+    }
+    small,
+    footer {
+      color: #bbccda;
+    }
+    section {
+      background: #1a2939;
+      padding: clamp(10px, 2vw, 22px);
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      background: white;
+      border-radius: 6px;
+      margin: 12px 0;
+      cursor: crosshair;
+    }
+    button[aria-pressed="true"] {
+      background: #a8e8e2;
+      color: #102737;
+    }
+    p {
+      margin: 7px 0;
+    }
+    output {
+      display: block;
+      color: #a8e8e2;
+      min-height: 2em;
+    }
+    .scale {
+      font-size: 14px;
+    }
+    .scale div {
+      background: linear-gradient(90deg, #3757b6, #25e4ce, #ffbf53);
+      height: 10px;
+      border-radius: 6px;
+      flex: 1;
+    }
+  </style>
+  <header>
+    <small>日産キックス　／　3方向からの推定</small
+    ><a href="budget.html">部位ごとの損失</a>
+  </header>
+  <h1>窓と支柱の奥行きを調べる</h1>
+  <p>
+    車体の推定面を基準に、各画素の視線上で131通りの位置を比較しました。正の値ほどカメラから遠くなります。
+  </p>
+  <nav aria-label="方向"></nav>
+  <section>
+    <div class="row">
+      <strong id="sources"></strong>
+      <select aria-label="表示する項目">
+        <option value="0">奥行きの差</option>
+        <option value="1">奥行きのばらつき</option>
+        <option value="2">補正の重み</option>
+        <option value="3">描画のみ</option>
+      </select>
+    </div>
+    <canvas aria-label="窓周辺の推定範囲と選択した項目"></canvas>
+    <div class="scale">
+      <span id="min"></span>
+      <div></div>
+      <span id="max"></span>
+    </div>
+    <p id="description"></p>
+    <output>画像の上を指すかタップすると、推定値を確認できます。</output>
+  </section>
+  <footer>
+    奥行きの差は候補の加重平均、ばらつきは加重標準偏差です。重みの小さい場所では推定位置を判断しにくいため、奥行きとばらつきの色を薄くしています。表示は8ビットに丸めた概算です。ガラスの反射も影響するため、実車の寸法や座席位置の測定には使えません。
+  </footer>
+  <script>
+    const data = __SWEEP__,
+      q = (s) => document.querySelector(s),
+      canvas = q("canvas"),
+      ctx = canvas.getContext("2d");
+    let key = "30",
+      serial = 0;
+    const load = async (src) => {
+      const a = new Image();
+      a.src = src;
+      await a.decode();
+      return a;
+    };
+    for (const k of Object.keys(data).sort()) {
+      const b = document.createElement("button");
+      b.textContent = k;
+      b.value = k;
+      b.onclick = () => {
+        key = k;
+        render();
+      };
+      q("nav").append(b);
+    }
+    const labels = [
+      [
+        "−16 cm",
+        "244 cm",
+        "車体の推定面からの差です。青は手前、黄は奥に相当します。",
+      ],
+      ["0 cm", "130 cm", "候補の奥行きが広く分散するほど黄色に近づきます。"],
+      [
+        "0",
+        "1",
+        "投影素材の補正に使う重みです。反映時はさらに0.6を掛け、色の変化に上限を設けます。",
+      ],
+      ["", "", "正式なBlender描画のうち、推定対象を含む範囲を拡大しています。"],
+    ];
+    const palette = [
+      [55, 87, 182],
+      [37, 228, 206],
+      [255, 191, 83],
+    ];
+    async function render() {
+      const n = ++serial,
+        mode = +q("select").value,
+        d = data[key],
+        [x, y] = d.origin,
+        [a, b, r] = d.sources;
+      delete document.body.dataset.ready;
+      for (const btn of q("nav").children)
+        btn.setAttribute("aria-pressed", btn.value === key);
+      const [photo, map] = await Promise.all([
+        load("render/frame-" + key + ".png"),
+        load("data:image/png;base64," + d.map),
+      ]);
+      if (n !== serial) return;
+      q("#sources").textContent =
+        key + "番　両隣 " + a + "・" + b + "番　左右反転 " + r + "番";
+      const tmp = document.createElement("canvas");
+      tmp.width = map.width;
+      tmp.height = map.height;
+      const o = tmp.getContext("2d");
+      o.drawImage(map, 0, 0);
+      const img = o.getImageData(0, 0, map.width, map.height),
+        p = img.data,
+        raw = p.slice();
+      canvas.width = map.width + 36;
+      canvas.height = map.height + 96;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(photo, 18 - x, 48 - y);
+      if (mode < 3) {
+        for (let i = 0; i < p.length; i += 4) {
+          const t = (2 * p[i + mode]) / 255,
+            j = Math.min(1, Math.floor(t)),
+            z = t - j;
+          p[i + 3] = mode === 2 ? 155 : Math.min(195, p[i + 2] * 3);
+          for (let c = 0; c < 3; c++)
+            p[i + c] = palette[j][c] * (1 - z) + palette[j + 1][c] * z;
+        }
+        o.putImageData(img, 0, 0);
+        ctx.drawImage(tmp, 18, 48);
+      }
+      q(".scale").style.display = mode === 3 ? "none" : "flex";
+      const [low, high, explanation] = labels[mode];
+      q("#min").textContent = low;
+      q("#max").textContent = high;
+      q("#description").textContent = explanation;
+      const msg = "画像の上を指すかタップすると、推定値を確認できます。";
+      q("output").textContent = msg;
+      canvas.onpointerdown = canvas.onpointermove = (e) => {
+        const box = canvas.getBoundingClientRect();
+        const u =
+            Math.floor(((e.clientX - box.left) * canvas.width) / box.width) -
+            18,
+          v =
+            Math.floor(((e.clientY - box.top) * canvas.height) / box.height) -
+            48;
+        const i = 4 * (u + v * map.width);
+        q("output").textContent =
+          u < 0 || v < 0 || u >= map.width || v >= map.height
+            ? "推定範囲外"
+            : raw[i + 2] === 0
+              ? "補正の重みがほぼゼロです。"
+              : "奥行きの差 " +
+                Math.round((raw[i] * 260) / 255 - 16) +
+                " cm　ばらつき " +
+                Math.round((raw[i + 1] * 130) / 255) +
+                " cm　重み " +
+                (raw[i + 2] / 255).toFixed(2);
+      };
+      document.body.dataset.ready = key + "-" + mode;
+    }
+    q("select").onchange = render;
+    render();
+  </script>
+</html>
