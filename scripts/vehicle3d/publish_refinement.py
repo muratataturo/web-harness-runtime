@@ -14,6 +14,41 @@ from skimage.metrics import structural_similarity
 ROOT = Path(__file__).resolve().parents[2]
 
 
+TIRE_VIEWS = {9, 12, 15, 18, 30, 33, 36}
+
+
+def check_tires(data, f, training):
+    ids = [(f - 2) % 36 + 1, f % 36 + 1]
+    count = 2 if f in (12, 15, 30, 33) else 1
+    keys = {"tire_inputs", "tire_exit_m"}
+    for j in range(count):
+        keys.update([f"tire_origin_{j}", f"tire_weight_{j}"])
+    if (
+        f not in TIRE_VIEWS
+        or keys != {k for k in data if k.startswith("tire_")}
+        or not np.array_equal(data["tire_inputs"], ids)
+        or not set(ids).issubset(training)
+        or np.ndim(data["tire_exit_m"]) != 0
+        or not -0.354 <= data["tire_exit_m"] < -0.048
+    ):
+        raise ValueError("Unexpected tire projection")
+    for j in range(count):
+        origin = np.asarray(data[f"tire_origin_{j}"])
+        weight = data[f"tire_weight_{j}"]
+        if (
+            origin.shape != (2,)
+            or origin.dtype.kind not in "iu"
+            or weight.ndim != 2
+            or not np.any(weight)
+            or not ((weight >= 0) & (weight <= 0.90001)).all()
+        ):
+            raise ValueError("Invalid tread evidence")
+        left, top = origin
+        h, w = weight.shape
+        if left < 0 or top < 250 or left + w > 1160 or top + h > 652:
+            raise ValueError("Tread outside lower image")
+
+
 def check_front_transfer(data, f, training):
     expected = {30: 34, 33: 31}
     fields = {
@@ -265,6 +300,8 @@ def check_details(data, f, training):
             or not np.isfinite(offset).all()
         ):
             raise ValueError("Invalid stereo residual")
+    if any(k.startswith("tire_") for k in data):
+        check_tires(data, f, training)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
         check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):
@@ -876,6 +913,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             cabin_frames = []
             filters = []
             roofs = {}
+            tire_views = set()
             front_views = set()
             ends = set()
             doors = set()
@@ -891,6 +929,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if "tire_inputs" in data:
+                        tire_views.add(f)
                     if "front_transfer_source" in data:
                         front_views.add(f)
                     if "end_sources" in data:
@@ -961,6 +1001,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         ):
                             raise ValueError("Invalid opposite surface")
             interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
+            if tire_views:
+                if tire_views != TIRE_VIEWS:
+                    raise ValueError("Incomplete tread projections")
+                interpolation += "7方向で丸みを付けたタイヤを投影し、隣り合う学習写真の色が一致するほど車体下のタイヤ下部を強く補いました。"
             if front_views:
                 if front_views != {30, 33}:
                     raise ValueError("Missing front projection")

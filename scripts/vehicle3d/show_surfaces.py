@@ -68,6 +68,16 @@ with np.load(os.environ["VEHICLE_PANELS"]) as arrays:
             (0, sign * 1.43, 0),
             (0.49, 0.132, 0.018),
         )
+        for end in ("front", "rear"):
+            key = f"tire_{end}_{side}"
+            if key in arrays:
+                panel(
+                    "Tire | " + end + " " + side,
+                    arrays[key],
+                    arrays[key + "_faces"],
+                    (0, sign * 1.43, 0),
+                    (0.024, 0.051, 0.102),
+                )
     for name, sign in [("front", 1), ("rear", -1)]:
         if name in arrays:
             panel(

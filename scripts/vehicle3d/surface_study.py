@@ -1,4 +1,4 @@
-"""Build a separate Blender study of the roof, side and end projection surfaces."""
+"""Build a separate Blender study of the body and tire projection surfaces."""
 
 import argparse
 import hashlib
@@ -13,6 +13,7 @@ import door_surface
 import end_surface
 import numpy as np
 import roof_surface
+import tire_projection
 from cpu_capture import turning_pose
 from PIL import Image
 from refine_photometric import TRAIN, verify_renders
@@ -76,6 +77,15 @@ def end_mesh(position, sign):
     return points, faces[:, ::sign]
 
 
+def tire_mesh(x, axle, sign):
+    """Join the last angular segment back to the first at the tread seam."""
+    ring = tire_projection.tire(x, axle, sign)[:, :-1]
+    indices = np.arange(ring.shape[0] * ring.shape[1]).reshape(ring.shape[:2])
+    following = np.roll(indices, -1, axis=1)
+    cells = np.stack([indices[:-1], following[:-1], following[1:], indices[1:]], -1)
+    return ring.reshape(-1, 3), cells.reshape(-1, 4)[:, ::-sign]
+
+
 def build(current, cache):
     cv2.setNumThreads(2)
     cv2.ocl.setUseOpenCL(False)
@@ -92,7 +102,8 @@ def build(current, cache):
     cloud, errors = roof_surface.calibrate(photos, x, cache)
     offset = None
     panels = {}
-    for f in (3, 12, 15, 21, 30, 33):
+    tire_views = set()
+    for f in (3, 9, 12, 15, 18, 21, 30, 33, 36):
         archive = current / "stereo" / f"surface-{f:02}.npz"
         if (
             hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -100,6 +111,8 @@ def build(current, cache):
         ):
             raise ValueError("Changed projection data")
         with np.load(archive) as layer:
+            if "tire_inputs" in layer:
+                tire_views.add(f)
             if f in (3, 21) and "end_position_m" in layer:
                 name, sign = ("front", 1) if f == 3 else ("rear", -1)
                 panels[name], panels[name + "_faces"] = end_mesh(
@@ -110,7 +123,7 @@ def build(current, cache):
                 if offset is not None and not np.array_equal(d, offset):
                     raise ValueError("Different relief on the two sides")
                 offset = d
-            elif f != 3:
+            elif f in (15, 21, 33):
                 line = roof_surface.profile(turning_pose(f, x), cloud)
                 if not np.allclose(
                     layer["roof_profile_px"], line, atol=0.001, rtol=0
@@ -122,6 +135,13 @@ def build(current, cache):
     c, d = doors(x, params["panel_profile_m"], offset)
     if panels and len(panels) != 4:
         raise ValueError("Incomplete end surfaces")
+    if tire_views:
+        if tire_views != {9, 12, 15, 18, 30, 33, 36}:
+            raise ValueError("Incomplete tire projections")
+        for end, axle in [("front", 1), ("rear", -1)]:
+            for side, sign in [("L", 1), ("R", -1)]:
+                name = f"tire_{end}_{side}"
+                panels[name], panels[name + "_faces"] = tire_mesh(x, axle, sign)
     return {**panels, "roof": a, "roof_faces": b, "flank": c, "flank_faces": d}
 
 
