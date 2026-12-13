@@ -50,7 +50,7 @@
             ><span id="station"></span>
           </div>
           <div class="ctas">
-            <button id="enter" disabled>3Dで街を歩く <span>↗</span></button
+            <button id="enter" disabled>駅周辺を3Dで歩く <span>↗</span></button
             ><a id="real" target="_blank" rel="noopener">実景を見る ↗</a>
           </div>
           <button id="pair"></button>
@@ -82,9 +82,13 @@
             <option value="3">2泊3日</option>
           </select>
         </div>
+        <div class="tour-intro">
+          <p>画像から3Dへ。室内がある場所は右下の小窓からも入れます。</p>
+          <button id="tour" data-step="0">3Dで巡る</button>
+        </div>
         <div id="routes"></div>
         <p class="muted">
-          時間帯は目安です。3Dの範囲は駅周辺です。遠い立ち寄り先への交通手段や営業日は、出発前にリンク先でご確認ください。
+          各地点の3Dは外観や室内の特徴をイメージした模型です。実際の構造や立入可能範囲とは異なります。時間帯は目安です。移動経路と営業日は出発前にご確認ください。
         </p>
       </section>
       <section class="panel">
@@ -122,14 +126,14 @@
       <footer>
         <b>街のしおり　日本編</b>
         <p>
-          「定番」「穴場」は旅の切り口として選んだものです。混雑度や人気の順位を表すものではありません。宿・飲食店・住まいの個別内覧は横浜・浅草編で体験できます。
+          「定番」「穴場」は旅の切り口として選んだものです。混雑度や人気の順位を表すものではありません。住まい・宿・飲食店の室内はイメージです。横浜・浅草編では個別資料を使った内覧もできます。
         </p>
         <p>
           出典　<a
             target="_blank"
             rel="noopener"
             href="https://maps.gsi.go.jp/development/ichiran.html"
-            >国土地理院の地理院地図Vector用タイル・シームレス空中写真</a
+            >国土地理院の地理院地図Vector用タイル・シームレス空中写真・標高タイル</a
           >と<a
             target="_blank"
             rel="noopener"
@@ -141,7 +145,16 @@
     </main>
     <dialog id="viewer">
       <div class="viewbar">
-        <b id="viewTitle"></b><button id="close">× 街のしおりに戻る</button>
+        <div class="titlebox">
+          <small id="progress"></small><b id="viewTitle"></b>
+        </div>
+        <div class="controls">
+          <a id="destination" target="_blank" rel="noopener">地図 ↗</a
+          ><button id="prior">← 前へ</button><button id="next">次へ →</button>
+        </div>
+        <button id="close" aria-label="街のしおりに戻る">
+          × <span>閉じる</span>
+        </button>
       </div>
     </dialog>
     <script src="catalog.js"></script>
