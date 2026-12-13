@@ -226,6 +226,32 @@ def check_details(data, f, training):
             or not np.isfinite(offset).all()
         ):
             raise ValueError("Invalid stereo residual")
+    if any(k.startswith("end_") for k in data):
+        expected = {
+            3: ([26, 28, 29, 31, 32, 34, 35, 1, 2], 2, 1),
+            21: ([8, 10, 11, 13, 14, 16, 17, 19, 20], 20, -1),
+        }
+        fields = {
+            "end_sources",
+            "end_texture",
+            "end_origin",
+            "end_weight",
+            "end_position_m",
+        }
+        if f not in expected or not fields.issubset(data.keys()):
+            raise ValueError("Unexpected or incomplete end panel")
+        ids, source, sign = expected[f]
+        patch(data["end_origin"], data["end_weight"])
+        extent = data["end_position_m"] * sign
+        if (
+            not np.array_equal(data["end_sources"], ids)
+            or not set(ids).issubset(training)
+            or not np.array_equal(data["end_texture"], source)
+            or data["end_weight"].max() > 0.70001
+            or extent.shape != (269, 461)
+            or not ((extent > 1.4) & (extent < 2.33)).all()
+        ):
+            raise ValueError("Invalid end panel projection evidence")
     if any(k.startswith("door_") for k in data):
         expected = {12: [16, 11], 15: [13], 30: [34, 29], 33: [31]}
         if not {"door_sources", "door_weight", "door_origin"}.issubset(data.keys()):
@@ -809,6 +835,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             cabin_frames = []
             filters = []
             roofs = {}
+            ends = set()
             doors = set()
             reliefs = []
             displaced = set()
@@ -822,6 +849,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if "end_sources" in data:
+                        ends.add(f)
                     if "door_sources" in data:
                         doors.add(f)
                         if "door_relief_m" in data:
@@ -888,6 +917,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         ):
                             raise ValueError("Invalid opposite surface")
             interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
+            if ends:
+                if ends != {3, 21}:
+                    raise ValueError("Missing front or rear panel")
+                interpolation += "前後それぞれ9枚から外装の奥行きを推定し、3番の前面に2番、21番の背面に20番の学習写真を投影しました。"
             if doors:
                 if (
                     doors != {12, 15, 30, 33}

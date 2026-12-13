@@ -1,4 +1,4 @@
-"""Build a separate Blender study of the roof and door projection surfaces."""
+"""Build a separate Blender study of the roof, side and end projection surfaces."""
 
 import argparse
 import hashlib
@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 import cv2
 import door_surface
+import end_surface
 import numpy as np
 import roof_surface
 from cpu_capture import turning_pose
@@ -58,6 +59,23 @@ def doors(x, profile, offset):
     return quads(pts, valid)
 
 
+def end_mesh(position, sign):
+    y, z = end_surface.panel_grid()
+    if (
+        position.shape != y.shape
+        or not ((position * sign > 1.4) & (position * sign < 2.33)).all()
+    ):
+        raise ValueError("Invalid end surface")
+    valid = (
+        (sign * position > 1.86)
+        & (z > -0.048)
+        & (z < (0.63 if sign > 0 else 0.744))
+        & (abs(y) < 0.825)
+    )
+    points, faces = quads(np.stack([position, y, z], -1)[::2, ::2], valid[::2, ::2])
+    return points, faces[:, ::sign]
+
+
 def build(current, cache):
     cv2.setNumThreads(2)
     cv2.ocl.setUseOpenCL(False)
@@ -73,7 +91,8 @@ def build(current, cache):
     }
     cloud, errors = roof_surface.calibrate(photos, x, cache)
     offset = None
-    for f in (12, 15, 21, 30, 33):
+    panels = {}
+    for f in (3, 12, 15, 21, 30, 33):
         archive = current / "stereo" / f"surface-{f:02}.npz"
         if (
             hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -81,12 +100,17 @@ def build(current, cache):
         ):
             raise ValueError("Changed projection data")
         with np.load(archive) as layer:
+            if f in (3, 21) and "end_position_m" in layer:
+                name, sign = ("front", 1) if f == 3 else ("rear", -1)
+                panels[name], panels[name + "_faces"] = end_mesh(
+                    layer["end_position_m"], sign
+                )
             if f in (12, 30):
                 d = layer["door_relief_m"]
                 if offset is not None and not np.array_equal(d, offset):
                     raise ValueError("Different relief on the two sides")
                 offset = d
-            else:
+            elif f != 3:
                 line = roof_surface.profile(turning_pose(f, x), cloud)
                 if not np.allclose(
                     layer["roof_profile_px"], line, atol=0.001, rtol=0
@@ -96,7 +120,9 @@ def build(current, cache):
                     raise ValueError("Reconstructed roof differs from the projection")
     a, b = roof_mesh(cloud)
     c, d = doors(x, params["panel_profile_m"], offset)
-    return {"roof": a, "roof_faces": b, "flank": c, "flank_faces": d}
+    if panels and len(panels) != 4:
+        raise ValueError("Incomplete end surfaces")
+    return {**panels, "roof": a, "roof_faces": b, "flank": c, "flank_faces": d}
 
 
 def main():

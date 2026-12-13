@@ -68,15 +68,24 @@ with np.load(os.environ["VEHICLE_PANELS"]) as arrays:
             (0, sign * 1.43, 0),
             (0.49, 0.132, 0.018),
         )
+    for name, sign in [("front", 1), ("rear", -1)]:
+        if name in arrays:
+            panel(
+                "End panel | " + name,
+                arrays[name],
+                arrays[name + "_faces"],
+                (1.43 * sign, 0, 0),
+                (0.078, 0.22, 0.105),
+            )
 bpy.ops.object.select_all(action="DESELECT")
 for ob in panels.objects:
     ob.select_set(True)
 bpy.context.view_layer.objects.active = roof
 camera = scene.camera
-center = Vector((-0.1, 0, 1.0))
+center = Vector((0, 0, 0.87))
 camera.location = center + Vector((6.5, -8.5, 5.1))
 camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
-camera.data.ortho_scale = 7.65
+camera.data.ortho_scale = 8.1
 scene.render.resolution_x = 1280
 scene.render.resolution_y = 920
 scene.render.resolution_percentage = 100
