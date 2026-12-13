@@ -38,7 +38,7 @@
 
 [車両3Dの比較ページで全12視点を切り替える](docs/vehicle3d/photometric-refinement.html) · [計測結果と制限](docs/vehicle3d/README.md) · [再実行手順](scripts/vehicle3d/README.md#写真投影による改善runtime)
 
-日産キックスの輪郭を学習24枚で照合し、屋根や側面の模様を反対側の写真から補いました。除外した12方向のBlender描画で、参照車体内の透明な欠けは合計 **25 → 0画素**、平均SSIMは **0.9108 → 0.9121**、集計PSNRは **24.50 → 24.56 dB** です。PSNR 21 dB以上は全方向、SSIM 0.95以上は0方向です。自由に回せる固定色の車体は **0.7879、19.98 dB** でした。[部位の拡大比較](docs/vehicle3d/photometric-panels.html)と[方向別の実測と制約](docs/vehicle3d/README.md)を確認できます。
+日産キックスの左右の側窓と、奥に見えるミラーを学習写真から補正しました。学習から外した12方向のBlender描画で、写真投影の平均SSIMは **0.9121 → 0.9130**、集計PSNRは **24.56 → 24.77 dB** です。PSNR 21 dB以上は全方向、SSIM 0.95以上は0方向です。参照前景内の透明な欠けは合計0画素を維持しました。自由に回せる固定色の車体は **0.7879、19.98 dB** です。[窓の補正範囲と拡大比較](docs/vehicle3d/photometric-panels.html)と[方向別の実測と制約](docs/vehicle3d/README.md)を確認できます。
 
 鑑賞用モデルでは37台の確認カメラで車体全体を表示します。投影元の公式36枚への適合度はSSIM 0.996、PSNR 42.34 dBです。この数値は除外12方向の採点には含めません。
 

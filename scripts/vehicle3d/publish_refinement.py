@@ -427,6 +427,26 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         or not ((edge >= 0) & (edge <= 1)).all()
                     ):
                         raise ValueError("Invalid edge projection")
+                    if "pillar_source" in data:
+                        source = int(data["pillar_source"])
+                        if source not in rig["training_frames"] or abs(source - f) != 1:
+                            raise ValueError("Unexpected pillar source")
+                        opening = data["aperture_weight"]
+                        pillar = data["pillar_weight"]
+                        u, v = data["aperture_origin"]
+                        h, w = opening.shape
+                        if (
+                            pillar.shape != opening.shape
+                            or min(u, v) < 0
+                            or u + w > 1160
+                            or v + h > 652
+                        ):
+                            raise ValueError("Invalid side-window projection")
+                        if not all(
+                            ((weight >= 0) & (weight <= 1)).all()
+                            for weight in (opening, pillar)
+                        ):
+                            raise ValueError("Invalid side-window weights")
                     if "opposite_source" in data:
                         source = int(data["opposite_source"])
                         if (

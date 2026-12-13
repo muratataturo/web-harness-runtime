@@ -10,6 +10,7 @@ import cv2
 import mirror_hull
 import numpy as np
 import perimeter
+import side_aperture
 import studio_floor
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
@@ -73,6 +74,7 @@ def calibrate(cache, render, target):
         photos, params, meta["colour_fit"]
     )
     cabin, meta["cabin_fit"] = cabin_rays.calibrate(photos, params)
+    aperture, meta["aperture_fit"] = side_aperture.calibrate(full, params)
     mirror = mirror_hull.carve(full, params)
     meta["mirror_vertices"] = len(mirror[0])
     Image.fromarray(texture_map).save(shadow)
@@ -111,7 +113,7 @@ def calibrate(cache, render, target):
     )
     print("Bundle", meta["before"], meta["after"], flush=True)
     save(target / "component-rig.json", rig)
-    return params, meta, texture_map, cabin, mirror, full
+    return params, meta, texture_map, cabin, mirror, aperture, full
 
 
 def build(cache, render, stereo, out):
@@ -123,7 +125,9 @@ def build(cache, render, stereo, out):
     views = out / "stereo"
     target.mkdir()
     views.mkdir()
-    params, meta, shadow, cabin, mirror, full = calibrate(cache, render, target)
+    params, meta, shadow, cabin, mirror, aperture, full = calibrate(
+        cache, render, target
+    )
     profile = jpeg_profile(
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
@@ -177,6 +181,7 @@ def build(cache, render, stereo, out):
         layers.update(mirror_hull.composite(output, f, params, *mirror, full))
         layers.update(perimeter.opposite(output, f, params, body, faces, full))
         layers["boundary_weight"] = perimeter.recover(output, f, params, full, gray)
+        layers.update(side_aperture.composite(output, f, params, full, aperture))
         pred = output.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

@@ -10,6 +10,9 @@ from skimage.metrics import structural_similarity
 
 # Window centres, in the 1160 x 652 reference. Never imported by synthesis.
 REGIONS = [
+    (6, "opening", "前席の側窓と奥のミラー", (416, 125, 590, 194)),
+    (3, "leftglass", "前方から見た前席の側窓", (466, 123, 649, 192)),
+    (24, "rightglass", "前方から見た反対側の側窓", (526, 133, 720, 213)),
     (12, "receding", "後方から見た側面", (350, 105, 545, 415)),
     (12, "wheel", "手前の後輪", (473, 260, 541, 410)),
     (6, "sill", "ドア下端と接地影", (381, 292, 709, 405)),
@@ -113,11 +116,54 @@ def fit_summary(bundle):
             "窓越しの明るさは12枚ずつ入れ替えて検証し、"
             f"室内は1 mあたり{cabin['cells']}区画、窓は{cabin['resolution']}区画を選びました。"
         )
+    if "aperture_fit" in bundle:
+        fit = bundle["aperture_fit"]
+        before, after = fit["validation_mae"]
+        choice = (
+            "推定し直した形を使いました" if fit["accepted"] else "元の形を残しました"
+        )
+        summary += (
+            "</p><p>側窓が見える学習写真を5枚ずつに分け、手前と奥の窓を両方通る光線を調べました。"
+            f"明るさから推定した通過度（0〜1）の平均絶対誤差は {before:.4f} → {after:.4f} となり、{choice}。"
+            "この補正は写真投影だけに使用します。"
+        )
     return (
-        '<section id="fit"><h2>固定色モデルの再試行</h2><p>'
+        '<section id="fit"><h2>学習写真での再試行と検証</h2><p>'
         + summary
         + "</p><p>ここでのPSNRは学習24方向でメッシュの見える部分を使った内部計測です。"
         "形状によって画素数が変わります。合否は学習から外した12方向の固定範囲で判定します。</p></section>"
+    )
+
+
+def aperture_review(stereo, destination, bundle):
+    if "aperture_fit" not in bundle:
+        return ""
+    plots = []
+    for f in (3, 6, 21, 24):
+        with np.load(stereo / f"surface-{f:02}.npz") as data:
+            light = data["aperture_weight"]
+            pillar = data["pillar_weight"]
+            source = int(data["pillar_source"])
+        # These are RGB blending weights, not measured transmittances.
+        bg = np.array([16, 39, 51])
+        mix = (
+            bg + light[..., None] * [69, 195, 149] + pillar[..., None] * [374, 217, 90]
+        )
+        filename = f"refinement-aperture-{f:02}.webp"
+        Image.fromarray(mix.round().clip(0, 255).astype("uint8")).save(
+            destination / filename, lossless=True
+        )
+        plots.append(
+            f'<figure><img src="{filename}" alt="{f}番で推定した側窓の合成範囲">'
+            f"<figcaption>{f:02}番　支柱の参照元は{source:02}番</figcaption></figure>"
+        )
+    return (
+        '<section class="apertures"><h2>側窓の補正範囲</h2>'
+        "<p><b>青緑</b>は手前と奥の窓を両方通る範囲、<strong>橙</strong>は支柱などの色を補った範囲です。"
+        "色が明るいほど合成の重みが大きく、暗い部分では元の予測を残しています。</p>"
+        '<details><summary>4方向の重みを比較する</summary><div class="maps">'
+        + "".join(plots)
+        + "</div></details></section>"
     )
 
 
@@ -149,6 +195,7 @@ def publish_panels(cache, render, stereo, destination):
     layers = {str(f): layer_data(stereo / f"surface-{f:02}.npz") for f in (21, 33)}
     rig = json.loads((render / "component-rig.json").read_text())
     summary = fit_summary(rig.get("bundle", {}))
+    summary += aperture_review(stereo, destination, rig.get("bundle", {}))
     tpl = Path(__file__).with_name("panels.html").read_text()
     (destination / "photometric-panels.html").write_text(
         tpl.replace("<!--fit-->", summary)
