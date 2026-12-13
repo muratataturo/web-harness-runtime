@@ -14,6 +14,7 @@ import side_bound
 import spoke_depth
 import stereo_residual
 import studio_floor
+import tangent_filter
 import windshield
 from cpu_study import control
 from framing import texture_mask
@@ -57,6 +58,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "sidewall_",
                 "residual_",
                 "near_mirror_",
+                "tangent_",
             )
         )
         for k in layers
@@ -109,6 +111,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     if len(mirror[0]) != meta["mirror_vertices"]:
         raise ValueError("Mirror reconstruction changed since the earlier run")
     aperture = np.asarray(meta["aperture_fit"]["parameters"])
+    tangent = tangent_filter.calibrate(cache)
     maps = side_bound.distances(photos)
     for row in records:
         f = row["frame"]
@@ -152,6 +155,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         )
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(mirror_hull.near_finish(pred, f, x, *mirror, photos))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(tangent_filter.apply(pred, tangent))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

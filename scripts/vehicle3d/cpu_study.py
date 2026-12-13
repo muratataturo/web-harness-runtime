@@ -20,6 +20,7 @@ import sill_gap
 import spoke_depth
 import stereo_residual
 import studio_floor
+import tangent_filter
 import windshield
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
@@ -159,6 +160,7 @@ def build(cache, render, stereo, out, learn_detail=False):
             i: Image.open(cache / "references" / f"spin-{i:02}.jpg").convert("RGB")
             for i in TRAIN
         }
+        tangent = tangent_filter.calibrate(cache)
         maps = side_bound.distances(full)
         net, report = cpu_detail.calibrate(params, body, faces, full, labels)
         rig_file = target / "component-rig.json"
@@ -271,6 +273,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             )
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(mirror_hull.near_finish(adjusted, f, params, *mirror, full))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(tangent_filter.apply(adjusted, tangent))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

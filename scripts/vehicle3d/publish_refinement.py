@@ -226,6 +226,21 @@ def check_details(data, f, training):
             or not np.isfinite(offset).all()
         ):
             raise ValueError("Invalid stereo residual")
+    if any(k.startswith("tangent_") for k in data):
+        required = {"tangent_coefficients", "tangent_validation", "tangent_frames"}
+        if not required.issubset(data.keys()):
+            raise ValueError("Incomplete tangent filter evidence")
+        coef = data["tangent_coefficients"]
+        scores = data["tangent_validation"]
+        if (
+            not np.array_equal(data["tangent_frames"], training[::4])
+            or coef.shape != (12, 7)
+            or not (np.abs(coef) <= 0.75).all()
+            or np.any(coef[:, 3:5] != 0)
+            or scores.shape != (2,)
+            or not (np.abs(scores) <= 1).all()
+        ):
+            raise ValueError("Invalid tangent filter evidence")
     if any(k.startswith("near_mirror_") for k in data):
         keys = {"near_mirror_sources", "near_mirror_weight", "near_mirror_origin"}
         if not keys.issubset(data.keys()):
@@ -749,6 +764,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         if perimeter:
             reflected_frames = []
             cabin_frames = []
+            filters = []
             for row in comparison["rows"]:
                 f = row["frame"]
                 layer = stereo / f"surface-{f:02}.npz"
@@ -759,6 +775,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if "tangent_coefficients" in data:
+                        filters.append(
+                            (data["tangent_coefficients"], data["tangent_validation"])
+                        )
                     if "cockpit_sources" in data:
                         cabin_frames.append(str(f))
                     if "reflected_source" in data:
@@ -813,6 +833,15 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         ):
                             raise ValueError("Invalid opposite surface")
             interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
+            if filters:
+                first, scores = filters[0]
+                if len(filters) != len(TEST) or any(
+                    not np.array_equal(first, coef) or not np.array_equal(scores, check)
+                    for coef, check in filters
+                ):
+                    raise ValueError("Inconsistent tangent filters across views")
+                if scores[1] > scores[0]:
+                    interpolation += "学習18方向で線の向きに沿った補正を推定し、学習内の別の6方向で検証して全12方向に適用しました。"
             if cabin_frames:
                 interpolation += f"{'、'.join(cabin_frames)}番では学習写真19、20、22番からハンドルの位置と傾きを推定し、表示部と奥のドアを別々に投影しました。"
             if reflected_frames:
