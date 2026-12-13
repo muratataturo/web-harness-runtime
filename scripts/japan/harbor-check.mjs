@@ -1,0 +1,164 @@
+import { chromium } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const dir = ".runtime/japan/";
+fs.mkdirSync(dir, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+  args: ["--enable-unsafe-swiftshader"],
+});
+const standalone = process.argv.includes("--standalone");
+try {
+  for (const width of [1280, 390]) {
+    const p = await browser.newPage({
+      viewport: { width, height: width === 390 ? 844 : 820 },
+      deviceScaleFactor: process.env.CI ? 0.48 : 1,
+    });
+    p.setDefaultTimeout(90000);
+    const issues = [];
+    p.on("pageerror", (e) => issues.push(e.message.slice(0, 160)));
+    p.on("console", (m) => {
+      if (m.type() === "error") issues.push(m.text().slice(0, 160));
+    });
+    await p.route(/^https?:/, (r) => {
+      issues.push(r.request().url().slice(0, 140));
+      return r.abort();
+    });
+    await p.goto(
+      pathToFileURL(
+        standalone ? ".runtime/Japan.html" : "docs/japan/index.html",
+      ).href,
+    );
+    await p.waitForSelector("#enter:enabled");
+    const compact = width === 390;
+    if (compact) await p.selectOption("#length", "0");
+    assert.equal(await p.locator(".coast button").count(), compact ? 5 : 7);
+    await p
+      .locator(".coast")
+      .evaluate((el) => el.scrollIntoView({ block: "start" }));
+    const shot = (name) =>
+      p.screenshot({
+        path: dir + "bay-" + width + "-" + name + ".jpg",
+        quality: 92,
+      });
+    await shot("card");
+    await p.click(compact ? "#harbor" : '.coast [data-bay="0"]');
+    const f = p.frameLocator("iframe");
+    const body = f.locator("body");
+    await f.locator("#wait[hidden]").waitFor({ state: "attached" });
+    const checkFit = async () =>
+      assert(
+        await body.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    await checkFit();
+    const track = f.locator("#track");
+    const max = Number(await track.getAttribute("max"));
+    assert(compact ? max < 1400 : max > 1600);
+    const world = await f.locator("#view").elementHandle();
+    const seek = async (d) => {
+      await track.evaluate((el, d) => {
+        el.value = d;
+        el.dispatchEvent(new Event("input"));
+      }, d);
+      await f.locator('body[data-distance="' + d.toFixed(2) + '"]').waitFor();
+    };
+    const stop = async (i) => f.locator("nav button").nth(i).click();
+    const at = async (i) => f.locator('body[data-at="' + i + '"]').waitFor();
+    await at(0);
+    const street = f.locator("#street");
+    const station = await street.getAttribute("href");
+    assert(station.startsWith("https://www.google.com/maps/@?"));
+    await shot("station");
+    if (!compact && process.argv.includes("--full")) {
+      const start = Date.now();
+      await f.locator("#speed").click();
+      await f.locator("#speed").click();
+      await f.locator("#auto").click();
+      for (const i of [1, 2, 3, 4]) {
+        await f
+          .locator('body[data-at="' + i + '"]')
+          .waitFor({ timeout: 300000 });
+        console.log(
+          "walk",
+          i,
+          await body.getAttribute("data-distance"),
+          Date.now() - start,
+        );
+      }
+      await f.locator('body[data-indoor="true"]').waitFor({ timeout: 120000 });
+      await f
+        .locator("#auto")
+        .filter({ hasText: "自動で歩く" })
+        .waitFor({ timeout: 120000 });
+      assert(
+        Math.abs(Number(await body.getAttribute("data-distance")) - max) < 0.02,
+      );
+      await f.locator("#speed").click();
+      console.log("walk complete", Date.now() - start);
+    }
+    await seek(235);
+    await f.locator("#speed").click();
+    await f.locator("#speed").click();
+    await f.locator("#auto").click();
+    await at(1);
+    await f.locator("#auto").click();
+    assert(Number(await body.getAttribute("data-distance")) > 236);
+    await stop(1);
+    await shot("arcade");
+    if (!compact && !process.env.CI) {
+      await seek(268);
+      await f.locator("#door").click();
+      await f.locator('body[data-indoor="true"]').waitFor();
+      await shot("cafe");
+      await f.locator("#door").click();
+      await f.locator('body[data-indoor="false"]').waitFor();
+    }
+    await stop(3);
+    await at(2);
+    await stop(4);
+    await at(3);
+    assert.notEqual(await street.getAttribute("href"), station);
+    await f.locator("#light").click();
+    await f.locator("#air").click();
+    await shot("sky");
+    if (!compact && process.argv.includes("--poster")) {
+      const data = await world.evaluate((el) =>
+        el.toDataURL("image/webp", 0.91),
+      );
+      fs.writeFileSync(
+        "docs/japan/data/harbor.webp",
+        Buffer.from(data.split(",")[1], "base64"),
+      );
+    }
+    if (!compact) {
+      await stop(5);
+      await at(4);
+      await f.locator("#light").click();
+      await seek(1659);
+      await f.locator("#auto").click();
+      await f.locator('body[data-indoor="true"]').waitFor();
+      await stop(6);
+      assert(await street.isHidden());
+      await shot("gallery");
+    }
+    assert(
+      await world.evaluate(
+        (el) => el === document.getElementById("view") && el.isConnected,
+      ),
+    );
+    await checkFit();
+    assert.deepEqual(issues, []);
+    await p.click("#close");
+    await p.waitForSelector("iframe", { state: "detached" });
+    await p.click("#pair");
+    await p.waitForSelector("#harbor[hidden]", { state: "attached" });
+    assert.equal(await p.locator(".coast").count(), 0);
+    console.log(width, max, standalone ? "standalone" : "local", "OK");
+    await p.close();
+  }
+} finally {
+  await browser.close();
+}

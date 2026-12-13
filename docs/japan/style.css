@@ -944,3 +944,92 @@ li {
     display: none;
   }
 }
+#harbor {
+  font-size: 16px;
+  width: 100%;
+  padding: 13px;
+  background: #ffce85;
+  color: #133534;
+  border: 0;
+  margin-bottom: 14px;
+}
+#harbor:hover {
+  background: #fff3c0;
+}
+.copy:has(#harbor:not([hidden])) #enter {
+  font-size: 14px;
+  padding: 10px;
+  background: #143634;
+  color: white;
+  border: 1px solid #fff7;
+}
+.coast {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background-size: cover;
+  background-position: 50% 43%;
+  min-height: 294px;
+  color: white;
+  padding: clamp(16px, 3vw, 42px);
+  border-radius: 10px;
+  gap: 10px;
+  text-shadow: 0 1px 6px #001626;
+}
+.coast h4 {
+  font: 600 clamp(24px, 3vw, 42px)/1.45 serif;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+.coast small {
+  color: #ffdda4;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  font-size: 12px;
+}
+.coast p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: white;
+}
+.coast div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.coast button {
+  color: white;
+  border: 1px solid #fffa;
+  background: #0a2733dc;
+  padding: 9px 16px;
+  font-size: 14px;
+  border-radius: 22px;
+}
+.coast button:first-child {
+  background: #ffdc9a;
+  color: #082736;
+  border-color: #ffdc9a;
+}
+.coast button:hover {
+  background: #fff;
+  color: #143534;
+}
+.coast span {
+  font-size: 11px;
+  line-height: 1.6;
+  color: white;
+}
+@media (max-width: 680px) {
+  .coast button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .coast p {
+    font-size: 13px;
+  }
+  .day:has(.coast) {
+    padding: 13px;
+  }
+}

@@ -25,6 +25,22 @@ jobs:
       - run: node dist/cli.js benchmark check
       # Hosted CI has no account-bound model/VM. Its package is an unverified preview.
       - run: node scripts/package-cli.mjs --preview
+  harbor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium || npx playwright install chromium
+      - run: node scripts/japan/harbor-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harbor-walk
+          path: .runtime/japan/bay-*.jpg
   journeys:
     runs-on: ubuntu-24.04
     steps:
