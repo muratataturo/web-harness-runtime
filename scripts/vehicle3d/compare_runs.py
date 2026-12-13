@@ -7,7 +7,9 @@ import os
 from pathlib import Path
 from urllib.parse import quote
 
+import numpy as np
 from panel_report import REGIONS, plate, window_score
+from scipy.ndimage import gaussian_filter
 
 
 def read_scores(folder, references, expected):
@@ -50,6 +52,34 @@ def scored_box(box, roi):
     return x, y, u, v
 
 
+def deficit(a, b, ssim):
+    """Decompose 1 - L*C*S in this order on complete Gaussian windows."""
+
+    def smooth(array):
+        return gaussian_filter(array, (1.5, 1.5, 0), radius=(5, 5, 0))[5:-5, 5:-5]
+
+    a = np.array(a, dtype=float) / 255
+    b = np.array(b, dtype=float) / 255
+    ma, mb = smooth(a), smooth(b)
+    va, vb = np.maximum(smooth(a * a) - ma**2, 0), np.maximum(smooth(b * b) - mb**2, 0)
+    cov = smooth(a * b) - ma * mb
+    product = np.sqrt(va * vb)
+    luminance = (2 * ma * mb + 0.01**2) / (ma**2 + mb**2 + 0.01**2)
+    contrast = (2 * product + 0.03**2) / (va + vb + 0.03**2)
+    structure = (2 * cov + 0.03**2) / (2 * product + 0.03**2)
+    terms = [
+        float(x.mean())
+        for x in [
+            1 - luminance,
+            luminance * (1 - contrast),
+            luminance * contrast * (1 - structure),
+        ]
+    ]
+    if not abs(sum(terms) - (1 - ssim)) < 1e-9:
+        raise ValueError("Decomposition differs from the official SSIM")
+    return terms
+
+
 def diagnostics(current, references, data, expected):
     zones = {}
     for f, name, _, box in REGIONS:
@@ -83,7 +113,12 @@ def compare(current, previous, references):
         ("control", current / "control/render"),
     ]:
         data[key] = read_scores(directory, references, expected)
-    for f in expected:
+    data["deficits"] = {}
+    for f, roi in expected.items():
+        ref = plate(references / f"spin-{f}.jpg").crop(roi)
+        for model, folder in [("scores", "render"), ("fixed", "baked")]:
+            rgb = plate(current / folder / f"frame-{f}.png").crop(roi)
+            data["deficits"][model + f] = deficit(ref, rgb, data[model][f]["ssim"])
         for kind in ("ssim", "fixed"):
             if not (current / "overlays" / f"{kind}-{f}.png").is_file():
                 raise ValueError("Generate the full resolution SSIM overlays first")

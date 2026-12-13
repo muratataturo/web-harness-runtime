@@ -11,6 +11,7 @@ import mirror_hull
 import numpy as np
 import perimeter
 import side_aperture
+import sill_gap
 import studio_floor
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
@@ -21,6 +22,7 @@ from cpu_surface import refine
 from feature_tracks import frames
 from framing import texture_mask
 from oblique import apply as apply_oblique
+from oblique import rim_detail
 from orbit_refinement import match
 from panel_optics import apply as apply_optics
 from part_geometry import LANDMARK_VIEWS, locate
@@ -75,6 +77,7 @@ def calibrate(cache, render, target):
     )
     cabin, meta["cabin_fit"] = cabin_rays.calibrate(photos, params)
     aperture, meta["aperture_fit"] = side_aperture.calibrate(full, params)
+    meta["gap_fit"] = sill_gap.calibrate(full, params, meta["colour_fit"])
     mirror = mirror_hull.carve(full, params)
     meta["mirror_vertices"] = len(mirror[0])
     Image.fromarray(texture_map).save(shadow)
@@ -138,6 +141,7 @@ def build(cache, render, stereo, out):
         shutil.copyfile(render / name, target / name)
         request[key] = str(target / name)
     gray = perimeter.channels(full)
+    source_depths = {}
     records = []
     for f, row in rows.items():
         print("Synthesizing", f, flush=True)
@@ -182,6 +186,23 @@ def build(cache, render, stereo, out):
         layers.update(perimeter.opposite(output, f, params, body, faces, full))
         layers["boundary_weight"] = perimeter.recover(output, f, params, full, gray)
         layers.update(side_aperture.composite(output, f, params, full, aperture))
+        layers.update(rim_detail(output, f, params, meta["rims"], full))
+        layers.update(
+            mirror_hull.far_housing(
+                output, f, params, *mirror, full, body, faces, source_depths
+            )
+        )
+        layers.update(
+            sill_gap.composite(
+                output,
+                f,
+                params,
+                meta["colour_fit"],
+                meta["gap_fit"],
+                shadow,
+                meta["floor_fit"]["z_m"],
+            )
+        )
         pred = output.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

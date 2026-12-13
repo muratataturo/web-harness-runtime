@@ -111,3 +111,72 @@ def composite(result, f, x, vertices, faces, photos):
     weight = a * np.clip((avg(cost1(color - patch) * a, 9) - 4) / 24, 0, 1)
     patch += (0.70 * weight)[:, :, None] * (color - patch)
     return {"mirror_origin": [l, h], "mirror_weight": weight, "mirror_sources": ids}
+
+
+def unoccluded(m, points, body, faces, cache, frame):
+    if frame not in cache:
+        p, t, w = raster(body, faces, m)
+        xyz = (body[t] * w[:, :, None]).sum(1)
+        z = np.full(652 * 1160, np.inf, "f")
+        z[p] = xyz @ m[2, :3] + m[2, 3]
+        cache[frame] = z.reshape(652, 1160)
+    u, v = project(m, points).round().astype(int).T
+    if min(u.min(), v.min()) < 0 or u.max() >= 1160 or v.max() >= 652:
+        raise ValueError("Mirror outside calibrated image")
+    depth = points @ m[2, :3] + m[2, 3]
+    # Allow the stalk to meet the coarse body hull.
+    return cache[frame][v, u] > depth - 0.05
+
+
+def far_housing(result, f, x, vertices, triangles, photos, body, faces, cache):
+    """Reproject the dark housing beyond the windshield, testing both sightlines."""
+    if f in TRAIN or set(photos) != set(TRAIN):
+        raise ValueError("Expected training photos and an unseen camera")
+    m = turning_pose(f, x)
+    if m[2, 0] >= -0.65:
+        return {}
+    s = side(f)
+    v = vertices * [1, -s, 1]
+    p, t, w = raster(v, triangles, m)
+    if not len(p):
+        return {}
+    q = (v[t] * w[:, :, None]).sum(1)
+    valid = unoccluded(m, q, body, faces, {}, f)
+    if valid.mean() < 0.1:
+        return {}
+    q = q[valid]
+    u, y = (p[valid] % 1160, p[valid] // 1160)
+    ids = [i for i in TRAIN if projection(i, x)[2, 0] < -0.65]
+    rgb = np.zeros_like(q)
+    support = np.zeros(len(q))
+    for i in ids:
+        proj = reflect(i, s, x)
+        distance = np.linalg.norm(proj[2, :3] - m[2, :3])
+        color = sample(photos[i], project(proj, q)[:, None])[:, 0]
+        visible = unoccluded(
+            projection(i, x), q * [1, side(i) * s, 1], body, faces, cache, i
+        )
+        # Reflections of the studio and white paint are weak housing evidence.
+        weight = visible * np.exp(
+            -7 * distance - np.maximum(color.mean(1) - 60, 0) / 22
+        )
+        support += weight
+        rgb += weight[:, None] * color
+    left, top = u.min() - 5, y.min() - 5
+    patch = result[top : y.max() + 6, left : u.max() + 6]
+    indices = (y - top, u - left)
+    mask = np.zeros(patch.shape[:2], "f")
+    mask[indices] = np.clip(support / 0.22, 0, 1)
+    target = patch.copy()
+    observed = support > 1e-6
+    target[indices] = np.where(
+        observed[:, None], rgb / np.maximum(support[:, None], 1e-6), target[indices]
+    )
+    weight = 0.65 * blur(mask, 0.7)
+    patch += weight[:, :, None] * (blur(target, 0.55) - patch)
+    return {
+        "housing_sources": ids,
+        "housing_origin": [left, top],
+        "housing_weight": weight,
+        "housing_visible": valid.mean(),
+    }

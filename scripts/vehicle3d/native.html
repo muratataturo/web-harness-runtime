@@ -14,7 +14,10 @@ input{accent-color:#94ead9;flex:1}#score{font-variant-numeric:tabular-nums}p{mar
 #focus[hidden]{display:none} #focus button{font-size:14px}
 #areas{pointer-events:none;position:absolute;inset:0}
 #areas i{position:absolute;border:2px solid #e54610;box-shadow:0 0 0 1px #fff;border-radius:4px}
-#focusNote{color:#c5d6e0;margin:8px 0;font-size:14px}
+#terms{border-top:1px solid #446372;margin:16px 0;padding-top:14px}
+#strip{height:10px;border-radius:4px;overflow:hidden;display:flex;margin:8px 0}
+#strip i:nth-child(1){background:#fecf78}#strip i:nth-child(2){background:#89d4fa}#strip i:nth-child(3){background:#87dfd5}
+#termText{font-variant-numeric:tabular-nums;font-size:15px}#focusNote{color:#c5d6e0;margin:8px 0;font-size:14px}
 </style>
 <header><h1>KICKS　学習から外した12方向</h1><a href="comparison/photometric-panels.html">部位の比較と再試行</a><a href="comparison/photometric-refinement.html">差分画像と計測条件</a><a href="render/bodywork.png">車体プレビュー</a></header>
 <p>固定した車体範囲で SSIM 0.95以上、PSNR 21 dB以上が目標です。固定色の車体は別計測です。</p>
@@ -24,8 +27,10 @@ input{accent-color:#94ead9;flex:1}#score{font-variant-numeric:tabular-nums}p{mar
 <div id="scroller"><div id="stage"><img id="output" alt="Blenderの描画"><img id="photo" alt="評価写真"><div id="areas"></div><div id="bar"></div></div></div>
 <div class="tools"><span id="mode"></span><small>境界をドラッグ　／　スペースで写真と描画を交互に表示　／　← → で方向を変更</small></div>
 <div id="focus" hidden></div><div id="focusNote"></div>
+<section id="terms"><b>SSIMの低下分（1 − SSIM）</b><div id="strip" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="termText"></div><small>左から、局所的な平均の明るさ、コントラスト、明暗の並び方の順に、固定範囲での低下分を分けて表示します。各項の値は分ける順序に依存します。</small></section>
 <script>
-const {scores,previous,fixed,prior,control,zones,names,old,refs}=/*results*/
+const {deficits,scores,previous,fixed,prior,control,zones,names,old,refs}=/*results*/
 const ids=Object.keys(scores).sort(), $=s=>document.querySelector(s), stage=$('#stage'),range=$('input')
 
 
@@ -80,6 +85,14 @@ function select(id){
  if(action==='filter')$('#score').textContent=id+' 番　SSIM　従来設定 '+control[id].ssim.toFixed(5)+'　新設定 '+m.ssim.toFixed(5)
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===id))
  for(const name of opts)$('#'+name).ariaPressed=String(action===name)
+ const terms=deficits[(f?'fixed':'scores')+id]
+ const total=terms.reduce((a,b)=>a+b,0)
+ const label=['明るさ','コントラスト','構造']
+ $('#termText').textContent=(f?'固定色':'写真投影')+'　'+terms.map((v,i)=>{
+   const pct=total?100*v/total:0
+   $('#strip').children[i].style.width=pct+'%'
+   return label[i]+' '+v.toFixed(4)+'（'+pct.toFixed(1)+'%）'
+ }).join('　')
  showZones()
  location.hash=id
  move(range.value)
@@ -109,5 +122,5 @@ window.onkeydown=e=>{
  if(e.target!==range&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(ids[(ids.indexOf(current)+(e.key==='ArrowLeft'?11:1))%12])}
 }
 window.onhashchange=()=>{let id=location.hash.slice(1);if(ids.includes(id)&&current!==id)select(id)}
-select(ids.includes(location.hash.slice(1))?location.hash.slice(1):'06');move(50)
+select(ids.includes(location.hash.slice(1))?location.hash.slice(1):'30');move(50)
 </script></html>

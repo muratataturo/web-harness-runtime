@@ -449,11 +449,26 @@ try {
   }
   assert.equal(floor.z_m, -floor.selected.height_mm * 0.001);
   assert.ok((await page.locator("#fit").innerText()).includes(floor.selected.height_mm + " mm"));
+  assert.equal(panelScores.housing.frame, 30);
+  assert.equal(panelScores.frontwheel.frame, 30);
+  assert.equal(panelScores.othermirror.frame, 33);
   assert.equal(panelScores.gap.frame, 30);
   assert.equal(panelScores.frontcorner.frame, 6);
   assert.equal(panelScores.rearcorner.frame, 3);
   assert.equal(panelScores.hoodline.frame, 21);
   assert.equal(panelScores.roofline.frame, 33);
+  const gap = bundle.gap_fit;
+  assert.equal(panelScores.reargap.frame, 12);
+  assert.equal(gap.accepted, true);
+  assert.equal(new Set(gap.frames).size, gap.frames.length);
+  assert.ok(gap.frames.length >= 4 && gap.frames.every(i => bundle.training_frames.includes(i)));
+  const [baselineGap, validatedGap] = [gap.baseline_mae_px, gap.validation_mae_px].map(values => {
+    assert.equal(values.length, gap.frames.length);
+    assert.ok(values.every(v => Number.isFinite(v) && v >= 0));
+    return values.reduce((a, b) => a + b, 0) / values.length;
+  });
+  assert.ok(validatedGap < baselineGap);
+  assert.ok((await page.locator("#fit").innerText()).includes(validatedGap.toFixed(2)));
   const aperture = bundle.aperture_fit;
   assert.equal(panelScores.opening.frame, 6);
   assert.equal(panelScores.rightglass.frame, 24);

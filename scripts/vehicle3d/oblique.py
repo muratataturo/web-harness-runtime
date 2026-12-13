@@ -93,3 +93,75 @@ def apply(f, x, body, faces, profiles, photos, rgb):
         layers = side_sweep(f, x, m, body, faces, photos, result)
     layers.update(wheel_faces(f, x, m, profiles, photos, result))
     return result.round().clip(0, 255).astype("uint8"), layers
+
+
+def rim_patch(m, x, sign, axle, profile, sources):
+    """Integrate the projected rim over a 3 x 3 grid inside each pixel."""
+    from cpu_body import RADIUS, SIZE, wheel_xyz
+
+    center = [axle * x[4], sign * (x[5] + axle * x[6]), 0]
+    u, v = project(m, center).round().astype(int)
+    half = 64
+    n = 2 * half + 1
+    uv = (grid(0, 0, SIZE, SIZE) * 2 / (SIZE - 1) - 1) * [RADIUS, -RADIUS]
+    radius = np.linalg.norm(uv, axis=2)
+    depth = np.interp(radius, np.arange(26) * 0.01 + 0.005, profile)
+    vertices = wheel_xyz(sign, axle, x, uv, depth).reshape(-1, 3)
+    a = np.arange(SIZE * SIZE).reshape(SIZE, SIZE)[:-1, :-1][radius[:-1, :-1] < 0.248]
+    faces = np.vstack(
+        [
+            np.stack([a, a + SIZE, a + 1], 1),
+            np.stack([a + SIZE, a + SIZE + 1, a + 1], 1),
+        ]
+    )
+    scale = 3
+    mat = m.copy()
+    # Map the patch's upper left pixel edge to -0.5 on the finer grid.
+    offset = (half + 0.5 - np.array([u, v])) * scale - 0.5
+    mat[:2] = m[:2] * scale + offset[:, None] * m[2]
+    p, tri, w = raster(vertices, faces, mat)
+    xyz = (vertices[tri] * w[:, :, None]).sum(1)
+    if not len(p) or max((p // 1160).max(), (p % 1160).max()) >= n * scale:
+        raise ValueError("Rim outside integration patch")
+    rgb = np.zeros((len(p), 3), "f")
+    for camera, photo in sources:
+        # remap limits both axes to < 32767.
+        for start in range(0, len(p), 32000):
+            sl = slice(start, start + 32000)
+            rgb[sl] += sample(photo, project(camera, xyz[sl, None]))[:, 0] / len(
+                sources
+            )
+    rgba = np.zeros((n * scale, n * scale, 4), "f")
+    rgba[p // 1160, p % 1160, :3] = rgb
+    rgba[p // 1160, p % 1160, 3] = 1
+    return (u - half, v - half), cv2.resize(rgba, (n, n), interpolation=cv2.INTER_AREA)
+
+
+def rim_detail(result, f, x, profiles, photos):
+    """Correct the single-sample rim projection only on foreshortened faces."""
+    if f in TRAIN or set(photos) != set(TRAIN):
+        raise ValueError("Expected training photos and an unseen camera")
+    if abs(axis_distance(f)) > 2:
+        return {}
+    sign = side(f)
+    ids = sorted(
+        (i for i in TRAIN if side(i) == sign),
+        key=lambda i: min((i - f) % 36, (f - i) % 36),
+    )[:2]
+    sources = [(projection(i, x), photos[i]) for i in ids]
+    m = turning_pose(f, x)
+    origins, weights = [], []
+    for axle in (-1, 1):
+        name = ("Front" if axle == 1 else "Rear") + (" L" if sign > 0 else " R")
+        (u, v), rgba = rim_patch(m, x, sign, axle, profiles[name]["offset_m"], sources)
+        h, w = rgba.shape[:2]
+        patch = result[v : v + h, u : u + w]
+        if min(u, v) < 0 or patch.shape[:2] != (h, w):
+            raise ValueError("Rim outside calibrated image")
+        delta = rgba[:, :, :3] - rgba[:, :, 3:] * patch
+        # Retain low-frequency illumination and suppress conflicting projections.
+        weight = 0.68 * np.exp(-blur(abs(delta).mean(2), 1.7) / 45)
+        patch += weight[:, :, None] * (delta - blur(delta, 1.05))
+        origins.append((u, v))
+        weights.append(weight)
+    return {"rim_sources": ids, "rim_origins": origins, "rim_weights": weights}

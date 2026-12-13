@@ -10,6 +10,11 @@ from skimage.metrics import structural_similarity
 
 # Window centres, in the 1160 x 652 reference. Never imported by synthesis.
 REGIONS = [
+    (30, "gap", "ドア下の隙間", (388, 320, 487, 366)),
+    (12, "reargap", "後方から見たドア下の隙間", (378, 318, 482, 371)),
+    (30, "housing", "奥のドアミラー", (745, 150, 813, 199)),
+    (30, "frontwheel", "手前の前輪", (477, 280, 551, 417)),
+    (33, "othermirror", "反対側から見た奥のドアミラー", (366, 154, 426, 205)),
     (6, "opening", "前席の側窓と奥のミラー", (416, 125, 590, 194)),
     (3, "leftglass", "前方から見た前席の側窓", (466, 123, 649, 192)),
     (24, "rightglass", "前方から見た反対側の側窓", (526, 133, 720, 213)),
@@ -17,7 +22,6 @@ REGIONS = [
     (12, "wheel", "手前の後輪", (473, 260, 541, 410)),
     (6, "sill", "ドア下端と接地影", (381, 292, 709, 405)),
     (30, "oblique", "前方から見た側面", (355, 111, 548, 419)),
-    (30, "gap", "ドア下の隙間", (388, 320, 487, 366)),
     (30, "sidewindow", "前席の側窓と支柱", (390, 117, 510, 196)),
     (30, "mirror", "手前のドアミラー", (421, 170, 492, 210)),
     (30, "frontpane", "フロントガラス", (510, 117, 755, 196)),
@@ -115,6 +119,13 @@ def fit_summary(bundle):
             f"床の明るさを{floor['quantile'] * 100:.0f}パーセンタイルに決めました。"
             "窓越しの明るさは12枚ずつ入れ替えて検証し、"
             f"室内は1 mあたり{cabin['cells']}区画、窓は{cabin['resolution']}区画を選びました。"
+        )
+    gap = bundle.get("gap_fit", {})
+    if gap.get("accepted"):
+        summary += (
+            f"</p><p>ドア下の隙間が見える学習写真{len(gap['frames'])}方向のうち、1方向ずつを外して車体底面の幅と外縁の高さを推定しました。"
+            f"境界の平均絶対誤差は {np.mean(gap['baseline_mae_px']):.2f} → {np.mean(gap['validation_mae_px']):.2f} 画素でした。"
+            f"全方向で再推定した底面の半幅は {gap['half_width_mm']} mm、外縁との高低差は {gap['rise_mm']} mm です。実測寸法ではありません。"
         )
     if "aperture_fit" in bundle:
         fit = bundle["aperture_fit"]

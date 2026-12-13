@@ -14,6 +14,54 @@ from skimage.metrics import structural_similarity
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def check_details(data, f, training):
+    """Check the source cameras and footprint of each local correction."""
+
+    def patch(origin, weight):
+        u, v = origin
+        h, w = weight.shape
+        if (
+            min(h, w) <= 0
+            or min(u, v) < 0
+            or u + w > 1160
+            or v + h > 652
+            or not ((weight >= 0) & (weight <= 1)).all()
+        ):
+            raise ValueError("Invalid detail footprint")
+
+    if "gap_weight" in data:
+        weight = data["gap_weight"]
+        if weight.shape != (148, 896) or not ((weight >= 0) & (weight <= 1)).all():
+            raise ValueError("Invalid gap footprint")
+    if "rim_sources" in data:
+        from part_geometry import side
+
+        ids = sorted(
+            (i for i in training if side(i) == side(f)),
+            key=lambda i: min((i - f) % 36, (f - i) % 36),
+        )[:2]
+        if (
+            list(data["rim_sources"]) != ids
+            or data["rim_origins"].shape != (2, 2)
+            or data["rim_weights"].shape != (2, 129, 129)
+        ):
+            raise ValueError("Invalid rim projections")
+        for origin, weight in zip(
+            data["rim_origins"], data["rim_weights"], strict=True
+        ):
+            patch(origin, weight)
+    if "housing_sources" in data:
+        ids = list(data["housing_sources"])
+        if (
+            not ids
+            or len(set(ids)) != len(ids)
+            or not set(ids).issubset(training)
+            or not 0.10 <= float(data["housing_visible"]) <= 1
+        ):
+            raise ValueError("Invalid housing projections")
+        patch(data["housing_origin"], data["housing_weight"])
+
+
 def db(value):
     return "∞" if value is None else f"{value:.2f}"
 
@@ -405,7 +453,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             from panel_report import publish_panels
 
             publish_panels(cache, render, stereo, destination)
-            link += ' · <a href="photometric-panels.html">窓の2層と側面の拡大比較</a>'
+            link += ' · <a href="photometric-panels.html">ミラー・車輪・窓と側面の拡大比較</a>'
             interpolation += "側面パネルの幅とミラーの形状を分けて推定し、正面・背面の隣で反対側の模様を奥行きに沿って再投影しました。窓を正面に近い角度で見た方向では反射と透過を2層で推定しました。"
         perimeter = False
         if (stereo / "surface-03.npz").is_file():
@@ -421,6 +469,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 ):
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
+                    check_details(data, f, rig["training_frames"])
                     edge = data["boundary_weight"]
                     if (
                         edge.shape != (652, 1160)
