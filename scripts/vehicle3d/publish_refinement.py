@@ -51,6 +51,24 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_chroma(data):
+    keys = {"chroma_table", "chroma_sampling", "chroma_delta"}
+    if {k for k in data if k.startswith("chroma_")} != keys:
+        raise ValueError("Incomplete chroma response")
+    q, sampling, delta = (
+        data[k] for k in ("chroma_table", "chroma_sampling", "chroma_delta")
+    )
+    if (
+        np.shape(sampling) != ()
+        or sampling != 2
+        or q.shape != (8, 8)
+        or not ((q >= 1) & (q <= 255) & (q == np.floor(q))).all()
+        or delta.shape != (432, 896, 3)
+        or not (np.abs(delta) <= 6).all()
+    ):
+        raise ValueError("Invalid chroma response")
+
+
 def check_joint(data, f, training):
     keys = {"joint_sources", "joint_weight", "joint_tone", "joint_shift_px"}
     expected = [(f - 2) % 36 + 1, f % 36 + 1]
@@ -516,6 +534,8 @@ def check_details(data, f, training):
         check_curve(data, f, training)
     if any(k.startswith("rear_pane_") for k in data):
         check_rear_pane(data, f, training)
+    if any(k.startswith("chroma_") for k in data):
+        check_chroma(data)
     if any(k.startswith("joint_") for k in data):
         check_joint(data, f, training)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):

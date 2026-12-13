@@ -54,3 +54,41 @@ def apply(image, layers, profile):
     dz = idctn(ac * weak * gain[..., None, None], **args)
     patch -= dz.transpose(0, 2, 1, 3).reshape(patch.shape[:2] + (1,))
     return {"codec_gain": gain, "codec_table": q}
+
+
+def chroma_plane(c, q):
+    """Estimate lost 4:2:0 detail and weak AC in native JPEG block coordinates."""
+    import cv2
+
+    h, w = c.shape
+    small = cv2.resize(c, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+    args = {"axes": (2, 3), "norm": "ortho"}
+    ac = dctn(blocks(small), **args)
+    ac[:, :, 0, 0] = 0
+    weak = ndtr((0.5 - abs(ac / q)) / 0.18)
+    diff = idctn(ac * weak, **args).transpose(0, 2, 1, 3).reshape(small.shape)
+    return cv2.resize(diff, (w, h)) + (c - cv2.resize(small, (w, h)))
+
+
+def chroma(image, layers, profile):
+    """Approximate the training camera's chroma response after all reprojections."""
+    import cv2
+
+    tables, sampling = profile
+    if any(k.startswith("chroma_") for k in layers):
+        raise ValueError("Chroma response already applied")
+    if sampling != 2 or 1 not in tables:
+        raise ValueError("Expected 4:2:0 and a chroma quantization table")
+    q = np.asarray(tables[1], dtype="f").reshape(8, 8)
+    if not ((q >= 1) & (q <= 255) & (q == np.floor(q))).all():
+        raise ValueError("Invalid chroma quantization table")
+    if image.shape != (652, 1160, 3) or image.dtype != np.float32:
+        raise ValueError("Expected floating point RGB at the calibrated resolution")
+    p = image[TILE]
+    y = cv2.cvtColor(p, cv2.COLOR_RGB2GRAY)
+    cb = chroma_plane((p[..., 2] - y) * 0.564, q)
+    cr = chroma_plane((p[..., 0] - y) * 0.713, q)
+    delta = np.stack([1.403 * cr, -0.714 * cr - 0.344 * cb, 1.773 * cb], 2)
+    correction = (0.55 * delta).clip(-6, 6)
+    p -= correction
+    return {"chroma_table": q, "chroma_sampling": sampling, "chroma_delta": correction}

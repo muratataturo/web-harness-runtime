@@ -318,6 +318,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(rear_pane.apply(adjusted, f, params, full, rear))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(joint_projection.apply(adjusted, f, params, full, z))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(transfer_response.chroma(adjusted, layers, profile))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

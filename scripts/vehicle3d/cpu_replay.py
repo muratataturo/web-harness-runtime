@@ -84,6 +84,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "curve_",
                 "rear_pane_",
                 "joint_",
+                "chroma_",
             )
         )
         for k in layers
@@ -218,6 +219,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(rear_pane.apply(pred, f, x, photos, rear))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(joint_projection.apply(pred, f, x, photos, layers["depth"]))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(transfer_response.chroma(pred, layers, profile))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
