@@ -1,5 +1,7 @@
+import { stopAt, itinerary, stay } from "./tour.js";
 import { build } from "esbuild";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 const root = "docs/japan/",
@@ -49,6 +51,13 @@ const places = src("places.txt").trim().split("\n");
 assert.equal(places.length, 47);
 const validated = JSON.stringify(areas, null, 2) + "\n";
 const packs = [];
+const posters = [];
+const terrains = {};
+const specs = src("stops.txt")
+  .trim()
+  .split("\n")
+  .map((l) => l.split(" "));
+assert.equal(specs.length, 94);
 for (const [i, r] of areas.entries()) {
   const meta = places[i >> 1].split(" "),
     offset = i % 2 ? 6 : 2;
@@ -106,15 +115,77 @@ for (const [i, r] of areas.entries()) {
   );
   assert(fs.statSync(root + "data/" + i + ".webp").size > 1000);
   packs.push(pack);
+  const [place, ...kinds] = specs[i];
+  assert.equal(place, r.name);
+  assert.equal(kinds.length, 3);
   Object.assign(r, {
+    models: ["station", ...kinds],
     id: i,
     note: notes[i * 2],
     dish: notes[i * 2 + 1],
     count: d.blocks.length,
   });
 }
+for (const r of areas) {
+  const path = "data/views-" + r.id + ".js";
+
+  const steps = [0, 1, 2, 3, 4].map((i) => stopAt(r, i));
+  for (const k of ["food", "inns", "rent"]) if (r[k]) steps.push(stay(r, k));
+  if (steps.some((s) => s.relief != null)) {
+    const payload = read(root + "data/relief-" + r.id + ".js");
+    assert(payload.startsWith("window.relief=") && payload.length < 1048576);
+    terrains[r.id] = JSON.parse(payload.slice("window.relief=".length, -2));
+    assert(terrains[r.id].h > 0);
+    const patch = read(root + "data/near-" + r.id + ".js");
+    const prefix = "window.relief.detail=";
+    assert(patch.startsWith(prefix) && patch.length < 1048576);
+    terrains[r.id].detail = JSON.parse(patch.slice(prefix.length, -2));
+    assert(
+      terrains[r.id].detail.photo.startsWith("data:image/webp;base64,UklG"),
+    );
+  }
+  const signature = createHash("sha256")
+    .update(
+      JSON.stringify(
+        steps.map((s) => [s.key, s.kind, s.name, s.inside, s.item?.url]),
+      ),
+    )
+    .digest("hex");
+  const prefix = "// " + signature + "\nwindow.posters[" + r.id + "]=";
+  const keys = steps.flatMap((s) =>
+    s.inside ? [s.key, s.key + "-in"] : [s.key],
+  );
+  if (process.argv.includes("--posters")) {
+    const images = Object.fromEntries(
+      keys.map((key) => [
+        key,
+        "data:image/webp;base64," +
+          fs
+            .readFileSync(work + "previews/" + key + ".webp")
+            .toString("base64"),
+      ]),
+    );
+    emit(path, prefix + JSON.stringify(images) + ";\n");
+  }
+  if (!process.argv.includes("--prepare")) {
+    const packed = read(root + path);
+    assert(packed.startsWith(prefix) && packed.length < 1048576, r.name);
+    const photos = JSON.parse(packed.slice(prefix.length, -2));
+    assert.deepEqual(Object.keys(photos), keys);
+    for (const url of Object.values(photos))
+      assert(
+        url.startsWith("data:image/webp;base64,UklG") && url.length > 1000,
+      );
+    posters.push(packed);
+  }
+  for (let d = 0; d <= 3; d++) {
+    const steps = itinerary(areas, r, d).flatMap((day) => day.stops);
+    assert.equal(steps.length, [3, 4, 8, 10][d]);
+    for (const step of steps) assert(step.label && step.query && step.slot);
+  }
+}
 emit("catalog.js", "window.areas=" + JSON.stringify(areas) + ";\n");
-for (const file of ["walk", "atlas"]) {
+for (const file of ["walk", "atlas", "stage"]) {
   const result = await build({
     entryPoints: ["scripts/japan/" + file + ".js"],
     bundle: true,
@@ -126,7 +197,9 @@ for (const file of ["walk", "atlas"]) {
     legalComments: "inline",
   });
   const license =
-    file === "walk" ? "/*! " + read("node_modules/three/LICENSE") + "*/\n" : "";
+    file !== "atlas"
+      ? "/*! " + read("node_modules/three/LICENSE") + "*/\n"
+      : "";
   emit(
     file + ".js",
     license + result.outputFiles[0].text.replace(/[ \t]+$/gm, ""),
@@ -143,7 +216,10 @@ const frame = src("frame.html").replace(
     .replace("実寸の旅", "全国編"),
 );
 const wrap = (html) => "window.walkFrame=" + JSON.stringify(html) + ";\n";
-emit("frame.js", wrap(frame));
+const stage = src("stage.html");
+const venue = (html) => "window.stageFrame=" + JSON.stringify(html) + ";\n";
+emit("stage.html", stage);
+emit("frame.js", wrap(frame) + venue(stage));
 const total = areas.reduce((n, r) => n + r.count, 0);
 console.log(
   "94 areas",
@@ -151,7 +227,7 @@ console.log(
   "outlines",
   ...["rent", "inns", "food"].map((k) => [k, areas.filter((r) => r[k]).length]),
 );
-if (!check) {
+if (!check && !process.argv.includes("--prepare")) {
   fs.mkdirSync(work, { recursive: true });
   const inline = (html) =>
     html
@@ -181,6 +257,12 @@ if (!check) {
     page.replace("<!--LOCAL-->", () =>
       script(
         wrap(inline(frame)) +
+          venue(inline(stage)) +
+          "window.terrains=" +
+          JSON.stringify(terrains) +
+          ";" +
+          "window.posters={};" +
+          posters.join("") +
           "window.towns={};window.photos={};" +
           packs.join("") +
           "window.thumbs=" +

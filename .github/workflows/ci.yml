@@ -37,6 +37,7 @@ jobs:
       - run: npx playwright install --with-deps chromium || npx playwright install chromium
       - run: node scripts/japan/build.mjs --check
       - run: node scripts/japan/check.mjs
+      - run: node scripts/japan/tour-check.mjs
       - run: node scripts/neighborhood/build.mjs --check
       - run: node scripts/neighborhood/check.mjs
       - run: node scripts/neighborhood/visit-check.mjs

@@ -1,3 +1,4 @@
+import { itinerary, stay } from "./tour.js";
 import { paint, unpack } from "./map.js";
 const $ = (id) => document.getElementById(id);
 const { areas } = window;
@@ -83,11 +84,49 @@ $("photo").onerror = () => {
   layer(false);
   $("sky").disabled = true;
 };
-function route(r, title, stops, slots) {
-  const names = stops.map((s) =>
-    s === r.dish ? town(r) + " " + s : r.pref + " " + s,
-  );
-  names[0] = r.lat + "," + r.lng;
+window.posters ??= {};
+let tour = [],
+  active = [],
+  cursor = 0;
+const pending = new Map();
+function previews(row) {
+  const id = row.id;
+  if (!window.posters[id] && !pending.has(id)) {
+    const script = document.createElement("script");
+    script.src = "data/views-" + id + ".js";
+    pending.set(
+      id,
+      new Promise((resolve) => {
+        script.onload = script.onerror = () => {
+          script.remove();
+          pending.delete(id);
+          resolve();
+        };
+      }),
+    );
+    document.head.append(script);
+  }
+  return pending.get(id);
+}
+async function fillPreviews(rows) {
+  await Promise.all(rows.map(previews));
+  for (const el of document.querySelectorAll("[data-poster]")) {
+    const key = el.dataset.poster;
+    const url = window.posters[key.split("-")[0]]?.[key];
+    if (url) el.src = url;
+    else el.hidden = true;
+  }
+}
+function card(stop, attr) {
+  const [front, inside] = stop.label.split("・");
+  const key = stop.key;
+  return `<div class="preview">
+ <button class="scene" ${attr} aria-label="${safe(stop.name)}の${front}を3Dで見る"><img data-poster="${key}" alt=""><span>◈ 3D　${front}</span></button>
+ ${stop.inside ? `<button class="inset" ${attr} data-room="true" aria-label="${safe(stop.name)}の${inside}を見る"><img data-poster="${key}-in" alt=""><span>${inside}</span></button>` : ""}
+ </div>`;
+}
+function route({ row: r, title, stops }, start) {
+  const names = stops.map((s) => s.query);
   const query = new URLSearchParams({
     api: 1,
     origin: names[0],
@@ -95,25 +134,24 @@ function route(r, title, stops, slots) {
     waypoints: names.slice(1, -1).join("|"),
   });
   return `<div class="day"><div class="dayhead"><b>${title}　${r.name}</b>${link("https://www.google.com/maps/dir/?" + query, "Google マップで経路")}</div>
- <ol>${stops.map((s, i) => `<li><small>${slots[i]}</small>${link(maps(i ? r.pref + " " + s : names[0]), s)}</li>`).join("")}</ol>
+ <ol>${stops
+   .map(
+     (s, i) => `<li>
+ <small>${String(i + 1).padStart(2, "0")}　${s.slot}</small>
+ ${card(s, 'data-step="' + (start + i) + '"')}
+ <div class="caption"><button data-step="${start + i}">${safe(s.name)} <span>→</span></button>${link(maps(s.query), "地図")}</div>
+ </li>`,
+   )
+   .join("")}</ol>
  <div class="snack">${link(maps(town(r) + " " + r.dish), "ご当地の味　" + r.dish)}　${link(maps(town(r) + " " + r.station + "駅 カフェ"), "カフェ休憩")}　${link(maps(town(r) + " " + r.station + "駅 夕食 郷土料理"), "駅近くで夕食")}</div></div>`;
 }
 function schedule() {
-  const n = +$("length").value,
-    r = current,
-    p = pairs(r);
-  const days =
-    n === 0
-      ? [route(r, "午後", r.route.slice(0, 3), ["13:00", "午後", "夕方"])]
-      : [
-          route(r, n === 1 ? "日帰り" : "DAY 1", r.route, [
-            "09:00",
-            "午前",
-            "昼過ぎ",
-            "午後",
-          ]),
-        ];
-  if (n > 1) {
+  const r = current,
+    p = pairs(r),
+    plan = itinerary(areas, r, +$("length").value);
+  tour = plan.flatMap((day) => day.stops);
+  const days = [route(plan[0], 0)];
+  if (plan.length > 1) {
     const rad = Math.PI / 180;
     const km = Math.round(
       12742 *
@@ -135,28 +173,17 @@ function schedule() {
     days.push(
       `<div class="transfer">${link("https://www.google.com/maps/dir/?" + query, r.station + "駅 → " + p.station + "駅（直線約" + km + "km）の乗り継ぎを確認")}　移動時間に応じて到着後の予定を調整してください。</div>`,
     );
-    days.push(
-      route(
-        p,
-        "DAY 2",
-        n === 2 ? p.route : p.route.slice(0, 3),
-        n === 2
-          ? ["到着", "到着後", "午後", "夕方"]
-          : ["到着", "到着後", "午後"],
-      ),
-    );
-    if (n === 3)
-      days.push(
-        route(
-          p,
-          "DAY 3",
-          [p.route[0], p.route[3], p.dish],
-          ["09:00", "午前", "昼食"],
-        ),
-      );
+
+    let offset = plan[0].stops.length;
+    for (const day of plan.slice(1)) {
+      days.push(route(day, offset));
+      offset += day.stops.length;
+    }
     days.push(`<button data-city="${p.id}">${p.name}の宿・街歩きへ →</button>`);
   }
+  $("tour").textContent = "▶　全" + tour.length + "地点を3Dで巡る";
   $("routes").innerHTML = days.join("");
+  fillPreviews(plan.map((day) => day.row));
 }
 $("length").onchange = schedule;
 const total = (d) =>
@@ -203,6 +230,14 @@ function offers() {
           Math.round(f.meters / 10) * 10 +
           "m",
     );
+  for (const [i, role] of ["rent", "inns", "food"].entries())
+    if (current[role]) {
+      const el = $("offers").children[i];
+      el.firstElementChild.insertAdjacentHTML(
+        "afterend",
+        card(stay(current, role), 'data-stay="' + role + '"'),
+      );
+    }
   $("disclosure").innerHTML =
     "掲載時の一例です。賃貸は月額で、同じ地域の別の駅も含みます。宿・お店は3D範囲外の場合もあります。" +
     (j?.from
@@ -352,25 +387,99 @@ async function render() {
         "地図ファイルを読み込めません。実景を見る、から場所を確認できます。";
   }
 }
-$("enter").onclick = () => {
+const viewer = $("viewer");
+function mount(title, html) {
   const frame = document.createElement("iframe");
-  frame.title = current.name + "の3D街歩き";
+  frame.title = title;
+  frame.srcdoc = html;
+  viewer.querySelector("iframe")?.remove();
+  viewer.append(frame);
+  if (!viewer.open) viewer.showModal();
+  frame.focus();
+}
+function showStep(index, inside = false) {
+  const stop = active[index];
+  if (!stop) return;
+  cursor = index;
+  viewer.classList.add("touring");
+  $("viewTitle").textContent = stop.name;
+  $("progress").textContent =
+    stop.city +
+    "　" +
+    stop.day +
+    "　" +
+    (stop.slot || "") +
+    "　" +
+    (index + 1) +
+    " / " +
+    active.length;
+  $("prior").disabled = index === 0;
+  $("next").textContent =
+    index === active.length - 1 ? "行程に戻る" : "次へ　→";
+  $("destination").hidden = !stop.query;
+  if (stop.query) $("destination").href = maps(stop.query);
+  const cfg = JSON.stringify({
+    ...stop,
+    startInside: inside && stop.inside,
+    data: window.terrains?.[stop.relief],
+  }).replaceAll("<", "\\u003c");
+  mount(
+    stop.name + "の3D模型",
+    window.stageFrame.replace(
+      "<!--STOP-->",
+      () =>
+        (stop.relief != null && !window.terrains
+          ? '<script src="data/relief-' +
+            stop.relief +
+            '.js"></script><script src="data/near-' +
+            stop.relief +
+            '.js"></script>'
+          : "") +
+        "<script>window.sceneStop=" +
+        cfg +
+        "</script>",
+    ),
+  );
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.step !== undefined) {
+    active = tour;
+    showStep(Number(b.dataset.step), !!b.dataset.room);
+  } else if (b.dataset.stay) {
+    active = ["rent", "inns", "food"]
+      .filter((k) => current[k])
+      .map((k) => stay(current, k));
+    showStep(
+      active.findIndex((s) => s.item === current[b.dataset.stay]),
+      !!b.dataset.room,
+    );
+  }
+});
+$("prior").onclick = () => showStep(cursor - 1);
+$("next").onclick = () =>
+  cursor === active.length - 1 ? viewer.close() : showStep(cursor + 1);
+$("enter").onclick = () => {
+  viewer.classList.remove("touring");
   const cfg = JSON.stringify({
     row: current,
     source: window.towns[current.id],
     photo: window.photos[current.id],
   }).replaceAll("<", "\\u003c");
-  frame.srcdoc = window.walkFrame.replace(
-    "<!--CONFIG-->",
-    () => "<script>window.trip=" + cfg + "</script>",
-  );
-  $("viewer").append(frame);
   $("viewTitle").textContent = current.name + "　/　駅周辺の3D模型";
-  $("viewer").showModal();
-  frame.focus();
+  mount(
+    current.name + "の3D街歩き",
+    window.walkFrame.replace(
+      "<!--CONFIG-->",
+      () => "<script>window.trip=" + cfg + "</script>",
+    ),
+  );
 };
-$("close").onclick = () => $("viewer").close();
-$("viewer").onclose = () => $("viewer").querySelector("iframe")?.remove();
+$("close").onclick = () => viewer.close();
+viewer.onclose = () => {
+  if (!viewer.open) viewer.querySelector("iframe")?.remove();
+};
 window.onhashchange = () => {
   if (!["#find", "#top", "#area-" + current.id].includes(location.hash))
     render();

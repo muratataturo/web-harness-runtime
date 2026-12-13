@@ -5,9 +5,18 @@
 ## 収録範囲
 
 - `places.txt` の各行が同一都道府県の定番と穴場の組です。各街に駅と立ち寄り先3か所、`notes.txt` に散歩のテーマと食べ物を収録しています。穴場は編集上の選定です。観光客数や混雑度の計測はしていません。
-- 地図と3Dの範囲は各駅を含む約0.8〜1km四方の街区です。駅の目印は駅線の両端の中点です。個人宅を地図上にピン留めしません。行程の立ち寄り先は範囲外の場合もあります。街間の距離は駅同士の大圏距離です。道路上の実移動距離、現地の時刻表や施設の営業日は Google マップや各施設で確認してください。
-- 3Dは[国土地理院の地理院地図Vector用タイル](https://github.com/gsi-cyberjapan/gsimaps-vector-experiment)の閉じた建物外周線をつなぎ、[シームレス空中写真](https://maps.gsi.go.jp/development/ichiran.html)を重ねています。建物外形の件数には分棟などを含みます。地面は平面です。高さ、外壁、樹木、道路幅は推定です。地図と空中写真の撮影・整備時期は異なります。駅は[国土交通省の国土数値情報（鉄道データ 2025年）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html)を加工しました。
-- [横浜・浅草編](../../docs/neighborhood/index.html)では個別の部屋・宿・店の模型も見られます。日本編は街のスケールを比べるための駅周辺の模型です。
+- 駅周辺の地図と街歩きの範囲は各駅を含む約0.8〜1km四方の街区です。駅の目印は駅線の両端の中点です。個人宅を地図上にピン留めしません。行程の立ち寄り先は範囲外の場合もあります。街間の距離は駅同士の大圏距離です。道路上の実移動距離、現地の時刻表や施設の営業日は Google マップや各施設で確認してください。
+- 駅周辺の街歩きは[国土地理院の地理院地図Vector用タイル](https://github.com/gsi-cyberjapan/gsimaps-vector-experiment)の閉じた建物外周線をつなぎ、[シームレス空中写真](https://maps.gsi.go.jp/development/ichiran.html)を重ねています。建物外形の件数には分棟などを含みます。地面は平面です。高さ、外壁、樹木、道路幅は推定です。地図と空中写真の撮影・整備時期は異なります。駅は[国土交通省の国土数値情報（鉄道データ 2025年）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html)を加工しました。
+- [横浜・浅草編](../../docs/neighborhood/index.html)では個別の部屋・宿・店の模型も見られます。日本編では賃貸・宿・飲食店の掲載例を選ぶと外観と室内のイメージを開けます。掲載先の写真や図面に基づく実物の復元ではありません。
+
+## 街の楽しみ方から3Dへ
+
+- 各カードの大きい画像から外観や景観、小窓から室内を開きます。「全○地点を3Dで巡る」で出発し、「次へ」で翌日へ進めます。ドラッグで見渡し、矢印キーか左下のパッドで歩きます。建物では上部のボタンからも室内に移れます。画面下のボタンは同じ場所の視点を切り替えます。
+- `tour.js` が画面の日程と3Dの順番を同時に組み立てます。午後は3、日帰りは4、1泊2日は8、2泊3日は10ステップで、同じ県の2つ目の街、3日目の昼食も含みます。移動区間は経路案内へのリンクです。離れた地点間を連続して歩く機能はありません。
+- `stops.txt` には各街の3地点を行程順で登録します。`scenery.js` が建物や地形の種類に応じて立体形状、表面材、視点、移動範囲を組み立てます。素材は[既存の内覧](../neighborhood/README.md)と共通です。94駅と282の立ち寄り先のうち、250地点に室内の例があります。公園・水辺・境内など126地点には屋外の視点があります。
+- 例として尾道の[駅の方杖](https://www.kanebako-se.co.jp/works/view/363)、[商店街](https://onomichi-hondoori.jp/about-us/detail.php?ac=1)、[千光寺公園の展望台](https://jia-award.jia.or.jp/kenchikusen/2023/best-architecture/2315/)、[市立美術館の外装](https://satokoumuten.jp/works/尾道市立美術館　増築)、[浜松市楽器博物館の鍵盤楽器](https://www.gakkihaku.jp/collection/)を参照しています。その他の多くの地点は種類ごとの共通模型です。展示物、建物の配置、店内などは演出であり、実際の間取りや入場の可否を示しません。
+- 函館・大月・尾道・竹原・徳島・鹿児島の展望シーンは[国土地理院の標高タイルとシームレス空中写真](https://maps.gsi.go.jp/development/ichiran.html)を加工し、近景と遠景の写真を標高メッシュ上で重ねています。視点、方角、展望台の高さは概算です。
+- `build.mjs --check` で全94エリアと4種類の日程、地点名・種類・掲載先とプレビューの対応、室内の有無を確認します。`tour-check.mjs` はPC・スマホ幅で外観、室内、日をまたぐ移動、昼食への直接移動を確かめます。
 
 ## 掲載例の扱い
 
@@ -31,6 +40,8 @@ node scripts/neighborhood/standalone.mjs
 node scripts/japan/build.mjs --check
 node scripts/japan/check.mjs --all
 node scripts/japan/check.mjs --standalone
+node scripts/japan/tour-check.mjs
+node scripts/japan/tour-check.mjs --standalone
 ```
 
 `.runtime/Japan.html` が全国版、`.runtime/Neighborhood.html` が横浜・浅草編です。相互に移動するには同じディレクトリに置きます。Playwright 用の Chromium、または `CHROME_PATH` に指定した Chrome を使用します。`--all` は94街区の地図と写真をPCとスマホ幅で開きます。3D操作は尾道、函館、首里、三島で確認します。
@@ -46,10 +57,15 @@ unzip -p .runtime/japan/train.zip '*Station.geojson' > .runtime/japan/train.json
 node scripts/japan/stations.mjs
 node scripts/japan/aerial.mjs
 node scripts/japan/vectors.mjs
+node scripts/japan/hills.mjs
 node --import tsx scripts/japan/collect.mjs rent --live
 node --import tsx scripts/japan/collect.mjs inns --live
 node --import tsx scripts/japan/collect.mjs food --live
-node scripts/japan/build.mjs --publish
+node scripts/japan/build.mjs --publish --prepare
+node scripts/japan/bake.mjs
+node scripts/japan/build.mjs --posters
 ```
 
 地理データは `.runtime/japan/tiles` にキャッシュします。収集は `--live` で未取得分のみ、`--live --refresh` で再取得、フラグなしで保存済みのページを再検証します。401・403・429を受けた場合はそのサービスの取得を停止します。`--publish` は既存の個別候補が欠落すると止まります。掲載終了などを確認した場合のみ `--accept-loss` を追加します。出力後にビルド検証と画面テストを再実行してください。
+
+シーンだけを変更したときは `node scripts/japan/build.mjs --prepare`、`node scripts/japan/bake.mjs`、`node scripts/japan/build.mjs --posters` の順でプレビューを更新します。プレビューは実際の WebGL 画面を撮影し、10エリアごとにページを閉じます。
