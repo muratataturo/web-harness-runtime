@@ -14,6 +14,7 @@ import front_transfer
 import lateral_layers
 import mirror_hull
 import numpy as np
+import rear_pane
 import roof_surface
 import side_bound
 import spoke_depth
@@ -80,6 +81,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "opening_",
                 "codec_",
                 "curve_",
+                "rear_pane_",
             )
         )
         for k in layers
@@ -143,6 +145,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     tangent = tangent_filter.calibrate(cache)
     maps = side_bound.distances(photos)
     curves = bumper_curve.calibrate(x, photos)
+    rear = rear_pane.calibrate(x, photos)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -209,6 +212,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(transfer_response.apply(pred, layers, profile))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(bumper_curve.apply(pred, f, x, curves, cache))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(rear_pane.apply(pred, f, x, photos, rear))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

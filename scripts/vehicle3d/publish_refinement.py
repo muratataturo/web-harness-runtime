@@ -51,6 +51,39 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_rear_pane(data, f, training):
+    keys = {
+        "rear_pane_sections_m",
+        "rear_pane_weight",
+        "rear_pane_origin",
+        "rear_pane_source",
+    }
+    sources = {12: 16, 15: 13}
+    if (
+        f not in sources
+        or not {11, 13, 14, 16, 17}.issubset(training)
+        or {k for k in data if k.startswith("rear_pane_")} != keys
+        or not np.array_equal(data["rear_pane_source"], sources[f])
+    ):
+        raise ValueError("Unexpected rear pane evidence")
+    origin = np.asarray(data["rear_pane_origin"])
+    w = np.asarray(data["rear_pane_weight"])
+    pos = np.asarray(data["rear_pane_sections_m"])
+    if (
+        origin.shape != (2,)
+        or origin.dtype.kind not in "iu"
+        or w.ndim != 2
+        or not np.any(w)
+        or not ((w >= 0) & (w <= 0.85001)).all()
+        or pos.shape != (2,)
+        or not np.isin(pos, np.arange(-190, 11, 5) / 100).all()
+    ):
+        raise ValueError("Invalid rear pane projection")
+    u, v = map(int, origin)
+    if u < 0 or v < 0 or u + w.shape[1] > 1160 or v + w.shape[0] > 652:
+        raise ValueError("Rear pane outside projection")
+
+
 def check_curve(data, f, training):
     keys = {
         "curve_radius_m",
@@ -457,6 +490,8 @@ def check_details(data, f, training):
         check_codec(data)
     if any(k.startswith("curve_") for k in data):
         check_curve(data, f, training)
+    if any(k.startswith("rear_pane_") for k in data):
+        check_rear_pane(data, f, training)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
         check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):

@@ -18,6 +18,7 @@ import mirror_hull
 import numpy as np
 import perimeter
 import plate_fit
+import rear_pane
 import roof_surface
 import side_aperture
 import side_bound
@@ -174,6 +175,7 @@ def build(cache, render, stereo, out, learn_detail=False):
         tangent = tangent_filter.calibrate(cache)
         maps = side_bound.distances(full)
         curves = bumper_curve.calibrate(params, full)
+        rear = rear_pane.calibrate(params, full)
         net, report = cpu_detail.calibrate(params, body, faces, full, labels)
         rig_file = target / "component-rig.json"
         rig = json.loads(rig_file.read_text())
@@ -311,6 +313,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(transfer_response.apply(adjusted, layers, profile))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(bumper_curve.apply(adjusted, f, params, curves, cache))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(rear_pane.apply(adjusted, f, params, full, rear))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
