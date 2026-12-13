@@ -271,6 +271,41 @@
         display: none;
       }
     }
+    #options {
+      display: flex;
+      position: absolute;
+      right: 3%;
+      top: calc(4% + 158px);
+      z-index: 1;
+      gap: 6px;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    #options button {
+      min-width: 84px;
+      font-size: 12px;
+    }
+    .quiet #options {
+      display: none;
+    }
+    @media (max-width: 850px) {
+      #options {
+        top: 162px;
+      }
+      #options button {
+        min-width: 75px;
+        padding: 7px 11px;
+      }
+    }
+    @media (max-height: 520px) {
+      #options {
+        top: 9px;
+        right: 94px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        max-width: 47%;
+      }
+    }
   </style>
   <body>
     <canvas
@@ -298,6 +333,13 @@
     <div id="pad"><i></i></div>
     <button id="photo" title="表示の切替 H">画面表示</button
     ><button id="door" hidden></button>
+    <aside id="options">
+      <button id="pier">桟橋へ</button
+      ><button id="spiral" hidden>らせん階段</button
+      ><button id="roam" aria-pressed="false" title="F で切り替え">
+        自由歩行</button
+      ><button id="audio" aria-pressed="false">環境音</button>
+    </aside>
     <footer>
       <div id="toggles">
         <button id="auto">▶ 自動で歩く</button><button id="speed">等速</button
@@ -323,6 +365,7 @@
       window.surfaceParts = [];
     </script>
     <!--SURFACES-->
+    <script src="data/evening.js"></script>
     <script src="data/prints.js"></script>
     <script src="data/harbor.js"></script>
     <script src="data/relief-66.js"></script>

@@ -128,6 +128,7 @@ function card(stop, attr) {
 function panorama(art) {
   const options = [
     [0, "駅から歩く"],
+    [7, "桟橋"],
     [1, "商店街"],
     [2, "喫茶店"],
     [3, "石段"],

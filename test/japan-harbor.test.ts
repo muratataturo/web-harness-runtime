@@ -1,3 +1,14 @@
+import {
+  routeIndex,
+  moveFree,
+  stairPoint,
+  walkable,
+  ground,
+  fromPlaza,
+  origin,
+  pierHeight,
+  onDeck,
+} from "../scripts/japan/roam.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -70,4 +81,67 @@ test("展望台で実景を開く座標と視線を国土地理院の格子か�
   assert(Math.abs(lat - 34.41071) < 0.00001);
   assert(Math.abs(lon - 133.19749) < 0.00001);
   assert.equal(url.searchParams.get("heading"), "90");
+});
+
+// Exercise the same swept movement and surface selection as WASD, including very large steps.
+const nearest = routeIndex(route);
+const resolve = (x: number, z: number) =>
+  walkable(route, { nearest }, route.streetStart + 21, x, z);
+test("駅改札前から桟橋へ徒歩で往復し、水際と券売機の手前で止まる", () => {
+  const player = { ...origin, height: pierHeight(0) };
+  const state = { s: 0, room: 0 };
+  function walk(d: number) {
+    moveFree(
+      state,
+      player,
+      d * Math.sin(origin.yaw),
+      d * Math.cos(origin.yaw),
+      resolve,
+    );
+    return ground(player.x, player.z).z;
+  }
+  assert.ok(Math.abs(walk(-32) + 27.56) < 0.18);
+  assert.ok(Math.abs(walk(204) - 162) < 0.2);
+  assert.ok(Math.abs(player.height - pierHeight(162)) < 1e-6);
+  assert.ok(Math.abs(walk(-162)) < 0.23);
+  assert.equal(onDeck(2.81, -23.55), false);
+  assert.equal(onDeck(-6.55, 51), false);
+  assert.equal(onDeck(5, 140), false);
+  assert.equal(onDeck(-64, 95), true);
+  const start = fromPlaza(2.81, -19);
+  const collision = { ...start, height: pierHeight(-19) };
+  moveFree(
+    state,
+    collision,
+    -6 * Math.sin(origin.yaw),
+    -6 * Math.cos(origin.yaw),
+    resolve,
+  );
+  assert.ok(ground(collision.x, collision.z).z > -22.6);
+});
+test("展望台かららせんの全区間を歩いて戻り、階段の高さと足元が一致する", () => {
+  const player = stairPoint(route, 0);
+  const pos = { s: player.s, room: 0 };
+  for (let i = 1; i <= 198; i++) {
+    const target = stairPoint(route, Math.min(i, 198 - i) / 100);
+    moveFree(pos, player, target.x - player.x, target.z - player.z, resolve);
+    assert.ok(Math.hypot(player.x - target.x, player.z - target.z) < 0.001);
+    assert.ok(Math.abs(player.height - target.height) < 0.15);
+  }
+});
+
+test("自由歩行でも同じ地形を使い、駅から坂を越えて美術館へ歩いて戻れる", () => {
+  const player = { ...origin, height: pierHeight(0) };
+  const pos = { s: 0, room: 0 };
+  const path = Array.from({ length: Math.ceil(route.end * 2) }, (_, i) =>
+    route.point(i / 2),
+  );
+  for (const q of [...path, ...path.reverse()]) {
+    moveFree(pos, player, q.x - player.x, q.z - player.z, resolve);
+    assert.ok(
+      Math.hypot(player.x - q.x, player.z - q.z) < 0.15,
+      "near " + pos.s + " at " + q.x + ", " + q.z,
+    );
+    assert.ok(Math.abs(player.height - q.y) < 0.65, "elevation near " + pos.s);
+  }
 });

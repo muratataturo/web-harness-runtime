@@ -1,3 +1,4 @@
+import { ground } from "./roam.js";
 import { chromium } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -13,6 +14,7 @@ try {
   for (const width of [1280, 390]) {
     const p = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 820 },
+      reducedMotion: process.env.CI ? "reduce" : "no-preference",
       deviceScaleFactor: process.env.CI ? 0.48 : 1,
     });
     p.setDefaultTimeout(90000);
@@ -33,7 +35,7 @@ try {
     await p.waitForSelector("#enter:enabled");
     const compact = width === 390;
     if (compact) await p.selectOption("#length", "0");
-    assert.equal(await p.locator(".coast button").count(), compact ? 5 : 7);
+    assert.equal(await p.locator(".coast button").count(), compact ? 6 : 8);
     await p
       .locator(".coast")
       .evaluate((el) => el.scrollIntoView({ block: "start" }));
@@ -72,7 +74,61 @@ try {
     const station = await street.getAttribute("href");
     assert(station.startsWith("https://www.google.com/maps/@?"));
     await shot("station");
+    if (!compact && !process.env.CI) {
+      await f.locator("#pier").click();
+      await f.locator('body[data-roam="port"]').waitFor();
+      const audio = f.locator("#audio");
+      await audio.click();
+      assert.equal(await audio.getAttribute("aria-pressed"), "true");
+      const start = await body.getAttribute("data-position");
+      await p.keyboard.down("w");
+      await f
+        .locator('body:not([data-position="' + start + '"])')
+        .waitFor({ timeout: 15000 });
+      await p.keyboard.up("w");
+      await shot("pier");
+      await f.locator("#light").click();
+      await shot("dusk");
+      await f.locator("#light").click();
+      await audio.click();
+      assert.equal(await audio.getAttribute("aria-pressed"), "false");
+      await f.locator("#pier").click();
+      await f.locator('body[data-roam="guide"]').waitFor();
+    }
     if (!compact && process.argv.includes("--full")) {
+      // No scene or waypoint jumps between the station gates and the end of the pier.
+      await f.locator("#roam").click();
+      await f.locator('body[data-roam="free"]').waitFor();
+      const plazaZ = async () =>
+        ground(
+          ...(await body.getAttribute("data-position")).split(",").map(Number),
+        ).z;
+      const walkTo = async (key, goal, sign) => {
+        const start = Date.now();
+        await p.keyboard.down(key);
+        try {
+          let z = await plazaZ();
+          while (sign * (goal - z) > 0) {
+            assert(Date.now() - start < 120000, "stopped at " + z);
+            await p.waitForTimeout(120);
+            const next = await plazaZ();
+            assert(sign * (next - z) >= -0.02, "reversed at " + next);
+            z = next;
+          }
+          console.log("plaza", z, Date.now() - start);
+        } finally {
+          await p.keyboard.up(key);
+        }
+      };
+      await p.keyboard.down("ShiftLeft");
+      await walkTo("w", -24, -1);
+      await f.locator('body[data-indoor="true"]').waitFor();
+      await shot("concourse");
+      await walkTo("s", 157, 1);
+      await p.keyboard.up("ShiftLeft");
+      await f.locator('body[data-roam="port"]').waitFor();
+      await p.keyboard.press("f");
+      await f.locator('body[data-roam="guide"]').waitFor();
       const start = Date.now();
       await f.locator("#speed").click();
       await f.locator("#speed").click();
@@ -120,6 +176,12 @@ try {
     await at(2);
     await stop(4);
     await at(3);
+    if (!compact && !process.env.CI) {
+      await f.locator("#spiral").click();
+      await f.locator('body[data-roam="free"]').waitFor();
+      await shot("spiral");
+      await stop(4);
+    }
     assert.notEqual(await street.getAttribute("href"), station);
     await f.locator("#light").click();
     await f.locator("#air").click();
