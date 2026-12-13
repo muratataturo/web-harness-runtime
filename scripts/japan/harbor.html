@@ -306,6 +306,100 @@
         max-width: 47%;
       }
     }
+    #folio:not([hidden]) {
+      display: flex;
+      align-items: center;
+      position: absolute;
+      bottom: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      gap: 6px;
+      padding: 6px;
+      background: #081c29ce;
+      border-radius: 30px;
+      white-space: nowrap;
+    }
+    #folio button:disabled {
+      opacity: 0.45;
+    }
+    #pageNo {
+      min-width: 50px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    body[data-album="true"] :is(header, #map, #options, #pad, #photo, footer) {
+      display: none;
+    }
+    #seat,
+    #read {
+      background: #ffdf9f;
+      color: #371d11;
+    }
+    @media (max-width: 850px) {
+      #tips {
+        line-height: 1.3;
+        max-height: 28px;
+        overflow: hidden;
+      }
+    }
+    #enlarged {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 1;
+      background: rgba(5, 16, 23, 0.96);
+      border: 0;
+      border-radius: 0;
+      width: 100%;
+      height: 100%;
+      cursor: zoom-out;
+    }
+    #artwork {
+      width: min(94vw, 102vh);
+      max-height: 70dvh;
+      object-fit: contain;
+    }
+    #folioCaption {
+      display: none;
+    }
+    body[data-album="true"] #tips {
+      z-index: 2;
+    }
+    @media (orientation: portrait) {
+      body[data-album="true"] #folioCaption {
+        position: absolute;
+        display: grid;
+        gap: 6px;
+        top: 7%;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        text-align: center;
+        color: #fff7dd;
+        text-shadow: 0 2px 5px #140a01;
+        font-family: serif;
+        pointer-events: none;
+      }
+      #folioTitle {
+        font-size: 24px;
+      }
+      #folioNote {
+        font-size: 15px;
+      }
+      #folio button {
+        min-height: 40px;
+      }
+      body[data-seated="true"] #options button:not(#seat) {
+        display: none;
+      }
+    }
+    @media (max-height: 520px) {
+      #folio:not([hidden]) {
+        bottom: 25px;
+      }
+    }
   </style>
   <body>
     <canvas
@@ -334,12 +428,27 @@
     <button id="photo" title="表示の切替 H">画面表示</button
     ><button id="door" hidden></button>
     <aside id="options">
-      <button id="pier">桟橋へ</button
+      <button id="read" hidden>画集を開く</button
+      ><button id="seat" hidden>席に着く</button
+      ><button id="books">古書店へ</button><button id="pier">桟橋へ</button
       ><button id="spiral" hidden>らせん階段</button
       ><button id="roam" aria-pressed="false" title="F で切り替え">
         自由歩行</button
       ><button id="audio" aria-pressed="false">環境音</button>
     </aside>
+    <button id="enlarged" hidden aria-label="見開きに戻る">
+      <img id="artwork" alt="" />
+    </button>
+    <div id="folioCaption" aria-live="polite">
+      <strong id="folioTitle"></strong><span id="folioNote"></span>
+    </div>
+    <div id="folio" hidden>
+      <button id="prev" aria-label="前の見開き">← 前へ</button
+      ><span id="pageNo" aria-live="polite"></span
+      ><button id="next" aria-label="次の見開き">次へ →</button
+      ><button id="magnify" aria-pressed="false">拡大</button
+      ><button id="closeBook">閉じる</button>
+    </div>
     <footer>
       <div id="toggles">
         <button id="auto">▶ 自動で歩く</button><button id="speed">等速</button
@@ -365,6 +474,8 @@
       window.surfaceParts = [];
     </script>
     <!--SURFACES-->
+    <script src="data/stock.js"></script>
+    <script src="data/windows.js"></script>
     <script src="data/evening.js"></script>
     <script src="data/prints.js"></script>
     <script src="data/harbor.js"></script>

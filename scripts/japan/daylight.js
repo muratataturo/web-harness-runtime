@@ -68,6 +68,7 @@ export function film(renderer, world, camera) {
     inv: { value: camera.projectionMatrixInverse },
     late: { value: 0 },
     inside: { value: 0 },
+    focus: { value: 0 },
   };
   const pass = (fragmentShader) =>
     new T.ShaderMaterial({
@@ -86,7 +87,7 @@ export function film(renderer, world, camera) {
  gl_FragColor=vec4(total/9.,1.);
  }`);
   const color =
-    pass(`varying vec2 v;uniform sampler2D source,z,bloom;uniform vec2 size;uniform mat4 inv;uniform float late,inside;
+    pass(`varying vec2 v;uniform sampler2D source,z,bloom;uniform vec2 size;uniform mat4 inv;uniform float late,inside,focus;
  vec3 point(vec2 p){
  vec4 q=inv*vec4(p*2.-1.,texture2D(z,p).r*2.-1.,1.);
  return q.xyz/q.w;
@@ -116,6 +117,15 @@ export function film(renderer, world, camera) {
  vec2 s=vec2(1.,0.)/size;
  vec3 sharp=c*4.-texture2D(source,v+s).rgb-texture2D(source,v-s).rgb-texture2D(source,v+s.yx).rgb-texture2D(source,v-s.yx).rgb;
  c+=clamp(sharp,-c*.5,c*.65)*.14;
+ if(focus>0.&&dist>.83){
+   float coc=focus*smoothstep(.83,1.74,dist);
+   vec3 acc=c;
+   for(int j=0;j<22;j++){
+    dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+    acc+=texture2D(source,v+dir*sqrt(float(j)+1.)*.00162*coc).rgb;
+   }
+   c=acc/23.;
+ }
  c*=clamp(1.-.18*ao,.3,1.)*mix(.91,1.13,inside);
  c+=b*(.013+.012*late);
  c*=1.11-.65*dot(v-.5,v-.5);
@@ -129,7 +139,8 @@ export function film(renderer, world, camera) {
   let scale = 1,
     slow = 0,
     fast = 0;
-  return (indoor, dusk, moving, dt) => {
+  return (indoor, dusk, moving, dt, focus) => {
+    uniforms.focus.value = focus;
     if (moving && dt > 0) {
       slow = dt > 0.041 ? slow + 1 : 0;
       fast = dt < 0.023 ? fast + 1 : 0;

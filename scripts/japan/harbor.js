@@ -1,3 +1,9 @@
+import { album } from "./album.js";
+import { counter } from "./kissaten.js";
+import { pavement } from "./pavement.js";
+import { lanterns } from "./lanterns.js";
+import { arcadeDetails, shopMaterials } from "./shopfront.js";
+import { bookPoint, bookAddress } from "./roam.js";
 import { soundscape } from "./soundscape.js";
 import { upperWalk } from "./peak.js";
 
@@ -73,9 +79,10 @@ async function init() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const [env, site] = await Promise.all([
+  const [env, site, shops] = await Promise.all([
     loadSurfaces(),
     basin(scene, window.harbor),
+    shopMaterials(),
     distant(scene, window.relief),
   ]);
   site.prints = await Promise.all(
@@ -90,10 +97,17 @@ async function init() {
       return texture;
     }),
   );
-  const { cafe, bins } = quays(scene, site);
-  const depot = station(scene);
+  const mirror = pavement(renderer, scene, cam);
+  shops.coat = mirror.coat;
+  const firstBuilding = scene.children.length;
+  const { cafe, bins, canopy } = quays(scene, site, shops);
+  const depot = station(scene, shops);
   const { route: r, sea, img } = site;
+  const bookAt = bookAddress(r),
+    commerce = arcadeDetails(scene, r, shops, bookAt);
   upperWalk(scene, r);
+  const cups = counter(scene, r, cafe);
+  const lights = lanterns(scene, r);
   const hasArt = window.plan?.art !== false;
   const end = hasArt ? r.end + 20 : r.marks.展望台;
   const accent = new T.PointLight(0xffc068, 25, 14, 1.75),
@@ -137,12 +151,68 @@ async function init() {
   const pos = { s: 0, room: 0, side: 0, yaw: 0, pitch: 0 };
   const sound = soundscape($("audio"));
   const citizens = travelers(scene, r),
-    harbor = waterfront(scene),
+    harbor = waterfront(scene, mirror.coat),
     sky = await daylight(env, scene),
     reflect = mirrorPass(renderer, scene, cam, sea);
+  mirror.register(scene.children.slice(firstBuilding));
   const resolve = (x, z) => {
     const hit = walkable(r, site, cafe, x, z);
     return hit && hit.s <= end ? hit : null;
+  };
+  const volume = album(scene, r, bookAt, site.prints);
+  let reading = false,
+    zoom = 0;
+  function magnify(active) {
+    $("enlarged").hidden = !active;
+    $("magnify").setAttribute("aria-pressed", String(active));
+    $("magnify").textContent = active ? "見開き" : "拡大";
+  }
+  $("magnify").onclick = () => magnify($("enlarged").hidden);
+  $("enlarged").onclick = () => magnify(false);
+  function readBook(enable) {
+    magnify(false);
+    pause();
+    keys.clear();
+    dx = dy = 0;
+    reading = enable;
+    dirty = true;
+    if (enable) document.body.classList.remove("quiet");
+    $("folio").hidden = !reading;
+    document.body.dataset.album = String(reading);
+    if (reading) $("next").focus();
+  }
+  $("read").onclick = () => readBook(true);
+  $("next").onclick = () => {
+    volume.change(1);
+    sound.action("page");
+    dirty = true;
+  };
+  $("prev").onclick = () => {
+    volume.change(-1);
+    sound.action("page");
+    dirty = true;
+  };
+  $("closeBook").onclick = () => {
+    readBook(false);
+    $("read").focus();
+  };
+  const bookCam = bookPoint(r, 0, 7.02);
+  let sitting = false,
+    settle = 0;
+  function stand() {
+    sitting = false;
+    settle = 0;
+    dirty = true;
+  }
+  $("seat").onclick = () => {
+    pause();
+    if (free) jump(2);
+    if (air) reset();
+    sitting = !sitting;
+    if (sitting) sound.action("cup");
+    pos.side = 0;
+    pos.s = cafe;
+    dirty = true;
   };
   let free = null,
     stamp = 0,
@@ -166,6 +236,19 @@ async function init() {
       port: true,
     });
   }
+  function books() {
+    pause();
+    reset();
+    Object.assign(pos, { s: bookAt, room: 0, yaw: 0.105, pitch: -0.11 });
+    setFree(bookPoint(r, 0, 4.62));
+  }
+  $("books").onclick = () => {
+    if (!free?.book) return books();
+    pause();
+    reset();
+    pos.s = bookAt;
+    pos.room = 0;
+  };
   $("pier").onclick = () => {
     if (free?.port) {
       jump(0);
@@ -182,6 +265,10 @@ async function init() {
     setFree(stairPoint(r, 0.091));
   };
   $("roam").onclick = () => {
+    if (sitting || settle > 0) {
+      jump(2);
+      paint(false);
+    }
     pause();
     if (free) {
       reset();
@@ -222,6 +309,9 @@ async function init() {
     hemi.groundColor.set(dusk ? 0xcd7856 : 0xffdaae);
     hemi.intensity = dusk ? 0.57 : 0.98;
     sky(dusk);
+    canopy.emissive.set(dusk ? 0x526ca6 : 0xfff3cb);
+    canopy.emissiveIntensity = dusk ? 0.31 : 0.68;
+    canopy.color.set(dusk ? 0x384f78 : 0xe9e7cd);
     scene.backgroundIntensity = dusk ? 1.44 : 1.03;
     scene.environmentIntensity = dusk ? 0.21 : 0.4;
 
@@ -229,6 +319,7 @@ async function init() {
     site.windowLight.value = +dusk;
     scene.backgroundRotation.y = dusk ? -1.9 : 0;
     $("light").textContent = dusk ? "昼景" : "夕景";
+    document.body.dataset.dusk = String(dusk);
     dirty = true;
   }
   function resize() {
@@ -249,6 +340,11 @@ async function init() {
     $("auto").textContent = "▶ 自動で歩く";
   }
   function reset() {
+    if (reading || zoom) {
+      readBook(false);
+      zoom = 0;
+    }
+    stand();
     setFree(null);
     pos.yaw = pos.pitch = pos.side = 0;
     air = false;
@@ -264,7 +360,7 @@ async function init() {
       pos.yaw = rad / 2;
       pos.pitch = 0.161;
     }
-    if (i === 1) pos.pitch = 0.107;
+    if (i === 1) pos.pitch = 0.036;
     if (i === 4) {
       pos.yaw = -1.76;
       pos.pitch = -0.142;
@@ -298,6 +394,7 @@ async function init() {
     dirty = true;
   }
   $("auto").onclick = () => {
+    stand();
     if (auto) return pause();
     if (free) {
       reset();
@@ -311,6 +408,7 @@ async function init() {
   $("street").onclick = pause;
   $("aim").onclick = reset;
   $("air").onclick = () => {
+    stand();
     air = !air;
     $("air").setAttribute("aria-pressed", air);
     dirty = true;
@@ -324,6 +422,7 @@ async function init() {
     $("speed").textContent = rate === 1 ? "等速" : rate + "倍速";
   };
   $("door").onclick = () => {
+    stand();
     pause();
     entering = pos.room > 3.67 ? -1 : 1;
   };
@@ -380,19 +479,43 @@ async function init() {
     const s = pos.s,
       off = s > r.end ? s - r.end : 0;
     const p = r.frame(Math.min(s, r.end), s > r.end - 6 ? 8 : 3);
-    const u = pos.side - pos.room;
-    const x = free?.x ?? p.x + u * p.sin + off * p.cos,
-      z = free?.z ?? p.z + u * p.cos - off * p.sin;
+    const seated = T.MathUtils.smootherstep(settle, 0, 1);
+    const u = T.MathUtils.lerp(pos.side - pos.room, -5.3, seated);
+    const right = seated * 1.476;
+    const close = T.MathUtils.smootherstep(zoom, 0, 1);
+    const fit = T.MathUtils.radToDeg(
+      2 * Math.atan(Math.max(0.245, 0.405 / cam.aspect) / 0.709),
+    );
+    const fov = T.MathUtils.lerp(
+      T.MathUtils.lerp(
+        innerWidth < innerHeight ? 80 : 62,
+        innerWidth < innerHeight ? 66 : 38,
+        seated,
+      ),
+      fit,
+      close,
+    );
+    if (cam.fov !== fov) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
+    const x = free?.x ?? p.x + u * p.sin + (off + right) * p.cos,
+      z = free?.z ?? p.z + u * p.cos - (off + right) * p.sin;
     const y =
       (free?.height ?? p.y) +
-      1.63 +
+      1.63 -
+      0.024 * seated +
       (moving && !reduced.matches
         ? free
           ? 0.021 * Math.sin(free.stride * 6.1)
           : 0.033 * Math.sin((pos.s + pos.room) * 8.2)
         : 0);
-    const yaw = (free?.yaw ?? p.yaw - rad / 2) + pos.yaw;
-    const pitch = clamp(pos.pitch + (free ? 0 : p.slope * 0.65), -1.28, 1.35);
+    const yaw = (free?.yaw ?? p.yaw - rad / 2) + (1 - seated) * pos.yaw;
+    const pitch = T.MathUtils.lerp(
+      clamp(pos.pitch + (free ? 0 : p.slope * 0.65), -1.28, 1.35),
+      -0.515,
+      seated,
+    );
     cam.position.set(x, y + (air ? 83 : 0), z);
     if (air)
       cam.position.add(
@@ -415,6 +538,16 @@ async function init() {
       0,
       "YXZ",
     );
+    if (close > 0) {
+      cam.position.lerp(
+        new T.Vector3(bookCam.x, bookCam.height + 1.722, bookCam.z),
+        close,
+      );
+      const rotation = new T.Quaternion().setFromEuler(
+        new T.Euler(-1.233, bookCam.yaw, 0, "YXZ"),
+      );
+      cam.quaternion.slerp(rotation, close);
+    }
     if (
       sun.target.position.distanceTo(cam.position) > 9 ||
       (dirty && !moving)
@@ -430,12 +563,33 @@ async function init() {
         Math.abs(i * 72 + 36 - s) < 236 ||
         Math.hypot(r.point(i * 72).x - x, r.point(i * 72).z - z) < 170;
     depot.visible = s < 230 || air;
-    const room = !air && (pos.room > 3.7 || off > 5 || !!free?.station);
+    const room =
+      !air && (pos.room > 3.7 || off > 5 || !!free?.station || !!free?.book);
+    commerce(s, dusk, free?.book);
+    cups(s, stamp);
+    volume.update(Math.abs(s - bookAt) < 22, delta, reduced.matches);
+    accent.intensity = T.MathUtils.lerp(19, 8, seated);
+    lights(stamp, s, dusk);
     citizens(stamp / 1000, cam.position);
     harbor(stamp / 1000, dusk);
     reflect(stamp, !!free?.port, dirty && !moving);
-    sound(x, z, s, free?.port, room, air);
-    draw(room, dusk, moving, delta);
+    const wetZone = s < r.streetEnd + 5 && !air;
+    mirror.render(
+      stamp,
+      free?.height ?? p.y,
+      wetZone ? (room ? 0.39 : dusk ? 1 : 0.42) : 0,
+      dirty && !moving,
+    );
+    sound.update(
+      x,
+      z,
+      s,
+      free?.port,
+      room,
+      air,
+      !!free?.book || pos.room > 3.7,
+    );
+    draw(room, dusk, moving, delta, seated);
     document.body.dataset.roam = free?.port ? "port" : free ? "free" : "guide";
     document.body.dataset.position = x.toFixed(2) + "," + z.toFixed(2);
 
@@ -457,24 +611,44 @@ async function init() {
           : Math.abs(s - cafe) < 3
             ? "← 左の喫茶店へ"
             : "ドラッグで見回す　↑ ↓ で道なりに移動";
+    $("books").textContent = free?.book ? "通りに戻る" : "古書店へ";
     $("pier").textContent = free?.port ? "駅へ戻る" : "桟橋へ";
     $("spiral").hidden = Math.abs(pos.s - r.marks.展望台) > 60;
-    $("door").hidden = !!free || air || Math.abs(s - cafe) > 7;
+    $("read").hidden = !free?.book || air;
+    if (reading && $("pageNo").dataset.number !== String(volume.page)) {
+      $("pageNo").textContent = volume.page + " / " + volume.length;
+      $("pageNo").dataset.number = String(volume.page);
+      $("folioTitle").textContent = volume.title;
+      $("folioNote").textContent = volume.note;
+      $("artwork").src = window.prints[volume.page - 1].src;
+      $("artwork").alt = window.prints[volume.page - 1].title;
+    }
+    $("prev").disabled = volume.page === 1;
+    $("next").disabled = volume.page === volume.length;
+    $("seat").hidden = air || pos.room < 3.7;
+    $("seat").textContent = sitting ? "席を立つ" : "席に着く";
+    document.body.dataset.seated = String(settle === 1);
+    $("door").hidden =
+      !!settle || sitting || !!free || air || Math.abs(s - cafe) > 7;
     $("door").textContent = pos.room > 3.67 ? "通りへ戻る" : "喫茶店に入る";
-    $("place").textContent = free?.spiral
-      ? "展望台のらせん階段"
-      : free?.station
-        ? "尾道駅 コンコース"
+    $("place").textContent = free?.book
+      ? "しまなみ文庫"
+      : free?.spiral
+        ? "展望台のらせん階段"
+        : free?.station
+          ? "尾道駅 コンコース"
+          : free?.port
+            ? "尾道港"
+            : pos.room > 3.7
+              ? "本通りの喫茶店"
+              : names[idx];
+    $("alt").textContent = free?.book
+      ? "架空の古書店　・　本通り商店街"
+      : free?.spiral
+        ? "千光寺公園　・　展望歩廊"
         : free?.port
-          ? "尾道港"
-          : pos.room > 3.7
-            ? "本通りの喫茶店"
-            : names[idx];
-    $("alt").textContent = free?.spiral
-      ? "千光寺公園　・　展望歩廊"
-      : free?.port
-        ? "駅前広場　・　海沿いの遊歩道"
-        : `${Math.round(s * metres).toLocaleString("ja-JP")} / ${Math.round(end * metres).toLocaleString("ja-JP")} m　　標高 約 ${Math.round(free?.height ?? p.y)} m`;
+          ? "駅前広場　・　海沿いの遊歩道"
+          : `${Math.round(s * metres).toLocaleString("ja-JP")} / ${Math.round(end * metres).toLocaleString("ja-JP")} m　　標高 約 ${Math.round(free?.height ?? p.y)} m`;
     track.value = s;
     buttons.forEach((b, i) =>
       b.setAttribute(
@@ -489,6 +663,9 @@ async function init() {
     if (free)
       $("help").textContent =
         "ドラッグで見回す　WASD / 左パッドで移動　Shift で早歩き";
+    if (sitting) $("help").textContent = "喫茶の一例　自家製プリンとカフェオレ";
+    if (reading)
+      $("help").textContent = "葛飾北斎　作品画像 The Met, Public Domain";
     $("street").hidden = room;
     if (!room) $("street").href = panoramaURL(x, z, yaw, pitch);
     mini(x, z, yaw);
@@ -508,6 +685,15 @@ async function init() {
     "ArrowDown",
   ];
   addEventListener("keydown", (e) => {
+    if (reading) {
+      if (e.code === "Escape") {
+        if ($("enlarged").hidden) $("closeBook").click();
+        else magnify(false);
+      }
+      if (e.code === "ArrowRight") $("next").click();
+      if (e.code === "ArrowLeft") $("prev").click();
+      return;
+    }
     // Track the modifier without suppressing Shift+Tab or other browser shortcuts.
     if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
       keys.add(e.code);
@@ -551,6 +737,7 @@ async function init() {
     pad.firstChild.style.transform = "";
   };
   canvas.onpointerdown = (e) => {
+    if (sitting || reading) return;
     canvas.setPointerCapture(e.pointerId);
     drag = [e.clientX, e.clientY];
   };
@@ -574,6 +761,20 @@ async function init() {
       ? 1
       : dy + key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown");
     const side = dx + key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft");
+    if ((forward || side) && (sitting || settle)) stand();
+    if (zoom !== Number(reading)) {
+      zoom = reduced.matches
+        ? Number(reading)
+        : clamp(zoom + dt * (reading ? 1 : -1), 0, 1);
+      dirty = true;
+    }
+    if (volume.turning) dirty = true;
+    if (settle !== Number(sitting)) {
+      settle = reduced.matches
+        ? Number(sitting)
+        : clamp(settle + dt * (sitting ? 1 : -1), 0, 1);
+      dirty = true;
+    }
     const moving = !!(forward || side || drag || entering);
     if (entering) {
       const weight = 1 - Math.exp(-dt * 3.6);
@@ -658,7 +859,16 @@ async function init() {
   addEventListener("resize", resize);
   resize();
   light();
-  if (window.plan?.start === 7 || location.hash === "#port") port();
+  if (location.hash === "#lanterns" || window.plan?.start === 8) {
+    jump(1);
+    dusk = true;
+    light();
+  } else if (location.hash === "#coffee") {
+    jump(2);
+    sitting = true;
+    settle = 1;
+  } else if (location.hash === "#books" || window.plan?.start === 9) books();
+  else if (window.plan?.start === 7 || location.hash === "#port") port();
   else jump(window.plan?.start || 0);
   paint(false);
   $("wait").hidden = true;

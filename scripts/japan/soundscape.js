@@ -1,5 +1,7 @@
 // Procedural stereo ambience, independent of the network and disabled until opted in.
 export function soundscape(button) {
+  let paper,
+    previousShop = false;
   let ctx,
     master,
     wind,
@@ -40,6 +42,7 @@ export function soundscape(button) {
     surf = bed(1170, 0.64);
     motor = bed(94, 1.87);
     steps = bed(514, 1.15);
+    paper = bed(2830, 0.52);
   }
   function tone(t, f0, f1, seconds, volume, x) {
     const osc = ctx.createOscillator(),
@@ -69,7 +72,43 @@ export function soundscape(button) {
     if (enabled) document.hidden ? ctx.suspend() : ctx.resume();
   });
   addEventListener("pagehide", () => ctx?.close(), { once: true });
-  return (x, z, s, port, indoors, air) => {
+  function action(name) {
+    if (!enabled || ctx.state !== "running") return;
+    const t = ctx.currentTime;
+    if (name === "page") {
+      paper.cancelScheduledValues(t);
+      paper.setValueAtTime(0.0001, t);
+      paper.linearRampToValueAtTime(0.091, t + 0.066);
+      paper.exponentialRampToValueAtTime(0.02, t + 0.156);
+      paper.linearRampToValueAtTime(0.059, t + 0.238);
+      paper.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    } else if (name === "cup") {
+      tone(t + 0.68, 1812, 1806, 0.21, 0.026, 0.28);
+      tone(t + 0.702, 3279, 3275, 0.18, 0.014, 0.27);
+    } else if (name === "bell") {
+      for (const [i, f] of [1174, 1760, 2348, 3520].entries()) {
+        tone(
+          t + 0.03 * i,
+          f,
+          f * 0.998,
+          0.94 - i * 0.146,
+          0.025 / (1 + i),
+          -0.5,
+        );
+        tone(
+          t + 0.16 + i * 0.022,
+          f * 0.8,
+          f * 0.799,
+          0.67 - i * 0.12,
+          0.015 / (1 + i),
+          -0.4,
+        );
+      }
+    }
+  }
+  function update(x, z, s, port, indoors, air, shop) {
+    if (shop && !previousShop) action("bell");
+    previousShop = shop;
     if (!enabled || ctx.state !== "running") return;
     const t = ctx.currentTime,
       sea = port ? 1 : s < 180 ? 0.34 : 0.06;
@@ -118,5 +157,6 @@ export function soundscape(button) {
           );
       }
     }
-  };
+  }
+  return { update, action };
 }

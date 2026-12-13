@@ -4,7 +4,7 @@ import { origin } from "./roam.js";
 
 // Public south facade, gallery of shop windows and glass skylight.
 // See scripts/japan/README.md for the architect's photos. Interior layout is illustrative.
-export function station(scene) {
+export function station(scene, shops) {
   const g = new T.Group(),
     a = architect();
   g.position.set(origin.x, 4.11, origin.z);
@@ -40,6 +40,7 @@ export function station(scene) {
     c.fillText("ONOMICHI", 181, 120);
     c.fillText("STATION", 827, 120);
   });
+  shops.coat(floor);
   b(floor, 0, -0.225, -11, 64, 0.43, 51);
   b(dark, 0, 3.97, -35, 57, 8, 0.31);
   b(dark, 0, 7, -24.7, 12, 4, 0.24);
@@ -95,18 +96,34 @@ export function station(scene) {
       if (k < 0)
         for (const [n, color] of ["#dd6527", "#168365", "#a53119"].entries())
           b(color, x, 2.78 + n * 0.126, -16.3, 5.2, 0.091, 0.029);
-      for (let row = 0; row < 4; row++) {
-        b(steel, x, 0.33 + row * 0.424, -19.7, 5.84, 0.046, 1.01);
-        for (let col = -8; col <= 8; col++)
-          b(
-            [oak, light, "#8e372b", steel, "#227568"][(col + 9 + j + row) % 5],
-            x + col * 0.31,
-            0.514 + row * 0.424,
-            -19.52,
-            0.24,
-            0.23 + 0.11 * a.rand(),
-            0.41,
+      b(
+        shops.stock[(j + (k < 0 ? 1 : 0)) % 4],
+        x,
+        1.96,
+        -19.88,
+        5.93,
+        3.98,
+        0.132,
+      );
+      b(oak, x, 0.49, -17.88, 5.28, 0.96, 0.75);
+      b(dark, x, 0.995, -17.88, 5.42, 0.089, 0.89);
+      for (let n = -2; n <= 2; n++) {
+        const X = x + n * 0.92;
+        b(lamp, X, 2.28, -17.82, 0.171, 0.283, 0.171);
+        t(dark, X, 3.09, -17.82, 0.025, 1.47, 0.025);
+        t(dark, X, 2.41, -17.82, 0.375, 0.079, 0.375);
+        for (let i = -1; i <= 1; i++) {
+          t(
+            i === 0 ? "#ad7341" : light,
+            X + i * 0.238,
+            1.156,
+            -17.7,
+            0.186,
+            0.22,
+            0.186,
           );
+          t(dark, X + i * 0.238, 1.29, -17.7, 0.121, 0.028, 0.121);
+        }
       }
       b(lamp, x, 3.84, -18.3, 4.61, 0.06, 0.16);
     }
