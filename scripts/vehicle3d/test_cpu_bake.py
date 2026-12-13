@@ -177,6 +177,20 @@ class ComparisonTests(unittest.TestCase):
         ratios = (2 * gains * 0.003 + 0.0009) / (0.0109 + 0.01 * gains**2)
         self.assertAlmostEqual(affine_ceiling(v, v, 0.3 * v), ratios.max(), places=8)
 
+    def test_slow_progress_and_cancellation(self):
+        from compare_runs import change_balance
+
+        prev = np.array([0.90, 0.90])
+        audit = change_balance(np.array([0.92, 0.881]), prev)
+        self.assertAlmostEqual(audit["gain"], 0.01)
+        self.assertAlmostEqual(audit["loss"], 0.0095)
+        self.assertAlmostEqual(audit["gap_without_losses"], 0.04)
+        self.assertTrue(audit["slow_progress"])
+        self.assertFalse(change_balance(prev + 0.05, prev)["slow_progress"])
+        self.assertFalse(change_balance(prev + 0.01, prev)["slow_progress"])
+        with self.assertRaises(ValueError):
+            change_balance(prev, prev[:1])
+
     def test_best_window_mean_is_diagnostic(self):
         from compare_runs import best_window_mean
 

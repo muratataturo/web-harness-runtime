@@ -153,6 +153,24 @@ def revision_bound(local, changed):
     }
 
 
+def change_balance(current, previous):
+    """Separate improvements and regressions using the same window denominator."""
+    if current.shape != previous.shape or not current.size:
+        raise ValueError("Mismatched local SSIM maps")
+    delta = current - previous
+    gain = float(np.maximum(delta, 0).mean())
+    loss = float(np.maximum(-delta, 0).mean())
+    gap = TARGET["ssim"] - float(previous.mean())
+    remaining = TARGET["ssim"] - float(current.mean())
+    # Review small or negative progress. This is independent of acceptance.
+    return {
+        "gain": gain,
+        "loss": loss,
+        "slow_progress": bool(remaining > 0 and gain - loss < 0.05 * max(0, gap)),
+        "gap_without_losses": max(0.0, gap - gain),
+    }
+
+
 def best_window_mean(maps):
     """Diagnostic only. Average per-window maxima, never construct an image."""
     return float(np.maximum.reduce(maps).mean())
@@ -216,6 +234,9 @@ def compare(current, previous, references):
         ]:
             other = plate(folder / f"frame-{f}.png").crop(roi)
             local_scores.append(breakdown(ref, other, data[key][f]["ssim"])[1])
+        data["bounds"]["scores" + f]["balance"] = change_balance(
+            local_scores[0], local_scores[2]
+        )
         data["bounds"]["scores" + f]["best_window_mean"] = best_window_mean(
             local_scores
         )

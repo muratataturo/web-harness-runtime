@@ -18,6 +18,7 @@ import side_aperture
 import side_bound
 import sill_gap
 import spoke_depth
+import stereo_residual
 import studio_floor
 import windshield
 from cpu_bake import bake
@@ -260,6 +261,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(side_bound.apply(adjusted, f, params, maps, front=True))
             layers.update(spoke_depth.apply(adjusted, f, params, meta["rims"], full))
             layers.update(lateral_layers.apply(adjusted, f, params, full, aperture))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(stereo_residual.apply(adjusted, f, params, full, z))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

@@ -29,7 +29,7 @@ input{accent-color:#94ead9;flex:1}#score{font-variant-numeric:tabular-nums}p{mar
 <div id="focus" hidden></div><div id="focusNote"></div>
 <section id="terms"><b>SSIMの低下分（1 − SSIM）</b><div id="strip" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="termText"></div><small>左から、局所的な平均の明るさ、コントラスト、明暗の並び方の順に、固定範囲での低下分を分けて表示します。各項の値は分ける順序に依存します。</small>
-<p id="ceiling"></p><small>前回とRGBが違う画素に重なる11×11の窓だけを、すべて局所SSIM 1と仮定した上限です。実測値と区別してください。窓は重なりを除いて数えます。</small></section>
+<p id="balance"></p><p id="ceiling"></p><small>前回とRGBが違う画素に重なる11×11の窓だけを、すべて局所SSIM 1と仮定した上限です。実測値と区別してください。窓は重なりを除いて数えます。</small></section>
 <script>
 const {bounds,deficits,scores,previous,fixed,prior,control,zones,names,old,refs}=/*results*/
 const ids=Object.keys(scores).sort(), $=s=>document.querySelector(s), stage=$('#stage'),range=$('input')
@@ -87,6 +87,13 @@ function select(id){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===id))
  for(const name of opts)$('#'+name).ariaPressed=String(action===name)
  const bound=bounds[(f?'fixed':'scores')+id]
+ const audit=bound.balance
+ $('#balance').hidden=f
+ if(!f){
+   const message='前回比の内訳　改善分 +'+audit.gain.toFixed(6)+'　悪化分 −'+audit.loss.toFixed(6)+'　各窓の差を正負に分け、全窓数で割った値です。'
+   const review=audit.slow_progress?' 前回の目標差の5%を埋められませんでした。'+(audit.gap_without_losses>0?'悪化分をすべて防いでも、あと '+audit.gap_without_losses.toFixed(5)+' 必要です。':'改善した窓を保ち、悪化した窓を調べる余地があります。'):''
+   $('#balance').textContent=message+review
+ }
  $('#ceiling').textContent='変更された '+bound.pixels.toLocaleString('ja-JP')+' 画素に重なる窓は '+bound.windows.toLocaleString('ja-JP')+' 個。今回と同じ画素だけを直した場合のSSIM上限は '+bound.ceiling.toFixed(5)+' です。'+(bound.outside_gap>0?' それ以外の範囲で少なくとも '+bound.outside_gap.toFixed(5)+' の改善が必要です。':'')
  $('#ceiling').textContent+=' 各窓のRGB別に平均を一致させ、非負の倍率を一つずつ選んだ場合のSSIM上限は '+bound.affine_ceiling.toFixed(5)+' です。窓同士の整合性や色の範囲は考慮しません。'
  if(!f)$('#ceiling').textContent+=' 同じ採点範囲で、各窓と上下左右・斜めの1画素隣までを比べて最大値を集めた平均は '+bound.nearby_window_mean.toFixed(5)+' です。位置ずれへの感度を調べる参考値で、採点やカメラ調整には使いません。'

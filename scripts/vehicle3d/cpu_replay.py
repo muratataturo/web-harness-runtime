@@ -11,6 +11,7 @@ import lateral_layers
 import numpy as np
 import side_bound
 import spoke_depth
+import stereo_residual
 import studio_floor
 import windshield
 from cpu_study import control
@@ -46,7 +47,15 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
 
     if "detail_weight" not in layers or any(
         k.startswith(
-            ("cockpit_", "windshield_", "spoke_", "nose_", "lateral_", "sidewall_")
+            (
+                "cockpit_",
+                "windshield_",
+                "spoke_",
+                "nose_",
+                "lateral_",
+                "sidewall_",
+                "residual_",
+            )
         )
         for k in layers
     ):
@@ -130,6 +139,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(side_bound.apply(pred, f, x, maps, front=True))
         layers.update(spoke_depth.apply(pred, f, x, meta["rims"], photos))
         layers.update(lateral_layers.apply(pred, f, x, photos, aperture))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(stereo_residual.apply(pred, f, x, photos, layers["depth"]))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
