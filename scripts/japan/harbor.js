@@ -149,6 +149,7 @@ async function init() {
     delta = 0;
   function setFree(point) {
     free = point;
+    if (free) free.stride = 0;
     $("roam").setAttribute("aria-pressed", !!point);
     $("roam").textContent = point ? "道に戻る" : "自由歩行";
     dirty = true;
@@ -385,7 +386,11 @@ async function init() {
     const y =
       (free?.height ?? p.y) +
       1.63 +
-      (moving ? 0.033 * Math.sin((pos.s + pos.room) * 8.2) : 0);
+      (moving && !reduced.matches
+        ? free
+          ? 0.021 * Math.sin(free.stride * 6.1)
+          : 0.033 * Math.sin((pos.s + pos.room) * 8.2)
+        : 0);
     const yaw = (free?.yaw ?? p.yaw - rad / 2) + pos.yaw;
     const pitch = clamp(pos.pitch + (free ? 0 : p.slope * 0.65), -1.28, 1.35);
     cam.position.set(x, y + (air ? 83 : 0), z);
@@ -482,7 +487,8 @@ async function init() {
       ),
     );
     if (free)
-      $("help").textContent = "見たい方向にドラッグ　WASD / 左パッドで移動";
+      $("help").textContent =
+        "ドラッグで見回す　WASD / 左パッドで移動　Shift で早歩き";
     $("street").hidden = room;
     if (!room) $("street").href = panoramaURL(x, z, yaw, pitch);
     mini(x, z, yaw);
@@ -502,6 +508,11 @@ async function init() {
     "ArrowDown",
   ];
   addEventListener("keydown", (e) => {
+    // Track the modifier without suppressing Shift+Tab or other browser shortcuts.
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+      keys.add(e.code);
+      return;
+    }
     if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
       $("roam").click();
     if (e.code === "KeyH") $("photo").click();
@@ -577,12 +588,14 @@ async function init() {
     if (free) {
       if (forward || side) {
         const length =
-          (dt * (keys.has("ShiftLeft") ? 4.8 : 2.54)) /
+          (dt *
+            (keys.has("ShiftLeft") || keys.has("ShiftRight") ? 4.8 : 2.54)) /
           Math.max(1, Math.hypot(forward, side));
         const heading = free.yaw + pos.yaw,
           cs = Math.cos(heading),
           sn = Math.sin(heading);
 
+        const { x: oldX, z: oldZ } = free;
         moveFree(
           pos,
           free,
@@ -590,6 +603,7 @@ async function init() {
           -length * (cs * forward + sn * side),
           resolve,
         );
+        free.stride += Math.hypot(free.x - oldX, free.z - oldZ);
         if (pos.s > end) {
           pos.s = end;
           setFree(null);

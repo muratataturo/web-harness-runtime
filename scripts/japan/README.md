@@ -29,7 +29,7 @@
 
 ### 駅前から海へ寄り道する
 
-[桟橋から始める](../../docs/japan/harbor.html#port) か、駅前で「自由歩行」（F）に切り替え、駅を背にして進みます。ドラッグで見回し、WASD または左下のパッドで移動します。左 Shift で早歩きできます。桟橋・展望台の階段は寄り道です。コースの距離には含みません。「道に戻る」は最寄りのコース上に視点を戻します。H で操作表示を隠せます。
+[桟橋から始める](../../docs/japan/harbor.html#port) か、駅前で「自由歩行」（F）に切り替え、駅を背にして進みます。ドラッグで見回し、WASD または左下のパッドで移動します。Shift で早歩きできます。桟橋・展望台の階段は寄り道です。コースの距離には含みません。「道に戻る」は最寄りのコース上に視点を戻します。H で操作表示を隠せます。
 
 - [駅舎の構造と写真](https://www.kanebako-se.co.jp/works/view/363)、[芙美子通り](https://onomichi-hondoori.jp/about-us/detail.php?ac=2)、[千光寺頂上展望台の建築資料](https://jia-award.jia.or.jp/kenchikusen/2023/best-architecture/2315/)、[尾道市の港湾資料](https://www.city.onomichi.hiroshima.jp/soshiki/32/26631.html)を参考にしています。写真自体は同梱していません。駅構内の配置、桟橋の形、喫茶店とメニュー、人物、船の動きは演出です。らせん階段は途中までです。現地での移動には各施設の案内を確認してください。
 - `roam.js` は主経路と駅前広場、海沿い、桟橋、喫茶店、展望台、展示室の歩ける範囲を定義します。`jetty.js` と `peak.js` は歩行判定と同じ座標を参照します。一部の柱や植栽、券売機に衝突判定があります。人物や全ての家具、街区全域に対する衝突判定はありません。
@@ -44,7 +44,7 @@
 node scripts/japan/build.mjs
 node scripts/japan/harbor-check.mjs
 node scripts/japan/harbor-check.mjs --standalone
-# 駅前から展示室まで自動歩行で全区間を検査
+# 改札前から桟橋までキー操作し、駅前から展示室まで自動歩行で全区間を検査
 node scripts/japan/harbor-check.mjs --full
 # 撮影した上空の夕景で表紙を更新して単体版を再生成
 node scripts/japan/harbor-check.mjs --poster

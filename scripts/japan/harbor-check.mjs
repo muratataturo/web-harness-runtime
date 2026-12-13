@@ -1,3 +1,4 @@
+import { ground } from "./roam.js";
 import { chromium } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -95,6 +96,39 @@ try {
       await f.locator('body[data-roam="guide"]').waitFor();
     }
     if (!compact && process.argv.includes("--full")) {
+      // No scene or waypoint jumps between the station gates and the end of the pier.
+      await f.locator("#roam").click();
+      await f.locator('body[data-roam="free"]').waitFor();
+      const plazaZ = async () =>
+        ground(
+          ...(await body.getAttribute("data-position")).split(",").map(Number),
+        ).z;
+      const walkTo = async (key, goal, sign) => {
+        const start = Date.now();
+        await p.keyboard.down(key);
+        try {
+          let z = await plazaZ();
+          while (sign * (goal - z) > 0) {
+            assert(Date.now() - start < 120000, "stopped at " + z);
+            await p.waitForTimeout(120);
+            const next = await plazaZ();
+            assert(sign * (next - z) >= -0.02, "reversed at " + next);
+            z = next;
+          }
+          console.log("plaza", z, Date.now() - start);
+        } finally {
+          await p.keyboard.up(key);
+        }
+      };
+      await p.keyboard.down("ShiftLeft");
+      await walkTo("w", -24, -1);
+      await f.locator('body[data-indoor="true"]').waitFor();
+      await shot("concourse");
+      await walkTo("s", 157, 1);
+      await p.keyboard.up("ShiftLeft");
+      await f.locator('body[data-roam="port"]').waitFor();
+      await p.keyboard.press("f");
+      await f.locator('body[data-roam="guide"]').waitFor();
       const start = Date.now();
       await f.locator("#speed").click();
       await f.locator("#speed").click();
