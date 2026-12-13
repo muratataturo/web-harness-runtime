@@ -180,3 +180,56 @@ def far_housing(result, f, x, vertices, triangles, photos, body, faces, cache):
         "housing_weight": weight,
         "housing_visible": valid.mean(),
     }
+
+
+def near_finish(image, f, x, vertices, faces, photos):
+    """Recover the near housing from two adjacent views and its symmetric counterpart."""
+    from part_geometry import grid, obliquity, rays, wrap
+    from perimeter import opposite_view
+    from scipy.ndimage import distance_transform_edt
+
+    if set(photos) != set(TRAIN):
+        raise ValueError("Expected only training views for the near mirror")
+    other = opposite_view(f)
+    if obliquity(f) < 7:
+        return {}
+    m = turning_pose(f, x)
+    reflected = projection(other, x) @ np.diag([1, -1, 1, 1])
+    if abs(np.arcsin(m[2, 2]) - np.arcsin(reflected[2, 2])) > np.deg2rad(3):
+        return {}
+    v = vertices * [1, side(f), 1]
+    p, t, w = raster(v, faces, m)
+    if not len(p):
+        raise ValueError("Empty mirror projection")
+    points = (v[t] * w[:, :, None]).sum(1)
+    u, y = p % 1160, p // 1160
+    l, h = u.min() - 7, y.min() - 7
+    width, height = u.max() - l + 8, y.max() - h + 8
+    if min(l, h) < 0 or l + width > 1160 or h + height > 652:
+        raise ValueError("Near mirror outside projection")
+    mask = np.zeros((height, width), "f")
+    depth = np.zeros_like(mask)
+    mask[y - h, u - l] = 1
+    depth[y - h, u - l] = points @ m[2, :3] + m[2, 3]
+    # Extend depth across a narrow antialiasing band at the housing edge.
+    ix = distance_transform_edt(mask == 0, return_distances=False, return_indices=True)
+    eye, direction = rays(m, grid(l, h, width, height))
+    xyz = eye + direction * blur(depth[tuple(ix)], 1.1)[..., None]
+    before, after = wrap(f - 1), wrap(f + 1)
+
+    def texture(i, camera):
+        return sample(blur(photos[i], 0.72), project(camera, xyz))
+
+    a = texture(before, projection(before, x))
+    b = texture(after, projection(after, x))
+    opposite = texture(other, reflected)
+    patch = image[h : h + height, l : l + width]
+    delta = 0.25 * (a + b) + 0.5 * np.median([a, opposite, b], axis=0) - patch
+    err = blur(abs(delta).mean(2), 1.5)
+    weight = 0.88 * np.exp(-((err / 64) ** 2)) * blur(mask, 1.3)
+    patch += weight[..., None] * delta
+    return {
+        "near_mirror_origin": [l, h],
+        "near_mirror_weight": weight,
+        "near_mirror_sources": [before, after, other],
+    }

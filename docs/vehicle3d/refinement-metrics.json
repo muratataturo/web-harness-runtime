@@ -63,44 +63,44 @@
   },
   "blind_test": {
     "reference_roi": {
-      "pooled_psnr_db": 25.58473329316207,
-      "pooled_mse": 0.002763927650953803,
+      "pooled_psnr_db": 25.598815578601112,
+      "pooled_mse": 0.002754979947580098,
       "perfect_match": false,
-      "mean_ssim": 0.9239299636893329,
+      "mean_ssim": 0.9240668610731184,
       "worst_psnr_db": 23.17199636587913,
-      "worst_ssim": 0.9057423967991639,
+      "worst_ssim": 0.9059346042493767,
       "views": 12,
       "pixels": 2738435
     },
     "full_frame": {
-      "pooled_psnr_db": 30.78799337102157,
-      "pooled_mse": 0.0008340664705089795,
+      "pooled_psnr_db": 30.80207376030049,
+      "pooled_mse": 0.0008313666979162308,
       "perfect_match": false,
-      "mean_ssim": 0.9779888579041729,
+      "mean_ssim": 0.9780170306744939,
       "worst_psnr_db": 28.074258191457297,
       "worst_ssim": 0.9672877456396525,
       "views": 12,
       "pixels": 9075840
     },
     "reference_foreground": {
-      "pooled_psnr_db": 25.425229823030495,
-      "pooled_mse": 0.002867325636397178,
+      "pooled_psnr_db": 25.43698830261153,
+      "pooled_mse": 0.002859572880957158,
       "perfect_match": false,
-      "mean_ssim": 0.9164968395098687,
+      "mean_ssim": 0.9166073457373386,
       "worst_psnr_db": 21.814959646649843,
       "worst_ssim": 0.8917332251357565,
       "views": 12,
       "pixels": 1830053
     },
     "foreground_union": {
-      "pooled_psnr_db": 24.41602101809853,
-      "pooled_mse": 0.0036174113607901357,
+      "pooled_psnr_db": 24.430093280553564,
+      "pooled_mse": 0.003605708983655137,
       "perfect_match": false,
-      "mean_ssim": 0.9122510374893406,
+      "mean_ssim": 0.9123553536203635,
       "worst_psnr_db": 21.89141149065513,
-      "worst_ssim": 0.8957259835460136,
+      "worst_ssim": 0.8956637694432521,
       "views": 12,
-      "pixels": 2089914
+      "pixels": 2089937
     }
   },
   "rows": [
@@ -109,7 +109,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 21100,
       "source_sha256": "fae470f3e9f8c51f00ad4c9e981c15163ddf6cbe7a1f6a50cd4d6153b99c5d9c",
-      "render_sha256": "965c6ca3ec04d4dad2b32464a2355e619003e81116e89657acc7cb06acbfa9a7",
+      "render_sha256": "90c44591ebc81149037b9f9096f6c7feb7ac7e15cb49079d9bbea4a2b9766ac7",
       "metrics": {
         "reference_roi": {
           "psnr_db": 42.91246028724388,
@@ -161,7 +161,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 171221,
       "source_sha256": "1455be0ec5f5bf25a0d6571d970ca55ced957acd71f2c4529c348119587b7f1c",
-      "render_sha256": "3019ce217b0abefd8fa5712ce3ea6184ba439c96ca4fb1ed024f6e26d36d291d",
+      "render_sha256": "8e3c17f7b4b252d25456704d9510c130255cb4a9ac4fc77d283fa7eb477b8656",
       "metrics": {
         "reference_roi": {
           "psnr_db": 25.490032553333673,
@@ -214,7 +214,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 173949,
       "source_sha256": "0bd68d7834aced6b414499e38bb3176f23985cbe19cb90d38b3dfd9f7480867c",
-      "render_sha256": "87e92d2229ba8367036397061a583141cd942034ec29e8302f8f693b5e88e348",
+      "render_sha256": "c8694bc59e3db56da2e226329c4eefd06805f9cf7c476b976da30271f72733c1",
       "metrics": {
         "reference_roi": {
           "psnr_db": 24.51462953538308,
@@ -267,7 +267,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 166196,
       "source_sha256": "2a1f0294a433f590019096822f6452505f4ecb6d61233585450246b48fe9397e",
-      "render_sha256": "095e7cdcbc822340a2d553858a7c6ab0ff3ba741fd81b8690bb990627e58aa58",
+      "render_sha256": "b189112c25e5921ccf8e6a954c1be2a3148d66f978f88c6d4be93381eeb08219",
       "metrics": {
         "reference_roi": {
           "psnr_db": 23.17199636587913,
@@ -320,43 +320,43 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 127195,
       "source_sha256": "341f8ae76467a496f00f834d7232e615dfe127e8c992777854267aca0f8bdae9",
-      "render_sha256": "bcf626aea83c280dc2a0f757a87ffdc2d2c22c8c8f63dc93b6e74fcddb2f11e2",
+      "render_sha256": "5d1a15ff1c10644f85596b5106a01f0f1b34934b9400cfef0cf1d4353390a6bc",
       "metrics": {
         "reference_roi": {
-          "psnr_db": 25.108695734477763,
+          "psnr_db": 25.113347490738242,
           "perfect_match": false,
-          "mse": 0.0030841140268642667,
-          "ssim": 0.906941414061388,
-          "mae_8bit": 6.441313330244053,
+          "mse": 0.0030808123809228575,
+          "ssim": 0.9069494454362954,
+          "mae_8bit": 6.433408634538152,
           "pixels": 172640,
           "ssim_pixels": 164220
         },
         "full_frame": {
-          "psnr_db": 31.523763131349895,
+          "psnr_db": 31.528414272314414,
           "perfect_match": false,
-          "mse": 0.0007040827218141813,
-          "ssim": 0.979131256871128,
-          "mae_8bit": 1.4728501163528667,
+          "mse": 0.0007033290776485836,
+          "ssim": 0.979133043289098,
+          "mae_8bit": 1.4710457654608275,
           "pixels": 756320,
           "ssim_pixels": 738300
         },
         "reference_foreground": {
-          "psnr_db": 24.70980631519324,
+          "psnr_db": 24.706178834273654,
           "perfect_match": false,
-          "mse": 0.0033807991341402908,
-          "ssim": 0.8979902128460169,
-          "mae_8bit": 7.396357299160082,
+          "mse": 0.0033836241544902374,
+          "ssim": 0.8980241126764458,
+          "mae_8bit": 7.389685129132434,
           "pixels": 127195,
           "ssim_pixels": 118763
         },
         "foreground_union": {
-          "psnr_db": 24.304180085304754,
+          "psnr_db": 24.308904688789873,
           "perfect_match": false,
-          "mse": 0.003711777984019198,
-          "ssim": 0.8957259835460136,
-          "mae_8bit": 7.71364809423745,
-          "pixels": 143241,
-          "ssim_pixels": 133815
+          "mse": 0.0037077422100259497,
+          "ssim": 0.8956637694432521,
+          "mae_8bit": 7.703971572781916,
+          "pixels": 143243,
+          "ssim_pixels": 133827
         },
         "reference_roi_xyxy": [
           345,
@@ -373,43 +373,43 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 107600,
       "source_sha256": "f15db4ced97a7284742a6cd1c49dfb7003dd0e573f75760a67b79911b8c8c8da",
-      "render_sha256": "615ebe91ec78889fa73ec790ed14471fa5aee5b55a8fc2e70746b0b700e79e04",
+      "render_sha256": "0e2ebf0c9cf41c5b4667b9de1e937c249138f339ee21726c00c35c8280a9958e",
       "metrics": {
         "reference_roi": {
-          "psnr_db": 26.425496508135282,
+          "psnr_db": 26.60343185127658,
           "perfect_match": false,
-          "mse": 0.0022774578560958115,
-          "ssim": 0.9231316944097602,
-          "mae_8bit": 5.456556231688078,
+          "mse": 0.0021860335092421675,
+          "ssim": 0.9239315839682293,
+          "mae_8bit": 5.4212576064908715,
           "pixels": 147900,
           "ssim_pixels": 140250
         },
         "full_frame": {
-          "psnr_db": 33.51016232209488,
+          "psnr_db": 33.68798443561456,
           "perfect_match": false,
-          "mse": 0.0004456395918414155,
-          "ssim": 0.9850721052916116,
-          "mae_8bit": 1.0739232952542133,
+          "mse": 0.00042776136450423823,
+          "ssim": 0.9852241453403954,
+          "mae_8bit": 1.0670205733023062,
           "pixels": 756320,
           "ssim_pixels": 738300
         },
         "reference_foreground": {
-          "psnr_db": 26.831571128009557,
+          "psnr_db": 27.054605535904784,
           "perfect_match": false,
-          "mse": 0.0020741630208951185,
-          "ssim": 0.9241646883517746,
-          "mae_8bit": 5.610672242874846,
+          "mse": 0.001970332161826997,
+          "ssim": 0.9244174211387947,
+          "mae_8bit": 5.570446096654276,
           "pixels": 107600,
           "ssim_pixels": 97393
         },
         "foreground_union": {
-          "psnr_db": 25.779574639829654,
+          "psnr_db": 25.956779887107288,
           "perfect_match": false,
-          "mse": 0.0026426675749055047,
-          "ssim": 0.9231434003098596,
-          "mae_8bit": 6.303571569082598,
-          "pixels": 127087,
-          "ssim_pixels": 118349
+          "mse": 0.0025370090199311243,
+          "ssim": 0.923452550064887,
+          "mae_8bit": 6.2633837132149495,
+          "pixels": 127101,
+          "ssim_pixels": 118362
         },
         "reference_roi_xyxy": [
           343,
@@ -426,7 +426,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 161558,
       "source_sha256": "98051f2c42e5a44a4c8acfc254dc1764d8b41c87d6930f444446cf4ae8006725",
-      "render_sha256": "49310a9e815c8de89a39dce00cf3949a1f36dc8289b6b38d1a27f4d58f388d4e",
+      "render_sha256": "2b9f8f965b6587fb6f282fd3aeeecb3306d6d61206e890e257ba94134c7c91de",
       "metrics": {
         "reference_roi": {
           "psnr_db": 26.914225463885803,
@@ -479,7 +479,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 182814,
       "source_sha256": "993c755a662e2458d058515807c0e2d5d035c45eb425aec404cdcf176562698e",
-      "render_sha256": "8f3cf61b15c4aab6d09fc11b2baa77ed4556632c74c0972c5fb08016be265540",
+      "render_sha256": "c1c5f13d6572f9586c4f52a2100a6148541458d4160134a0b3b0338f0e4e67a5",
       "metrics": {
         "reference_roi": {
           "psnr_db": 26.057354049633044,
@@ -532,7 +532,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 184398,
       "source_sha256": "6294f7461caad68a7b387ea4409a6426d3b7264c6cb27d86068380422094ab71",
-      "render_sha256": "4a321869e9c85796f3deaa02064ba0f1022e4ef38b3cd0b53913cd5286b29f2c",
+      "render_sha256": "bc457706646c006ae9332e2da06d0e825404b0bf7cfd80a8ecf68de3f0ba11de",
       "metrics": {
         "reference_roi": {
           "psnr_db": 27.538728921824752,
@@ -585,7 +585,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 168597,
       "source_sha256": "5dd5738f7688723f12e77be5e09daa460f0115999bd68c03c2cc32cb3f5104b5",
-      "render_sha256": "bd6bc3d91d47c26a5150328c572cc23d9ee678f747a7fe1371acc1fa6a960ff4",
+      "render_sha256": "ddceb3a4f117468f0a828a294f1e5aaf291c19a25a477e7f735d2b8fb2ebd7fb",
       "metrics": {
         "reference_roi": {
           "psnr_db": 27.585833030312813,
@@ -638,41 +638,41 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 129295,
       "source_sha256": "05de7d58cb6128703661542c0469474509d668c1f25cc450c356e365533ac7f1",
-      "render_sha256": "da3b0dc210f6205a2adf139af7e75125157da91af1e0b13fb84182e3bb90856c",
+      "render_sha256": "9ea65588abc0ef0a81d65181767c698d64760ed0ab7ddc0498c5c1b9e96cb3ba",
       "metrics": {
         "reference_roi": {
-          "psnr_db": 25.420934389560955,
+          "psnr_db": 25.441669536138825,
           "perfect_match": false,
-          "mse": 0.002870162996727981,
-          "ssim": 0.906822170424485,
-          "mae_8bit": 6.114821060728775,
+          "mse": 0.0028564922255326793,
+          "ssim": 0.9074648106463239,
+          "mae_8bit": 6.097269220670194,
           "pixels": 180266,
           "ssim_pixels": 171696
         },
         "full_frame": {
-          "psnr_db": 31.64777336949772,
+          "psnr_db": 31.668503354458135,
           "perfect_match": false,
-          "mse": 0.0006842623791096929,
-          "ssim": 0.9781991782398051,
-          "mae_8bit": 1.4624753190889217,
+          "mse": 0.0006810040027077835,
+          "ssim": 0.9783486279967182,
+          "mae_8bit": 1.458291904661166,
           "pixels": 756320,
           "ssim_pixels": 738300
         },
         "reference_foreground": {
-          "psnr_db": 25.920587655033074,
+          "psnr_db": 25.95306578966724,
           "perfect_match": false,
-          "mse": 0.0025582397014910123,
-          "ssim": 0.8949498559165951,
-          "mae_8bit": 7.0783556982095215,
+          "mse": 0.002539179604501243,
+          "ssim": 0.8958737339667407,
+          "mae_8bit": 7.053884527630613,
           "pixels": 129295,
           "ssim_pixels": 119430
         },
         "foreground_union": {
-          "psnr_db": 24.535457597245287,
+          "psnr_db": 24.556219005477466,
           "perfect_match": false,
-          "mse": 0.0035192833940955706,
-          "ssim": 0.8965737551379965,
-          "mae_8bit": 7.463033464776966,
+          "mse": 0.0035024996410713983,
+          "ssim": 0.8973768437635369,
+          "mae_8bit": 7.441484881712081,
           "pixels": 146831,
           "ssim_pixels": 137393
         },
@@ -691,43 +691,43 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 105679,
       "source_sha256": "4cabbfbb3b72dc414943735554ab6678f7d1bcae6108f490d3d9f45eedc9f647",
-      "render_sha256": "d829946fa83744c728807f05b0a776085f8da45daa5ada325439cd2fb6c04dfd",
+      "render_sha256": "748301f401e946b2f3ce51196c4c77b76b08fca3a7595ff2559c3bd952d064fb",
       "metrics": {
         "reference_roi": {
-          "psnr_db": 25.10760373197957,
+          "psnr_db": 25.18760013344995,
           "perfect_match": false,
-          "mse": 0.0030848896028409633,
-          "ssim": 0.9057423967991639,
-          "mae_8bit": 6.5375758992780275,
+          "mse": 0.0030285865314945786,
+          "ssim": 0.9059346042493767,
+          "mae_8bit": 6.540350902053031,
           "pixels": 141141,
           "ssim_pixels": 133661
         },
         "full_frame": {
-          "psnr_db": 32.396287330503654,
+          "psnr_db": 32.47624952625423,
           "perfect_match": false,
-          "mse": 0.0005759320761589991,
-          "ssim": 0.98270333409609,
-          "mae_8bit": 1.2266597912700092,
+          "mse": 0.0005654250529507007,
+          "ssim": 0.9827381311162753,
+          "mae_8bit": 1.2271776496720963,
           "pixels": 756320,
           "ssim_pixels": 738300
         },
         "reference_foreground": {
-          "psnr_db": 26.17110790444044,
+          "psnr_db": 26.186633945897007,
           "perfect_match": false,
-          "mse": 0.0024148447182882173,
-          "ssim": 0.9061617592173246,
-          "mae_8bit": 6.642167948851395,
+          "mse": 0.002406227054053463,
+          "ssim": 0.9062773232793676,
+          "mae_8bit": 6.655087576528922,
           "pixels": 105679,
           "ssim_pixels": 96404
         },
         "foreground_union": {
-          "psnr_db": 24.462982715504292,
+          "psnr_db": 24.543355716918196,
           "perfect_match": false,
-          "mse": 0.0035785058247166782,
-          "ssim": 0.900836065027592,
-          "mae_8bit": 7.563746069376532,
-          "pixels": 121482,
-          "ssim_pixels": 112971
+          "mse": 0.003512889008925345,
+          "ssim": 0.9010378343220613,
+          "mae_8bit": 7.566534144380698,
+          "pixels": 121489,
+          "ssim_pixels": 112973
         },
         "reference_roi_xyxy": [
           337,
@@ -744,7 +744,7 @@
       "missing_foreground_pixels": 0,
       "foreground_pixels": 151551,
       "source_sha256": "7466094acff879de1c30b07910be2c9d83686d8de124bea569474d8639fa4519",
-      "render_sha256": "fdbb8e9151b31a5800fe2bfd126f4d0c32bb144e4415d37b4020a24548cd8d3c",
+      "render_sha256": "d1cae45de0926c120b98feae8b28a15eeab8eea88080746cebd7f5fc62cb8ded",
       "metrics": {
         "reference_roi": {
           "psnr_db": 25.210910578319353,

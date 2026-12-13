@@ -8,6 +8,7 @@ from pathlib import Path
 import cockpit
 import cv2
 import lateral_layers
+import mirror_hull
 import numpy as np
 import side_bound
 import spoke_depth
@@ -55,6 +56,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "lateral_",
                 "sidewall_",
                 "residual_",
+                "near_mirror_",
             )
         )
         for k in layers
@@ -103,6 +105,9 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         )
         for i in TRAIN
     }
+    mirror = mirror_hull.carve(photos, x)
+    if len(mirror[0]) != meta["mirror_vertices"]:
+        raise ValueError("Mirror reconstruction changed since the earlier run")
     aperture = np.asarray(meta["aperture_fit"]["parameters"])
     maps = side_bound.distances(photos)
     for row in records:
@@ -145,6 +150,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(
             lateral_layers.window_frame(pred, f, x, body, faces, photos, layers)
         )
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(mirror_hull.near_finish(pred, f, x, *mirror, photos))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

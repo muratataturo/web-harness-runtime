@@ -226,6 +226,20 @@ def check_details(data, f, training):
             or not np.isfinite(offset).all()
         ):
             raise ValueError("Invalid stereo residual")
+    if any(k.startswith("near_mirror_") for k in data):
+        keys = {"near_mirror_sources", "near_mirror_weight", "near_mirror_origin"}
+        if not keys.issubset(data.keys()):
+            raise ValueError("Incomplete near mirror evidence")
+        ids = list(data["near_mirror_sources"])
+        weight = data["near_mirror_weight"]
+        patch(data["near_mirror_origin"], weight)
+        if (
+            f not in (12, 15, 30, 33)
+            or ids != [f - 1, f + 1, (27 - f) % 36 + 1]
+            or not set(ids).issubset(training)
+            or weight.max() > 0.88001
+        ):
+            raise ValueError("Invalid near mirror evidence")
     if any(k.startswith("lateral_frame_") for k in data):
         keys = {"lateral_frame_source", "lateral_frame_weight"}
         if not keys.issubset(data.keys()):

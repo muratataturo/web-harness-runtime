@@ -269,6 +269,8 @@ def build(cache, render, stereo, out, learn_detail=False):
                     adjusted, f, params, body, faces, full, layers
                 )
             )
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(mirror_hull.near_finish(adjusted, f, params, *mirror, full))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
