@@ -17,6 +17,72 @@ class LateralTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply(None, 4, None, photos, None)
 
+    def test_window_mask(self):
+        from lateral_layers import frame_mask
+
+        points = np.array(
+            [
+                [
+                    [0, 0.7, 0.94],
+                    [0, 0.93, 0.94],
+                    [0, 0.7, 1.25],
+                    [0, 0.7, 0.94],
+                    [0, 0.7, 0.94],
+                ]
+            ]
+        )
+        mirror = np.zeros((1, 5))
+        mirror[0, 3] = 1
+        for sign in [-1, 1]:
+            mask = frame_mask(
+                points * [1, sign, 1], sign, np.array([[1, 1, 1, 1, 0]]), mirror
+            )
+            self.assertGreater(mask[0, 0], 0.99)
+            self.assertLess(mask[0, 1:].max(), 0.001)
+
+    def test_mirror_bounds(self):
+        from lateral_layers import mirror_cover
+
+        layers = {"mirror_origin": [28, 10], "mirror_weight": np.zeros((26, 34))}
+        cover = mirror_cover(layers, (52, 80))
+        self.assertGreater(cover[23, 45], 0.999)
+        self.assertLess(cover[23, 3], 0.001)
+        with self.assertRaises(ValueError):
+            mirror_cover(layers, (44, 50))
+
+    def test_window_split(self):
+        from lateral_layers import TRAIN, window_frame
+
+        photos = dict.fromkeys(TRAIN)
+        with self.assertRaises(ValueError):
+            window_frame(None, 30, None, None, None, {**photos, 30: None}, {})
+        self.assertEqual(window_frame(None, 9, None, None, None, photos, {}), {})
+
+    def test_frame_and_residual_evidence(self):
+        from lateral_layers import TRAIN
+        from publish_refinement import check_details
+
+        weight = np.full((370, 880), 0.5, "f")
+        data = {
+            "lateral_frame_source": 34,
+            "lateral_frame_weight": weight,
+            "residual_offset_px": np.zeros((370, 880, 2), "f"),
+            "residual_weight": weight,
+        }
+        check_details(data, 30, TRAIN)
+        for key, value in [
+            ("lateral_frame_source", 30),
+            ("lateral_frame_source", 35),
+            ("lateral_frame_weight", weight[:3]),
+            ("residual_offset_px", weight),
+            ("residual_weight", weight * np.nan),
+        ]:
+            with self.assertRaises(ValueError):
+                check_details({**data, key: value}, 30, TRAIN)
+        for key in data:
+            with self.assertRaises(ValueError):
+                check_details({k: v for k, v in data.items() if k != key}, 30, TRAIN)
+
     def test_agreement_preserves_surface(self):
         from lateral_layers import sidewall
         from part_geometry import camera

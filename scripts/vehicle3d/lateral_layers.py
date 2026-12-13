@@ -139,3 +139,52 @@ def apply(image, f, x, photos, p):
         lateral_origin=[u, v], lateral_weights=weights, lateral_sources=sources
     )
     return layers
+
+
+def frame_mask(points, s, support, mirror):
+    """Near window and surround in axle coordinates, excluding mirror and roof."""
+    x, y, z = points.transpose(2, 0, 1)
+    frame = expit((z - 0.735) * 75) * expit((1.14 - z) * 80)
+    frame *= expit((s * y - 0.585) * 86) * expit((0.786 - s * y) * 160)
+    frame *= expit((1.5 - abs(x)) * 30)
+    return support * frame * (1 - mirror)
+
+
+def mirror_cover(layers, shape):
+    # mirror_hull.composite includes the mount and a six-pixel safety margin.
+    u, v = layers["mirror_origin"]
+    h, w = layers["mirror_weight"].shape
+    if min(u, v) < 0 or min(h, w) <= 0 or u + w > shape[1] or v + h > shape[0]:
+        raise ValueError("Invalid projected mirror bounds")
+    cover = np.zeros(shape, "f")
+    cover[v : v + h, u : u + w] = 1
+    return blur(cover, 2).clip(0, 1)
+
+
+def window_frame(image, f, x, body, faces, photos, layers):
+    """Project the reflected training view onto the curved side glazing and pillars."""
+    from perimeter import REGION, opposite_view, surface
+
+    if f not in TEST or set(photos) != set(TRAIN):
+        raise ValueError("Invalid window frame sources")
+    # At grazing incidence one adjacent photo can hide the side almost entirely.
+    if obliquity(f) < 7:
+        return {}
+    m = turning_pose(f, x)
+    source = opposite_view(f)
+    other = projection(source, x) @ np.diag([1, -1, 1, 1])
+    if abs(np.arcsin(m[2, 2]) - np.arcsin(other[2, 2])) > np.deg2rad(3):
+        return {}
+    side_sign = side(f)
+    prior = image[REGION]
+    depth, support = surface(m, body, faces)
+    eye, ray = rays(m, grid(REGION[1].start, REGION[0].start, *depth.shape[::-1]))
+    points = eye + depth[..., None] * ray
+    mirror = mirror_cover(layers, image.shape[:2])[REGION]
+    mask = frame_mask(points, side_sign, support, mirror)
+    projected = sample(blur(photos[source], 0.7), project(other, points))
+    delta = projected - prior
+    disagreement = blur(abs(delta).mean(2), 1.35)
+    weight = 0.9 * mask * np.exp(-((disagreement / 128) ** 2))
+    prior += weight[..., None] * (delta - 0.10 * blur(delta, 3))
+    return {"lateral_frame_source": source, "lateral_frame_weight": weight.astype("f")}

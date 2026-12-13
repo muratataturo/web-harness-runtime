@@ -263,6 +263,12 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(lateral_layers.apply(adjusted, f, params, full, aperture))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(stereo_residual.apply(adjusted, f, params, full, z))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(
+                lateral_layers.window_frame(
+                    adjusted, f, params, body, faces, full, layers
+                )
+            )
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

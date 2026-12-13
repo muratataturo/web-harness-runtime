@@ -213,7 +213,38 @@ def check_details(data, f, training):
         weight = data["gap_weight"]
         if weight.shape != (148, 896) or not ((weight >= 0) & (weight <= 1)).all():
             raise ValueError("Invalid gap footprint")
-    if any(k.startswith(("lateral_", "sidewall_")) for k in data):
+    if any(k.startswith("residual_") for k in data):
+        keys = {"residual_offset_px", "residual_weight"}
+        if not keys.issubset(data.keys()):
+            raise ValueError("Incomplete residual evidence")
+        weight = data["residual_weight"]
+        offset = data["residual_offset_px"]
+        if (
+            weight.shape != (370, 880)
+            or not ((weight >= 0) & (weight <= 1)).all()
+            or offset.shape != (*weight.shape, 2)
+            or not np.isfinite(offset).all()
+        ):
+            raise ValueError("Invalid stereo residual")
+    if any(k.startswith("lateral_frame_") for k in data):
+        keys = {"lateral_frame_source", "lateral_frame_weight"}
+        if not keys.issubset(data.keys()):
+            raise ValueError("Incomplete window frame evidence")
+        src = np.asarray(data["lateral_frame_source"])
+        weight = data["lateral_frame_weight"]
+        if (
+            src.shape != ()
+            or f not in (12, 15, 30, 33)
+            or src != (27 - f) % 36 + 1
+            or src not in training
+            or weight.shape != (370, 880)
+            or not ((weight >= 0) & (weight <= 0.90001)).all()
+        ):
+            raise ValueError("Invalid window frame projection")
+    if any(
+        k.startswith(("lateral_", "sidewall_")) and not k.startswith("lateral_frame_")
+        for k in data
+    ):
         expected = {3: [2, 2], 6: [7], 24: [25, 23, 25]}
         fields = {"lateral_origin", "lateral_weights", "lateral_sources"}
         tire = {"sidewall_origin", "sidewall_weight"}

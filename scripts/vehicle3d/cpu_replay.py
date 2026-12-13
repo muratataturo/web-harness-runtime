@@ -141,6 +141,10 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(lateral_layers.apply(pred, f, x, photos, aperture))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(stereo_residual.apply(pred, f, x, photos, layers["depth"]))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(
+            lateral_layers.window_frame(pred, f, x, body, faces, photos, layers)
+        )
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
