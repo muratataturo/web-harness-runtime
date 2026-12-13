@@ -449,6 +449,12 @@ try {
   }
   assert.equal(floor.z_m, -floor.selected.height_mm * 0.001);
   assert.ok((await page.locator("#fit").innerText()).includes(floor.selected.height_mm + " mm"));
+  for (const key of ["panorama", "dashboard", "hatch"]) assert.equal(panelScores[key].frame, 21);
+  const depthViews = await page.locator("#depth li").allInnerTexts();
+  assert.deepEqual(depthViews.map(t => t.split("　")[0]),
+    ["3番 ← 学習写真2・4番", "6番 ← 学習写真5・7番", "21番 ← 学習写真20・22番", "24番 ← 学習写真23・25番"]);
+  assert.equal(depthViews.filter(t => t.includes("屋根")).length, 1);
+  assert.match(depthViews[2], /屋根/);
   assert.equal(panelScores.eaves.frame, 33);
   assert.equal(panelScores.reartrim.frame, 15);
   const grazing = await page.locator("#grazing li").allInnerTexts();

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import cabin_rays
 import cv2
+import depth_blend
 import mirror_hull
 import numpy as np
 import perimeter
@@ -203,7 +204,13 @@ def build(cache, render, stereo, out):
                 meta["floor_fit"]["z_m"],
             )
         )
-        layers.update(perimeter.grazing_detail(output, f, params, body, faces, full))
+        floor = np.maximum(layers["floor_weight"], layers.get("gap_weight", 0))
+        layers.update(
+            perimeter.grazing_detail(output, f, params, body, faces, full, floor)
+        )
+        layers.update(
+            depth_blend.composite(output, f, params, body, faces, full, aperture)
+        )
         pred = output.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

@@ -163,7 +163,7 @@ def grazing_regions(points, heights):
     return glazing | door | sill, roof
 
 
-def grazing_detail(im, f, x, body, faces, photos):
+def grazing_detail(im, f, x, body, faces, photos, floor=None):
     """Recover fine structure on oblique sides after the separate part passes."""
     if set(photos) != set(TRAIN):
         raise ValueError("Expected training photos")
@@ -188,6 +188,9 @@ def grazing_detail(im, f, x, body, faces, photos):
     disagreement = blur(abs(delta).mean(2), 2.5)
     weight = 0.78 * np.exp(-disagreement / (22 + 1.6 * contrast)) * support
     weight *= blur((sides | roof).astype("f"), 1)
+    if floor is not None:
+        # Ground coverage starts at (128,282), this patch at (140,70).
+        weight[212:360] *= 1 - np.clip(blur(floor[:, 12:892], 1), 0, 1)
     # Keep most of the original low-frequency lighting on the sides.
     patch += weight[:, :, None] * (delta - 0.55 * blur(delta, 2) * (~roof)[:, :, None])
     return {"grazing_source": i, "grazing_heights": heights, "grazing_weight": weight}

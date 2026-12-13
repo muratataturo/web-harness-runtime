@@ -10,6 +10,9 @@ from skimage.metrics import structural_similarity
 
 # Window centres, in the 1160 x 652 reference. Never imported by synthesis.
 REGIONS = [
+    (21, "panorama", "屋根とルーフレール", (280, 98, 718, 166)),
+    (21, "dashboard", "側窓越しの運転席", (604, 168, 739, 213)),
+    (21, "hatch", "背面のライトとナンバー周辺", (209, 210, 308, 335)),
     (33, "eaves", "屋根の外縁と左右の支柱", (414, 104, 718, 147)),
     (15, "reartrim", "後方から見た側窓とドア", (637, 133, 762, 319)),
     (30, "gap", "ドア下の隙間", (388, 320, 487, 366)),
@@ -202,6 +205,32 @@ def grazing_summary(stereo):
     )
 
 
+def depth_summary(stereo):
+    rows = []
+    for f in range(3, 37, 3):
+        with np.load(stereo / f"surface-{f:02}.npz") as data:
+            if "mixture_sources" not in data:
+                continue
+            left, right = data["mixture_sources"]
+            labels = []
+            if "peak_weight" in data:
+                labels.append("屋根・ガラス・車体前後")
+            if "dash_weight" in data:
+                labels.append("窓越しの室内")
+            rows.append(
+                f"<li>{f}番 ← 学習写真{left}・{right}番　{'、'.join(labels)}</li>"
+            )
+    if not rows:
+        return ""
+    return (
+        '<section id="depth"><h2>奥行きの候補を重ねた範囲</h2>'
+        "<p>仰角の折り返しでは車体の奥行きの前後53通り、側窓越しの室内では車幅方向80通りを調べました。前後の学習写真で色が近い候補を重くし、カメラごとに見え方が大きく異なる部分では元の予測を残します。</p>"
+        + "<ul>"
+        + "".join(rows)
+        + "</ul></section>"
+    )
+
+
 def publish_panels(cache, render, stereo, destination):
     cards = []
     scores = {}
@@ -230,6 +259,7 @@ def publish_panels(cache, render, stereo, destination):
     layers = {str(f): layer_data(stereo / f"surface-{f:02}.npz") for f in (21, 33)}
     rig = json.loads((render / "component-rig.json").read_text())
     summary = fit_summary(rig.get("bundle", {}))
+    summary += depth_summary(stereo)
     summary += grazing_summary(stereo)
     summary += aperture_review(stereo, destination, rig.get("bundle", {}))
     tpl = Path(__file__).with_name("panels.html").read_text()

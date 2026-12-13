@@ -29,6 +29,34 @@ def check_details(data, f, training):
         ):
             raise ValueError("Invalid detail footprint")
 
+    if any(key in data for key in ("mixture_sources", "dash_weight", "peak_weight")):
+        sources = data.get("mixture_sources", [])
+        if (
+            list(sources) != [(f - 2) % 36 + 1, f % 36 + 1]
+            or not set(sources).issubset(training)
+            or ("peak_weight" not in data and "dash_weight" not in data)
+        ):
+            raise ValueError("Invalid mixture sources")
+        if "peak_weight" in data:
+            depth = data["peak_offset_m"]
+            weight = data["peak_weight"]
+            patch((140, 70), weight)
+            if (
+                weight.shape != (370, 880)
+                or depth.shape != weight.shape
+                or not ((depth >= -0.229) & (depth <= 0.401)).all()
+            ):
+                raise ValueError("Invalid peak depth mixture")
+        if "dash_weight" in data:
+            weight = data["dash_weight"]
+            depth = data["dash_lateral_m"]
+            patch(data["dash_origin"], weight)
+            if (
+                depth.shape != weight.shape
+                or not ((depth >= -0.841) & (depth <= 0.741)).all()
+                or not np.array_equal(data["dash_origin"], data["aperture_origin"])
+            ):
+                raise ValueError("Invalid cabin depth mixture")
     if "grazing_source" in data:
         source = int(data["grazing_source"])
         heights = data["grazing_heights"]
