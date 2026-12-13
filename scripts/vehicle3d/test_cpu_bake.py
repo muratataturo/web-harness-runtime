@@ -124,3 +124,13 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(revision_bound(local, changed)["outside_gap"], 0)
         with self.assertRaises(ValueError):
             revision_bound(local[:-1], changed)
+
+    def test_best_window_mean_is_diagnostic(self):
+        from compare_runs import best_window_mean
+
+        a = np.array([[0.8, 0.9], [0.7, 0.9]])
+        b = np.array([[0.9, 0.8], [0.8, 0.7]])
+        self.assertAlmostEqual(best_window_mean([a, b]), 0.875)
+        self.assertAlmostEqual(best_window_mean([a, a]), a.mean())
+        with self.assertRaises(ValueError):
+            best_window_mean([a, b[:1]])

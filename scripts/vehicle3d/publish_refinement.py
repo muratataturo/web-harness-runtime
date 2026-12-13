@@ -30,7 +30,7 @@ def check_details(data, f, training):
             raise ValueError("Invalid detail footprint")
 
     keys = {"detail_weight", "detail_origin", "detail_offset", "detail_sources"}
-    if keys.intersection(data.keys()):
+    if keys.intersection(data.keys()) or "detail_local_px" in data:
         if not keys.issubset(data.keys()):
             raise ValueError("Incomplete detail evidence")
         sources = data["detail_sources"]
@@ -43,9 +43,17 @@ def check_details(data, f, training):
             or off.shape != (2,)
             or not np.isfinite(off).all()
             or np.any(abs(off) > 6)
-            or weight.max() > 0.55001
+            or weight.max() > 0.99001
         ):
             raise ValueError("Invalid learned detail pass")
+        if "detail_local_px" in data:
+            local = data["detail_local_px"]
+            if (
+                abs(off[1]) <= 0.5
+                or local.shape != (*weight.shape, 2)
+                or not np.isfinite(local).all()
+            ):
+                raise ValueError("Invalid local detail registration")
     weights = ("peak_weight", "dash_weight", "screen_weight")
     if any(key in data for key in ("mixture_sources", *weights)):
         sources = data.get("mixture_sources", [])

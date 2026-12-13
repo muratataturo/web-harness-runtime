@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from cpu_bundle import TRAIN, projection
 from cpu_capture import turning_pose
+from cpu_surface import motion
 from orbit_refinement import SCALE, avg, project_ray, rays_to
 from part_geometry import blur, grid, rays, wrap
 from perimeter import surface
@@ -282,6 +283,30 @@ def translation(prior, estimate):
     )
 
 
+def registration(prior, color, offset, m, crop, body, faces):
+    """Allow the roof and glass to move separately from a dominant grille."""
+    if abs(offset[1]) <= 0.5 or -m[2, 0] <= 0.9:
+        return offset, {}
+    depth, _ = surface(m, body, faces)
+    v, u = crop[0].start, crop[1].start
+    h, w = prior.shape[:2]
+    z = depth[v - 70 : v + h - 70, u - 140 : u + w - 140]
+    eye, ray = rays(m, grid(u, v, w, h))
+    height = eye[2] + ray[:, :, 2] * z
+    weight = np.clip((height - 0.60) / 0.20, 0, 1).astype("f")
+    local = motion(prior, color)
+    correction = (local - offset) * weight[:, :, None]
+    return offset + correction, {"detail_local_px": correction}
+
+
+def adaptive_weight(weight, strength, delta):
+    """Raise gain where both the input and the predicted change have texture."""
+    response = blur(abs(weight * delta), 2)
+    energy = np.clip((response - 0.38) / 1.6, 0, 1)
+    contrast = np.clip((strength - 1) / 4, 0, 1)
+    return weight * (1 + 0.4 * contrast * (1 + energy))
+
+
 def composite(image, f, x, body, faces, photos, net):
     if f not in TEST or set(photos) != set(TRAIN):
         raise ValueError("Expected only an unseen view and training inputs")
@@ -291,9 +316,12 @@ def composite(image, f, x, body, faces, photos, net):
     prior = image[crop]
     offset = translation(prior, color)
     h, w = color.shape[:2]
+    field, diagnostics = registration(
+        prior, color, offset, turning_pose(f, x), crop, body, faces
+    )
     aligned = cv2.remap(
         color,
-        grid(0, 0, w, h) + offset,
+        grid(0, 0, w, h) + field,
         None,
         cv2.INTER_CUBIC,
         borderMode=cv2.BORDER_REPLICATE,
@@ -311,8 +339,10 @@ def composite(image, f, x, body, faces, photos, net):
         * np.exp(-blur(abs(diff).mean(2), 2) / 40)
         * np.clip(1.5 - mismatch / (strength + 1), 0, 1)
     )
+    weight = adaptive_weight(weight, strength, delta)
     prior += (weight * delta)[:, :, None]
     return {
+        **diagnostics,
         "detail_sources": pair(f),
         "detail_origin": [crop[1].start, crop[0].start],
         "detail_offset": offset,

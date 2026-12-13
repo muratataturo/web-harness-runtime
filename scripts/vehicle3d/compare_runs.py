@@ -102,6 +102,11 @@ def revision_bound(local, changed):
     }
 
 
+def best_window_mean(maps):
+    """Diagnostic only. Average per-window maxima, never construct an image."""
+    return float(np.maximum.reduce(maps).mean())
+
+
 def diagnostics(current, references, data, expected):
     zones = {}
     for f, name, _, box in REGIONS:
@@ -139,14 +144,25 @@ def compare(current, previous, references):
     data["bounds"] = {}
     for f, roi in expected.items():
         ref = plate(references / f"spin-{f}.jpg").crop(roi)
+        local_scores = []
         for model, folder in [("scores", "render"), ("fixed", "baked")]:
             rgb = plate(current / folder / f"frame-{f}.png").crop(roi)
             terms, local = breakdown(ref, rgb, data[model][f]["ssim"])
+            local_scores.append(local)
             data["deficits"][model + f] = terms
             old = plate(previous / folder / f"frame-{f}.png").crop(roi)
             data["bounds"][model + f] = revision_bound(
                 local, np.any(np.asarray(rgb) != np.asarray(old), axis=2)
             )
+        for key, folder in [
+            ("previous", previous / "render"),
+            ("control", current / "control/render"),
+        ]:
+            other = plate(folder / f"frame-{f}.png").crop(roi)
+            local_scores.append(breakdown(ref, other, data[key][f]["ssim"])[1])
+        data["bounds"]["scores" + f]["best_window_mean"] = best_window_mean(
+            local_scores
+        )
         for kind in ("ssim", "fixed"):
             if not (current / "overlays" / f"{kind}-{f}.png").is_file():
                 raise ValueError("Generate the full resolution SSIM overlays first")
