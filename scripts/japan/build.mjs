@@ -230,7 +230,7 @@ const harbor = src("harbor.html").replace(
 const promenade = (html) =>
   "window.harborFrame=" + JSON.stringify(html) + ";\n";
 emit("harbor.html", harbor);
-for (const key of ["windows", "stock", "evening"]) {
+for (const key of ["windows", "stock", "evening", "stone", "latte"]) {
   const image = read(root + "data/" + key + ".js");
   assert(
     image.startsWith("window." + key + '="data:image/webp;base64,UklG') &&
@@ -263,6 +263,13 @@ if (!check && !process.argv.includes("--prepare")) {
       );
   const localHarbor = inline(harbor);
   fs.writeFileSync(".runtime/Onomichi.html", localHarbor);
+  fs.writeFileSync(
+    ".runtime/Evening.html",
+    localHarbor.replace(
+      "<!--SETTINGS-->",
+      "<script>window.plan={start:8}</script>",
+    ),
+  );
   const photos = areas.map(
     (r) =>
       "data:image/webp;base64," +

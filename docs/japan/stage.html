@@ -176,6 +176,8 @@
         top: 56px;
       }
     }
+    header,section,footer {pointer-events:none}
+    button,a {pointer-events:auto}
   </style>
   <body>
     <canvas
@@ -188,7 +190,7 @@
     </header>
     <section>
       <span id="note"></span
-      ><span id="help">ドラッグで見渡す　WASD / 矢印で歩く</span
+      ><span id="help">ドラッグで視点　ピンチ・ホイールでズーム　Rで戻す　WASDで歩く</span
       ><a id="source" target="_blank" rel="noopener noreferrer"></a>
     </section>
     <div id="pad" aria-label="ドラッグで歩く"><i></i></div>
