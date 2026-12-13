@@ -211,7 +211,21 @@ try {
     await f.locator("#speed").click();
     await f.locator("#auto").click();
     await at(1);
-    await f.locator("#auto").click();
+    // Exercise both touch and keyboard activation. Verify the distance stops.
+    if (compact) await f.locator("#auto").tap();
+    else await f.locator("#auto").press("Space");
+    await f.locator("#auto").filter({ hasText: "自動で歩く" }).waitFor();
+    const paused = await body.getAttribute("data-distance");
+    await world.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(true)),
+          ),
+        ),
+    );
+    assert.equal(await body.getAttribute("data-distance"), paused);
+    console.log("Paused at", width, paused);
     assert(Number(await body.getAttribute("data-distance")) > 236);
     await stop(1);
     await shot("arcade");

@@ -470,8 +470,13 @@ export function counter(world, r, cafe, foam) {
     z,
   );
   steam.castShadow = false;
-  return (s, now) => {
+  // Keep the table light out of the street pass. Introducing a shadowed
+  // spotlight changes the shaders of every visible standard material.
+  const table = place.getWorldPosition(new T.Vector3());
+  return (s, now, eye) => {
     g.visible = Math.abs(s - cafe) < 14;
     vapour.uniforms.t.value = now * 0.001;
+    key.visible = g.visible && eye.distanceToSquared(table) < 16;
+    return key.visible && key.shadow.needsUpdate;
   };
 }

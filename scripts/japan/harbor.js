@@ -306,9 +306,10 @@ async function init() {
     playing = false,
     air = false,
     old = performance.now();
+  let looking = false;
   const look = attachLook(canvas, {
     change: () => {
-      dirty = true;
+      looking = true;
     },
     blocked: () => reading,
     center: () => {
@@ -589,19 +590,19 @@ async function init() {
     const room =
       !air && (pos.room > 3.7 || off > 5 || !!free?.station || !!free?.book);
     commerce(s, dusk, free?.book);
-    cups(s, stamp);
+    if (cups(s, stamp, cam.position)) renderer.shadowMap.needsUpdate = true;
     volume.update(Math.abs(s - bookAt) < 22, delta, reduced.matches);
     accent.intensity = T.MathUtils.lerp(19, 8, seated);
     lights(stamp, s, dusk);
     citizens(stamp / 1000, cam.position);
     harbor(stamp / 1000, dusk);
-    reflect(stamp, !!free?.port, dirty && !moving);
+    reflect(stamp, !!free?.port, (dirty || looking) && !moving);
     const wetZone = s < r.streetEnd + 5 && !air;
     mirror.render(
       stamp,
       free?.height ?? p.y,
       wetZone ? (room ? 0.39 : dusk ? 1 : 0.42) : 0,
-      dirty && !moving,
+      (dirty || looking) && !moving,
     );
     sound.update(
       x,
@@ -696,6 +697,7 @@ async function init() {
     document.body.dataset.at = String(idx);
     document.body.dataset.indoor = String(room);
     document.body.dataset.distance = s.toFixed(2);
+    looking = false;
     dirty = false;
   }
   const inputs = [
@@ -860,6 +862,7 @@ async function init() {
     }
     if (
       dirty ||
+      looking ||
       moving !== playing ||
       (!document.hidden && !reduced.matches && t - lastPaint > 42)
     ) {

@@ -98,6 +98,11 @@ export function pavement(renderer, scene, cam) {
     state.wetness.value = amount;
     if (!amount) return;
     if (!force && now - last < 30) return;
+    // The slightly defocused reflections need no more pixels than the view.
+    // Use stable sizes so an adaptive foreground does not reallocate every frame.
+    const width = renderer.domElement.width;
+    if (width < 768) target.setSize(384, 216);
+    else target.setSize(768, 432);
     last = now;
     view.position.copy(cam.position);
     view.position.y = height * 2 - cam.position.y;
