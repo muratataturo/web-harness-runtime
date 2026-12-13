@@ -104,6 +104,34 @@ def breakdown(a, b, ssim):
     )
 
 
+def nearby_window_mean(reference, render, local):
+    """Compare complete windows within one pixel. Never emit offsets or pixels."""
+    a, b = (np.asarray(im, dtype=float) / 255 for im in (reference, render))
+    if a.shape != b.shape or local.shape != (a.shape[0] - 10, a.shape[1] - 10):
+        raise ValueError("Expected matching ROIs and valid SSIM windows")
+
+    def smooth(array):
+        return gaussian_filter(array, (1.5, 1.5, 0), radius=(5, 5, 0))[5:-5, 5:-5]
+
+    ma, mb = map(smooth, (a, b))
+    va, vb = smooth(a * a) - ma**2, smooth(b * b) - mb**2
+    best = local.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if not (dx or dy) or abs(dy) >= len(local) or abs(dx) >= local.shape[1]:
+                continue
+            # Start and end each overlap inside the same fixed ROI.
+            i = np.s_[
+                max(0, -dy) : min(0, -dy) or None, max(0, -dx) : min(0, -dx) or None
+            ]
+            j = np.s_[max(0, dy) : min(0, dy) or None, max(0, dx) : min(0, dx) or None]
+            cov = smooth(a[i] * b[j]) - ma[i] * mb[j]
+            lum = (2 * ma[i] * mb[j] + 0.01**2) / (ma[i] ** 2 + mb[j] ** 2 + 0.01**2)
+            score = lum * (2 * cov + 0.03**2) / (va[i] + vb[j] + 0.03**2)
+            np.maximum(best[i], score.mean(2), out=best[i])
+    return float(best.mean())
+
+
 def deficit(a, b, ssim):
     return breakdown(a, b, ssim)[0]
 
@@ -178,6 +206,10 @@ def compare(current, previous, references):
                 local, np.any(np.asarray(rgb) != np.asarray(old), axis=2)
             )
             data["bounds"][model + f]["affine_ceiling"] = ceiling
+            if model == "scores":
+                data["bounds"][model + f]["nearby_window_mean"] = nearby_window_mean(
+                    ref, rgb, local
+                )
         for key, folder in [
             ("previous", previous / "render"),
             ("control", current / "control/render"),

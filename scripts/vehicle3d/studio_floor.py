@@ -153,3 +153,63 @@ def composite(result, f, x, fit, body, shadow, z):
     patch = result[CROP]
     patch += weight[:, :, None] * (color[:, :, None] - patch)
     return weight
+
+
+def receiver(x, cameras):
+    """Transfer tire contacts into the photographic hull's SfM coordinates."""
+    contacts = np.array(
+        [
+            [a * x[4], s * (x[5] + a * x[6] - 0.109), -0.345]
+            for a in (-1, 1)
+            for s in (-1, 1)
+        ]
+    )
+    rows = []
+    for i in TRAIN:
+        c = cameras[str(i)]
+        p = np.asarray(c["K"]) @ np.c_[c["R"], c["t"]]
+        # Bundle pixel centers are integers, projectors use pixel corners.
+        uv = project(projection(i, x), contacts) + 0.5
+        rows.append(p[:2] - uv[..., None] * p[2])
+    points = []
+    for eq in np.concatenate(rows, axis=1):
+        xyz, _, rank, _ = np.linalg.lstsq(eq[:, :3], -eq[:, 3], rcond=None)
+        if rank != 3:
+            raise ValueError("Degenerate studio camera rig")
+        points.append(xyz)
+    points = np.array(points)
+    origin = points.mean(0)
+    # Extend beyond the body to support faint shadows at grazing angles.
+    length = (points[2:].mean(0) - origin) * 3.2
+    width = (points[[1, 3]].mean(0) - origin) * 2.4
+    if (
+        not np.isfinite(points).all()
+        or np.linalg.norm(np.cross(length, width)) <= 1e-12
+    ):
+        raise ValueError("Invalid studio plane")
+    return np.array(
+        [
+            origin + a * length + s * width
+            for a, s in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        ]
+    )
+
+
+def prepare_support(request, x):
+    """Pad only the local copy of the projection mesh. Keep scoring poses frozen."""
+    import json
+    from pathlib import Path
+
+    from framing import fit_camera
+
+    if "receiver" in request:
+        raise ValueError("Support already expanded")
+    path = Path(request["mesh"])
+    cameras = json.loads(Path(request["cameras"]).read_text())
+    with np.load(path) as mesh:
+        vertices, faces = mesh["vertices"], mesh["faces"]
+    center = (vertices.max(0) + vertices.min(0)) * 0.5
+    padded = center + 1.03 * (vertices - center)
+    request["receiver"] = receiver(x, cameras).tolist()
+    request["review"] = {k: fit_camera(padded, cameras[k]) for k in request["review"]}
+    np.savez_compressed(path, vertices=padded, faces=faces)

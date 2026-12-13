@@ -17,6 +17,26 @@ class CpuTests(unittest.TestCase):
         ]
         self.params = np.r_[self.initial, np.zeros(72)]
 
+    def test_receiver_training_only(self):
+        from cpu_bundle import projection
+        from studio_floor import receiver
+
+        cameras = {}
+        for i in TRAIN:
+            p = projection(i, self.params)
+            p[:2] += 0.5 * p[2]
+            cameras[str(i)] = {"K": np.eye(3), "R": p[:, :3], "t": p[:, 3]}
+        floor = receiver(self.params, cameras)
+        np.testing.assert_allclose(floor[:, 2], -0.345, atol=1e-9)
+        np.testing.assert_allclose(floor.mean(0)[:2], 0, atol=1e-9)
+        self.assertGreater(np.ptp(floor[:, 0]), 8)
+        self.assertGreater(np.ptp(floor[:, 1]), 3)
+        with self.assertRaisesRegex(ValueError, "Degenerate"):
+            receiver(
+                self.params,
+                {str(i): dict(cameras["1"], R=np.zeros((3, 3))) for i in TRAIN},
+            )
+
     def test_joint_update(self):
         from cpu_bundle import matrices, solve
         from part_geometry import LANDMARK_VIEWS, centers, project

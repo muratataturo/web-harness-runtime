@@ -76,6 +76,10 @@ orbit = float(np.linalg.norm(cameras["1"]["center"]))
 projectors = []
 max_cosine = None
 derived = request.get("derived", {})
+# Native CPU textures already include the camera response and pixel integration.
+sampling = (
+    "Closest" if request.get("native_filter") and "receiver" in request else "Linear"
+)
 for frame in request["source_frames"] + list(derived):
     c = cameras[str(frame)]
     R = np.array(c["R"])
@@ -128,7 +132,7 @@ for frame in request["source_frames"] + list(derived):
     texture = nodes.new("ShaderNodeTexImage")
     texture.image = image
     texture.extension = "CLIP"
-    texture.interpolation = "Linear"
+    texture.interpolation = sampling if frame in derived else "Linear"
     links.new(combine.outputs[0], texture.inputs["Vector"])
     direction = vector_node("SUBTRACT", c["center"], geometry.outputs["Position"])
     normalization = nodes.new("ShaderNodeVectorMath")
@@ -194,6 +198,13 @@ links.new(emission.outputs[0], mix.inputs[2])
 output = nodes.new("ShaderNodeOutputMaterial")
 links.new(mix.outputs[0], output.inputs["Surface"])
 mesh.materials.append(material)
+if "receiver" in request:
+    floor = bpy.data.meshes.new("Studio floor")
+    floor.from_pydata(request["receiver"], [], [(0, 1, 2, 3)])
+    floor.update()
+    receiver = bpy.data.objects.new("Projected contact shadow", floor)
+    scene.collection.objects.link(receiver)
+    floor.materials.append(material)
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.samples = 12
@@ -365,6 +376,8 @@ bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "projective.blend"))
             "device": scene.cycles.device,
             "filter_width": scene.cycles.filter_width,
             "dither": scene.render.dither_intensity,
+            "derived_sampling": sampling,
+            "receiver": request.get("receiver"),
             "derived": derived,
             "review_margins": review_margins,
             "review_vertices": len(mesh.vertices),

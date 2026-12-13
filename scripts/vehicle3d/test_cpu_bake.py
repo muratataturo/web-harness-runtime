@@ -125,6 +125,45 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             revision_bound(local[:-1], changed)
 
+    def test_nearby_window_mean(self):
+        from compare_runs import nearby_window_mean
+        from skimage.metrics import structural_similarity
+
+        a = np.random.default_rng(4).integers(0, 256, (14, 15, 3), dtype="uint8")
+        b = np.roll(a, (1, -1), axis=(0, 1))
+
+        def score(r, s):
+            return structural_similarity(
+                r, s, channel_axis=2, gaussian_weights=True, use_sample_covariance=False
+            )
+
+        local = np.array(
+            [
+                [
+                    score(a[y : y + 11, x : x + 11], b[y : y + 11, x : x + 11])
+                    for x in range(5)
+                ]
+                for y in range(4)
+            ]
+        )
+        expected = np.mean(
+            [
+                max(
+                    score(a[y : y + 11, x : x + 11], b[v : v + 11, u : u + 11])
+                    for v in range(max(0, y - 1), min(y + 2, 4))
+                    for u in range(max(0, x - 1), min(x + 2, 5))
+                )
+                for y in range(4)
+                for x in range(5)
+            ]
+        )
+        self.assertAlmostEqual(nearby_window_mean(a, b, local), expected)
+        self.assertAlmostEqual(score(a, b), local.mean())
+        self.assertLess(local.mean(), expected)
+        self.assertLess(expected, 1)
+        with self.assertRaises(ValueError):
+            nearby_window_mean(a, b, local[:-1])
+
     def test_affine_ceiling(self):
         from compare_runs import affine_ceiling
 

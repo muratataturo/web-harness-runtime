@@ -11,6 +11,7 @@ import lateral_layers
 import numpy as np
 import side_bound
 import spoke_depth
+import studio_floor
 import windshield
 from cpu_study import control
 from framing import texture_mask
@@ -138,6 +139,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         row.update(
             render_sha256=digest(stereo / name), surface_sha256=entry["surface_sha256"]
         )
+    studio_floor.prepare_support(request, x)
     save(target / "projective-request.json", request)
     save(stereo / "records.json", records)
 

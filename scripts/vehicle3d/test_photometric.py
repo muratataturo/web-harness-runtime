@@ -14,6 +14,18 @@ from scipy.spatial.transform import Rotation
 
 
 class PhotometricTests(unittest.TestCase):
+    def test_clipping_includes_shadow_and_excludes_white(self):
+        from PIL import Image
+        from refine_photometric import clipped_projection
+
+        projector = Image.new("RGBA", (4, 1))
+        projector.putdata(
+            [(240, 255, 255, 255), (241, 241, 241, 255), (0, 0, 0, 0), (0, 0, 0, 255)]
+        )
+        output = Image.new("RGBA", projector.size)
+        output.putpixel((3, 0), (0, 0, 0, 1))
+        self.assertEqual(clipped_projection(projector, output), 1)
+
     def test_camera_predictions_preserve_training_and_extrinsic_consistency(self):
         training = {}
         for frame, angle in [(1, 0), (4, 0.3), (19, 1.8), (34, 3.3)]:

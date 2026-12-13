@@ -662,6 +662,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         ]
         if (
             settings[0]["derived"] != settings[1]["derived"]
+            or settings[0].get("receiver") != settings[1].get("receiver")
             or any(row["device"] != "CPU" for row in settings)
             or not np.allclose([row["filter_width"] for row in settings], [0.65, 0.30])
             or settings[1]["dither"] != 0
@@ -682,6 +683,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
         )
         old = measured["blind_test"]["reference_roi"]
         interpolation += f"さらにCPUで学習24方向のカメラと3D点{rig['points']}個を同時に調整し、前後4方向の写真から投影色を推定しました。今回の投影画像を従来の描画設定にすると平均SSIMは{old['mean_ssim']:.6f}、集計PSNRは{old['pooled_psnr_db']:.3f} dBです。採点モデルではCyclesのフィルター幅を0.65から0.30に変更し、ディザをオフにしました。"
+        if settings[1].get("derived_sampling") == "Closest":
+            interpolation += "影のための床を両条件で共有し、推定画像の読込には従来設定で線形補間、採点モデルで最近傍を使いました。"
         if rig.get("turning_pose"):
             shadow = render / "contact-shadow.png"
             if hashlib.sha256(shadow.read_bytes()).hexdigest() != rig["shadow_sha256"]:

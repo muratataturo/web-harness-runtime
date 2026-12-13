@@ -111,6 +111,22 @@ def verify_renders(rendered, cache=None):
             ):
                 raise ValueError("Invalid component calibration sources")
             verify_orbit(meta, cache, checks["derived"])
+            if checks.get("receiver") is not None:
+                from studio_floor import receiver
+
+                request = json.loads((rendered / "projective-request.json").read_text())
+                bundle = meta["bundle"]
+                x = np.r_[bundle["parameters"], np.ravel(bundle["camera_corrections"])]
+                cameras = json.loads(Path(request["cameras"]).read_text())
+                if (
+                    checks["receiver"] != request["receiver"]
+                    or not np.allclose(
+                        checks["receiver"], receiver(x, cameras), rtol=1e-8
+                    )
+                    or checks["derived_sampling"]
+                    != ("Closest" if request["native_filter"] else "Linear")
+                ):
+                    raise ValueError("Invalid shadow receiver or texture sampling")
         high = bool(checks["derived"][str(TEST[0])].get("high_res_sha256"))
         tracks = bool(checks["derived"][str(TEST[0])].get("track_frames"))
         for f in TEST:
@@ -209,6 +225,13 @@ def gate(fitted, blind, views):
     )
 
 
+def clipped_projection(projector, rgba):
+    """Count visible projector pixels lost to full transparency, including shadows."""
+    src = np.asarray(projector.convert("RGBA"))
+    visible = (src[..., 3] > 0) & (src[..., :3].min(2) < 241)
+    return int(np.count_nonzero(visible & (np.asarray(rgba)[..., 3] == 0)))
+
+
 def evaluate(cache, rendered, *, write=True):
     checks = verify_renders(rendered, cache)
     rows = []
@@ -241,6 +264,9 @@ def evaluate(cache, rendered, *, write=True):
                 opaque,
             ),
         )
+        if frame in TEST and checks.get("derived"):
+            with Image.open(rendered / f"derived-{name}.png") as projector:
+                row["clipped_projection_pixels"] = clipped_projection(projector, rgba)
         row["passed"] = passes(row["metrics"]["reference_roi"])
         rows.append(row)
     blind = aggregate([row["metrics"] for row in rows[1:]])

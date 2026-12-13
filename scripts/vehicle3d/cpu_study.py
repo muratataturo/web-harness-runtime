@@ -282,6 +282,7 @@ def build(cache, render, stereo, out, learn_detail=False):
         record.update(render_sha256=digest(views / name), **metadata)
         records.append(record)
     request["native_filter"] = True
+    studio_floor.prepare_support(request, params)
     save(target / "projective-request.json", request)
     save(views / "records.json", records)
 

@@ -89,6 +89,7 @@ function select(id){
  const bound=bounds[(f?'fixed':'scores')+id]
  $('#ceiling').textContent='変更された '+bound.pixels.toLocaleString('ja-JP')+' 画素に重なる窓は '+bound.windows.toLocaleString('ja-JP')+' 個。今回と同じ画素だけを直した場合のSSIM上限は '+bound.ceiling.toFixed(5)+' です。'+(bound.outside_gap>0?' それ以外の範囲で少なくとも '+bound.outside_gap.toFixed(5)+' の改善が必要です。':'')
  $('#ceiling').textContent+=' 各窓のRGB別に平均を一致させ、非負の倍率を一つずつ選んだ場合のSSIM上限は '+bound.affine_ceiling.toFixed(5)+' です。窓同士の整合性や色の範囲は考慮しません。'
+ if(!f)$('#ceiling').textContent+=' 同じ採点範囲で、各窓と上下左右・斜めの1画素隣までを比べて最大値を集めた平均は '+bound.nearby_window_mean.toFixed(5)+' です。位置ずれへの感度を調べる参考値で、採点やカメラ調整には使いません。'
  if(!f)$('#ceiling').textContent+=' 今回と前回の写真投影、従来設定、固定色の4つから、各窓の最良値だけを集めても平均は '+bound.best_window_mean.toFixed(5)+' です。これは仮の比較で、画像を合成した結果ではありません。'
  const terms=deficits[(f?'fixed':'scores')+id]
  const total=terms.reduce((a,b)=>a+b,0)
