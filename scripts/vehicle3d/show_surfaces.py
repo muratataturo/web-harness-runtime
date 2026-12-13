@@ -79,6 +79,15 @@ with np.load(os.environ["VEHICLE_PANELS"]) as arrays:
                     (0.024, 0.051, 0.102),
                 )
     for name, sign in [("front", 1), ("rear", -1)]:
+        key = "curve_" + name
+        if key in arrays:
+            panel(
+                "Bumper envelope | " + name,
+                arrays[key],
+                arrays[key + "_faces"],
+                (1.94 * sign, 0.44 * sign, 1.24),
+                (0.35, 0.11, 0.48),
+            )
         if name in arrays:
             panel(
                 "End panel | " + name,
@@ -110,6 +119,15 @@ for area in bpy.context.screen.areas:
         space.overlay.show_overlays = False
         space.region_3d.view_perspective = "CAMERA"
 bpy.context.view_layer.update()
+if "Bumper envelope | front" in panels.objects:
+    corners = [
+        world_to_camera_view(scene, camera, ob.matrix_world @ Vector(corner))
+        for ob in panels.objects
+        for corner in ob.bound_box
+    ]
+    extent = max(max(abs(v.x - 0.5), abs(v.y - 0.5)) for v in corners)
+    camera.data.ortho_scale *= max(1, extent / 0.45)
+    bpy.context.view_layer.update()
 for ob in scene.objects:
     if ob.type == "MESH" and not ob.hide_render and ob.name != "Studio floor":
         for corner in ob.bound_box:

@@ -5,6 +5,7 @@ import json
 import shutil
 from pathlib import Path
 
+import bumper_curve
 import cabin_rays
 import cockpit
 import cv2
@@ -172,6 +173,7 @@ def build(cache, render, stereo, out, learn_detail=False):
         roof = roof_surface.calibrate(full, params, cache)
         tangent = tangent_filter.calibrate(cache)
         maps = side_bound.distances(full)
+        curves = bumper_curve.calibrate(params, full)
         net, report = cpu_detail.calibrate(params, body, faces, full, labels)
         rig_file = target / "component-rig.json"
         rig = json.loads(rig_file.read_text())
@@ -307,6 +309,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(spoke_opening.apply(adjusted, f, params, full, layers))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(transfer_response.apply(adjusted, layers, profile))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(bumper_curve.apply(adjusted, f, params, curves, cache))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

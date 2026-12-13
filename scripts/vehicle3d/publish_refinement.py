@@ -51,6 +51,35 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_curve(data, f, training):
+    keys = {
+        "curve_radius_m",
+        "curve_shift_px",
+        "curve_bias_px",
+        "curve_end",
+        "curve_sources",
+    }
+    if {k for k in data if k.startswith("curve_")} != keys:
+        raise ValueError("Incomplete bumper surface")
+    ids = [(f - 2) % 36 + 1, f % 36 + 1]
+    radius = data["curve_radius_m"]
+    shift = data["curve_shift_px"]
+    bias = data["curve_bias_px"]
+    if (
+        f not in TEST
+        or not set(ids).issubset(training)
+        or not np.array_equal(ids, data["curve_sources"])
+        or not np.array_equal(data["curve_end"], -1 if 6 <= f <= 21 else 1)
+        or radius.shape != (193, 320)
+        or not ((radius >= 0.5) & (radius <= 1.201)).all()
+        or shift.shape != (262,)
+        or not ((shift >= -2.3) & (shift <= 0)).all()
+        or bias.shape != shift.shape
+        or not ((bias >= 0) & (bias <= 2)).all()
+    ):
+        raise ValueError("Invalid bumper surface evidence")
+
+
 def check_codec(data):
     from transfer_response import support
 
@@ -426,6 +455,8 @@ def check_details(data, f, training):
         check_opening(data, f)
     if any(k.startswith("codec_") for k in data):
         check_codec(data)
+    if any(k.startswith("curve_") for k in data):
+        check_curve(data, f, training)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
         check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):

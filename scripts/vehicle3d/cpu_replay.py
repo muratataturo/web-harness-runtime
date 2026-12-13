@@ -5,6 +5,7 @@ import json
 import shutil
 from pathlib import Path
 
+import bumper_curve
 import cockpit
 import cv2
 import door_surface
@@ -78,6 +79,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "recess_",
                 "opening_",
                 "codec_",
+                "curve_",
             )
         )
         for k in layers
@@ -140,6 +142,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     )
     tangent = tangent_filter.calibrate(cache)
     maps = side_bound.distances(photos)
+    curves = bumper_curve.calibrate(x, photos)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -204,6 +207,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(spoke_opening.apply(pred, f, x, photos, layers))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(transfer_response.apply(pred, layers, profile))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(bumper_curve.apply(pred, f, x, curves, cache))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import bumper_curve
 import cv2
 import door_surface
 import end_surface
@@ -16,7 +17,7 @@ import roof_surface
 import tire_projection
 from cpu_capture import turning_pose
 from PIL import Image
-from refine_photometric import TRAIN, verify_renders
+from refine_photometric import TEST, TRAIN, verify_renders
 
 
 def quads(points, valid):
@@ -77,6 +78,21 @@ def end_mesh(position, sign):
     return points, faces[:, ::sign]
 
 
+def curve_mesh(radius, end):
+    """Join two halves without a doubled centreline. Omit unsupported extremes."""
+    axis, ray = bumper_curve.cylinder(end)
+    if (
+        radius.shape != axis.shape[:2]
+        or not ((radius >= 0.5) & (radius <= 1.201)).all()
+    ):
+        raise ValueError("Invalid bumper radii")
+    half = (axis + radius[..., None] * ray)[::2, :225:2]
+    ring = np.concatenate([half[:, :0:-1] * [1, -1, 1], half], axis=1)
+    x, _, z = ring.transpose(2, 0, 1)
+    points, faces = quads(ring, (end * x > 1.65) & (z >= -0.09) & (z <= 0.56))
+    return points, faces[:, ::end]
+
+
 def tire_mesh(x, axle, sign):
     """Join the last angular segment back to the first at the tread seam."""
     ring = tire_projection.tire(x, axle, sign)[:, :-1]
@@ -103,7 +119,9 @@ def build(current, cache):
     offset = None
     panels = {}
     tire_views = set()
-    for f in (3, 9, 12, 15, 18, 21, 30, 33, 36):
+    curves = {}
+    curve_views = set()
+    for f in TEST:
         archive = current / "stereo" / f"surface-{f:02}.npz"
         if (
             hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -111,6 +129,14 @@ def build(current, cache):
         ):
             raise ValueError("Changed projection data")
         with np.load(archive) as layer:
+            if "curve_radius_m" in layer:
+                end = 1 if turning_pose(f, x)[2, 0] < 0 else -1
+                radius = layer["curve_radius_m"]
+                if layer["curve_end"] != end or not np.array_equal(
+                    curves.setdefault(end, radius), radius
+                ):
+                    raise ValueError("Inconsistent bumper surface")
+                curve_views.add(f)
             if "tire_inputs" in layer:
                 tire_views.add(f)
             if f in (3, 21) and "end_position_m" in layer:
@@ -135,6 +161,11 @@ def build(current, cache):
     c, d = doors(x, params["panel_profile_m"], offset)
     if panels and len(panels) != 4:
         raise ValueError("Incomplete end surfaces")
+    if curve_views:
+        if curve_views != set(TEST) or set(curves) != {-1, 1}:
+            raise ValueError("Incomplete bumper surfaces")
+        for name, end in [("curve_front", 1), ("curve_rear", -1)]:
+            panels[name], panels[name + "_faces"] = curve_mesh(curves[end], end)
     if tire_views:
         if tire_views != {9, 12, 15, 18, 30, 33, 36}:
             raise ValueError("Incomplete tire projections")
