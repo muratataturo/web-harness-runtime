@@ -185,7 +185,7 @@ for (const r of areas) {
   }
 }
 emit("catalog.js", "window.areas=" + JSON.stringify(areas) + ";\n");
-for (const file of ["walk", "atlas", "stage"]) {
+for (const file of ["walk", "atlas", "stage", "harbor"]) {
   const result = await build({
     entryPoints: ["scripts/japan/" + file + ".js"],
     bundle: true,
@@ -218,8 +218,21 @@ const frame = src("frame.html").replace(
 const wrap = (html) => "window.walkFrame=" + JSON.stringify(html) + ";\n";
 const stage = src("stage.html");
 const venue = (html) => "window.stageFrame=" + JSON.stringify(html) + ";\n";
+const harbor = src("harbor.html").replace(
+  "<!--SURFACES-->",
+  stage
+    .slice(
+      stage.indexOf('<script src="../neighborhood/materials'),
+      stage.indexOf('<script src="stage.js"'),
+    )
+    .trimEnd(),
+);
+const promenade = (html) =>
+  "window.harborFrame=" + JSON.stringify(html) + ";\n";
+emit("harbor.html", harbor);
+assert(read(root + "data/harbor.js").startsWith("window.harbor="));
 emit("stage.html", stage);
-emit("frame.js", wrap(frame) + venue(stage));
+emit("frame.js", wrap(frame) + venue(stage) + promenade(harbor));
 const total = areas.reduce((n, r) => n + r.count, 0);
 console.log(
   "94 areas",
@@ -258,6 +271,10 @@ if (!check && !process.argv.includes("--prepare")) {
       script(
         wrap(inline(frame)) +
           venue(inline(stage)) +
+          promenade(inline(harbor)) +
+          "window.harborPoster='data:image/webp;base64," +
+          fs.readFileSync(root + "data/harbor.webp").toString("base64") +
+          "';" +
           "window.terrains=" +
           JSON.stringify(terrains) +
           ";" +

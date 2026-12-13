@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0d222b;
+      color: white;
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+      overflow: hidden;
+    }
+    #view {
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+      touch-action: none;
+      cursor: grab;
+    }
+    #view:active {
+      cursor: grabbing;
+    }
+    body:after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        #0b1b2d85,
+        transparent 25%,
+        transparent 61%,
+        #031523aa
+      );
+    }
+    header,
+    footer,
+    #map,
+    #pad,
+    #wait,
+    #tips {
+      position: absolute;
+      z-index: 1;
+    }
+    header {
+      left: 3%;
+      top: 4%;
+      text-shadow:
+        0 1px 6px #000,
+        0 0 10px #081c22;
+    }
+    small {
+      letter-spacing: 0.18em;
+      font-weight: 650;
+      font-size: 11px;
+    }
+    h1 {
+      font: 600 clamp(21px, 3vw, 44px)/1.3 serif;
+      margin: 3px 0 7px;
+      letter-spacing: 0.09em;
+    }
+    #alt {
+      font: 600 13px system-ui;
+      letter-spacing: 0.06em;
+    }
+    button {
+      font: 600 13px system-ui;
+      cursor: pointer;
+      padding: 10px 15px;
+      border: 1px solid #fff5;
+      border-radius: 30px;
+      background: #0e2534df;
+      color: white;
+      backdrop-filter: blur(12px);
+    }
+    button:hover {
+      background: #2c5864;
+    }
+    button[aria-pressed="true"],
+    #auto {
+      background: #ffebb9;
+      color: #302511;
+    }
+    #map {
+      top: 4%;
+      right: 3%;
+      border-radius: 50%;
+      border: 2px solid #fffa;
+      box-shadow: 0 3px 24px #06172475;
+      width: 145px;
+    }
+    footer {
+      bottom: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, 72%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #toggles,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    nav button {
+      background: transparent;
+      padding: 4px 8px;
+      font-size: 12px;
+      border: 0;
+      backdrop-filter: none;
+    }
+    nav {
+      background: #081c29cc;
+      border-radius: 24px;
+      padding: 8px;
+    }
+    #track {
+      width: 100%;
+      accent-color: #ffdc95;
+      cursor: pointer;
+      margin: 0;
+    }
+    #pad {
+      left: 3%;
+      bottom: 5%;
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      background: #09222f70;
+      border: 1px solid #fff9;
+      touch-action: none;
+    }
+    #pad i {
+      position: absolute;
+      top: 28px;
+      left: 28px;
+      background: #fff9;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+    }
+    #wait {
+      inset: 0;
+      background: #0c222d;
+      display: grid;
+      place-items: center;
+    }
+    #tips {
+      bottom: 3px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 11px;
+      text-shadow: 0 1px 2px black;
+      background: #0319239c;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 850px) {
+      #map {
+        width: 88px;
+      }
+      footer {
+        width: 95%;
+        bottom: 36px;
+        gap: 5px;
+      }
+      #pad {
+        bottom: 170px;
+        width: 76px;
+        height: 76px;
+      }
+      #pad i {
+        left: 19px;
+        top: 19px;
+      }
+      #tips {
+        font-size: 10px;
+      }
+      button {
+        padding: 9px;
+        font-size: 11px;
+      }
+      nav {
+        justify-content: space-between;
+        gap: 0;
+      }
+      nav button {
+        font-size: 11px;
+        padding: 6px;
+      }
+    }
+    @media (max-height: 520px) {
+      footer {
+        width: 66%;
+        bottom: 22px;
+      }
+      #pad {
+        bottom: 36px;
+      }
+      #map {
+        width: 82px;
+      }
+      footer {
+        gap: 0;
+      }
+      nav {
+        padding: 2px;
+      }
+    }
+    #photo {
+      position: absolute;
+      z-index: 2;
+      right: 3%;
+      bottom: 5%;
+      font-size: 11px;
+    }
+    .quiet :is(header, footer, #map, #pad, #tips, #door),
+    .quiet:after {
+      display: none;
+    }
+    .quiet #photo {
+      opacity: 0.14;
+    }
+    .quiet #photo:hover,
+    .quiet #photo:focus-visible {
+      opacity: 1;
+    }
+    #door {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 58%;
+      white-space: nowrap;
+    }
+    @media (max-width: 850px) {
+      #photo {
+        top: 120px;
+        bottom: auto;
+        padding: 6px 10px;
+      }
+    }
+    #street {
+      color: white;
+      text-decoration: none;
+      font-size: 12px;
+      display: block;
+      width: fit-content;
+      padding: 7px 12px;
+      border-radius: 22px;
+      margin-top: 9px;
+      background: #0c2234de;
+      border: 1px solid #ffffff70;
+    }
+    #street:hover {
+      background: #195469;
+    }
+    @media (max-height: 520px) {
+      #street {
+        display: none;
+      }
+    }
+  </style>
+  <body>
+    <canvas
+      id="view"
+      aria-label="尾道の街歩き。ドラッグで見回し、上下キーで前後へ、左右キーで横に移動"
+    ></canvas>
+    <header>
+      <small>ONOMICHI　/　広島県 尾道市</small>
+      <h1 id="place"></h1>
+      <span id="alt"></span
+      ><a
+        id="street"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Google ストリートビューで付近を確認します。撮影範囲によって位置が異なります"
+        >付近の実景 ↗</a
+      >
+    </header>
+    <canvas
+      id="map"
+      width="300"
+      height="300"
+      aria-label="北が上の現在地図"
+    ></canvas>
+    <div id="pad"><i></i></div>
+    <button id="photo" title="表示の切替 H">画面表示</button
+    ><button id="door" hidden></button>
+    <footer>
+      <div id="toggles">
+        <button id="auto">▶ 自動で歩く</button><button id="speed">等速</button
+        ><button id="air" aria-pressed="false">上空</button
+        ><button id="aim">進行方向</button><button id="light">夕景</button>
+      </div>
+      <input
+        id="track"
+        type="range"
+        aria-label="コース上の位置"
+        min="0"
+        step="0.1"
+      />
+      <nav aria-label="視点を移動"></nav>
+    </footer>
+    <div id="tips">
+      <span id="help">ドラッグで見回す　↑ ↓ で道なりに移動</span
+      >　｜　地形・空中写真等　国土地理院（加工）　建物・経路は推定
+    </div>
+    <div id="wait" role="status">尾道の街を読み込んでいます…</div>
+    <!--SETTINGS-->
+    <script>
+      window.surfaceParts = [];
+    </script>
+    <script src="../neighborhood/materials/maps-0.js"></script>
+    <script src="../neighborhood/materials/maps-1.js"></script>
+    <script src="../neighborhood/materials/maps-2.js"></script>
+    <script src="../neighborhood/materials/maps-3.js"></script>
+    <script src="../neighborhood/materials/maps-4.js"></script>
+    <script src="../neighborhood/materials/maps-5.js"></script>
+    <script src="../city-data/art.js"></script>
+    <script src="../city-data/shops.js"></script>
+    <script src="data/prints.js"></script>
+    <script src="data/harbor.js"></script>
+    <script src="data/relief-66.js"></script>
+    <script src="harbor.js"></script>
+  </body>
+</html>

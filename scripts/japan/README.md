@@ -12,11 +12,33 @@
 ## 街の楽しみ方から3Dへ
 
 - 各カードの大きい画像から外観や景観、小窓から室内を開きます。「全○地点を3Dで巡る」で出発し、「次へ」で翌日へ進めます。ドラッグで見渡し、矢印キーか左下のパッドで歩きます。建物では上部のボタンからも室内に移れます。画面下のボタンは同じ場所の視点を切り替えます。
-- `tour.js` が画面の日程と3Dの順番を同時に組み立てます。午後は3、日帰りは4、1泊2日は8、2泊3日は10ステップで、同じ県の2つ目の街、3日目の昼食も含みます。移動区間は経路案内へのリンクです。離れた地点間を連続して歩く機能はありません。
+- `tour.js` が画面の日程と3Dの順番を同時に組み立てます。午後は3、日帰りは4、1泊2日は8、2泊3日は10ステップで、同じ県の2つ目の街、3日目の昼食も含みます。移動区間には経路案内へのリンクを付け、尾道では別途、連続した3Dコースも開けます。
 - `stops.txt` には各街の3地点を行程順で登録します。`scenery.js` が建物や地形の種類に応じて立体形状、表面材、視点、移動範囲を組み立てます。素材は[既存の内覧](../neighborhood/README.md)と共通です。94駅と282の立ち寄り先のうち、250地点に室内の例があります。公園・水辺・境内など126地点には屋外の視点があります。
 - 例として尾道の[駅の方杖](https://www.kanebako-se.co.jp/works/view/363)、[商店街](https://onomichi-hondoori.jp/about-us/detail.php?ac=1)、[千光寺公園の展望台](https://jia-award.jia.or.jp/kenchikusen/2023/best-architecture/2315/)、[市立美術館の外装](https://satokoumuten.jp/works/尾道市立美術館　増築)、[浜松市楽器博物館の鍵盤楽器](https://www.gakkihaku.jp/collection/)を参照しています。その他の多くの地点は種類ごとの共通模型です。展示物、建物の配置、店内などは演出であり、実際の間取りや入場の可否を示しません。
 - 函館・大月・尾道・竹原・徳島・鹿児島の展望シーンは[国土地理院の標高タイルとシームレス空中写真](https://maps.gsi.go.jp/development/ichiran.html)を加工し、近景と遠景の写真を標高メッシュ上で重ねています。視点、方角、展望台の高さは概算です。
 - `build.mjs --check` で全94エリアと4種類の日程、地点名・種類・掲載先とプレビューの対応、室内の有無を確認します。`tour-check.mjs` はPC・スマホ幅で外観、室内、日をまたぐ移動、昼食への直接移動を確かめます。
+
+## 尾道の連続歩行
+
+[直接開く](../../docs/japan/harbor.html)場合は日帰りコースです。全国版からは「尾道の旅程を歩く」か、旅程の「坂の先に、尾道水道。」から出発します。尾道が2日目であれば、その日の行程に含まれる地点までを表示します。残りの地域と日をまたぐ移動は従来の地点別シーンです。
+
+- 国土地理院の[標高タイル](https://maps.gsi.go.jp/development/demtile.html)と[空中写真、地図、街区](https://maps.gsi.go.jp/development/ichiran.html)を加工しています。`harbor-data.mjs` で DEM5A と z16 のタイルを揃え、512×512 の標高格子、背景写真、建物・道路・線路の形状を同梱します。街区の一部を省き、立体化に際して高さや窓、屋根を補っています。
+- `promenade.js` のコースは駅南側の広場、[芙美子通り](https://onomichi-hondoori.jp/about-us/detail.php?ac=2)、[千光寺公園](https://www.city.onomichi.hiroshima.jp/site/onomichikanko/1316.html)、[尾道市立美術館](https://www.onomichi-museum.jp/guide/)を参考に手で調整しています。通行可能性を調査した道路網ではありません。坂道と歩廊の高さ、幅、曲がり方、架空の喫茶店と美術館の間取り、装飾も演出です。実世界のナビには利用しないでください。
+- `basin.js` は街区の外形・地形・水面を、`quays.js` はコースに沿って歩道や屋根、家具などを生成します。`harbor.js` は同じシーンでカメラを進めます。左右移動は道幅や展示室の内側に限られます。屋外から[Google Maps URL](https://developers.google.com/maps/documentation/urls/get-started)を利用するのは「付近の実景」を選んだときです。
+- 展示例には The Metropolitan Museum of Art の Public Domain 画像を使用しています。葛飾北斎《冨嶽三十六景》の [56686](https://www.metmuseum.org/art/collection/search/56686)、[37320](https://www.metmuseum.org/art/collection/search/37320)、[36494](https://www.metmuseum.org/art/collection/search/36494)、[56135](https://www.metmuseum.org/art/collection/search/56135)、[36492](https://www.metmuseum.org/art/collection/search/36492)、[36505](https://www.metmuseum.org/art/collection/search/36505)、[55741](https://www.metmuseum.org/art/collection/search/55741) を収録しました。尾道市立美術館の所蔵や現在の展示を示すものではありません。
+
+通常のビルドは同梱済みのデータを使い、ネットワークに接続しません。データ更新時は `node scripts/japan/harbor-data.mjs --fetch` と `node scripts/japan/prints.mjs` を実行します。経路編集用の参照図は `--fetch --reference`、道路と空中写真の照合図は `--grid` でローカルに作成できます。
+
+```sh
+node scripts/japan/build.mjs
+node scripts/japan/harbor-check.mjs
+node scripts/japan/harbor-check.mjs --standalone
+# 駅前から展示室まで自動歩行で全区間を検査
+node scripts/japan/harbor-check.mjs --full
+# 撮影した上空の夕景で表紙を更新して単体版を再生成
+node scripts/japan/harbor-check.mjs --poster
+node scripts/japan/build.mjs
+```
 
 ## 掲載例の扱い
 

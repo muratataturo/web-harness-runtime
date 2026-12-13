@@ -125,6 +125,28 @@ function card(stop, attr) {
  ${stop.inside ? `<button class="inset" ${attr} data-room="true" aria-label="${safe(stop.name)}の${inside}を見る"><img data-poster="${key}-in" alt=""><span>${inside}</span></button>` : ""}
  </div>`;
 }
+function panorama(art) {
+  const options = [
+    [0, "駅から歩く"],
+    [1, "商店街"],
+    [2, "喫茶店"],
+    [3, "石段"],
+    [4, "展望台"],
+    ...(art
+      ? [
+          [5, "美術館"],
+          [6, "展示室"],
+        ]
+      : []),
+  ];
+  return `<div class="coast" style="background-image:linear-gradient(90deg,#071d2ef0, #13253268 54%,#081f310a),linear-gradient(0deg,#071c2cb8,transparent 47%),url('${window.harborPoster || "data/harbor.webp"}')">
+ <small>ONOMICHI　/　3D WALK</small>
+ <h4>坂の先に、尾道水道。</h4>
+ <p>${art ? "約1.65 km　駅前から商店街、展望台を経て美術館へ" : "約1.29 km　駅前から商店街を通って展望台へ"}</p>
+ <div>${options.map(([i, label]) => `<button data-bay="${i}" data-art="${art}">${label}</button>`).join("")}</div>
+ <span>地形・空中写真等　国土地理院（加工）　建物と道順は推定です。現地の案内には使えません。</span>
+ </div>`;
+}
 function route({ row: r, title, stops }, start) {
   const names = stops.map((s) => s.query);
   const query = new URLSearchParams({
@@ -134,6 +156,7 @@ function route({ row: r, title, stops }, start) {
     waypoints: names.slice(1, -1).join("|"),
   });
   return `<div class="day"><div class="dayhead"><b>${title}　${r.name}</b>${link("https://www.google.com/maps/dir/?" + query, "Google マップで経路")}</div>
+ ${r.id === 66 && stops[1]?.key === "66-1" ? panorama(stops.length === 4) : ""}
  <ol>${stops
    .map(
      (s, i) => `<li>
@@ -183,6 +206,8 @@ function schedule() {
   }
   $("tour").textContent = "▶　全" + tour.length + "地点を3Dで巡る";
   $("routes").innerHTML = days.join("");
+  $("harbor").hidden = r.id !== 66;
+  $("harbor").dataset.art = String(plan[0].stops.length === 4);
   fillPreviews(plan.map((day) => day.row));
 }
 $("length").onchange = schedule;
@@ -444,6 +469,23 @@ function showStep(index, inside = false) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.bay !== undefined) {
+    viewer.classList.remove("touring");
+    const art = b.dataset.art === "true";
+    const start = Number(b.dataset.bay);
+    $("viewTitle").textContent = art
+      ? "尾道　駅前から美術館まで"
+      : "尾道　駅前から展望台まで";
+    mount(
+      "尾道の連続した街歩き",
+      window.harborFrame.replace(
+        "<!--SETTINGS-->",
+        () =>
+          "<script>window.plan=" + JSON.stringify({ art, start }) + "</script>",
+      ),
+    );
+    return;
+  }
   if (b.dataset.step !== undefined) {
     active = tour;
     showStep(Number(b.dataset.step), !!b.dataset.room);
