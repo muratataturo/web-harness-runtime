@@ -93,7 +93,14 @@ def fit(points, sign, ids, x, photos):
     return points
 
 
-def apply(image, f, x, body, photos):
+def panels(body, x, photos):
+    """Fit once per end, sharing the surface with the head-on views."""
+    if set(photos) != set(TRAIN):
+        raise ValueError("Expected only training photos")
+    return {s: fit(prior(body, s), s, arc(s, x), x, photos) for s in (-1, 1)}
+
+
+def apply(image, f, x, surfaces, photos):
     if f not in TEST or set(photos) != set(TRAIN):
         raise ValueError("Expected an omitted direction and only training inputs")
     if abs(axis_distance(f)) != 7:
@@ -102,7 +109,7 @@ def apply(image, f, x, body, photos):
     sign = 1 if m[2, 0] < 0 else -1
     ids = arc(sign, x)
     source = min(ids, key=lambda i: abs(axis_distance(i) - axis_distance(f)))
-    points = fit(prior(body, sign), sign, ids, x, photos)
+    points = surfaces[sign]
     vert = points.reshape(-1, 3)
     p, t, w = raster(vert, triangulate(points.shape[:2]), m)
     xyz = (vert[t] * w[..., None]).sum(1)

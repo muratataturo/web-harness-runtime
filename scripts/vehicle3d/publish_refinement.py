@@ -14,6 +14,7 @@ from skimage.metrics import structural_similarity
 ROOT = Path(__file__).resolve().parents[2]
 
 
+FASCIA_VIEWS = {9, 12, 15, 18, 27, 30, 33, 36}
 TIRE_VIEWS = {9, 12, 15, 18, 30, 33, 36}
 
 
@@ -49,6 +50,57 @@ def check_underbody(data, f, training):
     u, v = origin
     if u < 0 or v < 250 or u + w.shape[1] > 1160 or v + w.shape[0] > 652:
         raise ValueError("Underbody outside projection")
+
+
+def check_fascia(data, f, training):
+    keys = {
+        "fascia_origin",
+        "fascia_sources",
+        "fascia_offset_m",
+        "fascia_spread_m",
+        "fascia_mix",
+        "fascia_weight",
+        "fascia_shift_px",
+    }
+    expected = [f - 1, f % 36 + 1]
+    if (
+        f not in FASCIA_VIEWS
+        or {k for k in data if k.startswith("fascia_")} != keys
+        or not set(expected).issubset(training)
+        or not np.array_equal(data["fascia_sources"], expected)
+    ):
+        raise ValueError("Invalid fascia views")
+    origin = np.asarray(data["fascia_origin"])
+    weight = data["fascia_weight"]
+    shift = data["fascia_shift_px"]
+    if (
+        origin.shape != (2,)
+        or origin.dtype.kind not in "iu"
+        or weight.ndim != 2
+        or shift.shape != (2,)
+        or not np.isfinite(shift).all()
+    ):
+        raise ValueError("Invalid fascia bounds")
+    u, v = origin
+    h, w = weight.shape
+    if (
+        min(u, v) < 0
+        or min(h, w) <= 0
+        or u + w > 1160
+        or v + h > 652
+        or abs(shift[0]) >= w
+        or abs(shift[1]) >= h
+    ):
+        raise ValueError("Fascia outside projection")
+    for name, lo, hi in [
+        ("weight", 0, 0.44001),
+        ("mix", 0, 1),
+        ("offset_m", -0.12251, 0.14751),
+        ("spread_m", 0, 0.13501),
+    ]:
+        plane = data["fascia_" + name]
+        if plane.shape != (h, w) or not ((plane >= lo) & (plane <= hi)).all():
+            raise ValueError("Invalid fascia " + name)
 
 
 def check_texture(data, training):
@@ -606,6 +658,8 @@ def check_details(data, f, training):
         check_curve(data, f, training)
     if any(k.startswith("rear_pane_") for k in data):
         check_rear_pane(data, f, training)
+    if any(k.startswith("fascia_") for k in data):
+        check_fascia(data, f, training)
     if any(k.startswith("texture_") for k in data):
         check_texture(data, training)
     if any(k.startswith("sweep_") for k in data):
@@ -1232,6 +1286,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             openings = set()
             front_views = set()
             ends = set()
+            fascia = set()
             doors = set()
             reliefs = []
             displaced = set()
@@ -1255,6 +1310,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         floors[f] = data["underbody_height_m"]
                     if "front_transfer_source" in data:
                         front_views.add(f)
+                    if "fascia_sources" in data:
+                        fascia.add(f)
                     if "end_sources" in data:
                         ends.add(f)
                     if "door_sources" in data:
@@ -1351,6 +1408,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if front_views != {30, 33}:
                     raise ValueError("Missing front projection")
                 interpolation += "30・33番は反対側の学習写真を使い、外装とフロントガラスを別々に位置合わせしました。ハンドル周辺で反対側の色を弱め、奥のドアミラーを保護しています。"
+            if fascia:
+                if fascia != FASCIA_VIEWS or ends != {3, 21}:
+                    raise ValueError("Incomplete fascia evidence")
+                interpolation += "前後の外装が見える8方向では、学習写真2枚から55通りの奥行きを比較し、それぞれの写真に写る面積に応じて細部を補いました。"
             if ends:
                 if ends != {3, 21}:
                     raise ValueError("Missing front or rear panel")

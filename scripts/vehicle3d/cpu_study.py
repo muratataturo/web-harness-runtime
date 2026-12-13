@@ -12,6 +12,7 @@ import cv2
 import depth_blend
 import door_surface
 import end_surface
+import fascia_depth
 import front_transfer
 import glazing_sweep
 import joint_projection
@@ -177,6 +178,7 @@ def build(cache, render, stereo, out, learn_detail=False):
         roof = roof_surface.calibrate(full, params, cache)
         tangent = tangent_filter.calibrate(cache)
         texture = texture_response.calibrate(cache, profile)
+        panels = end_surface.panels(body, params, full)
         maps = side_bound.distances(full)
         curves = bumper_curve.calibrate(params, full)
         rear = rear_pane.calibrate(params, full)
@@ -298,7 +300,7 @@ def build(cache, render, stereo, out, learn_detail=False):
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(door_surface.apply(adjusted, f, params, full, layers, doors))
             adjusted = adjusted.round().clip(0, 255).astype("f")
-            layers.update(end_surface.apply(adjusted, f, params, body, full))
+            layers.update(end_surface.apply(adjusted, f, params, panels, full))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(
                 front_transfer.apply(adjusted, f, params, body, faces, full, layers)
@@ -325,6 +327,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(transfer_response.chroma(adjusted, layers, profile))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(glazing_sweep.apply(adjusted, f, params, body, faces, full))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(fascia_depth.apply(adjusted, f, params, full, panels))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(texture_response.apply(adjusted, layers, texture))
             pred = adjusted.round().clip(0, 255).astype("uint8")

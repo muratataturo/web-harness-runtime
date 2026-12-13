@@ -10,6 +10,7 @@ import cockpit
 import cv2
 import door_surface
 import end_surface
+import fascia_depth
 import front_transfer
 import glazing_sweep
 import joint_projection
@@ -89,6 +90,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "chroma_",
                 "sweep_",
                 "texture_",
+                "fascia_",
             )
         )
         for k in layers
@@ -151,6 +153,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     )
     tangent = tangent_filter.calibrate(cache)
     texture = texture_response.calibrate(cache, profile)
+    panels = end_surface.panels(body, x, photos)
     maps = side_bound.distances(photos)
     curves = bumper_curve.calibrate(x, photos)
     rear = rear_pane.calibrate(x, photos)
@@ -203,7 +206,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(door_surface.apply(pred, f, x, photos, layers, doors))
         pred = pred.round().clip(0, 255).astype("f")
-        layers.update(end_surface.apply(pred, f, x, body, photos))
+        layers.update(end_surface.apply(pred, f, x, panels, photos))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(front_transfer.apply(pred, f, x, body, faces, photos, layers))
         pred = pred.round().clip(0, 255).astype("f")
@@ -228,6 +231,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(transfer_response.chroma(pred, layers, profile))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(glazing_sweep.apply(pred, f, x, body, faces, photos))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(fascia_depth.apply(pred, f, x, photos, panels))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(texture_response.apply(pred, layers, texture))
         np.savez_compressed(stereo / surface, **layers)
