@@ -11,6 +11,7 @@ import cv2
 import depth_blend
 import door_surface
 import end_surface
+import front_transfer
 import lateral_layers
 import mirror_hull
 import numpy as np
@@ -286,6 +287,10 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(door_surface.apply(adjusted, f, params, full, layers, doors))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(end_surface.apply(adjusted, f, params, body, full))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(
+                front_transfer.apply(adjusted, f, params, body, faces, full, layers)
+            )
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

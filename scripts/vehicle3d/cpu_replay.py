@@ -9,6 +9,7 @@ import cockpit
 import cv2
 import door_surface
 import end_surface
+import front_transfer
 import lateral_layers
 import mirror_hull
 import numpy as np
@@ -65,6 +66,8 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "roof_",
                 "door_",
                 "end_",
+                "front_transfer_",
+                "front_pane_",
             )
         )
         for k in layers
@@ -171,6 +174,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(door_surface.apply(pred, f, x, photos, layers, doors))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(end_surface.apply(pred, f, x, body, photos))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(front_transfer.apply(pred, f, x, body, faces, photos, layers))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

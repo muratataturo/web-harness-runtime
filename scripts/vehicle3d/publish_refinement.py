@@ -14,6 +14,45 @@ from skimage.metrics import structural_similarity
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def check_front_transfer(data, f, training):
+    expected = {30: 34, 33: 31}
+    fields = {
+        "front_transfer_source",
+        "front_transfer_weight",
+        "front_pane_weight",
+        "front_pane_origin",
+        "windshield_origin",
+        "windshield_weight",
+        "windshield_wheel",
+        "housing_origin",
+        "housing_weight",
+    }
+    if f not in expected or not fields.issubset(data.keys()):
+        raise ValueError("Unexpected or incomplete front transfer")
+    source = expected[f]
+    body = data["front_transfer_weight"]
+    pane = data["front_pane_weight"]
+    if (
+        source not in training
+        or not np.array_equal(data["front_transfer_source"], source)
+        or not np.array_equal(data["front_pane_origin"], data["windshield_origin"])
+        or pane.shape != data["windshield_weight"].shape
+        or body.shape != (370, 880)
+        or not ((body >= 0) & (body <= 0.72001)).all()
+        or not ((pane >= 0) & (pane <= 0.82001)).all()
+        or not np.any(body)
+        or not np.any(pane)
+    ):
+        raise ValueError("Invalid front projection evidence")
+    left, top = data["housing_origin"]
+    h, w = data["housing_weight"].shape
+    for weight, (u, v) in [(body, (140, 70)), (pane, data["front_pane_origin"])]:
+        a, b = max(0, left - u - 12), max(0, top - v - 12)
+        c, d = max(0, left - u + w + 12), max(0, top - v + h + 12)
+        if weight[b:d, a:c].any():
+            raise ValueError("Front transfer overlaps the far mirror")
+
+
 def check_details(data, f, training):
     """Check the source cameras and footprint of each local correction."""
 
@@ -226,6 +265,8 @@ def check_details(data, f, training):
             or not np.isfinite(offset).all()
         ):
             raise ValueError("Invalid stereo residual")
+    if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
+        check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):
         expected = {
             3: ([26, 28, 29, 31, 32, 34, 35, 1, 2], 2, 1),
@@ -835,6 +876,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             cabin_frames = []
             filters = []
             roofs = {}
+            front_views = set()
             ends = set()
             doors = set()
             reliefs = []
@@ -849,6 +891,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if "front_transfer_source" in data:
+                        front_views.add(f)
                     if "end_sources" in data:
                         ends.add(f)
                     if "door_sources" in data:
@@ -917,6 +961,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         ):
                             raise ValueError("Invalid opposite surface")
             interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
+            if front_views:
+                if front_views != {30, 33}:
+                    raise ValueError("Missing front projection")
+                interpolation += "30・33番は反対側の学習写真を使い、外装とフロントガラスを別々に位置合わせしました。ハンドル周辺で反対側の色を弱め、奥のドアミラーを保護しています。"
             if ends:
                 if ends != {3, 21}:
                     raise ValueError("Missing front or rear panel")
