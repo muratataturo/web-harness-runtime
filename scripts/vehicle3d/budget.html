@@ -210,6 +210,7 @@
         <div class="score" id="actual"></div>
         <canvas aria-label="選んだ領域を強調したBlender描画"></canvas>
         <p id="note"></p>
+        <p id="priority" aria-live="polite"></p>
         <small
           >水色は選んだ領域に属する11×11画素の窓の中心です。固定ROIの端から5画素は中心に使いません。車体の部位は推定した奥行きと部品の投影範囲で大まかに分けています。</small
         >
@@ -252,7 +253,7 @@
       $ = (s) => document.querySelector(s),
       num = (x) => x.toFixed(5),
       keys = Object.keys(data).sort();
-    let view = "33",
+    let view = keys.reduce((a, b) => (data[a].ssim <= data[b].ssim ? a : b)),
       state,
       photo,
       region,
@@ -342,6 +343,24 @@
       const ordered = names
         .map((_, i) => i)
         .sort((i, j) => state.parts[j] - state.parts[i]);
+      const gap = 0.95 - state.ssim;
+      const selected = [];
+      let loss = 0;
+      for (const i of ordered) {
+        if (loss >= gap) break;
+        selected.push(names[i]);
+        loss += state.parts[i];
+      }
+      $("#priority").textContent =
+        gap > 0
+          ? "SSIM 0.95までの差を埋めるには、少なくとも" +
+            selected.length +
+            "領域の改善が必要です。低下分が大きい順に「" +
+            selected.join("」「") +
+            "」だけで補うと仮定すると、合計の" +
+            ((100 * gap) / loss).toFixed(1) +
+            "%を減らす必要があります。"
+          : "この方向のSSIMは0.95以上です。";
       for (const i of ordered) {
         let row = document.createElement("label");
         row.dataset.part = i;

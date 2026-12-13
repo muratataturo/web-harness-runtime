@@ -9,11 +9,13 @@ import cabin_rays
 import cockpit
 import cv2
 import depth_blend
+import door_surface
 import lateral_layers
 import mirror_hull
 import numpy as np
 import perimeter
 import plate_fit
+import roof_surface
 import side_aperture
 import side_bound
 import sill_gap
@@ -160,6 +162,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             i: Image.open(cache / "references" / f"spin-{i:02}.jpg").convert("RGB")
             for i in TRAIN
         }
+        doors = door_surface.calibrate(params, meta["panel_profile_m"], full)
+        roof = roof_surface.calibrate(full, params, cache)
         tangent = tangent_filter.calibrate(cache)
         maps = side_bound.distances(full)
         net, report = cpu_detail.calibrate(params, body, faces, full, labels)
@@ -275,6 +279,10 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(mirror_hull.near_finish(adjusted, f, params, *mirror, full))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(tangent_filter.apply(adjusted, tangent))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(roof_surface.apply(adjusted, f, params, shift, roof))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(door_surface.apply(adjusted, f, params, full, layers, doors))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

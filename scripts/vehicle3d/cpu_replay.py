@@ -7,9 +7,11 @@ from pathlib import Path
 
 import cockpit
 import cv2
+import door_surface
 import lateral_layers
 import mirror_hull
 import numpy as np
+import roof_surface
 import side_bound
 import spoke_depth
 import stereo_residual
@@ -59,6 +61,8 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "residual_",
                 "near_mirror_",
                 "tangent_",
+                "roof_",
+                "door_",
             )
         )
         for k in layers
@@ -111,6 +115,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     if len(mirror[0]) != meta["mirror_vertices"]:
         raise ValueError("Mirror reconstruction changed since the earlier run")
     aperture = np.asarray(meta["aperture_fit"]["parameters"])
+    doors = door_surface.calibrate(x, meta["panel_profile_m"], photos)
+    roof = roof_surface.calibrate(photos, x, cache)
     tangent = tangent_filter.calibrate(cache)
     maps = side_bound.distances(photos)
     for row in records:
@@ -157,6 +163,10 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(mirror_hull.near_finish(pred, f, x, *mirror, photos))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(tangent_filter.apply(pred, tangent))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(roof_surface.apply(pred, f, x, layers["shift"], roof))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(door_surface.apply(pred, f, x, photos, layers, doors))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

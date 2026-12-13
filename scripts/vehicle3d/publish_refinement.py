@@ -226,6 +226,49 @@ def check_details(data, f, training):
             or not np.isfinite(offset).all()
         ):
             raise ValueError("Invalid stereo residual")
+    if any(k.startswith("door_") for k in data):
+        expected = {12: [16, 11], 15: [13], 30: [34, 29], 33: [31]}
+        if not {"door_sources", "door_weight", "door_origin"}.issubset(data.keys()):
+            raise ValueError("Incomplete door evidence")
+        ids = list(data["door_sources"])
+        patch(data["door_origin"], data["door_weight"])
+        if (
+            ids != expected.get(f)
+            or not set(ids).issubset(training)
+            or data["door_weight"].max() > 0.67001
+            or ("door_relief_m" in data) != (len(ids) == 2)
+        ):
+            raise ValueError("Invalid door projection evidence")
+        if "door_relief_m" in data:
+            relief = data["door_relief_m"]
+            if relief.shape != (384, 983) or not (np.abs(relief) <= 0.045001).all():
+                raise ValueError("Invalid door relief")
+    if any(k.startswith("roof_") for k in data):
+        fields = {
+            "roof_residuals_px",
+            "roof_profile_px",
+            "roof_displacement_px",
+            "shift",
+        }
+        if not fields.issubset(data.keys()):
+            raise ValueError("Incomplete roof evidence")
+        residuals = data["roof_residuals_px"]
+        profile = data["roof_profile_px"]
+        offset = data["roof_displacement_px"]
+        shift = data["shift"]
+        if (
+            f not in TEST
+            or shift.shape != (2,)
+            or not np.isfinite(shift).all()
+            or abs(shift[1]) <= 0.5
+            or residuals.shape != (len(training),)
+            or not np.isfinite(residuals).all()
+            or profile.shape != (1160,)
+            or not ((profile > 0) & (profile <= 500)).all()
+            or offset.shape != (1160,)
+            or not (np.abs(offset) <= 2.461).all()
+        ):
+            raise ValueError("Invalid roof evidence")
     if any(k.startswith("tangent_") for k in data):
         required = {"tangent_coefficients", "tangent_validation", "tangent_frames"}
         if not required.issubset(data.keys()):
@@ -765,6 +808,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             reflected_frames = []
             cabin_frames = []
             filters = []
+            roofs = {}
+            doors = set()
+            reliefs = []
+            displaced = set()
             for row in comparison["rows"]:
                 f = row["frame"]
                 layer = stereo / f"surface-{f:02}.npz"
@@ -775,6 +822,14 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if "door_sources" in data:
+                        doors.add(f)
+                        if "door_relief_m" in data:
+                            reliefs.append(data["door_relief_m"])
+                    if "roof_residuals_px" in data:
+                        roofs[f] = data["roof_residuals_px"]
+                    if "shift" in data and abs(data["shift"][1]) > 0.5:
+                        displaced.add(f)
                     if "tangent_coefficients" in data:
                         filters.append(
                             (data["tangent_coefficients"], data["tangent_validation"])
@@ -833,6 +888,22 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         ):
                             raise ValueError("Invalid opposite surface")
             interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
+            if doors:
+                if (
+                    doors != {12, 15, 30, 33}
+                    or len(reliefs) != 2
+                    or not np.array_equal(*reliefs)
+                ):
+                    raise ValueError("Inconsistent door surfaces")
+                interpolation += "12・30番は左右の学習写真からドアの凹凸を推定し、15・33番では元の断面を保って反対側の学習写真を投影しました。"
+            if roofs:
+                bias = next(iter(roofs.values()))
+                if set(roofs) != displaced or not all(
+                    np.array_equal(bias, values) for values in roofs.values()
+                ):
+                    raise ValueError("Inconsistent roof calibration")
+                views = "、".join(map(str, roofs))
+                interpolation += f"学習24方向から屋根の高さを求め、三角測量で縦のずれが0.5画素を超えた{views}番で、屋根の縁に沿って投影を補正しました。"
             if filters:
                 first, scores = filters[0]
                 if len(filters) != len(TEST) or any(
