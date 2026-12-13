@@ -125,6 +125,19 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             revision_bound(local[:-1], changed)
 
+    def test_affine_ceiling(self):
+        from compare_runs import affine_ceiling
+
+        flat = np.array([0.0])
+        v = np.array([0.01])
+        self.assertAlmostEqual(affine_ceiling(flat, v, flat), 1)
+        self.assertAlmostEqual(affine_ceiling(v, 4 * v, 2 * v), 1)
+        for b, cov in [(flat, flat), (v, -v)]:
+            self.assertAlmostEqual(affine_ceiling(v, b, cov), 0.0009 / 0.0109)
+        gains = np.linspace(0, 4, 100001)
+        ratios = (2 * gains * 0.003 + 0.0009) / (0.0109 + 0.01 * gains**2)
+        self.assertAlmostEqual(affine_ceiling(v, v, 0.3 * v), ratios.max(), places=8)
+
     def test_best_window_mean_is_diagnostic(self):
         from compare_runs import best_window_mean
 

@@ -30,6 +30,38 @@ class DetailTests(unittest.TestCase):
             composite(None, 21, None, None, None, leaked, None)
         self.assertEqual(composite(None, 21, None, None, None, train, None), {})
 
+    def test_reflection_rejects_holdout_and_skips_large_pitch_change(self):
+        from cpu_detail import TRAIN, reflected
+
+        photos = dict.fromkeys(TRAIN)
+        with self.assertRaises(ValueError):
+            reflected(None, 30, None, None, None, {**photos, 33: None})
+        with self.assertRaises(ValueError):
+            reflected(None, 31, None, None, None, photos)
+        a, b = np.zeros((2, 3, 4))
+        b[2, 2] = np.sin(np.deg2rad(4.01))
+        with (
+            patch("cpu_detail.turning_pose", return_value=a),
+            patch("cpu_detail.projection", return_value=b),
+        ):
+            self.assertEqual(reflected(None, 30, None, None, None, photos), {})
+
+    def test_reflected_weight_masks_center_floor_and_unsupported_points(self):
+        from cpu_detail import reflected_weight
+
+        rgb = np.ones((5, 8, 3), "f")
+        points = rgb.copy()
+        points[0, :, 1] = 0.12
+        points[1, :, 2] = -0.20
+        support = np.ones((5, 8))
+        support[2] = 0
+        w = reflected_weight(rgb, rgb, points, support, 1)
+        np.testing.assert_array_equal(w[:3], 0)
+        np.testing.assert_allclose(w[3:], 0.70)
+        self.assertTrue(
+            np.all(reflected_weight(rgb, 50 * rgb, points, support, 1)[3:] < w[3:])
+        )
+
     def test_loss_and_alignment(self):
         import torch
         from cpu_detail import loss, translation
@@ -126,3 +158,51 @@ class EvidenceTests(unittest.TestCase):
         del data["detail_offset"]
         with self.assertRaises(ValueError):
             check_details(data, 15, TRAIN)
+
+    def test_reflected_evidence(self):
+        from cpu_bundle import TRAIN
+        from publish_refinement import check_details
+
+        data = {
+            "reflected_source": 34,
+            "reflected_pitch_deg": 2.1,
+            "reflected_weight": np.full((370, 880), 0.4, "f"),
+            "reflected_shift_px": np.zeros((370, 880, 2), "f"),
+        }
+        check_details(data, 30, TRAIN)
+        for key, bad in [
+            ("reflected_source", 33),
+            ("reflected_source", 1),
+            ("reflected_pitch_deg", 4.1),
+            ("reflected_weight", np.ones((370, 880))),
+            ("reflected_shift_px", np.full((370, 880, 2), np.nan)),
+        ]:
+            with self.assertRaises(ValueError):
+                check_details({**data, key: bad}, 30, TRAIN)
+        del data["reflected_source"]
+        with self.assertRaises(ValueError):
+            check_details(data, 30, TRAIN)
+
+    def test_replay_only_on_verified_training_split(self):
+        from cpu_replay import TEST, TRAIN, validate
+
+        records = [
+            {"frame": f, "base_sha256": "a", "rig_sha256": "b", "surface_sha256": "c"}
+            for f in TEST
+        ]
+        checks = {"derived": {str(row["frame"]): row.copy() for row in records}}
+        request = {**checks, "source_frames": TRAIN + ["input"]}
+        meta = {"training_frames": TRAIN, "detail_fit": {"best_step": 1}}
+        validate(request, checks, records, meta)
+        for change in [
+            {"showcase": True},
+            {"source_frames": TRAIN + [12]},
+            {"derived": {}},
+        ]:
+            with self.assertRaises(ValueError):
+                validate({**request, **change}, checks, records, meta)
+        with self.assertRaises(ValueError):
+            validate(request, checks, records[1:], meta)
+        records[0]["surface_sha256"] = "stale"
+        with self.assertRaises(ValueError):
+            validate(request, checks, records, meta)

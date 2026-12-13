@@ -9,8 +9,9 @@ from cpu_bundle import TRAIN, projection
 from cpu_capture import turning_pose
 from cpu_surface import motion
 from orbit_refinement import SCALE, avg, project_ray, rays_to
-from part_geometry import blur, grid, rays, wrap
-from perimeter import surface
+from panel_optics import sample
+from part_geometry import blur, grid, project, rays, wrap
+from perimeter import REGION, opposite_view, surface
 from refine_photometric import TEST
 from torch import nn
 from torch.nn.functional import conv2d
@@ -347,4 +348,66 @@ def composite(image, f, x, body, faces, photos, net):
         "detail_origin": [crop[1].start, crop[0].start],
         "detail_offset": offset,
         "detail_weight": weight,
+    }
+
+
+def reflected_weight(prior, value, points, support, penalty):
+    """Avoid reflected lettering, the floor and inconsistent high frequencies."""
+    y, z = points[:, :, 1], points[:, :, 2]
+    keep = np.clip((abs(y) - 0.26) / 0.09, 0, 1) * np.clip((z + 0.15) * 20, 0, 1)
+
+    def contrast(rgb, radius):
+        return blur(abs(rgb - blur(rgb, radius)).mean(2), 2)
+
+    a, b = contrast(prior, 1.4), contrast(value, 1.4)
+    delta = value - prior
+    disagreement = blur(abs(delta).mean(2), 2)
+    residual = contrast(delta, 2) / (a + b + 0.4)
+    weight = support * keep * np.minimum(1, (b + 1) / (a + 1))
+    return (
+        0.70 * weight * np.exp(-disagreement / (24 + a) - penalty * residual**2)
+    ).astype("f")
+
+
+def reflected(image, f, x, body, faces, photos):
+    """Use a second angle of the opposite side only for similar elevations."""
+    if f not in TEST or set(photos) != set(TRAIN):
+        raise ValueError("Expected an unseen view and only training photos")
+    i = opposite_view(f)
+    m = turning_pose(f, x)
+    other = projection(i, x) @ np.diag([1, -1, 1, 1])
+    angle = abs(np.degrees(np.arcsin(m[2, 2]) - np.arcsin(other[2, 2])))
+    if angle > 4:
+        return {}
+    depth, support = surface(m, body, faces)
+    eye, ray = rays(m, grid(140, 70, 880, 370))
+    points = eye + ray * depth[:, :, None]
+    tex = sample(blur(photos[i], 0.76), project(other, points))
+    prior = image[REGION]
+    uv = grid(0, 0, 880, 370)
+
+    def warp(field):
+        return cv2.remap(tex, uv + field, None, cv2.INTER_CUBIC)
+
+    def gray(rgb):
+        return rgb.mean(2).round().clip(0, 255).astype("uint8")
+
+    # Stabilize sparse tracks, then register remaining displacement densely.
+    # Resample from the original texture to avoid another interpolation blur.
+    field = 0.22 * translation(prior, tex) + 0.78 * motion(prior, tex)
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    dis.setFinestScale(0)
+    dis.setVariationalRefinementIterations(8)
+    flow = dis.calc(gray(prior), gray(warp(field)), None)
+    # More smoothing when the cameras see different amounts of the roof.
+    uncertain = np.clip(angle - 2.5, 0, 1)
+    field += (0.75 - 0.20 * uncertain) * blur(flow, 2 + uncertain)
+    aligned = warp(field)
+    weight = reflected_weight(prior, aligned, points, support, 0.85 + 0.75 * uncertain)
+    prior += weight[:, :, None] * (aligned - prior)
+    return {
+        "reflected_source": i,
+        "reflected_pitch_deg": angle,
+        "reflected_weight": weight,
+        "reflected_shift_px": field,
     }

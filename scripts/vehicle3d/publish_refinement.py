@@ -54,6 +54,28 @@ def check_details(data, f, training):
                 or not np.isfinite(local).all()
             ):
                 raise ValueError("Invalid local detail registration")
+    reflected = {
+        "reflected_source",
+        "reflected_weight",
+        "reflected_pitch_deg",
+        "reflected_shift_px",
+    }
+    if reflected.intersection(data.keys()):
+        if not reflected.issubset(data.keys()):
+            raise ValueError("Incomplete reflected evidence")
+        src = data["reflected_source"]
+        w = data["reflected_weight"]
+        flow = data["reflected_shift_px"]
+        if (
+            src != (27 - f) % 36 + 1
+            or src not in training
+            or not 0 <= data["reflected_pitch_deg"] <= 4
+            or w.shape != (370, 880)
+            or not ((w >= 0) & (w <= 0.70001)).all()
+            or flow.shape != (*w.shape, 2)
+            or not np.isfinite(flow).all()
+        ):
+            raise ValueError("Invalid reflected surface")
     weights = ("peak_weight", "dash_weight", "screen_weight")
     if any(key in data for key in ("mixture_sources", *weights)):
         sources = data.get("mixture_sources", [])
@@ -537,6 +559,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             with np.load(stereo / "surface-03.npz") as sample_surface:
                 perimeter = "boundary_weight" in sample_surface
         if perimeter:
+            reflected_frames = []
             for row in comparison["rows"]:
                 f = row["frame"]
                 layer = stereo / f"surface-{f:02}.npz"
@@ -547,6 +570,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if "reflected_source" in data:
+                        reflected_frames.append(str(f))
                     if ("detail_sources" in data) != (
                         rig.get("detail_fit", {}).get("best_step") is not None
                     ):
@@ -597,6 +622,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         ):
                             raise ValueError("Invalid opposite surface")
             interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
+            if reflected_frames:
+                interpolation += f"さらに仰角差4度以内の{'、'.join(reflected_frames)}番では、車体中央を避けて反対側の学習写真を再投影し、細部のずれを補正しました。"
         fixed = baked["aggregate"]["reference_roi"]
         extra += f"<tr><td>固定色の車体・別計測</td><td>{db(fixed['pooled_psnr_db'])}</td><td>{fixed['mean_ssim']:.3f}</td><td>{verdict(baked['views_passing'] == 12)}（{baked['views_passing']}/12）</td></tr>"
         link += ' · <a href="refinement-baked.json">固定色の車体</a> · <a href="refinement-control.json">従来の描画設定</a>'

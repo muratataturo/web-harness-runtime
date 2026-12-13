@@ -53,6 +53,25 @@ def scored_box(box, roi):
     return x, y, u, v
 
 
+def affine_ceiling(va, vb, cov):
+    """SSIM bound for one nonnegative gain and offset per channel per window.
+
+    Match means with the offset. With D = va + C2 and gain g >= 0, maximize
+    (2*g*cov + C2)/(D + g*g*vb). Negative covariance gives g=0. Otherwise
+    this is the largest eigenvalue of [[C2/D, r], [r, 0]] for
+    r = cov / sqrt(vb*D). No adjusted pixels or gains are produced.
+    """
+    c = 0.03**2
+    d = va + c
+    r2 = np.divide(
+        np.maximum(cov, 0) ** 2, vb * d, out=np.zeros_like(d, dtype=float), where=vb > 0
+    )
+    # Guard against tiny rounding errors in nearly constant windows.
+    r2 = np.minimum(r2, va / d)
+    k = c / d
+    return float(np.mean(0.5 * (k + np.sqrt(k**2 + 4 * r2))))
+
+
 def breakdown(a, b, ssim):
     """Decompose 1 - L*C*S in this order on complete Gaussian windows."""
 
@@ -78,7 +97,11 @@ def breakdown(a, b, ssim):
     ]
     if not abs(sum(terms) - (1 - ssim)) < 1e-9:
         raise ValueError("Decomposition differs from the official SSIM")
-    return terms, (luminance * contrast * structure).mean(2)
+    return (
+        terms,
+        (luminance * contrast * structure).mean(2),
+        affine_ceiling(va, vb, cov),
+    )
 
 
 def deficit(a, b, ssim):
@@ -147,13 +170,14 @@ def compare(current, previous, references):
         local_scores = []
         for model, folder in [("scores", "render"), ("fixed", "baked")]:
             rgb = plate(current / folder / f"frame-{f}.png").crop(roi)
-            terms, local = breakdown(ref, rgb, data[model][f]["ssim"])
+            terms, local, ceiling = breakdown(ref, rgb, data[model][f]["ssim"])
             local_scores.append(local)
             data["deficits"][model + f] = terms
             old = plate(previous / folder / f"frame-{f}.png").crop(roi)
             data["bounds"][model + f] = revision_bound(
                 local, np.any(np.asarray(rgb) != np.asarray(old), axis=2)
             )
+            data["bounds"][model + f]["affine_ceiling"] = ceiling
         for key, folder in [
             ("previous", previous / "render"),
             ("control", current / "control/render"),
