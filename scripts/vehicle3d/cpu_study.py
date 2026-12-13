@@ -11,6 +11,7 @@ import cockpit
 import cv2
 import depth_blend
 import door_surface
+import edge_consensus
 import end_surface
 import fascia_depth
 import front_transfer
@@ -331,6 +332,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(fascia_depth.apply(adjusted, f, params, full, panels))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(texture_response.apply(adjusted, layers, texture))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(edge_consensus.apply(adjusted, f, params, full, z))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

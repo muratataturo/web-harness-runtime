@@ -9,6 +9,7 @@ import bumper_curve
 import cockpit
 import cv2
 import door_surface
+import edge_consensus
 import end_surface
 import fascia_depth
 import front_transfer
@@ -235,6 +236,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(fascia_depth.apply(pred, f, x, photos, panels))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(texture_response.apply(pred, layers, texture))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(edge_consensus.apply(pred, f, x, photos, layers["depth"]))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
