@@ -64,3 +64,52 @@ class GeometryTests(unittest.TestCase):
         self.assertLess(weight[12, 13], 0.15)
         self.assertLess(weight[12, 37], 0.15)
         self.assertGreater(weight[12, 25], 0.99)
+
+
+class InnerTireTests(unittest.TestCase):
+    def test_neighboring_views_and_footprint(self):
+        from publish_refinement import check_recess
+
+        data = {
+            "tire_inputs": [35, 1],
+            "underbody_height_m": np.full((227, 188), -0.15),
+            "recess_origin": [300, 320],
+            "recess_weight": np.full((65, 118), 0.94),
+            "recess_sources": [35, 1],
+        }
+        check_recess(data, 36, TRAIN)
+        for key, value in [
+            ("recess_sources", [35, 36]),
+            ("recess_sources", [34, 1]),
+            ("tire_inputs", [35, 2]),
+            ("recess_origin", [990, 615]),
+            ("recess_weight", np.ones((24, 60))),
+            ("recess_weight", np.zeros((24, 60))),
+            ("recess_weight", np.full((24, 60), np.nan)),
+            ("recess_weight", np.full((250, 100), 0.34)),
+        ]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_recess({**data, key: value}, 36, TRAIN)
+        with self.assertRaises(ValueError):
+            check_recess(data, 36, [i for i in TRAIN if i != 1])
+
+    @unittest.skipUnless(find_spec("cv2"), "OpenCV required")
+    def test_protect_body_and_conflicting_highlights(self):
+        from underbody import recess_weight
+
+        self.assertGreater(recess_weight(10, 0.3, -0.25, 145, 10, 10), 0.90)
+        for args in [
+            (-10, 0.3, -0.25, 145, 10, 10),
+            (10, 0.14, -0.23, 145, 10, 10),
+            (10, 0.3, -0.23, 145, 79, 10),
+            (10, 0.3, -0.23, 145, 10, 79),
+            (10, 0.3, -0.23, 1, 23, 23),
+        ]:
+            self.assertLess(recess_weight(*args), 0.01)
+
+    @unittest.skipUnless(find_spec("cv2"), "OpenCV required")
+    def test_missing_lower_edge_requires_more_clearance(self):
+        from underbody import recess_weight
+
+        self.assertGreater(recess_weight(10, 0.28, -0.14, 110, 8, 9), 0.9)
+        self.assertLess(recess_weight(np.inf, 0.28, -0.14, 110, 8, 9), 0.01)

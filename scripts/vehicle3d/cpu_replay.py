@@ -16,6 +16,7 @@ import numpy as np
 import roof_surface
 import side_bound
 import spoke_depth
+import spoke_opening
 import stereo_residual
 import studio_floor
 import tangent_filter
@@ -72,6 +73,8 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "front_pane_",
                 "tire_",
                 "underbody_",
+                "recess_",
+                "opening_",
             )
         )
         for k in layers
@@ -191,6 +194,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
                 pred, f, x, photos, shadow, meta["floor_fit"]["z_m"], layers
             )
         )
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(spoke_opening.apply(pred, f, x, photos, layers))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

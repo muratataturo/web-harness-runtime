@@ -6,7 +6,8 @@ from cpu_bundle import TRAIN, projection
 from cpu_capture import turning_pose
 from novel_view import axis_distance
 from orbit_refinement import SCALE
-from part_geometry import blur, grid, project, rays
+from panel_optics import sample
+from part_geometry import blur, grid, project, rays, side, wrap
 from refine_photometric import TEST
 from scipy.special import expit
 from studio_floor import sample_grid
@@ -50,20 +51,24 @@ def envelope(x, photos, axle):
 
 def clearance(uv, m, x, axle):
     occupied = np.zeros((652, 1160), "uint8")
-    for side in (-1, 1):
-        xy, _ = wheel_samples(m, x, axle, side)
+    for sign in (-1, 1):
+        xy, _ = wheel_samples(m, x, axle, sign)
         occupied[xy[:, 1], xy[:, 0]] = 1
     occ = occupied[uv[:, :, 1].astype(int), uv[:, :, 0].astype(int)]
     return blur(1 - cv2.dilate(occ, np.ones((3, 3), "uint8")).astype("f"), 0.8)
 
 
-def opening(uv, m, x, points):
+def projected_edge(m, points):
     u, v = project(m, points).reshape(-1, 2).T
     edge = np.full(1160, -np.inf)
     col = u.round().astype(int)
     if col.min() < 0 or col.max() >= edge.size:
         raise ValueError("Underbody projects beyond the frame")
     np.maximum.at(edge, col, v)
+    return edge
+
+
+def opening(uv, m, x, edge):
     bottom = edge[uv[:, :, 0].astype(int)]
     drop = uv[:, :, 1] - bottom
     eye, ray = rays(m, uv)
@@ -80,6 +85,44 @@ def opening(uv, m, x, points):
         * expit(0.51 * (11 - drop))
         * expit(drop * 2.8)
     )
+
+
+def recess_weight(drop, radius, height, current, left, right):
+    """Restore dark rubber only where both adjacent views support it."""
+    # At the ends of the height grid there is no measured lower edge.
+    # There, keep the entire possible 175 mm body depth protected.
+    cut = np.where(np.isfinite(drop), 0.10, 0.175)
+    visible = expit(1.3 * drop) * expit(-145 * (height + cut))
+    rubber = expit(160 * (radius - 0.188))
+    # Do not fill highlights or trim when either source is bright.
+    darker = expit(0.22 * (current - 0.5 * (left + right) - 4))
+    both = expit(0.25 * (31 - np.maximum(left, right)))
+    return 0.94 * visible * rubber * darker * both
+
+
+def recess(image, f, m, x, axle, edge, photos):
+    """Fill bright interpolation artifacts on the inside of the far tire."""
+    uv, xyz = wheel_samples(m, x, axle, -side(f))
+    select = xyz[:, 2] < -0.035
+    uv, xyz = uv[select], xyz[select]
+    ids = [wrap(f - 1), wrap(f + 1)]
+    if not set(ids).issubset(TRAIN) or not len(uv):
+        raise ValueError("Invalid inner tire projection")
+    left, right = [
+        sample(blur(photos[i], 0.73), project(projection(i, x), xyz)[:, None])[:, 0]
+        for i in ids
+    ]
+    col, row = uv.T
+    patch = image[row, col]
+    radius = np.hypot(xyz[:, 0] - axle * x[4], xyz[:, 2])
+    weight = recess_weight(
+        row - edge[col], radius, xyz[:, 2], patch.mean(1), left.mean(1), right.mean(1)
+    )
+    image[row, col] = patch + weight[:, None] * (0.5 * (left + right) - patch)
+    u, v, w, h = cv2.boundingRect(uv.astype("i"))
+    mask = np.zeros((h, w), "f")
+    mask[row - v, col - u] = weight
+    return {"recess_origin": [u, v], "recess_weight": mask, "recess_sources": ids}
 
 
 def apply(image, f, x, photos, shadow, z, layers):
@@ -109,12 +152,14 @@ def apply(image, f, x, photos, shadow, z, layers):
     value = cv2.remap(shadow.astype("f"), q, None, cv2.INTER_LINEAR)
     patch = image[v : v + h, u : u + w]
     light = patch.mean(2)
-    weight = opening(uv, m, x, points) * clearance(uv, m, x, axle) * inside
+    edge = projected_edge(m, points)
+    weight = opening(uv, m, x, edge) * clearance(uv, m, x, axle) * inside
     weight *= (
         0.86 * expit(0.30 * (light - 12)) * np.exp(-(((value - light) / 118) ** 2))
     )
     patch += weight[..., None] * (value[..., None] - patch)
     return {
+        **recess(image, f, m, x, axle, edge, photos),
         "underbody_sources": ids,
         "underbody_origin": [u, v],
         "underbody_weight": weight.astype("f"),

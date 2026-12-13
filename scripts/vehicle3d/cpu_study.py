@@ -22,6 +22,7 @@ import side_aperture
 import side_bound
 import sill_gap
 import spoke_depth
+import spoke_opening
 import stereo_residual
 import studio_floor
 import tangent_filter
@@ -301,6 +302,8 @@ def build(cache, render, stereo, out, learn_detail=False):
                     adjusted, f, params, full, shadow, meta["floor_fit"]["z_m"], layers
                 )
             )
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(spoke_opening.apply(adjusted, f, params, full, layers))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

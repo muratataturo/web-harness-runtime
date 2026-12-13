@@ -51,6 +51,71 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_opening(data, f):
+    keys = {
+        "opening_sources",
+        "opening_weight",
+        "opening_origin",
+        "opening_area",
+        "opening_light",
+    }
+    if (
+        f != 9
+        or {k for k in data if k.startswith("opening_")} != keys
+        or "recess_sources" not in data
+        or not np.array_equal(data["opening_sources"], data["recess_sources"])
+    ):
+        raise ValueError("Unexpected wheel opening")
+    origin = np.asarray(data["opening_origin"])
+    area = np.asarray(data["opening_area"])
+    light = np.asarray(data["opening_light"])
+    weight = data["opening_weight"]
+    if (
+        origin.shape != (2,)
+        or origin.dtype.kind not in "iu"
+        or area.shape != (2,)
+        or area.dtype.kind not in "iu"
+        or area.min() < 16
+        or light.shape != (2,)
+        or not ((light > 175) & (light <= 255)).all()
+        or weight.shape != (88, 156)
+        or not ((weight >= 0) & (weight <= 1)).all()
+        or abs(weight.sum() - area.mean()) > 0.1
+    ):
+        raise ValueError("Invalid wheel opening evidence")
+    u, v = origin
+    if u < 0 or v < 250 or u + 156 > 1160 or v + 88 > 652:
+        raise ValueError("Invalid wheel opening bounds")
+
+
+def check_recess(data, f, training):
+    ids = [(f - 2) % 36 + 1, f % 36 + 1]
+    if (
+        f not in TIRE_VIEWS
+        or not set(ids).issubset(training)
+        or {k for k in data if k.startswith("recess_")}
+        != {"recess_sources", "recess_origin", "recess_weight"}
+        or not np.array_equal(data["recess_sources"], ids)
+        or not np.array_equal(data.get("tire_inputs"), ids)
+        or "underbody_height_m" not in data
+    ):
+        raise ValueError("Invalid inner tire sources")
+    origin = np.asarray(data["recess_origin"])
+    weight = data["recess_weight"]
+    if (
+        origin.shape != (2,)
+        or origin.dtype.kind not in "iu"
+        or weight.ndim != 2
+        or not np.any(weight)
+        or not ((weight >= 0) & (weight <= 0.94001)).all()
+    ):
+        raise ValueError("Invalid inner tire weight")
+    u, v = origin
+    h, w = weight.shape
+    if u < 0 or v < 250 or u + w > 1160 or v + h > 652 or h > 120 or w > 180:
+        raise ValueError("Invalid inner tire bounds")
+
+
 def check_tires(data, f, training):
     ids = [(f - 2) % 36 + 1, f % 36 + 1]
     count = 2 if f in (12, 15, 30, 33) else 1
@@ -338,6 +403,10 @@ def check_details(data, f, training):
         check_tires(data, f, training)
     if any(k.startswith("underbody_") for k in data):
         check_underbody(data, f, training)
+    if any(k.startswith("recess_") for k in data):
+        check_recess(data, f, training)
+    if any(k.startswith("opening_") for k in data):
+        check_opening(data, f)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
         check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):
@@ -951,6 +1020,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             roofs = {}
             tire_views = set()
             floors = {}
+            recess_views = set()
+            openings = set()
             front_views = set()
             ends = set()
             doors = set()
@@ -968,6 +1039,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     check_details(data, f, rig["training_frames"])
                     if "tire_inputs" in data:
                         tire_views.add(f)
+                    if "recess_sources" in data:
+                        recess_views.add(f)
+                    if "opening_sources" in data:
+                        openings.add(f)
                     if "underbody_sources" in data:
                         floors[f] = data["underbody_height_m"]
                     if "front_transfer_source" in data:
@@ -1051,6 +1126,12 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 ):
                     raise ValueError("Missing or inconsistent underbody heights")
                 interpolation += "前後各6枚から推定した車体の下端とタイヤの投影範囲を使い、車体の下から見える床の影を補正しました。"
+            if recess_views:
+                if recess_views != TIRE_VIEWS:
+                    raise ValueError("Incomplete inner tire projections")
+                interpolation += "車体の下から見える奥のタイヤで、両隣の学習写真がともに暗い場所の明るい斑点を抑えました。"
+            if openings:
+                interpolation += "9番では8番と10番に共通して写る奥のホイールの開口を、両写真の投影面積を平均して復元しました。"
             if front_views:
                 if front_views != {30, 33}:
                     raise ValueError("Missing front projection")
