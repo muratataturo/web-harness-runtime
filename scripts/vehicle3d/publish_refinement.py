@@ -142,6 +142,13 @@ def check_neighbours(data, f, training):
             raise ValueError("Missing projections for depth agreement")
         keys.update(agreement)
         corrections.extend((key, 15, (370, 880)) for key in agreement)
+    votes = {k for k in data if k.startswith("vote_")}
+    if votes:
+        if votes != {"vote_proposal", "vote_delta"} or not agreement.issubset(
+            data.keys()
+        ):
+            raise ValueError("Incomplete angular vote")
+        corrections.extend((key, 12, (370, 880)) for key in votes)
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -179,6 +186,18 @@ def check_neighbours(data, f, training):
         before, after = data["neighbour_proposal"], data["neighbour_agreement"]
         if np.any(abs(after) > abs(before)) or np.any(before.astype("i") * after < 0):
             raise ValueError("Invalid roof attenuation")
+    if votes:
+        from angular_vote import floor_guard
+
+        before, after = data["vote_proposal"], data["vote_delta"]
+        guard = floor_guard((652, 1160), data.get("gap_weight"))
+        if (
+            np.any(abs(after) > abs(before))
+            or np.any(before.astype("i") * after < 0)
+            or np.any((guard == 0) & (before != after))
+            or np.any(abs(before * (1 - guard) - after) > 1)
+        ):
+            raise ValueError("Invalid vote attenuation at sill")
 
 
 def check_edges(data, f, training):
@@ -817,7 +836,7 @@ def check_details(data, f, training):
         check_pairs(data)
     if any(k.startswith("confidence_") for k in data):
         check_confidence(data)
-    if any(k.startswith("neighbour_") for k in data):
+    if any(k.startswith(("neighbour_", "vote_")) for k in data):
         check_neighbours(data, f, training)
     if any(k.startswith("edge_") for k in data):
         check_edges(data, f, training)
@@ -1454,6 +1473,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             neighbours = set()
             contrast_views = set()
             agreement_views = set()
+            vote_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1489,6 +1509,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         contrast_views.add(f)
                     if "neighbour_agreement" in data:
                         agreement_views.add(f)
+                    if "vote_delta" in data:
+                        vote_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1609,6 +1631,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if agreement_views != set(TEST):
                     raise ValueError("Incomplete depth agreement corrections")
                 interpolation += "前後を別々に使った場合と一緒に使った場合の奥行きが近いほど、細部を補いました。位置ずれが大きいときは屋根付近の補正を弱めました。"
+            if vote_views:
+                if vote_views != set(TEST):
+                    raise ValueError("Incomplete angular votes")
+                interpolation += "学習写真から得た8通りの投影で、明るさを変える向きが一致するほど補正を強め、ドア下から床が見える境界では補正を抑えました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

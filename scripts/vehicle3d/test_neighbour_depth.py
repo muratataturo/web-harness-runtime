@@ -1,6 +1,7 @@
 import unittest
 
 import angular_contrast as ac
+import angular_vote as av
 import depth_agreement as da
 import neighbour_depth as nd
 import numpy as np
@@ -167,3 +168,53 @@ class NeighbourTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 check_neighbours(data | change, 36, TRAIN)
+
+        vote = np.full(shape, 8, np.int8)
+        data.update(vote_proposal=vote, vote_delta=vote)
+        check_neighbours(data, 36, TRAIN)
+        for key in ("vote_delta", "vote_proposal", "neighbour_agreement"):
+            with self.assertRaises(ValueError):
+                check_neighbours({k: v for k, v in data.items() if k != key}, 36, TRAIN)
+        for change in [
+            {"vote_unknown": vote},
+            {"vote_delta": vote - 1},
+            {"vote_proposal": vote + 5},
+            {"vote_delta": -vote},
+            {"vote_delta": vote.astype(float)},
+            {"vote_delta": vote.T},
+        ]:
+            with self.assertRaises(ValueError):
+                check_neighbours(data | change, 36, TRAIN)
+
+    def test_floor_guard_coordinates(self):
+        shape = (652, 1160, 3)
+        gap = np.zeros((148, 896), "f")
+        gap[60:85, 240:280] = 1
+        result = av.floor_guard(shape, gap)
+        self.assertEqual(result.shape, (370, 880))
+        self.assertAlmostEqual(result[282 + 71 - 70, 128 + 260 - 140], 1, places=5)
+        self.assertEqual(result[0].max(), 0)
+        np.testing.assert_array_equal(av.floor_guard(shape, None), 0)
+        for invalid in (gap.T, gap * np.nan, gap * 2, -gap):
+            with self.assertRaises(ValueError):
+                av.floor_guard(shape, invalid)
+
+    def test_vote_requires_consistent_projections(self):
+        patch = np.full((24, 32, 3), 128, "f")
+        patch[:, ::2] += 6
+        stronger = 2 * patch - 128
+        weaker = 0.5 * patch + 64
+        with self.assertRaises(ValueError):
+            av.agreement(patch, [stronger] * 7, 0)
+        support = av.agreement(patch, [stronger] * 8, 0)
+        split = av.agreement(patch, [stronger, weaker] * 4, 0)
+        self.assertTrue((support > 0.9).all())
+        self.assertTrue((split < support).all())
+        offsets = np.zeros((3, 24, 32), np.int16)
+        views = da.BracketingViews(
+            [(stronger, stronger)] * 3, offsets, np.zeros((3, 2)), np.zeros((24, 32)), 4
+        )
+        delta = av.proposal(patch, views, (stronger, stronger), offsets[:2])
+        self.assertGreater(delta[:, ::2].min(), 0)
+        self.assertLess(delta[:, 1::2].max(), 0)
+        self.assertLessEqual(abs(delta).max(), 12)

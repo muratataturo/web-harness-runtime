@@ -240,7 +240,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(edge_consensus.apply(pred, f, x, photos, layers["depth"]))
         pred = pred.round().clip(0, 255).astype("f")
         detail, img, mask = neighbour_depth.finish(
-            pred, f, x, body, faces, photos, layers["depth"]
+            pred, f, x, body, faces, photos, layers["depth"], layers.get("gap_weight")
         )
         layers.update(detail)
         np.savez_compressed(stereo / surface, **layers)

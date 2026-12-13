@@ -337,7 +337,7 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(edge_consensus.apply(adjusted, f, params, full, z))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             detail, img, mask = neighbour_depth.finish(
-                adjusted, f, params, body, faces, full, z
+                adjusted, f, params, body, faces, full, z, layers.get("gap_weight")
             )
             layers.update(detail)
         else:

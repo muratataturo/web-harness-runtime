@@ -1,6 +1,7 @@
 """Estimate visibility separately before and after the requested turntable angle."""
 
 import angular_contrast
+import angular_vote
 import depth_agreement
 import numpy as np
 import visibility_pairs as vp
@@ -136,7 +137,7 @@ def apply(image, f, x, body, faces, photos, depth):
     )
 
 
-def finish(image, f, x, body, faces, photos, depth):
+def finish(image, f, x, body, faces, photos, depth, gap):
     """Keep coverage from every intermediate estimate of the projector."""
     before = image.copy()
     pairs, middle, views = vp.apply(image, f, x, body, faces, photos, depth)
@@ -151,5 +152,11 @@ def finish(image, f, x, body, faces, photos, depth):
     patch[:] = (patch + change[..., None]).clip(0, 255)
     neighbours["neighbour_proposal"] = proposal
     neighbours["neighbour_agreement"] = change
+    mask |= texture_mask(Image.fromarray(image.astype("uint8")))
+    neighbours.update(
+        angular_vote.apply(
+            image, views, adjacent, neighbours["neighbour_offset_mm"], gap
+        )
+    )
     final = Image.fromarray(image.astype("uint8"))
     return pairs | neighbours, final, mask | texture_mask(final)

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import angular_contrast
+import angular_vote
 import cv2
 import depth_agreement as da
 import neighbour_depth as nd
@@ -112,12 +113,15 @@ def neighbours(f, x, body, faces, patch, photos, views):
     change = angular_contrast.refine(detail, obs)
     updated = (detail + change[..., None]).round().clip(0, 255)
     proposal, final = da.correction(updated, views, (obs[0][1], obs[1][0]), mm)
+    protected = (updated + final[..., None]).clip(0, 255)
+    delta = angular_vote.proposal(protected, views, (obs[0][1], obs[1][0]), mm)
     return (
         near,
         detail,
         updated,
         updated + proposal[..., None],
-        updated + final[..., None],
+        protected,
+        protected + delta[..., None],
     )
 
 
@@ -159,7 +163,7 @@ def audit(root, cache):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement and roof protection",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection and voting",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -173,6 +177,7 @@ def audit(root, cache):
     print("Agreement above contrast", (scores[:, 8] > scores[:, 7]).sum(0))
     print("Protected above contrast", (scores[:, 9] > scores[:, 7]).sum(0))
     print("Protected above agreement", (scores[:, 9] > scores[:, 8]).sum(0))
+    print("Vote above protected", (scores[:, 10] > scores[:, 9]).sum(0))
     return scores
 
 
