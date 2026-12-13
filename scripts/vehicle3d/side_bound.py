@@ -56,11 +56,14 @@ def envelope(val):
     return gaussian_filter1d(np.where(valid, delta, 0).astype("f"), 1.25)
 
 
-def apply(image, f, x, maps):
+def apply(image, f, x, maps, *, front=False):
     if f not in TEST or set(maps) != set(TRAIN):
         raise ValueError("Unexpected inputs")
     m = turning_pose(f, x)
-    if abs(m[2, 1]) < 0.75:
+    if front:
+        if m[2, 0] >= -0.70 or abs(m[2, 1]) >= 0.75:
+            return {}
+    elif abs(m[2, 1]) < 0.75:
         return {}
     start, stop = 124, 332
     vv = np.arange(start, stop)
@@ -91,7 +94,7 @@ def apply(image, f, x, maps):
     image[start:stop] = cv2.remap(
         image[start:stop], uv, None, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
     )
-    return {"cap_shift_px": shift}
+    return {"nose_shift_px" if front else "cap_shift_px": shift}
 
 
 def hatch(image, f, x, body, faces, photos):

@@ -108,8 +108,12 @@ def check_details(data, f, training):
             or not 0 < weight.max() <= 0.92001
         ):
             raise ValueError("Unexpected windshield layers")
-    if "cap_shift_px" in data:
-        shift = data["cap_shift_px"]
+    if "nose_shift_px" in data and (f not in (30, 33, 36) or "cap_shift_px" in data):
+        raise ValueError("Unexpected frontal envelope")
+    for key in ("cap_shift_px", "nose_shift_px"):
+        if key not in data:
+            continue
+        shift = data[key]
         if (
             shift.shape != (208, 1160)
             or not np.isfinite(shift).all()
@@ -209,6 +213,38 @@ def check_details(data, f, training):
         weight = data["gap_weight"]
         if weight.shape != (148, 896) or not ((weight >= 0) & (weight <= 1)).all():
             raise ValueError("Invalid gap footprint")
+    if any(k.startswith("spoke_") for k in data):
+        required = {
+            "spoke_" + name
+            for name in ("sources", "fit", "relief_m", "origins", "weights")
+        }
+        if not required.issubset(data.keys()):
+            raise ValueError("Incomplete spoke evidence")
+        # Validate without importing Torch or loading the original photographs.
+        expected = {12: [11, 13], 15: [16], 30: [29, 31], 33: [34]}
+        arc = {
+            12: [35, 1, 2, 4, 5, 7, 8, 10, 11],
+            30: [17, 19, 20, 22, 23, 25, 26, 28, 29],
+        }
+        ids = list(data["spoke_sources"])
+        fit = list(data["spoke_fit"])
+        offsets = data["spoke_relief_m"]
+        weights = data["spoke_weights"]
+        origins = data["spoke_origins"]
+        if (
+            ids != expected.get(f)
+            or fit != arc.get(f, [])
+            or not set(ids + fit).issubset(training)
+            or offsets.shape != (2 if fit else 0, 241, 241)
+            or not np.isfinite(offsets).all()
+            or np.any(abs(offsets) > 0.010001)
+            or origins.shape != (2, 2)
+            or weights.shape != (2, 129, 129)
+            or weights.max() > 0.71001
+        ):
+            raise ValueError("Unexpected spoke reprojection")
+        for origin, weight in zip(origins, weights, strict=True):
+            patch(origin, weight)
     if "rim_sources" in data:
         from part_geometry import side
 

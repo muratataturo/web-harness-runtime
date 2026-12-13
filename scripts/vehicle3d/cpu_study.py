@@ -16,6 +16,7 @@ import plate_fit
 import side_aperture
 import side_bound
 import sill_gap
+import spoke_depth
 import studio_floor
 import windshield
 from cpu_bake import bake
@@ -254,6 +255,9 @@ def build(cache, render, stereo, out, learn_detail=False):
             adjusted = pred.astype("f")
             layers.update(cockpit.composite(adjusted, f, params, full, aperture))
             layers.update(windshield.composite(adjusted, f, params, full))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(side_bound.apply(adjusted, f, params, maps, front=True))
+            layers.update(spoke_depth.apply(adjusted, f, params, meta["rims"], full))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

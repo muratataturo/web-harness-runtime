@@ -95,7 +95,7 @@ def apply(f, x, body, faces, profiles, photos, rgb):
     return result.round().clip(0, 255).astype("uint8"), layers
 
 
-def rim_patch(m, x, sign, axle, profile, sources):
+def rim_patch(m, x, sign, axle, profile, sources, *, relief=None, blend=None):
     """Integrate the projected rim over a 3 x 3 grid inside each pixel."""
     from cpu_body import RADIUS, SIZE, wheel_xyz
 
@@ -106,6 +106,8 @@ def rim_patch(m, x, sign, axle, profile, sources):
     uv = (grid(0, 0, SIZE, SIZE) * 2 / (SIZE - 1) - 1) * [RADIUS, -RADIUS]
     radius = np.linalg.norm(uv, axis=2)
     depth = np.interp(radius, np.arange(26) * 0.01 + 0.005, profile)
+    if relief is not None:
+        depth += relief
     vertices = wheel_xyz(sign, axle, x, uv, depth).reshape(-1, 3)
     a = np.arange(SIZE * SIZE).reshape(SIZE, SIZE)[:-1, :-1][radius[:-1, :-1] < 0.248]
     faces = np.vstack(
@@ -124,13 +126,13 @@ def rim_patch(m, x, sign, axle, profile, sources):
     if not len(p) or max((p // 1160).max(), (p % 1160).max()) >= n * scale:
         raise ValueError("Rim outside integration patch")
     rgb = np.zeros((len(p), 3), "f")
-    for camera, photo in sources:
+    if blend is None:
+        blend = [1 / len(sources)] * len(sources)
+    for (camera, photo), factor in zip(sources, blend, strict=True):
         # remap limits both axes to < 32767.
         for start in range(0, len(p), 32000):
             sl = slice(start, start + 32000)
-            rgb[sl] += sample(photo, project(camera, xyz[sl, None]))[:, 0] / len(
-                sources
-            )
+            rgb[sl] += sample(photo, project(camera, xyz[sl, None]))[:, 0] * factor
     rgba = np.zeros((n * scale, n * scale, 4), "f")
     rgba[p // 1160, p % 1160, :3] = rgb
     rgba[p // 1160, p % 1160, 3] = 1

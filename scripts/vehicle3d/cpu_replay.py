@@ -9,6 +9,7 @@ import cockpit
 import cv2
 import numpy as np
 import side_bound
+import spoke_depth
 import windshield
 from cpu_study import control
 from framing import texture_mask
@@ -42,7 +43,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
     from cpu_detail import reflection_angle
 
     if "detail_weight" not in layers or any(
-        k.startswith(("cockpit_", "windshield_")) for k in layers
+        k.startswith(("cockpit_", "windshield_", "spoke_", "nose_")) for k in layers
     ):
         raise ValueError("Missing detail or cockpit already processed")
     if after_bumpers:
@@ -89,7 +90,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         for i in TRAIN
     }
     aperture = np.asarray(meta["aperture_fit"]["parameters"])
-    maps = None if after_bumpers else side_bound.distances(photos)
+    maps = side_bound.distances(photos)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -120,6 +121,9 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
             pred = pred.round().clip(0, 255).astype("f")
         layers.update(cockpit.composite(pred, f, x, photos, aperture))
         layers.update(windshield.composite(pred, f, x, photos))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(side_bound.apply(pred, f, x, maps, front=True))
+        layers.update(spoke_depth.apply(pred, f, x, meta["rims"], photos))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
@@ -146,7 +150,7 @@ if __name__ == "__main__":
     stages.add_argument(
         "--after-bumpers",
         action="store_true",
-        help="Repeat the cockpit and windshield passes",
+        help="Repeat the cabin, frontal extent and spoke passes",
     )
     args = parser.parse_args()
     out = args.output.resolve()
