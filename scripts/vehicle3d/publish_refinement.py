@@ -29,6 +29,20 @@ def check_details(data, f, training):
         ):
             raise ValueError("Invalid detail footprint")
 
+    if "grazing_source" in data:
+        source = int(data["grazing_source"])
+        heights = data["grazing_heights"]
+        weight = data["grazing_weight"]
+        if (
+            source not in training
+            or source != (27 - f) % 36 + 1
+            or source != int(data["opposite_source"])
+            or heights.shape != (2,)
+            or not np.isfinite(heights).all()
+            or weight.shape != (370, 880)
+            or not ((weight >= 0) & (weight <= 1)).all()
+        ):
+            raise ValueError("Invalid grazing projection")
     if "gap_weight" in data:
         weight = data["gap_weight"]
         if weight.shape != (148, 896) or not ((weight >= 0) & (weight <= 1)).all():

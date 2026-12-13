@@ -122,5 +122,5 @@ window.onkeydown=e=>{
  if(e.target!==range&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(ids[(ids.indexOf(current)+(e.key==='ArrowLeft'?11:1))%12])}
 }
 window.onhashchange=()=>{let id=location.hash.slice(1);if(ids.includes(id)&&current!==id)select(id)}
-select(ids.includes(location.hash.slice(1))?location.hash.slice(1):'30');move(50)
+select(ids.includes(location.hash.slice(1))?location.hash.slice(1):'33');move(50)
 </script></html>

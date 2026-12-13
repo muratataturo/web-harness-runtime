@@ -78,3 +78,52 @@ class PerimeterTests(unittest.TestCase):
         np.testing.assert_array_equal(dark, [0, 0])
         np.testing.assert_array_equal(white, [255, 255])
         self.assertTrue(np.isfinite(pts).all())
+
+    def test_exterior_relief_and_roof_visibility(self):
+        from perimeter import grazing_regions
+
+        points = np.array(
+            [
+                [
+                    [2.1, 0, 0.24],
+                    [1.32, 0.87, 0.10],
+                    [0.42, -0.76, 0.76],
+                    [0.38, 0.77, 0.56],
+                    [0.64, -0.8, 0],
+                    [0, 0, 1.16],
+                    [0, 0, -0.33],
+                ]
+            ]
+        )
+        for heights in [[0.7, 0.8], [0.7, 1.2], [1.2, 0.7]]:
+            trim, roof = grazing_regions(points, heights)
+            np.testing.assert_array_equal(
+                trim, [[False, False, True, True, True, False, False]]
+            )
+            self.assertEqual(roof.sum(), int(max(heights) < 1.1))
+            self.assertEqual(roof[0, 5], max(heights) < 1.1)
+
+    def test_grazing_training_split_and_audit(self):
+        from cpu_bundle import TRAIN
+        from perimeter import grazing_detail
+        from publish_refinement import check_details
+
+        photos = dict.fromkeys(TRAIN)
+        with self.assertRaises(ValueError):
+            grazing_detail(None, 30, None, None, None, {**photos, 30: None})
+        self.assertEqual(grazing_detail(None, 6, None, None, None, photos), {})
+        data = {
+            "grazing_source": 34,
+            "grazing_heights": np.array([0.95, 1.2]),
+            "opposite_source": 34,
+            "grazing_weight": np.zeros((370, 880)),
+        }
+        check_details(data, 30, TRAIN)
+        for key, bad in [
+            ("grazing_source", 30),
+            ("grazing_source", 31),
+            ("grazing_heights", np.array([0.95, np.nan])),
+            ("grazing_weight", np.full((370, 880), 1.35)),
+        ]:
+            with self.assertRaises(ValueError):
+                check_details({**data, key: bad}, 30, TRAIN)

@@ -203,6 +203,7 @@ def build(cache, render, stereo, out):
                 meta["floor_fit"]["z_m"],
             )
         )
+        layers.update(perimeter.grazing_detail(output, f, params, body, faces, full))
         pred = output.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

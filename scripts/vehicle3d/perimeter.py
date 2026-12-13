@@ -150,3 +150,44 @@ def opposite(im, f, x, body, faces, photos):
         "opposite_weight": weight,
         "opposite_depth": z.astype("f"),
     }
+
+
+def grazing_regions(points, heights):
+    """Exclude the centreline, wheels and ground. Z is height above the axles."""
+    x, y, z = np.abs(points[:, :, 0]), np.abs(points[:, :, 1]), points[:, :, 2]
+    glazing = (y > 0.50) & (z > 0.73) & (z < 1.06)
+    door = (x < 1.67) & (y > 0.63) & (z < 0.73) & (z > 0.25)
+    sill = (x < 0.96) & (y > 0.67) & (z < 0.25) & (z > -0.12)
+    # A camera above the eaves may see the top surface instead of the rim.
+    roof = (z > 1.064) & (max(heights) < 1.10)
+    return glazing | door | sill, roof
+
+
+def grazing_detail(im, f, x, body, faces, photos):
+    """Recover fine structure on oblique sides after the separate part passes."""
+    if set(photos) != set(TRAIN):
+        raise ValueError("Expected training photos")
+    i = opposite_view(f)
+    if abs(axis_distance(f)) > 2:
+        return {}
+    m = turning_pose(f, x)
+    other = projection(i, x) @ np.diag([1, -1, 1, 1])
+    if abs(m[2, 2] - other[2, 2]) > np.sin(np.deg2rad(3)):
+        return {}
+    depth, support = surface(m, body, faces)
+    eye, direction = rays(m, grid(140, 70, 880, 370))
+    points = eye + depth[:, :, None] * direction
+    source_eye = np.linalg.solve(other[:, :3], -other[:, 3])
+    heights = [eye[2], source_eye[2]]
+    sides, roof = grazing_regions(points, heights)
+    # Use exterior depth here, not the plane of the front seats.
+    tex = blur(sample(photos[i], project(other, points)), 0.57)
+    patch = im[REGION]
+    delta = tex - patch
+    contrast = blur(abs(patch - blur(patch, 1.5)).mean(2), 2)
+    disagreement = blur(abs(delta).mean(2), 2.5)
+    weight = 0.78 * np.exp(-disagreement / (22 + 1.6 * contrast)) * support
+    weight *= blur((sides | roof).astype("f"), 1)
+    # Keep most of the original low-frequency lighting on the sides.
+    patch += weight[:, :, None] * (delta - 0.55 * blur(delta, 2) * (~roof)[:, :, None])
+    return {"grazing_source": i, "grazing_heights": heights, "grazing_weight": weight}

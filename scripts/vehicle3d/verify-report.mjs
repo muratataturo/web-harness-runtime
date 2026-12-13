@@ -449,6 +449,13 @@ try {
   }
   assert.equal(floor.z_m, -floor.selected.height_mm * 0.001);
   assert.ok((await page.locator("#fit").innerText()).includes(floor.selected.height_mm + " mm"));
+  assert.equal(panelScores.eaves.frame, 33);
+  assert.equal(panelScores.reartrim.frame, 15);
+  const grazing = await page.locator("#grazing li").allInnerTexts();
+  assert.equal(grazing.length, 4);
+  assert.deepEqual(grazing.map(t => t.split("　")[0]),
+    ["12番 ← 学習写真16番", "15番 ← 学習写真13番", "30番 ← 学習写真34番", "33番 ← 学習写真31番"]);
+  assert.equal(grazing.filter(t => t.includes("屋根の縁")).length, 1);
   assert.equal(panelScores.housing.frame, 30);
   assert.equal(panelScores.frontwheel.frame, 30);
   assert.equal(panelScores.othermirror.frame, 33);

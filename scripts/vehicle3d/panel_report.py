@@ -10,6 +10,8 @@ from skimage.metrics import structural_similarity
 
 # Window centres, in the 1160 x 652 reference. Never imported by synthesis.
 REGIONS = [
+    (33, "eaves", "屋根の外縁と左右の支柱", (414, 104, 718, 147)),
+    (15, "reartrim", "後方から見た側窓とドア", (637, 133, 762, 319)),
     (30, "gap", "ドア下の隙間", (388, 320, 487, 366)),
     (12, "reargap", "後方から見たドア下の隙間", (378, 318, 482, 371)),
     (30, "housing", "奥のドアミラー", (745, 150, 813, 199)),
@@ -178,6 +180,28 @@ def aperture_review(stereo, destination, bundle):
     )
 
 
+def grazing_summary(stereo):
+    items = []
+    for f in range(3, 37, 3):
+        with np.load(stereo / f"surface-{f:02}.npz") as data:
+            if "grazing_source" not in data:
+                continue
+            camera, source = data["grazing_heights"]
+            applied = "側面と屋根の縁" if max(camera, source) < 1.10 else "側面"
+            items.append(
+                f"<li>{f}番 ← 学習写真{int(data['grazing_source'])}番　{applied}（{camera:.2f} m、{source:.2f} m）</li>"
+            )
+    if not items:
+        return ""
+    return (
+        '<section id="grazing"><h2>斜めから見た側面の細部</h2>'
+        "<p>反対側の学習写真を使い、窓枠とドアの細部を補いました。括弧は投影先と学習写真のカメラの推定高さです。車軸から測って両方が1.10 m未満の場合だけ、屋根の縁にもこの追加補正を使います。</p>"
+        + "<ul>"
+        + "".join(items)
+        + "</ul></section>"
+    )
+
+
 def publish_panels(cache, render, stereo, destination):
     cards = []
     scores = {}
@@ -206,6 +230,7 @@ def publish_panels(cache, render, stereo, destination):
     layers = {str(f): layer_data(stereo / f"surface-{f:02}.npz") for f in (21, 33)}
     rig = json.loads((render / "component-rig.json").read_text())
     summary = fit_summary(rig.get("bundle", {}))
+    summary += grazing_summary(stereo)
     summary += aperture_review(stereo, destination, rig.get("bundle", {}))
     tpl = Path(__file__).with_name("panels.html").read_text()
     (destination / "photometric-panels.html").write_text(
