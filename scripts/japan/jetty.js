@@ -9,7 +9,7 @@ const red = "#bc3d22",
   steel = "#748389",
   gold = "#ebb064";
 const sides = [-1, 1];
-export function waterfront(scene) {
+export function waterfront(scene, coat) {
   const g = new T.Group();
   g.position.set(origin.x, 0, origin.z);
   g.rotation.y = origin.yaw;
@@ -21,6 +21,8 @@ export function waterfront(scene) {
     oak = a.texture("wood", "#a87951"),
     deck = a.texture("floor", "#c39871"),
     ground = a.texture("tile", "#e2d8c4");
+  coat(ground);
+  coat(deck);
   const light = new T.MeshStandardMaterial({
     emissive: "#ffb163",
     emissiveIntensity: 3,

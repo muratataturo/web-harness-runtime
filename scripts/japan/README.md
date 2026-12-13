@@ -27,6 +27,16 @@
 - `basin.js` は街区の外形・地形・水面を、`quays.js` はコースに沿って歩道や屋根、家具などを生成します。`harbor.js` は同じシーンでカメラを進めます。ガイド中の左右移動は道幅や展示室の内側に限られます。屋外から[Google Maps URL](https://developers.google.com/maps/documentation/urls/get-started)を利用するのは「付近の実景」を選んだときです。
 - 展示例には The Metropolitan Museum of Art の Public Domain 画像を使用しています。葛飾北斎《冨嶽三十六景》の [56686](https://www.metmuseum.org/art/collection/search/56686)、[37320](https://www.metmuseum.org/art/collection/search/37320)、[36494](https://www.metmuseum.org/art/collection/search/36494)、[56135](https://www.metmuseum.org/art/collection/search/56135)、[36492](https://www.metmuseum.org/art/collection/search/36492)、[36505](https://www.metmuseum.org/art/collection/search/36505)、[55741](https://www.metmuseum.org/art/collection/search/55741) を収録しました。尾道市立美術館の所蔵や現在の展示を示すものではありません。
 
+### 夕景と店内の操作
+
+全国版の尾道の行程に「提灯の夕景」と「古書店」を追加しています。単体版ではファイル名の後ろに `#lanterns`、`#books`、`#coffee` を付けて開けます。入口は順に商店街の夕景、古書店、喫茶店の席です。店内にいても「本通り」から街歩きに戻れます。
+
+- `shopfront.js` が間口ごとに棚、陳列台、吊り照明や器を配置します。生成画像を使うのは一部の棚の背景と建物の壁面です。[素材と生成指示](texture-prompts.md)を収録しています。各画像の WebP を Base64 に変換し、`data/stock.js`、`data/windows.js` で読み込みます。
+- `lanterns.js` が夕方に提灯と揺れる短冊を描きます。`pavement.js` は足元の高さを基に別の視点から街を描き、舗装の表面の凹凸と視線に合わせて反射を合成します。平面近似なので、傾いた道路の遠くではずれが出ます。
+- `roam.js` の古書店の入口は商店街の起点から9座標単位先の左側です。自由歩行で机を回れます。`album.js` が見開きと紙の曲面を描きます。矢印キーでページ移動、Escで拡大解除・終了ができます。画集の見出しと短文はこの体験用に付けました。作品は下記 The Met の公開画像です。
+- `kissaten.js` が器、菓子、飲み物を描き、着席中は手元にピントを合わせます。席と画集のカメラ移動は端末の「動きを減らす」設定に従います。`soundscape.js` でドアベル、食器、紙の音を合成します。
+- `node --import tsx --test test/japan-harbor.test.ts` で歩行範囲、`node scripts/japan/harbor-check.mjs` でオフラインの入退店、画集のページ移動、着席、離席を確認できます。ローカル検査ではスマホ幅でも作品拡大と自由歩行での退店を確認します。
+
 ### 駅前から海へ寄り道する
 
 [桟橋から始める](../../docs/japan/harbor.html#port) か、駅前で「自由歩行」（F）に切り替え、駅を背にして進みます。ドラッグで見回し、WASD または左下のパッドで移動します。Shift で早歩きできます。桟橋・展望台の階段は寄り道です。コースの距離には含みません。「道に戻る」は最寄りのコース上に視点を戻します。H で操作表示を隠せます。

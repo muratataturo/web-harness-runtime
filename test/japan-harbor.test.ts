@@ -1,4 +1,6 @@
 import {
+  bookPoint,
+  bookAddress,
   routeIndex,
   moveFree,
   stairPoint,
@@ -144,4 +146,35 @@ test("自由歩行でも同じ地形を使い、駅から坂を越えて美術�
     );
     assert.ok(Math.abs(player.height - q.y) < 0.65, "elevation near " + pos.s);
   }
+});
+
+test("古書店の入口、机、左右の通路と背後の棚を同じ座標で往復できる", () => {
+  const pos = { s: bookAddress(route), room: 0 };
+  const player = bookPoint(route, 0, 0);
+  const go = (x: number, z: number) => {
+    const dest = bookPoint(route, x, z);
+    moveFree(pos, player, dest.x - player.x, dest.z - player.z, resolve);
+    assert.ok(Math.hypot(player.x - dest.x, player.z - dest.z) < 0.04);
+  };
+  go(0, 4.5);
+  assert.equal(player.book, true);
+  for (const side of [-1, 1]) {
+    go(1.84 * side, 5.8);
+    go(1.84 * side, 9.21);
+    go(0, 9.21);
+    go(1.84 * side, 9.21);
+    go(1.84 * side, 5.8);
+    go(0, 4.5);
+  }
+  for (const [x, z] of [
+    [0, 7.3],
+    [1.24, 3.86],
+    [2.54, 6.2],
+    [0, 11.33],
+  ]) {
+    const spot = bookPoint(route, x, z);
+    assert.equal(resolve(spot.x, spot.z), null);
+  }
+  go(0, 0.6);
+  assert.equal(player.book, false);
 });

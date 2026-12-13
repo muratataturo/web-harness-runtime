@@ -230,6 +230,16 @@ const harbor = src("harbor.html").replace(
 const promenade = (html) =>
   "window.harborFrame=" + JSON.stringify(html) + ";\n";
 emit("harbor.html", harbor);
+for (const key of ["windows", "stock", "evening"]) {
+  const image = read(root + "data/" + key + ".js");
+  assert(
+    image.startsWith("window." + key + '="data:image/webp;base64,UklG') &&
+      image.length > 10000 &&
+      image.length < 1048576,
+    key,
+  );
+  assert(harbor.includes('src="data/' + key + '.js"'));
+}
 assert(read(root + "data/harbor.js").startsWith("window.harbor="));
 emit("stage.html", stage);
 emit("frame.js", wrap(frame) + venue(stage) + promenade(harbor));

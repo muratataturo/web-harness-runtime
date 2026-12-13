@@ -39,6 +39,21 @@ export function onDeck(x, z) {
     )
   );
 }
+export function bookAddress(route) {
+  return route.streetStart + 9;
+}
+export function bookPoint(route, x, depth) {
+  const s = bookAddress(route),
+    p = route.frame(s, 3);
+  return {
+    x: p.x + x * p.cos - depth * p.sin,
+    z: p.z - x * p.sin - depth * p.cos,
+    height: p.y,
+    s,
+    yaw: p.yaw,
+    book: true,
+  };
+}
 export function walkable(r, site, cafe, x, z) {
   const local = ground(x, z);
   if (onDeck(local.x, local.z))
@@ -76,6 +91,13 @@ export function walkable(r, site, cafe, x, z) {
       s: r.end + Math.max(0, hall.a),
       gallery: hall.a > 5,
     };
+  }
+  const book = relative(bookAddress(r), 3);
+  const ab = Math.abs(book.a),
+    depth = -book.b;
+  if (depth > 1.85 && depth < 10.52 && ab < (depth < 4.33 ? 0.74 : 2.066)) {
+    if (depth > 6.56 && depth < 8.44 && ab < 1.622) return null;
+    return { height: book.y, s: bookAddress(r), book: depth > 3.64 };
   }
   const bar = relative(cafe, 3);
   if (Math.abs(bar.a) < 1.06 && bar.b >= -8.7 && bar.b < -1.5)
@@ -115,6 +137,7 @@ export function moveFree(position, free, dx, dz, resolve) {
         x: a,
         z: b,
         port: !!q.port,
+        book: !!q.book,
         spiral: !!q.spiral,
         station: !!q.station,
         gallery: !!q.gallery,

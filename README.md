@@ -8,6 +8,20 @@
 
 [ZIPをダウンロード](https://github.com/muratataturo/web-harness-runtime/archive/refs/heads/main.zip)して展開し、[日本編のHTML](docs/japan/index.html) を開きます。各都道府県から定番と穴場を1か所ずつ選びました。**尾道の坂道と竹原の格子戸、金沢の茶屋街と小松の建機、浜松の楽器と三島の湧き水**。気になる街を見つけたら、同じ県のもう一つの街にも寄り道できます。
 
+### 夕暮れの尾道本通りで、古書店と喫茶店に寄る
+
+[![提灯の明かりが足元に映る尾道本通り商店街の3D画面](docs/screenshots/onomichi-lanterns.jpg)](docs/japan/harbor.html#lanterns)
+
+[夕景から歩く](docs/japan/harbor.html#lanterns)　｜　[古書店の机へ](docs/japan/harbor.html#books)　｜　[喫茶店のカウンター席へ](docs/japan/harbor.html#coffee)
+
+| 時計の近くの古書店 | 喫茶店でひと休み |
+| --- | --- |
+| ![陳列台の両側を歩ける古書店](docs/screenshots/onomichi-books.jpg) | ![席から見たカフェオレと自家製プリン](docs/screenshots/onomichi-coffee.jpg) |
+
+「本通り」で **自由歩行** に切り替えて大時計の下を左に進むと、古書店の入口です。店内では **画集を開く** を押し、机の上で北斎の作品7点をめくれます。**拡大** で作品を大きく表示できます。「喫茶店」で **席に着く** を選ぶと、目の前にカフェオレとプリンが並びます。**環境音** をオンにすると、店のベルや紙をめくる音も聞こえます。
+
+提灯と路面の反射は夕方の演出です。店名・内装・メニューは架空で、窓や陳列棚の一部に[生成した素材](scripts/japan/texture-prompts.md)を使っています。実在するイベントや商品の案内ではありません。
+
 ### 尾道の坂を歩いて展望台へ
 
 [尾道の3Dコースを開く](docs/japan/harbor.html)　｜　[旅程を選んで出発](docs/japan/index.html#harbor)

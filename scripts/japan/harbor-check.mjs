@@ -35,7 +35,7 @@ try {
     await p.waitForSelector("#enter:enabled");
     const compact = width === 390;
     if (compact) await p.selectOption("#length", "0");
-    assert.equal(await p.locator(".coast button").count(), compact ? 6 : 8);
+    assert.equal(await p.locator(".coast button").count(), compact ? 8 : 10);
     await p
       .locator(".coast")
       .evaluate((el) => el.scrollIntoView({ block: "start" }));
@@ -164,6 +164,57 @@ try {
     assert(Number(await body.getAttribute("data-distance")) > 236);
     await stop(1);
     await shot("arcade");
+    if (!process.env.CI || !compact) {
+      await f.locator("#light").click();
+      await f.locator('body[data-dusk="true"]').waitFor();
+      await shot("lanterns");
+      await f.locator("#books").click();
+      await f.locator('body[data-indoor="true"]').waitFor();
+      assert.equal(await f.locator("#place").textContent(), "しまなみ文庫");
+      assert(await street.isHidden());
+      await shot("bookstore");
+      await f.locator("#read").click();
+      await f.locator('body[data-album="true"]').waitFor();
+      await checkFit();
+      await p.waitForTimeout(1280);
+      await shot("album");
+      await f.locator("#next").click();
+      await f.locator("#pageNo").filter({ hasText: "2 / 7" }).waitFor();
+      await p.waitForTimeout(750);
+      if (compact) {
+        await f.locator("#magnify").click();
+        await f.locator("#artwork").waitFor();
+        assert.equal(
+          await f.locator("#folioTitle").textContent(),
+          "駿河の茶畑",
+        );
+        await shot("print");
+        await p.keyboard.press("Escape");
+        assert(await f.locator("#artwork").isHidden());
+      }
+      await f.locator("#prev").click();
+      await f.locator("#pageNo").filter({ hasText: "1 / 7" }).waitFor();
+      await f.locator("#closeBook").click();
+      await f.locator('body[data-album="false"]').waitFor();
+      if (process.env.CI) await f.locator("#books").click();
+      else {
+        await p.keyboard.down("s");
+        await f
+          .locator('body[data-indoor="false"]')
+          .waitFor({ timeout: 20000 });
+        await p.keyboard.up("s");
+      }
+      await f.locator('body[data-indoor="false"]').waitFor();
+      assert(await street.isVisible());
+      await stop(2);
+      await f.locator("#seat").click();
+      await f.locator('body[data-seated="true"]').waitFor();
+      await shot("seat");
+      await checkFit();
+      await f.locator("#seat").click();
+      await f.locator("#door").waitFor();
+      await f.locator("#light").click();
+    }
     if (!compact && !process.env.CI) {
       await seek(268);
       await f.locator("#door").click();

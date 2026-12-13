@@ -3,7 +3,7 @@ import { architect } from "../neighborhood/architecture.js";
 import { facadeMap } from "../neighborhood/surfaces.js";
 
 // All objects share the same East/South grid. Place local +X along the path.
-export function quays(world, { route: r, h, random, nearest, prints }) {
+export function quays(world, { route: r, h, random, nearest, prints }, shops) {
   const a = architect(),
     { texture, sign } = a;
   const stone = texture("cement", "#d5cec0"),
@@ -22,7 +22,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
     emissive: "#ff9520",
     emissiveIntensity: 3,
   });
-  const glass = a.glazing("#7797a0", 0.49),
+  const glass = a.glazing("#7797a0", 0.15),
     night = a.glazing("#567482");
   const sides = [-1, 1];
   const bins = new Map();
@@ -208,6 +208,8 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
       if (deck) box("#b4b6b4", 0, -6, 0, 0.18, 11.6, 0.26);
     }
   }
+  shops.coat(tile);
+  shops.coat(floor);
   road();
   const names = [
     "尾道珈琲",
@@ -268,7 +270,8 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
     const distance = r.streetStart + i * 6 + 3;
     at(distance, 3);
     for (const k of sides) {
-      const open = k === -1 && i === 3;
+      const book = k === -1 && i === 1;
+      const open = k === -1 && (i === 3 || book);
       const j = (i * 3 + (k === 1 ? 2 : 0)) % 8;
       const color = fabric[(i + (k + 1) * 2) % 5];
       const y = 6.75 + random() * 2;
@@ -288,7 +291,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
           );
       }
       box(
-        facadeMap("fronts", j % 4),
+        shops.windows[(i + (k === 1 ? 2 : 0)) % 4],
         0,
         y - 1,
         k * 7,
@@ -302,7 +305,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
         for (let m = 0; m < 36; m++)
           box("#8f918d", 0, m * 0.085, k * 3.83, 5.94, 0.016, 0.072);
       } else if (!open) {
-        box(facadeMap("stores", j), 0, 1.54, k * 4.2, 6.18, 3.11, 0.26, face);
+        box(facadeMap("stores", j), 0, 1.54, k * 7.2, 6.18, 3.11, 0.15, face);
         for (let u = -2; u <= 2; u++)
           box(dark, u * 1.44, 1.64, k * 3.94, 0.117, 3.3, 0.25);
         box(glass, 0, 1.46, k * 3.97, 5.43, 2.66, 0.036);
@@ -311,7 +314,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
       box(dark, 0, 3.12, k * 3.6, 6.1, 0.21, 1.21);
       box(oak, 0, 3.25, k * 3.51, 6.12, 0.079, 1.24);
       box(
-        open ? signs[0] : signs[j],
+        book ? signs[1] : open ? signs[0] : signs[j],
         0,
         3.65,
         k * 3.68,
@@ -482,14 +485,14 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
       const z = -5.3 - j;
       tube(ink, k * 1.53, 0.36, z, 0.1, 0.72, 0.1);
       tube(dark, k * 1.53, 0.76, z, 0.54, 0.1, 0.54);
-      if (j !== 3) serve(k, z, j);
+      if (j !== 3 && !(j === 0 && k === 1)) serve(k, z, j);
       lamp(k * 2, z, 2.42);
     }
   }
-  box(dark, 0, 1.5, -10.75, 5.82, 3.17, 0.15);
+  box(shops.stock[0], 0, 1.59, -10.67, 5.843, 3.21, 0.15);
   for (let i = 0; i < 6; i++) {
     const y = 0.37 + i * 0.46;
-    box(oak, 0, y, -10.49, 5.95, 0.076, 0.48);
+    if (i < 2) box(oak, 0, y, -10.49, 5.95, 0.076, 0.48);
     for (let j = -10; j <= 10; j++) {
       if (i >= 2 && Math.abs(j) < 6) continue;
       const x = j * 0.27;
@@ -497,12 +500,13 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
         Math.floor(random() * 5)
       ];
       const height = 0.14 + random() * 0.21;
+      if (i >= 2) continue;
       tube(color, x, y + 0.04 + height / 2, -10.36, 0.19, height, 0.19);
       tube(oak, x, y + 0.06 + height, -10.36, 0.195, 0.035, 0.195);
       tube(plaster, x, y + 0.12, -10.36, 0.193, 0.063, 0.193);
     }
   }
-  box(signs[0], 0, 2.32, -10.2, 2.85, 0.82, 0.14);
+  box(signs[0], 0, 2.883, -10.2, 1.64, 0.393, 0.14);
   box(dark, 0, 0.54, -9.77, 5.49, 1.13, 0.59);
   box(oak, 0, 1.14, -9.65, 5.52, 0.11, 0.88);
   // Espresso bar and glass cake cabinet
@@ -667,6 +671,19 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
     }
     if (s < r.marks.坂道 + 245 && random() > 0.22) {
       box(plaster, 0, 2.2, side * 8, 7.8, 8.1, 6.85);
+      box(
+        shops.windows[Math.floor(s / 7.6) % 4],
+        0,
+        4.915,
+        side * 4.45,
+        7.78,
+        2.68,
+        0.195,
+        side > 0 ? Math.PI : 0,
+      );
+      for (const k of sides)
+        tube("#695c50", k * 3.66, 3.014, side * 4.244, 0.111, 6.03, 0.111);
+      box("#323b40", 0, 3.51, side * 4.19, 7.91, 0.158, 1.12);
       box(dark, 0, 2.16, side * 4.5, 6.32, 2.16, 0.2);
       for (let i = -11; i <= 11; i++)
         box(oak, i * 0.27, 2.22, side * 4.38, 0.09, 2.24, 0.12);
@@ -831,7 +848,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
     }
     box(ink, x, 0.39, z + front * 0.41, 0.76, 0.17, 0.045);
   }
-  const fliers = ["珈　琲", "帆　布", "地の魚", "和菓子", "氷"].map(
+  const fliers = ["古　書", "帆　布", "地の魚", "和菓子", "氷"].map(
     (title, i) =>
       new T.MeshBasicMaterial({
         map: a.canvas(256, 768, (c, w, h) => {
@@ -1009,5 +1026,5 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
     mesh.castShadow = mesh.receiveShadow = true;
     world.add(mesh);
   }
-  return { cafe, bins };
+  return { cafe, bins, canopy };
 }
