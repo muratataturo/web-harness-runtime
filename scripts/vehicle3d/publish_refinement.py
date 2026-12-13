@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from quality import passes
-from refine_photometric import TEST, evaluate
+from refine_photometric import TEST, TRAIN, evaluate
 from skimage.metrics import structural_similarity
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,6 +49,42 @@ def check_underbody(data, f, training):
     u, v = origin
     if u < 0 or v < 250 or u + w.shape[1] > 1160 or v + w.shape[0] > 652:
         raise ValueError("Underbody outside projection")
+
+
+def check_texture(data, training):
+    check = TRAIN[::4]
+    fit = [i for i in TRAIN if i not in check]
+    required = {
+        "texture_fit",
+        "texture_check",
+        "texture_validation",
+        "texture_coefficients",
+        "texture_table",
+        "texture_delta",
+    }
+    if (
+        {k for k in data if k.startswith("texture_")} != required
+        or set(training) != set(TRAIN)
+        or not np.array_equal(data["texture_fit"], fit)
+        or not np.array_equal(data["texture_check"], check)
+    ):
+        raise ValueError("Invalid texture calibration split")
+    coef = data["texture_coefficients"]
+    scores = data["texture_validation"]
+    delta = data["texture_delta"]
+    q = data["texture_table"]
+    if (
+        coef.shape != (63, 8)
+        or not (abs(coef) <= 1.5).all()
+        or scores.shape != (18, 2)
+        or not (abs(scores) <= 1.00001).all()
+        or q.shape != (8, 8)
+        or not ((q >= 1) & (q <= 255) & (q == np.floor(q))).all()
+        or delta.shape != (432, 896)
+        or not (abs(delta) <= 7).all()
+        or (scores[:, 1].mean() <= scores[:, 0].mean() and np.any(delta))
+    ):
+        raise ValueError("Invalid texture correction")
 
 
 def check_sweep(data, f, training):
@@ -570,6 +606,8 @@ def check_details(data, f, training):
         check_curve(data, f, training)
     if any(k.startswith("rear_pane_") for k in data):
         check_rear_pane(data, f, training)
+    if any(k.startswith("texture_") for k in data):
+        check_texture(data, training)
     if any(k.startswith("sweep_") for k in data):
         check_sweep(data, f, training)
     if any(k.startswith("chroma_") for k in data):
@@ -1186,6 +1224,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             reflected_frames = []
             cabin_frames = []
             filters = []
+            textures = []
             roofs = {}
             tire_views = set()
             floors = {}
@@ -1226,6 +1265,13 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         roofs[f] = data["roof_residuals_px"]
                     if "shift" in data and abs(data["shift"][1]) > 0.5:
                         displaced.add(f)
+                    if "texture_coefficients" in data:
+                        textures.append(
+                            tuple(
+                                data["texture_" + key]
+                                for key in ("coefficients", "validation", "table")
+                            )
+                        )
                     if "tangent_coefficients" in data:
                         filters.append(
                             (data["tangent_coefficients"], data["tangent_validation"])
@@ -1325,6 +1371,15 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Inconsistent roof calibration")
                 views = "、".join(map(str, roofs))
                 interpolation += f"学習24方向から屋根の高さを求め、三角測量で縦のずれが0.5画素を超えた{views}番で、屋根の縁に沿って投影を補正しました。"
+            if textures and (
+                len(textures) != len(TEST)
+                or any(
+                    not np.array_equal(a, b)
+                    for item in textures[1:]
+                    for a, b in zip(textures[0], item, strict=True)
+                )
+            ):
+                raise ValueError("Inconsistent texture calibration across views")
             if filters:
                 first, scores = filters[0]
                 if len(filters) != len(TEST) or any(

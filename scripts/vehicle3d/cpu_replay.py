@@ -24,6 +24,7 @@ import spoke_opening
 import stereo_residual
 import studio_floor
 import tangent_filter
+import texture_response
 import tire_projection
 import transfer_response
 import underbody
@@ -87,6 +88,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "joint_",
                 "chroma_",
                 "sweep_",
+                "texture_",
             )
         )
         for k in layers
@@ -148,6 +150,7 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
     tangent = tangent_filter.calibrate(cache)
+    texture = texture_response.calibrate(cache, profile)
     maps = side_bound.distances(photos)
     curves = bumper_curve.calibrate(x, photos)
     rear = rear_pane.calibrate(x, photos)
@@ -225,6 +228,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(transfer_response.chroma(pred, layers, profile))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(glazing_sweep.apply(pred, f, x, body, faces, photos))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(texture_response.apply(pred, layers, texture))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

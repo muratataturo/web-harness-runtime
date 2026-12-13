@@ -30,6 +30,7 @@ import spoke_opening
 import stereo_residual
 import studio_floor
 import tangent_filter
+import texture_response
 import tire_projection
 import transfer_response
 import underbody
@@ -175,6 +176,7 @@ def build(cache, render, stereo, out, learn_detail=False):
         doors = door_surface.calibrate(params, meta["panel_profile_m"], full)
         roof = roof_surface.calibrate(full, params, cache)
         tangent = tangent_filter.calibrate(cache)
+        texture = texture_response.calibrate(cache, profile)
         maps = side_bound.distances(full)
         curves = bumper_curve.calibrate(params, full)
         rear = rear_pane.calibrate(params, full)
@@ -323,6 +325,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(transfer_response.chroma(adjusted, layers, profile))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(glazing_sweep.apply(adjusted, f, params, body, faces, full))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(texture_response.apply(adjusted, layers, texture))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
