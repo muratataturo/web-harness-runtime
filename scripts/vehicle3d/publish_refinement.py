@@ -52,12 +52,57 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_pairs(data):
+    from visibility_pairs import OFFSETS
+
+    if (
+        {k for k in data if k.startswith("pair_")}
+        != {
+            "pair_sources",
+            "pair_offset_mm",
+            "pair_weight",
+            "pair_shift_px",
+            "pair_delta",
+        }
+        or "edge_angle_deg" not in data
+        or "edge_sources" not in data
+        or not np.array_equal(data["edge_sources"], data["pair_sources"])
+    ):
+        raise ValueError("Invalid visibility sources")
+    weights = data["pair_weight"]
+    offsets = data["pair_offset_mm"]
+    shifts = data["pair_shift_px"]
+    delta = data["pair_delta"]
+    if (
+        weights.shape != (3, 370, 880)
+        or weights.dtype != np.uint8
+        or np.max(abs(weights.sum(axis=0, dtype=np.int32) - 255)) > 1
+        or offsets.shape != weights.shape
+        or offsets.dtype != np.int16
+        or not np.isin(offsets, (OFFSETS * 1000).round().astype(np.int16)).all()
+        or shifts.shape != (3, 2)
+        or not np.isfinite(shifts).all()
+        or np.max(abs(shifts)) > 6.01
+        or delta.shape != (370, 880, 3)
+        or delta.dtype != np.int8
+        or delta.min() < -17
+        or delta.max() > 17
+    ):
+        raise ValueError("Invalid visibility evidence")
+
+
 def check_edges(data, f, training):
     expected = [(f - 2) % 36 + 1, f % 36 + 1, (27 - f) % 36 + 1]
+    keys = {"edge_sources", "edge_delta"}
+    if "edge_angle_deg" in data:
+        keys.add("edge_angle_deg")
+        angle = np.asarray(data["edge_angle_deg"])
+        if angle.shape != () or not 0 <= angle <= 180 or "pair_sources" not in data:
+            raise ValueError("Invalid reflected angle")
     if (
         f not in TEST
         or not set(expected).issubset(training)
-        or {k for k in data if k.startswith("edge_")} != {"edge_sources", "edge_delta"}
+        or {k for k in data if k.startswith("edge_")} != keys
         or not np.array_equal(data["edge_sources"], expected)
         or "texture_delta" not in data
     ):
@@ -678,6 +723,8 @@ def check_details(data, f, training):
         check_curve(data, f, training)
     if any(k.startswith("rear_pane_") for k in data):
         check_rear_pane(data, f, training)
+    if any(k.startswith("pair_") for k in data):
+        check_pairs(data)
     if any(k.startswith("edge_") for k in data):
         check_edges(data, f, training)
     if any(k.startswith("fascia_") for k in data):
@@ -1308,6 +1355,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             openings = set()
             front_views = set()
             ends = set()
+            paired = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1333,6 +1381,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         floors[f] = data["underbody_height_m"]
                     if "front_transfer_source" in data:
                         front_views.add(f)
+                    if "pair_sources" in data:
+                        paired.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1433,6 +1483,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if front_views != {30, 33}:
                     raise ValueError("Missing front projection")
                 interpolation += "30・33番は反対側の学習写真を使い、外装とフロントガラスを別々に位置合わせしました。ハンドル周辺で反対側の色を弱め、奥のドアミラーを保護しています。"
+            if paired:
+                if paired != set(TEST):
+                    raise ValueError("Incomplete visibility evidence")
+                interpolation += "左右反転後の視線差が5度以内のときは、細部の補正を強めました。両隣と反対側の学習写真から2枚ずつ選び、各組で92通りの奥行きを比較しました。側面の塗装では反射の影響を抑えるため補正を弱めています。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

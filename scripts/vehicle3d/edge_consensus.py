@@ -68,6 +68,13 @@ def correction(original, guide):
     return result - original
 
 
+def separation(m, reflected):
+    """Angle between the target and the reflected training camera axes."""
+    a, b = m[2, :3], reflected[2, :3]
+    cosine = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+    return float(np.degrees(np.arccos(np.clip(cosine, -1, 1))))
+
+
 def apply(image, f, x, photos, depth):
     ids = sources(f)
     if (
@@ -83,10 +90,10 @@ def apply(image, f, x, photos, depth):
     z = depth[6:376, 12:892]
     contrast = blur(abs(patch - blur(patch, 1.5)).mean(2), 2)
     total = np.zeros_like(patch)
+    reflected = projection(ids[2], x) @ np.diag([1, -1, 1, 1])
+    angle = separation(m, reflected)
     for index, i in enumerate(ids):
-        camera = projection(i, x)
-        if index == 2:
-            camera = camera @ np.diag([1, -1, 1, 1])
+        camera = reflected if index == 2 else projection(i, x)
         coords = project_ray(rays_to(m, camera, uv), z)
         guide = align(patch, photos[i], coords)
         diff = guide - patch
@@ -95,11 +102,13 @@ def apply(image, f, x, photos, depth):
             -err / (3 + contrast * 0.45) - blur(abs(diff).mean(2), 2) / 32
         )
         total += confidence[..., None] * correction(patch, guide)
-    delta = (0.42 * (total / len(ids))).clip(-9, 9)
+    gain = 2 if angle <= 5 else 1
+    delta = (gain * 0.42 * (total / len(ids))).clip(-9, 9)
     if not np.isfinite(delta).all():
         raise ValueError("Invalid edge correction")
     patch += delta
     return {
+        "edge_angle_deg": angle,
         "edge_sources": np.asarray(ids),
         "edge_delta": delta.round().astype(np.int8),
     }

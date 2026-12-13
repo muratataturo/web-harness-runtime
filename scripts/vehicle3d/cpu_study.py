@@ -36,6 +36,7 @@ import texture_response
 import tire_projection
 import transfer_response
 import underbody
+import visibility_pairs
 import windshield
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
@@ -334,11 +335,21 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(texture_response.apply(adjusted, layers, texture))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(edge_consensus.apply(adjusted, f, params, full, z))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            before_pairs = adjusted.copy()
+            layers.update(
+                visibility_pairs.apply(adjusted, f, params, body, faces, full, z)
+            )
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
         img.save(views / name)
-        img.putalpha(Image.fromarray(texture_mask(img).astype("uint8") * 255))
+        mask = (
+            visibility_pairs.coverage(before_pairs, img)
+            if learn_detail
+            else texture_mask(img)
+        )
+        img.putalpha(Image.fromarray(mask.astype("uint8") * 255))
         img.save(file)
         shutil.copyfile(src, views / f"prior-{f:02}.png")
         metadata = {

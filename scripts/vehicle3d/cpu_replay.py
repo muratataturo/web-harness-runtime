@@ -30,10 +30,10 @@ import texture_response
 import tire_projection
 import transfer_response
 import underbody
+import visibility_pairs
 import windshield
 from cpu_capture import jpeg_profile
 from cpu_study import control
-from framing import texture_mask
 from part_study import checked, render_models, save, score
 from PIL import Image
 from refine_photometric import TEST, TRAIN, verify_renders
@@ -238,10 +238,19 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(texture_response.apply(pred, layers, texture))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(edge_consensus.apply(pred, f, x, photos, layers["depth"]))
+        pred = pred.round().clip(0, 255).astype("f")
+        before_pairs = pred.copy()
+        layers.update(
+            visibility_pairs.apply(pred, f, x, body, faces, photos, layers["depth"])
+        )
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
-        img.putalpha(Image.fromarray(texture_mask(img).astype("uint8") * 255))
+        img.putalpha(
+            Image.fromarray(
+                visibility_pairs.coverage(before_pairs, img).astype("uint8") * 255
+            )
+        )
         img.save(projector)
         entry.update(sha256=digest(projector), surface_sha256=digest(stereo / surface))
         row.update(
