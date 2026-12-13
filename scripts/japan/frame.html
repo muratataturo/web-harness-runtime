@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="stylesheet" href="../city-data/view.css" />
+  <style>
+    .strip button[aria-pressed="true"],
+    #mode:hover {
+      background: #ffedc7;
+      color: #122740;
+    }
+  </style>
+  <body>
+    <!--HUD-->
+    <dialog>
+      <form method="dialog"><button>閉じる</button></form>
+      <h2>街の読み方</h2>
+      <p id="coverage"></p>
+      <label><input id="fill" type="checkbox" checked />外壁・樹木の演出</label>
+      <p>
+        国土地理院の建物外周線を立体化し、空中写真を平面に重ねた模型です。高さと壁面は推定です。坂や高架、実際の通行可否は表現していません。地図を押すと近くへ移動します。
+      </p>
+      <div id="position"></div>
+      <p>
+        国土地理院の地理院地図Vector用タイル・シームレス空中写真、国土交通省の国土数値情報（鉄道データ）を加工。「現地を見比べる」は
+        Google ストリートビューを開きます。画像のない場所もあります。
+      </p>
+    </dialog>
+    <div id="load" role="status">街を読み込んでいます</div>
+    <!--CONFIG-->
+    <script src="../city-data/shops.js"></script>
+    <script src="../city-data/art.js"></script>
+    <script src="walk.js"></script>
+  </body>
+</html>

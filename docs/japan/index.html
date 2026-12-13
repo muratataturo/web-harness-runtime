@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>街のしおり｜日本の94の街を歩く</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="shell bar">
+        <a class="logo" href="#top"
+          ><svg viewBox="0 0 36 36" width="32" aria-hidden="true">
+            <circle cx="18" cy="18" r="17" fill="#e54a2d" />
+            <path d="M8 27L14 14 28 8 22 22Z" fill="#fff" />
+            <path d="M8 27L14 14 22 22Z" fill="#f5b282" /></svg
+          >街のしおり<small>日本編</small></a
+        >
+        <nav>
+          <a href="#find">全国から探す</a
+          ><a href="../neighborhood/index.html">横浜・浅草の内覧 ↗</a
+          ><a href="../journeys/index.html">旅の特集 ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell" id="top">
+      <div class="mast">
+        <div>
+          <small class="tag">JAPAN　/　47 PREFECTURES</small>
+          <h1>次は、どの街を歩こう。</h1>
+        </div>
+        <button id="random"><span>⤨</span> おまかせで選ぶ</button>
+      </div>
+      <article id="feature">
+        <div class="copy">
+          <div class="eyebrow"><b id="index"></b><span id="pref"></span></div>
+          <h2 id="city"></h2>
+          <p id="note"></p>
+          <div class="place">
+            <svg
+              width="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z" />
+              <circle cx="12" cy="9" r="3" /></svg
+            ><span id="station"></span>
+          </div>
+          <div class="ctas">
+            <button id="enter" disabled>3Dで街を歩く <span>↗</span></button
+            ><a id="real" target="_blank" rel="noopener">実景を見る ↗</a>
+          </div>
+          <button id="pair"></button>
+        </div>
+        <div id="cart">
+          <div id="field">
+            <canvas id="plan" width="1600" height="1600"></canvas
+            ><img id="photo" alt="駅周辺の空中写真" hidden /><strong
+              id="pin"
+            ></strong>
+          </div>
+          <div class="layer">
+            <button id="draw" aria-pressed="true">地図</button
+            ><button id="sky" aria-pressed="false">航空写真</button>
+          </div>
+          <div class="north">▲<br />N</div>
+          <small id="scale"></small>
+          <small id="source">国土地理院・国土交通省（加工）</small>
+          <div id="mapstatus" role="status"></div>
+        </div>
+      </article>
+      <section class="panel">
+        <div class="row">
+          <h3><small>01</small> 街の楽しみ方</h3>
+          <select aria-label="日程" id="length">
+            <option value="0">午後だけ</option>
+            <option value="1" selected>日帰り</option>
+            <option value="2">1泊2日</option>
+            <option value="3">2泊3日</option>
+          </select>
+        </div>
+        <div id="routes"></div>
+        <p class="muted">
+          時間帯は目安です。3Dの範囲は駅周辺です。遠い立ち寄り先への交通手段や営業日は、出発前にリンク先でご確認ください。
+        </p>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <h3><small>02</small> 暮らすように旅する</h3>
+          <button id="save"></button>
+        </div>
+        <div id="offers"></div>
+        <div id="comparison"></div>
+        <p class="muted" id="disclosure"></p>
+      </section>
+      <section id="find">
+        <div class="row">
+          <h3><small>03</small> 全国から探す</h3>
+          <span id="total" aria-live="polite"></span>
+        </div>
+        <div class="filters">
+          <input
+            id="search"
+            placeholder="地名・駅・名物・見どころ"
+            type="search"
+            aria-label="地名・駅・名物・見どころ"
+          /><select id="region" aria-label="地方">
+            <option value="">すべての地方</option></select
+          ><select id="type" aria-label="旅の種類">
+            <option value="">定番と穴場</option>
+            <option value="0">定番</option>
+            <option value="1">穴場</option></select
+          ><label
+            ><input type="checkbox" id="verified" /> 3サービスの候補あり</label
+          ><button id="clear">リセット</button>
+        </div>
+        <div id="grid"></div>
+      </section>
+      <footer>
+        <b>街のしおり　日本編</b>
+        <p>
+          「定番」「穴場」は旅の切り口として選んだものです。混雑度や人気の順位を表すものではありません。宿・飲食店・住まいの個別内覧は横浜・浅草編で体験できます。
+        </p>
+        <p>
+          出典　<a
+            target="_blank"
+            rel="noopener"
+            href="https://maps.gsi.go.jp/development/ichiran.html"
+            >国土地理院の地理院地図Vector用タイル・シームレス空中写真</a
+          >と<a
+            target="_blank"
+            rel="noopener"
+            href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"
+            >国土交通省の国土数値情報（鉄道データ 2025年）</a
+          >を加工。建物の高さ・外壁・樹木は演出です。施設の営業や募集、空席、空室は変わります。
+        </p>
+      </footer>
+    </main>
+    <dialog id="viewer">
+      <div class="viewbar">
+        <b id="viewTitle"></b><button id="close">× 街のしおりに戻る</button>
+      </div>
+    </dialog>
+    <script src="catalog.js"></script>
+    <script src="frame.js"></script>
+    <script src="atlas.js"></script>
+  </body>
+</html>
