@@ -439,6 +439,17 @@ try {
   assert.equal(await page.locator("article img").count(), 3 * Object.keys(panelScores).length);
   assert.equal(panelScores.receding.frame, 12);
   assert.equal(panelScores.sill.frame, 6);
+  const {floor_fit: floor, cabin_fit: cabin} = bundle;
+  assert.equal(floor.trials.length, 30);
+  assert.equal(cabin.trials.length, 4);
+  for (const fit of [floor, cabin]) {
+    assert.ok(fit.trials.every(t => Number.isFinite(t.mae) && t.mae >= 0));
+    const limit = Math.min(...fit.trials.map(t => t.mae)) + (fit === cabin ? 1 : 0);
+    assert.deepEqual(fit.selected, fit.trials.find(t => t.mae <= limit));
+  }
+  assert.equal(floor.z_m, -floor.selected.height_mm * 0.001);
+  assert.ok((await page.locator("#fit").innerText()).includes(floor.selected.height_mm + " mm"));
+  assert.equal(panelScores.gap.frame, 30);
   const colour = bundle.colour_fit;
   assert.equal(colour.training_body_psnr_db.length, 11);
   assert.ok(colour.training_body_psnr_db.every(Number.isFinite));

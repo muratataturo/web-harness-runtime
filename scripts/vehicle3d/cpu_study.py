@@ -5,13 +5,16 @@ import json
 import shutil
 from pathlib import Path
 
+import cabin_rays
 import cv2
+import mirror_hull
 import numpy as np
+import studio_floor
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
 from cpu_bundle import solve
 from cpu_capture import camera_response, compensate, jpeg_profile
-from cpu_mesh import contact_shadow, refine_body
+from cpu_mesh import refine_body
 from cpu_surface import refine
 from feature_tracks import frames
 from framing import texture_mask
@@ -64,7 +67,14 @@ def calibrate(cache, render, target):
     motion = np.linalg.norm(refined - v, axis=1)
     v = refined
     shadow = target / "contact-shadow.png"
-    Image.fromarray(contact_shadow(photos, params)).save(shadow)
+    print("Fitting shadow and window candidates", flush=True)
+    texture_map, meta["floor_fit"] = studio_floor.calibrate(
+        photos, params, meta["colour_fit"]
+    )
+    cabin, meta["cabin_fit"] = cabin_rays.calibrate(photos, params)
+    mirror = mirror_hull.carve(full, params)
+    meta["mirror_vertices"] = len(mirror[0])
+    Image.fromarray(texture_map).save(shadow)
     meta.update(
         shadow_sha256=digest(shadow),
         displacement_median_m=float(np.median(motion)),
@@ -100,7 +110,7 @@ def calibrate(cache, render, target):
     )
     print("Bundle", meta["before"], meta["after"], flush=True)
     save(target / "component-rig.json", rig)
-    return params, meta["rims"]
+    return params, meta, texture_map, cabin, mirror, full
 
 
 def build(cache, render, stereo, out):
@@ -112,7 +122,7 @@ def build(cache, render, stereo, out):
     views = out / "stereo"
     target.mkdir()
     views.mkdir()
-    params, profiles = calibrate(cache, render, target)
+    params, meta, shadow, cabin, mirror, full = calibrate(cache, render, target)
     profile = jpeg_profile(
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
@@ -135,12 +145,7 @@ def build(cache, render, stereo, out):
             rgb, np.asarray(Image.open(render / file.name).convert("RGB"))
         ):
             raise ValueError("Stale baseline projector")
-        photos = {
-            i: np.asarray(
-                Image.open(cache / "high-res" / f"spin-{i:02}.jpg").convert("RGB")
-            )
-            for i in frames(f)[:4]
-        }
+        photos = {i: full[i] for i in frames(f)[:4]}
         prior = checked(stereo / f"surface-{f:02}.npz", row["surface_sha256"])
         if request["derived"][str(f)]["surface_sha256"] != digest(prior):
             raise ValueError("Mismatched prior surface")
@@ -154,8 +159,21 @@ def build(cache, render, stereo, out):
         surface = views / f"surface-{f:02}.npz"
         pred = camera_response(compensate(f, params, pred, z, shift), profile)
         pred, layers = apply_optics(f, params, body, photos, shift, pred)
-        pred, extra = apply_oblique(f, params, body, faces, profiles, photos, pred)
+        pred, extra = apply_oblique(f, params, body, faces, meta["rims"], photos, pred)
         layers.update(extra)
+        output = pred.astype("f")
+        layers["floor_weight"] = studio_floor.composite(
+            output,
+            f,
+            params,
+            meta["colour_fit"],
+            body,
+            shadow,
+            meta["floor_fit"]["z_m"],
+        )
+        layers.update(cabin_rays.composite(output, f, params, cabin))
+        layers.update(mirror_hull.composite(output, f, params, *mirror, full))
+        pred = output.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
         img.save(views / name)

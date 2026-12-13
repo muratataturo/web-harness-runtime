@@ -1033,7 +1033,197 @@
         18.418013686553873
       ]
     },
-    "shadow_sha256": "be270ad17d2aee1a33deedacfe58d710be336330086cb2751704678a0453872d",
+    "floor_fit": {
+      "z_m": -0.329,
+      "selected": {
+        "height_mm": 329,
+        "quantile": 0.65,
+        "mae": 1.3305267095565796
+      },
+      "trials": [
+        {
+          "height_mm": 320,
+          "quantile": 0.56,
+          "mae": 5.419623374938965
+        },
+        {
+          "height_mm": 320,
+          "quantile": 0.65,
+          "mae": 6.303382873535156
+        },
+        {
+          "height_mm": 320,
+          "quantile": 0.74,
+          "mae": 8.847391128540039
+        },
+        {
+          "height_mm": 325,
+          "quantile": 0.56,
+          "mae": 2.9372642040252686
+        },
+        {
+          "height_mm": 325,
+          "quantile": 0.65,
+          "mae": 3.0858538150787354
+        },
+        {
+          "height_mm": 325,
+          "quantile": 0.74,
+          "mae": 4.3765106201171875
+        },
+        {
+          "height_mm": 330,
+          "quantile": 0.56,
+          "mae": 1.8516417741775513
+        },
+        {
+          "height_mm": 330,
+          "quantile": 0.65,
+          "mae": 1.3900604248046875
+        },
+        {
+          "height_mm": 330,
+          "quantile": 0.74,
+          "mae": 1.7197837829589844
+        },
+        {
+          "height_mm": 335,
+          "quantile": 0.56,
+          "mae": 5.5555419921875
+        },
+        {
+          "height_mm": 335,
+          "quantile": 0.65,
+          "mae": 3.8042523860931396
+        },
+        {
+          "height_mm": 335,
+          "quantile": 0.74,
+          "mae": 3.7010021209716797
+        },
+        {
+          "height_mm": 340,
+          "quantile": 0.56,
+          "mae": 9.474831581115723
+        },
+        {
+          "height_mm": 340,
+          "quantile": 0.65,
+          "mae": 6.513899803161621
+        },
+        {
+          "height_mm": 340,
+          "quantile": 0.74,
+          "mae": 6.012090682983398
+        },
+        {
+          "height_mm": 345,
+          "quantile": 0.56,
+          "mae": 13.289387702941895
+        },
+        {
+          "height_mm": 345,
+          "quantile": 0.65,
+          "mae": 9.26019287109375
+        },
+        {
+          "height_mm": 345,
+          "quantile": 0.74,
+          "mae": 8.419774055480957
+        },
+        {
+          "height_mm": 328,
+          "quantile": 0.56,
+          "mae": 1.825547695159912
+        },
+        {
+          "height_mm": 328,
+          "quantile": 0.65,
+          "mae": 1.569419503211975
+        },
+        {
+          "height_mm": 328,
+          "quantile": 0.74,
+          "mae": 2.138288736343384
+        },
+        {
+          "height_mm": 329,
+          "quantile": 0.56,
+          "mae": 1.687642216682434
+        },
+        {
+          "height_mm": 329,
+          "quantile": 0.65,
+          "mae": 1.3305267095565796
+        },
+        {
+          "height_mm": 329,
+          "quantile": 0.74,
+          "mae": 1.7581405639648438
+        },
+        {
+          "height_mm": 331,
+          "quantile": 0.56,
+          "mae": 2.4311959743499756
+        },
+        {
+          "height_mm": 331,
+          "quantile": 0.65,
+          "mae": 1.7559726238250732
+        },
+        {
+          "height_mm": 331,
+          "quantile": 0.74,
+          "mae": 1.9901026487350464
+        },
+        {
+          "height_mm": 332,
+          "quantile": 0.56,
+          "mae": 3.1745476722717285
+        },
+        {
+          "height_mm": 332,
+          "quantile": 0.65,
+          "mae": 2.2312872409820557
+        },
+        {
+          "height_mm": 332,
+          "quantile": 0.74,
+          "mae": 2.378873586654663
+        }
+      ]
+    },
+    "cabin_fit": {
+      "selected": {
+        "cells": 16,
+        "resolution": 45,
+        "mae": 31.018112182617188
+      },
+      "trials": [
+        {
+          "cells": 12,
+          "resolution": 30,
+          "mae": 32.010948181152344
+        },
+        {
+          "cells": 16,
+          "resolution": 45,
+          "mae": 31.018112182617188
+        },
+        {
+          "cells": 22,
+          "resolution": 65,
+          "mae": 30.646223068237305
+        },
+        {
+          "cells": 28,
+          "resolution": 80,
+          "mae": 30.402551651000977
+        }
+      ]
+    },
+    "mirror_vertices": 25568,
+    "shadow_sha256": "dc0a2f38c24ce97607d9d8f06c7c834466cb6cd73d15552d72a34b299d82bbbd",
     "displacement_median_m": 0.00521708931773901,
     "displacement_max_m": 0.07628274708986282,
     "turning_pose": true,

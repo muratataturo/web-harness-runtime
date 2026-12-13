@@ -14,6 +14,9 @@ REGIONS = [
     (12, "wheel", "手前の後輪", (473, 260, 541, 410)),
     (6, "sill", "ドア下端と接地影", (381, 292, 709, 405)),
     (30, "oblique", "前方から見た側面", (355, 111, 548, 419)),
+    (30, "gap", "ドア下の隙間", (388, 320, 487, 366)),
+    (30, "sidewindow", "前席の側窓と支柱", (390, 117, 510, 196)),
+    (30, "mirror", "手前のドアミラー", (421, 170, 492, 210)),
     (33, "flank", "車体側面", (685, 159, 764, 374)),
     (33, "windshield", "フロントガラス", (417, 119, 671, 196)),
     (21, "side", "前席の側窓", (575, 140, 754, 218)),
@@ -78,8 +81,9 @@ def layer_data(surface):
         }
 
 
-def fit_summary(data):
+def fit_summary(bundle):
     """The training proxy is distinct from the reference ROI evaluation."""
+    data = bundle.get("colour_fit")
     if not data:
         return ""
     steps = data["training_body_psnr_db"]
@@ -93,6 +97,16 @@ def fit_summary(data):
             "伸びが鈍り、複数の写真でドア下端にずれがあったため、"
             f"高さを見直して再試行しました。再試行後は {data['retry_training_body_psnr_db'][-1]:.2f} dB で、"
             f"この変更を{result}しました。"
+        )
+    if "floor_fit" in bundle and "cabin_fit" in bundle:
+        floor = bundle["floor_fit"]["selected"]
+        cabin = bundle["cabin_fit"]["selected"]
+        summary += (
+            "</p><p>学習写真を16枚と8枚に分けて組み替え、"
+            f"車軸から床までの距離を{floor['height_mm']} mm、"
+            f"床の明るさを{floor['quantile'] * 100:.0f}パーセンタイルに決めました。"
+            "窓越しの明るさは12枚ずつ入れ替えて検証し、"
+            f"室内は1 mあたり{cabin['cells']}区画、窓は{cabin['resolution']}区画を選びました。"
         )
     return (
         '<section id="fit"><h2>固定色モデルの再試行</h2><p>'
@@ -129,7 +143,7 @@ def publish_panels(cache, render, stereo, destination):
         scores[key] = row
     layers = {str(f): layer_data(stereo / f"surface-{f:02}.npz") for f in (21, 33)}
     rig = json.loads((render / "component-rig.json").read_text())
-    summary = fit_summary(rig.get("bundle", {}).get("colour_fit"))
+    summary = fit_summary(rig.get("bundle", {}))
     tpl = Path(__file__).with_name("panels.html").read_text()
     (destination / "photometric-panels.html").write_text(
         tpl.replace("<!--fit-->", summary)

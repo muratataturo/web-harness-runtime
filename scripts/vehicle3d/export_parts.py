@@ -325,6 +325,7 @@ if "bundle" in rig:
     floor_path = out / "contact-shadow.png"
     if hashlib.sha256(floor_path.read_bytes()).hexdigest() != geometry["shadow_sha256"]:
         raise ValueError("Stale studio shadow")
+    floor.location.z = geometry.get("floor_fit", {}).get("z_m", -0.345)
     floor.scale = (0.0641, 0.0361, 1)
     mat = floor.active_material
     tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
