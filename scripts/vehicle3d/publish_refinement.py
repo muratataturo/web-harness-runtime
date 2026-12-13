@@ -91,6 +91,32 @@ def check_pairs(data):
         raise ValueError("Invalid visibility evidence")
 
 
+def check_confidence(data):
+    from pair_confidence import registration
+
+    keys = {"confidence_trust", "confidence_delta", "confidence_local"}
+    if {
+        k for k in data if k.startswith("confidence_")
+    } != keys or "pair_sources" not in data:
+        raise ValueError("Incomplete projection confidence")
+    trust = np.asarray(data["confidence_trust"])
+    if (
+        trust.shape != ()
+        or not 0 <= trust <= 1
+        or not np.isclose(trust, registration(data["pair_shift_px"])[1], atol=1e-7)
+    ):
+        raise ValueError("Inconsistent projection confidence")
+    for key, bound in (("confidence_delta", 18), ("confidence_local", 12)):
+        delta = data[key]
+        if (
+            delta.shape != (370, 880, 3)
+            or delta.dtype != np.int8
+            or delta.min() < -bound
+            or delta.max() > bound
+        ):
+            raise ValueError("Invalid projection correction")
+
+
 def check_edges(data, f, training):
     expected = [(f - 2) % 36 + 1, f % 36 + 1, (27 - f) % 36 + 1]
     keys = {"edge_sources", "edge_delta"}
@@ -725,6 +751,8 @@ def check_details(data, f, training):
         check_rear_pane(data, f, training)
     if any(k.startswith("pair_") for k in data):
         check_pairs(data)
+    if any(k.startswith("confidence_") for k in data):
+        check_confidence(data)
     if any(k.startswith("edge_") for k in data):
         check_edges(data, f, training)
     if any(k.startswith("fascia_") for k in data):
@@ -1356,6 +1384,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             front_views = set()
             ends = set()
             paired = set()
+            reweighted = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1383,6 +1412,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         front_views.add(f)
                     if "pair_sources" in data:
                         paired.add(f)
+                    if "confidence_trust" in data:
+                        reweighted.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1487,6 +1518,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if paired != set(TEST):
                     raise ValueError("Incomplete visibility evidence")
                 interpolation += "左右反転後の視線差が5度以内のときは、細部の補正を強めました。両隣と反対側の学習写真から2枚ずつ選び、各組で92通りの奥行きを比較しました。側面の塗装では反射の影響を抑えるため補正を弱めています。"
+            if reweighted:
+                if reweighted != set(TEST):
+                    raise ValueError("Incomplete projection confidence")
+                interpolation += "各組の写真と推定画像の細部が一致するほど重みを増やし、位置ずれが大きい場合は屋根や窓付近で補正を弱めました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

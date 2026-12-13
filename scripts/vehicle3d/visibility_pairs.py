@@ -7,6 +7,7 @@ from cpu_capture import turning_pose
 from edge_consensus import sources
 from framing import texture_mask
 from orbit_refinement import SCALE, project_ray, rays_to
+from pair_confidence import aligned_pairs, proposal, refine
 from panel_optics import sample
 from part_geometry import blur, grid, rays
 from perimeter import REGION, surface
@@ -142,7 +143,8 @@ def apply(image, f, x, body, faces, photos, depth):
     uv = grid(140, 70, *patch.shape[1::-1])
     nominal, _ = surface(m, body, faces)
     eye, ray = rays(m, uv)
-    side = paint_mask(eye + ray * nominal[..., None])
+    points = eye + ray * nominal[..., None]
+    side = paint_mask(points)
     cameras = [projection(i, x) for i in ids]
     cameras[2] = cameras[2] @ np.diag([1, -1, 1, 1])
     maps = [rays_to(m, other, uv) for other in cameras]
@@ -161,8 +163,10 @@ def apply(image, f, x, body, faces, photos, depth):
     residual = (0.36 * total * (1 - side[..., None])).clip(-17, 17)
     if not np.isfinite(residual).all():
         raise ValueError("Nonfinite paired projection")
-    patch += residual
-    return {
+    paired = (patch + residual).round().clip(0, 255)
+    intermediate = image.copy()
+    intermediate[REGION] = paired
+    data = {
         "pair_sources": ids,
         "pair_offset_mm": (dz * 1000).round().astype("int16"),
         "pair_shift_px": np.asarray(shifts),
@@ -170,8 +174,21 @@ def apply(image, f, x, body, faces, photos, depth):
         "pair_delta": residual.round().astype("int8"),
     }
 
+    observations = aligned_pairs(
+        PAIRS, textures, maps, base, data["pair_offset_mm"], data["pair_shift_px"]
+    )
+    proposed = proposal(patch, observations, side)
+    refined, extra = refine(
+        patch, paired, proposed, points[..., 2], data["pair_shift_px"]
+    )
+    patch[:] = refined
+    return data | extra, Image.fromarray(intermediate.astype("uint8"))
 
-def coverage(before, image):
+
+def coverage(before, image, intermediate=None):
     """Changing the colour of a bright surface must not erase its coverage."""
     prior = Image.fromarray(before.round().clip(0, 255).astype("uint8"))
-    return texture_mask(prior) | texture_mask(image)
+    mask = texture_mask(prior) | texture_mask(image)
+    if intermediate is not None:
+        mask |= texture_mask(intermediate)
+    return mask

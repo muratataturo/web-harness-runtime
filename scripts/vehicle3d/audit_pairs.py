@@ -6,6 +6,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pair_confidence as pc
 import visibility_pairs as vp
 from cpu_bundle import projection
 from front_transfer import displacement
@@ -59,19 +60,32 @@ def candidates(f, x, body, faces, photos):
 
     def correct(depth, weight):
         values = []
+        shifts = []
         for i, indices in enumerate(vp.PAIRS):
             left, right = [
                 sample(tex[k], project_ray(maps[k], depth[i])) for k in indices
             ]
-            values.append(vp.transfer(patch, left, right, weight[i])[0])
-        return patch + (0.36 * np.sum(values, 0) * (1 - side[..., None])).clip(-17, 17)
+            delta, shift = vp.transfer(patch, left, right, weight[i])
+            values.append(delta)
+            shifts.append(shift)
+        return patch + (0.36 * np.sum(values, 0) * (1 - side[..., None])).clip(
+            -17, 17
+        ), np.asarray(shifts)
 
     uniform = np.full_like(wt, 1 / 3)
+    paired, shifts = correct(base + off, wt)
+    pairs = pc.aligned_pairs(
+        vp.PAIRS, tex, maps, base, (off * 1000).round().astype("int16"), shifts
+    )
+    proposed = pc.proposal(patch, pairs, side)
+    height = (eye + ray * z[..., None])[..., 2]
+    result, _ = pc.refine(patch, paired.round().clip(0, 255), proposed, height, shifts)
     return [
         patch,
-        correct(np.stack([z] * 3), uniform),
-        correct(base + off, uniform),
-        correct(base + off, wt),
+        correct(np.stack([z] * 3), uniform)[0],
+        correct(base + off, uniform)[0],
+        paired,
+        result,
     ]
 
 
@@ -110,8 +124,12 @@ def audit(root, cache):
     scores = np.stack(rows)
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
-    print("Mean SSIM and PSNR for prior, fixed, uniform and weighted", scores.mean(0))
+    print(
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted and refined",
+        scores.mean(0),
+    )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
+    print("Refined above weighted", (scores[:, 4] > scores[:, 3]).sum(0))
     return scores
 
 

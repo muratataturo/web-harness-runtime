@@ -337,15 +337,16 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(edge_consensus.apply(adjusted, f, params, full, z))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             before_pairs = adjusted.copy()
-            layers.update(
-                visibility_pairs.apply(adjusted, f, params, body, faces, full, z)
+            pair_data, intermediate = visibility_pairs.apply(
+                adjusted, f, params, body, faces, full, z
             )
+            layers.update(pair_data)
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
         img.save(views / name)
         mask = (
-            visibility_pairs.coverage(before_pairs, img)
+            visibility_pairs.coverage(before_pairs, img, intermediate)
             if learn_detail
             else texture_mask(img)
         )

@@ -240,15 +240,19 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(edge_consensus.apply(pred, f, x, photos, layers["depth"]))
         pred = pred.round().clip(0, 255).astype("f")
         before_pairs = pred.copy()
-        layers.update(
-            visibility_pairs.apply(pred, f, x, body, faces, photos, layers["depth"])
+        pair_data, intermediate = visibility_pairs.apply(
+            pred, f, x, body, faces, photos, layers["depth"]
         )
+        layers.update(pair_data)
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
         img.putalpha(
             Image.fromarray(
-                visibility_pairs.coverage(before_pairs, img).astype("uint8") * 255
+                visibility_pairs.coverage(before_pairs, img, intermediate).astype(
+                    "uint8"
+                )
+                * 255
             )
         )
         img.save(projector)
