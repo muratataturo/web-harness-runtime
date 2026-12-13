@@ -1,10 +1,11 @@
-"""Resume from verified CPU textures before the reflection or bumper pass."""
+"""Resume from verified CPU textures before a projection correction."""
 
 import argparse
 import json
 import shutil
 from pathlib import Path
 
+import cockpit
 import cv2
 import numpy as np
 import side_bound
@@ -35,21 +36,25 @@ def validate(request, checks, records, bundle):
             raise ValueError("Mismatched surface, rig or prior texture")
 
 
-def require_stage(layers, x, f, after_reflection):
+def require_stage(layers, x, f, after_reflection, after_bumpers=False):
+    from cpu_capture import turning_pose
     from cpu_detail import reflection_angle
 
-    if "detail_weight" not in layers or any(
-        k.startswith(("hatch_", "cap_")) for k in layers
-    ):
-        raise ValueError("Missing detail or bumpers already processed")
-    expected = after_reflection and reflection_angle(f, x) <= 4
+    if "detail_weight" not in layers or any(k.startswith("cockpit_") for k in layers):
+        raise ValueError("Missing detail or cockpit already processed")
+    if after_bumpers:
+        if ("cap_shift_px" in layers) != (abs(turning_pose(f, x)[2, 1]) >= 0.75):
+            raise ValueError("Incomplete bumper stage")
+    elif any(k.startswith(("hatch_", "cap_")) for k in layers):
+        raise ValueError("Bumpers already processed")
+    expected = (after_reflection or after_bumpers) and reflection_angle(f, x) <= 4
     if any(k.startswith("reflected_") for k in layers) != expected or (
         expected and "reflected_weight" not in layers
     ):
         raise ValueError("Inconsistent cached reflection stage")
 
 
-def build(base, out, cache, *, after_reflection=False):
+def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     from cpu_detail import reflected
 
     render, views = base / "render", base / "stereo"
@@ -80,7 +85,8 @@ def build(base, out, cache, *, after_reflection=False):
         )
         for i in TRAIN
     }
-    maps = side_bound.distances(photos)
+    aperture = np.asarray(meta["aperture_fit"]["parameters"])
+    maps = None if after_bumpers else side_bound.distances(photos)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -101,12 +107,15 @@ def build(base, out, cache, *, after_reflection=False):
         surface = f"surface-{f:02}.npz"
         with np.load(checked(views / surface, row["surface_sha256"])) as a:
             layers = dict(a)
-        require_stage(layers, x, f, after_reflection)
+        require_stage(layers, x, f, after_reflection, after_bumpers)
         pred = rgb.astype("f")
-        if not after_reflection:
+        if not after_reflection and not after_bumpers:
             layers.update(reflected(pred, f, x, body, faces, photos))
             pred = pred.round().clip(0, 255).astype("f")
-        layers.update(side_bound.composite(pred, f, x, body, faces, photos, maps))
+        if not after_bumpers:
+            layers.update(side_bound.composite(pred, f, x, body, faces, photos, maps))
+            pred = pred.round().clip(0, 255).astype("f")
+        layers.update(cockpit.composite(pred, f, x, photos, aperture))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
@@ -124,14 +133,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for opt in ["previous", "output", "cache-dir", "blender"]:
         parser.add_argument("--" + opt, type=Path, required=True)
-    parser.add_argument(
+    stages = parser.add_mutually_exclusive_group()
+    stages.add_argument(
         "--after-reflection",
         action="store_true",
         help="Use the previous run with the opposite-side pass already applied",
     )
+    stages.add_argument(
+        "--after-bumpers", action="store_true", help="Repeat only the cockpit pass"
+    )
     args = parser.parse_args()
     out = args.output.resolve()
-    build(args.previous, out, args.cache_dir, after_reflection=args.after_reflection)
+    build(
+        args.previous,
+        out,
+        args.cache_dir,
+        after_reflection=args.after_reflection,
+        after_bumpers=args.after_bumpers,
+    )
     render_models(args.blender, args.cache_dir, out)
     control(args.cache_dir, out, args.blender)
     raise SystemExit(score(args.cache_dir, args.previous / "render", out))

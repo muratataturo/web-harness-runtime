@@ -54,6 +54,34 @@ def check_details(data, f, training):
                 or not np.isfinite(local).all()
             ):
                 raise ValueError("Invalid local detail registration")
+    cockpit = {
+        "cockpit_sources",
+        "cockpit_weight",
+        "cockpit_origin",
+        "cockpit_wheel",
+        "cockpit_display",
+    }
+    if cockpit.intersection(data.keys()):
+        if not cockpit.issubset(data.keys()):
+            raise ValueError("Missing cabin data")
+        sources = list(data["cockpit_sources"])
+        w = data["cockpit_weight"]
+        patch(data["cockpit_origin"], w)
+        wheel = np.asarray(data["cockpit_wheel"])
+        center = np.asarray(data["cockpit_display"])
+        if (
+            sources != [19, 20, 22]
+            or sources[1:] != [f - 1, f + 1]
+            or not set(sources).issubset(training)
+            or w.max() > 0.96001
+            or wheel.shape != (6,)
+            or center.shape != (3,)
+            or not np.isfinite(wheel).all()
+            or not np.isfinite(center).all()
+            or not 0.15 < wheel[3] < 0.21
+            or not 0.009 < wheel[5] < 0.023
+        ):
+            raise ValueError("Unexpected cockpit geometry")
     if "cap_shift_px" in data:
         shift = data["cap_shift_px"]
         if (
@@ -583,6 +611,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 perimeter = "boundary_weight" in sample_surface
         if perimeter:
             reflected_frames = []
+            cabin_frames = []
             for row in comparison["rows"]:
                 f = row["frame"]
                 layer = stereo / f"surface-{f:02}.npz"
@@ -593,6 +622,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if "cockpit_sources" in data:
+                        cabin_frames.append(str(f))
                     if "reflected_source" in data:
                         reflected_frames.append(str(f))
                     if ("detail_sources" in data) != (
@@ -645,6 +676,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         ):
                             raise ValueError("Invalid opposite surface")
             interpolation += "輪郭の明るい部分は学習24枚に光線を投影して車体の有無を調べ、両隣の学習写真から色を補いました。正面・背面付近の屋根と側面、フロントガラスには反対側の学習写真も使いました。"
+            if cabin_frames:
+                interpolation += f"{'、'.join(cabin_frames)}番では学習写真19、20、22番からハンドルの位置と傾きを推定し、表示部と奥のドアを別々に投影しました。"
             if reflected_frames:
                 interpolation += f"さらに仰角差4度以内の{'、'.join(reflected_frames)}番では、車体中央を避けて反対側の学習写真を再投影し、細部のずれを補正しました。"
         fixed = baked["aggregate"]["reference_roi"]

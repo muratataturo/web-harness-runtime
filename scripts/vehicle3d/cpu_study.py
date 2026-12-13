@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 import cabin_rays
+import cockpit
 import cv2
 import depth_blend
 import mirror_hull
@@ -248,6 +249,9 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(
                 side_bound.composite(adjusted, f, params, body, faces, full, maps)
             )
+            pred = adjusted.round().clip(0, 255).astype("uint8")
+            adjusted = pred.astype("f")
+            layers.update(cockpit.composite(adjusted, f, params, full, aperture))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
