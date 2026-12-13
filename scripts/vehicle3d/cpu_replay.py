@@ -17,6 +17,7 @@ import glazing_sweep
 import joint_projection
 import lateral_layers
 import mirror_hull
+import neighbour_depth
 import numpy as np
 import rear_pane
 import roof_surface
@@ -30,7 +31,6 @@ import texture_response
 import tire_projection
 import transfer_response
 import underbody
-import visibility_pairs
 import windshield
 from cpu_capture import jpeg_profile
 from cpu_study import control
@@ -239,22 +239,13 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(edge_consensus.apply(pred, f, x, photos, layers["depth"]))
         pred = pred.round().clip(0, 255).astype("f")
-        before_pairs = pred.copy()
-        pair_data, intermediate = visibility_pairs.apply(
+        detail, img, mask = neighbour_depth.finish(
             pred, f, x, body, faces, photos, layers["depth"]
         )
-        layers.update(pair_data)
+        layers.update(detail)
         np.savez_compressed(stereo / surface, **layers)
-        img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
-        img.putalpha(
-            Image.fromarray(
-                visibility_pairs.coverage(before_pairs, img, intermediate).astype(
-                    "uint8"
-                )
-                * 255
-            )
-        )
+        img.putalpha(Image.fromarray(mask.astype("uint8") * 255))
         img.save(projector)
         entry.update(sha256=digest(projector), surface_sha256=digest(stereo / surface))
         row.update(

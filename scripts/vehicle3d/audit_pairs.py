@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import cv2
+import neighbour_depth as nd
 import numpy as np
 import pair_confidence as pc
 import visibility_pairs as vp
@@ -89,6 +90,23 @@ def candidates(f, x, body, faces, photos):
     ]
 
 
+def neighbours(f, x, body, faces, patch, photos):
+    # With the centre removed, there are two training views on each side
+    # within three steps. The near views have unequal angular distances.
+    ids = [(f + k - 1) % 36 + 1 for k in (-3, -1, 2, 3)]
+    if f not in CENTRES or set(photos) != set(ids) or not set(ids).issubset(TRAIN):
+        raise ValueError("Expected four training photos excluding the centre")
+    m = projection(f, x)
+    z, _ = surface(m, body, faces)
+    uv = grid(140, 70, *z.shape[::-1])
+    maps = [rays_to(m, projection(i, x), uv) for i in ids]
+    prior = patch.round().clip(0, 255).astype("f")
+    obs, shifts, _ = nd.project_pairs(prior, [photos[i] for i in ids], maps, z, z)
+    near = (prior + nd.guide(prior, obs, shifts)).round().clip(0, 255)
+    sharp = nd.sharpen(near, obs[0][1], obs[1][0])
+    return near, near + sharp[..., None]
+
+
 def assess(p, ref, fg):
     out = np.full_like(ref, 255)
     out[REGION] = p.round().clip(0, 255)
@@ -116,6 +134,8 @@ def audit(root, cache):
     for f in CENTRES:
         photos = {i: read("high-res", i) for i in sources(f)}
         results = candidates(f, x, body, faces, photos)
+        four = {i: read("high-res", i) for i in TRAIN if (i - f) % 36 in (33, 35, 2, 3)}
+        results.extend(neighbours(f, x, body, faces, results[-1], four))
         ref = read("references", f)
         fg = foreground(Image.fromarray(ref))
         metrics = np.array([assess(p, ref, fg) for p in results])
@@ -125,11 +145,15 @@ def audit(root, cache):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted and refined",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours and detail",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
     print("Refined above weighted", (scores[:, 4] > scores[:, 3]).sum(0))
+    print(
+        "Neighbours and detail above refined", (scores[:, 5:] > scores[:, 4:5]).sum(0)
+    )
+    print("Detail above neighbours", (scores[:, 6] > scores[:, 5]).sum(0))
     return scores
 
 

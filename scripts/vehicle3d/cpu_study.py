@@ -19,6 +19,7 @@ import glazing_sweep
 import joint_projection
 import lateral_layers
 import mirror_hull
+import neighbour_depth
 import numpy as np
 import perimeter
 import plate_fit
@@ -36,7 +37,6 @@ import texture_response
 import tire_projection
 import transfer_response
 import underbody
-import visibility_pairs
 import windshield
 from cpu_bake import bake
 from cpu_body import carve, panel_profile, texture
@@ -336,20 +336,15 @@ def build(cache, render, stereo, out, learn_detail=False):
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(edge_consensus.apply(adjusted, f, params, full, z))
             adjusted = adjusted.round().clip(0, 255).astype("f")
-            before_pairs = adjusted.copy()
-            pair_data, intermediate = visibility_pairs.apply(
+            detail, img, mask = neighbour_depth.finish(
                 adjusted, f, params, body, faces, full, z
             )
-            layers.update(pair_data)
-            pred = adjusted.round().clip(0, 255).astype("uint8")
+            layers.update(detail)
+        else:
+            img = Image.fromarray(pred)
+            mask = texture_mask(img)
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
-        img = Image.fromarray(pred)
         img.save(views / name)
-        mask = (
-            visibility_pairs.coverage(before_pairs, img, intermediate)
-            if learn_detail
-            else texture_mask(img)
-        )
         img.putalpha(Image.fromarray(mask.astype("uint8") * 255))
         img.save(file)
         shutil.copyfile(src, views / f"prior-{f:02}.png")

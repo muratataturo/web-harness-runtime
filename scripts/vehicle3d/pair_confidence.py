@@ -60,11 +60,15 @@ def registration(shifts):
     return motion, np.exp(-((motion / 0.65) ** 4))
 
 
-def modulate(p, height, motion, trust):
+def texture_strength(p):
     # Weaken changes on smooth surfaces and strengthen well-defined detail.
     fine = blur((p - blur(p, 1.5)) ** 2, 1.5)
     edge = blur((p - blur(p, 4)) ** 2, 2.5)
-    texture = np.sqrt(fine / (fine + 25) * edge / (edge + 70))
+    return np.sqrt(fine / (fine + 25) * edge / (edge + 70))
+
+
+def modulate(p, height, motion, trust):
+    texture = texture_strength(p)
     roof = expit((height - 1.11) * 32)
     pane = expit((height - 0.75) * 40) * (1 - roof)
     # At a pixel of registration error the thin rails can become double edges.

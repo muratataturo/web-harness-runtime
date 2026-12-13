@@ -35,24 +35,24 @@ def distance(a, b):
     return 0.6 * cv2.blur(cost, (5, 5)) + 0.4 * cv2.blur(cost, (13, 13))
 
 
-def search(patch, photos, maps, nominal, stereo):
+def search(patch, photos, maps, nominal, stereo, *, pairs=PAIRS, stride=1):
     """Search each pair independently, retaining the best match per pixel."""
     channels = [features(photo.mean(2, dtype="f"), 3.4) for photo in photos]
     prior = features(patch.mean(2), 2)
     base = blur(nominal, 3)
-    best = np.full((len(PAIRS), *base.shape), np.inf, "f")
+    best = np.full((len(pairs), *base.shape), np.inf, "f")
     offsets = np.zeros_like(best)
 
     def observe(channel, mapping, depth):
         coords = project_ray(mapping, depth)
         return cv2.remap(channel, (coords + 0.5) * SCALE - 0.5, None, cv2.INTER_LINEAR)
 
-    for dz in OFFSETS:
+    for dz in OFFSETS[::stride]:
         depth = base + dz
         values = [observe(t, m, depth) for t, m in zip(channels, maps, strict=True)]
         errors = [distance(v, prior) for v in values]
         penalty = 0.75 * abs(depth - stereo).clip(0, 1)
-        for k, (i, j) in enumerate(PAIRS):
+        for k, (i, j) in enumerate(pairs):
             cost = (
                 distance(values[i], values[j])
                 + 0.35 * (errors[i] + errors[j])

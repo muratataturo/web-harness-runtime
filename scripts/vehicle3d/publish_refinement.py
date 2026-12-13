@@ -117,6 +117,56 @@ def check_confidence(data):
             raise ValueError("Invalid projection correction")
 
 
+def check_neighbours(data, f, training):
+    from neighbour_depth import registration
+    from visibility_pairs import OFFSETS
+
+    keys = {
+        "neighbour_sources",
+        "neighbour_shift",
+        "neighbour_offset_mm",
+        "neighbour_trust",
+        "neighbour_delta",
+        "neighbour_detail",
+    }
+    ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
+    if (
+        {k for k in data if k.startswith("neighbour_")} != keys
+        or "confidence_trust" not in data
+        or f not in TEST
+        or not set(ids).issubset(training)
+        or not np.array_equal(ids, data["neighbour_sources"])
+    ):
+        raise ValueError("Invalid neighbour sources")
+    shifts = data["neighbour_shift"]
+    offsets = data["neighbour_offset_mm"]
+    trust = np.asarray(data["neighbour_trust"])
+    if (
+        shifts.shape != (2, 2)
+        or not np.isfinite(shifts).all()
+        or np.max(abs(shifts)) > 6.01
+        or trust.shape != ()
+        or not 0 <= trust <= 1
+        or not np.isclose(trust, registration(shifts), atol=1e-7)
+        or offsets.shape != (2, 370, 880)
+        or offsets.dtype != np.int16
+        or not np.isin(offsets, (OFFSETS[::2] * 1000).round().astype(np.int16)).all()
+    ):
+        raise ValueError("Invalid neighbour depth or alignment")
+    for key, limit, shape in (
+        ("neighbour_delta", 16, (370, 880, 3)),
+        ("neighbour_detail", 10, (370, 880)),
+    ):
+        delta = data[key]
+        if (
+            delta.shape != shape
+            or delta.dtype != np.int8
+            or delta.min() < -limit
+            or delta.max() > limit
+        ):
+            raise ValueError("Invalid neighbour correction")
+
+
 def check_edges(data, f, training):
     expected = [(f - 2) % 36 + 1, f % 36 + 1, (27 - f) % 36 + 1]
     keys = {"edge_sources", "edge_delta"}
@@ -753,6 +803,8 @@ def check_details(data, f, training):
         check_pairs(data)
     if any(k.startswith("confidence_") for k in data):
         check_confidence(data)
+    if any(k.startswith("neighbour_") for k in data):
+        check_neighbours(data, f, training)
     if any(k.startswith("edge_") for k in data):
         check_edges(data, f, training)
     if any(k.startswith("fascia_") for k in data):
@@ -1385,6 +1437,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             ends = set()
             paired = set()
             reweighted = set()
+            neighbours = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1414,6 +1467,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         paired.add(f)
                     if "confidence_trust" in data:
                         reweighted.add(f)
+                    if "neighbour_sources" in data:
+                        neighbours.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1522,6 +1577,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if reweighted != set(TEST):
                     raise ValueError("Incomplete projection confidence")
                 interpolation += "各組の写真と推定画像の細部が一致するほど重みを増やし、位置ずれが大きい場合は屋根や窓付近で補正を弱めました。"
+            if neighbours:
+                if neighbours != set(TEST):
+                    raise ValueError("Incomplete neighbour projections")
+                interpolation += "回転方向の前後でそれぞれ学習写真2枚を使い、46通りの奥行きを比較しました。近い写真の色を補い、両側で模様の強さが一致するほど細部を鮮明にしました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:
