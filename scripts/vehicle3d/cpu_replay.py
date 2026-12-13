@@ -21,8 +21,10 @@ import stereo_residual
 import studio_floor
 import tangent_filter
 import tire_projection
+import transfer_response
 import underbody
 import windshield
+from cpu_capture import jpeg_profile
 from cpu_study import control
 from framing import texture_mask
 from part_study import checked, render_models, save, score
@@ -75,6 +77,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "underbody_",
                 "recess_",
                 "opening_",
+                "codec_",
             )
         )
         for k in layers
@@ -132,6 +135,9 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     aperture = np.asarray(meta["aperture_fit"]["parameters"])
     doors = door_surface.calibrate(x, meta["panel_profile_m"], photos)
     roof = roof_surface.calibrate(photos, x, cache)
+    profile = jpeg_profile(
+        {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
+    )
     tangent = tangent_filter.calibrate(cache)
     maps = side_bound.distances(photos)
     for row in records:
@@ -196,6 +202,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         )
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(spoke_opening.apply(pred, f, x, photos, layers))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(transfer_response.apply(pred, layers, profile))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)

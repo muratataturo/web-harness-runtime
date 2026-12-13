@@ -27,6 +27,7 @@ import stereo_residual
 import studio_floor
 import tangent_filter
 import tire_projection
+import transfer_response
 import underbody
 import windshield
 from cpu_bake import bake
@@ -304,6 +305,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             )
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(spoke_opening.apply(adjusted, f, params, full, layers))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(transfer_response.apply(adjusted, layers, profile))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

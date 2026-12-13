@@ -51,6 +51,23 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_codec(data):
+    from transfer_response import support
+
+    if {k for k in data if k.startswith("codec_")} != {"codec_gain", "codec_table"}:
+        raise ValueError("Incomplete JPEG response")
+    limit = support(data)
+    q, gain = data["codec_table"], data["codec_gain"]
+    if (
+        limit is None
+        or q.shape != (8, 8)
+        or not ((q >= 1) & (q <= 255) & (q == np.floor(q))).all()
+        or gain.shape != limit.shape
+        or not ((gain >= 0) & (gain <= 0.8 * limit)).all()
+    ):
+        raise ValueError("Invalid JPEG response")
+
+
 def check_opening(data, f):
     keys = {
         "opening_sources",
@@ -407,6 +424,8 @@ def check_details(data, f, training):
         check_recess(data, f, training)
     if any(k.startswith("opening_") for k in data):
         check_opening(data, f)
+    if any(k.startswith("codec_") for k in data):
+        check_codec(data)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
         check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):
