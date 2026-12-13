@@ -129,6 +129,13 @@ def check_neighbours(data, f, training):
         "neighbour_delta",
         "neighbour_detail",
     }
+    corrections = [
+        ("neighbour_delta", 16, (370, 880, 3)),
+        ("neighbour_detail", 10, (370, 880)),
+    ]
+    if "neighbour_contrast" in data:
+        keys.add("neighbour_contrast")
+        corrections.append(("neighbour_contrast", 13, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -153,10 +160,7 @@ def check_neighbours(data, f, training):
         or not np.isin(offsets, (OFFSETS[::2] * 1000).round().astype(np.int16)).all()
     ):
         raise ValueError("Invalid neighbour depth or alignment")
-    for key, limit, shape in (
-        ("neighbour_delta", 16, (370, 880, 3)),
-        ("neighbour_detail", 10, (370, 880)),
-    ):
+    for key, limit, shape in corrections:
         delta = data[key]
         if (
             delta.shape != shape
@@ -1438,6 +1442,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             paired = set()
             reweighted = set()
             neighbours = set()
+            contrast_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1469,6 +1474,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         reweighted.add(f)
                     if "neighbour_sources" in data:
                         neighbours.add(f)
+                    if "neighbour_contrast" in data:
+                        contrast_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1581,6 +1588,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if neighbours != set(TEST):
                     raise ValueError("Incomplete neighbour projections")
                 interpolation += "回転方向の前後でそれぞれ学習写真2枚を使い、46通りの奥行きを比較しました。近い写真の色を補い、両側で模様の強さが一致するほど細部を鮮明にしました。"
+            if contrast_views:
+                if contrast_views != set(TEST):
+                    raise ValueError("Incomplete angular contrast corrections")
+                interpolation += "広い範囲の明暗と細部を別々に補正しました。模様が強く、前後の写真で一致度が大きく違う場所では補正を抑えました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

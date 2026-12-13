@@ -1,5 +1,6 @@
 import unittest
 
+import angular_contrast as ac
 import neighbour_depth as nd
 import numpy as np
 from audit_pairs import neighbours
@@ -56,6 +57,27 @@ class NeighbourTests(unittest.TestCase):
         self.assertLessEqual(abs(d).max(), 10)
         np.testing.assert_allclose(d, nd.sharpen(p, b, a))
 
+    def test_contrast_is_symmetric_and_bounded(self):
+        rng = np.random.default_rng(42)
+        p = rng.uniform(32, 212, (48, 64, 3)).astype("f")
+        a, b = 1.2 * p, 0.86 * p
+        result = ac.refine(p, [(a, a), (b, b)])
+        self.assertGreater(abs(result).max(), 0.1)
+        self.assertLessEqual(abs(result).max(), 13.201)
+        np.testing.assert_allclose(result, ac.refine(p, [(b, b), (a, a)]), atol=1e-5)
+        np.testing.assert_allclose(ac.refine(p, [(a, p), (p, b)]), 0, atol=0.001)
+        with self.assertRaises(ValueError):
+            ac.refine(p, [(a, p), (p, b * np.nan)])
+
+    def test_contrast_uses_reliable_near_view(self):
+        patch = np.full((64, 72, 3), 128, "f")
+        patch[:, ::4] += 8
+        high = (patch - 128) * 2 + 128
+        low = 256 - patch
+        delta = ac.refine(patch, [(high, high), (low, low)])
+        self.assertGreater(delta[:, ::4].mean(), 0)
+        self.assertLess(delta[:, 2::4].mean(), 0)
+
     def test_neighbour_audit(self):
         shape = (370, 880)
         data = {
@@ -68,6 +90,8 @@ class NeighbourTests(unittest.TestCase):
             "neighbour_detail": np.zeros(shape, np.int8),
         }
         check_neighbours(data, 36, TRAIN)
+        data["neighbour_contrast"] = np.zeros(shape, np.int8)
+        check_neighbours(data, 36, TRAIN)
         for change in [
             {"neighbour_sources": [35, 34, 1, 2]},
             {"neighbour_sources": [34, 36, 1, 2]},
@@ -76,6 +100,10 @@ class NeighbourTests(unittest.TestCase):
             {"neighbour_trust": 0.0},
             {"neighbour_delta": np.full((*shape, 3), -128, np.int8)},
             {"neighbour_detail": np.full(shape, 11, np.int8)},
+            {"neighbour_contrast": np.full(shape, 14, np.int8)},
+            {"neighbour_contrast": np.full(shape, -14, np.int8)},
+            {"neighbour_contrast": np.zeros(shape, np.float32)},
+            {"neighbour_contrast": np.zeros(shape[::-1], np.int8)},
         ]:
             with self.assertRaises(ValueError):
                 check_neighbours(data | change, 36, TRAIN)

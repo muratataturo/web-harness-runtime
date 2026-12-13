@@ -1,5 +1,6 @@
 """Estimate visibility separately before and after the requested turntable angle."""
 
+import angular_contrast
 import numpy as np
 import visibility_pairs as vp
 from cpu_bundle import TRAIN, projection
@@ -114,7 +115,10 @@ def apply(image, f, x, body, faces, photos, depth):
     detail = sharpen(patch, obs[0][1], obs[1][0])
     if not np.isfinite(detail).all():
         raise ValueError("Invalid neighbour refinement")
-    patch += detail[..., None]
+    patch[:] = (patch + detail[..., None]).round().clip(0, 255)
+    previous = Image.fromarray(image.astype("uint8"))
+    change = angular_contrast.refine(patch, obs)
+    patch += change[..., None]
     return {
         "neighbour_sources": ids,
         "neighbour_shift": shifts,
@@ -122,7 +126,8 @@ def apply(image, f, x, body, faces, photos, depth):
         "neighbour_trust": registration(shifts),
         "neighbour_delta": delta.round().astype("int8"),
         "neighbour_detail": detail.round().astype("int8"),
-    }, intermediate
+        "neighbour_contrast": change.round().astype("int8"),
+    }, texture_mask(intermediate) | texture_mask(previous)
 
 
 def finish(image, f, x, body, faces, photos, depth):
@@ -131,6 +136,6 @@ def finish(image, f, x, body, faces, photos, depth):
     pairs, middle = vp.apply(image, f, x, body, faces, photos, depth)
     image[:] = image.round().clip(0, 255)
     mask = vp.coverage(before, Image.fromarray(image.astype("uint8")), middle)
-    neighbours, prior = apply(image, f, x, body, faces, photos, depth)
+    neighbours, coverage = apply(image, f, x, body, faces, photos, depth)
     final = Image.fromarray(image.round().clip(0, 255).astype("uint8"))
-    return pairs | neighbours, final, mask | texture_mask(prior) | texture_mask(final)
+    return pairs | neighbours, final, mask | coverage | texture_mask(final)

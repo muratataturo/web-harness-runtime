@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import angular_contrast
 import cv2
 import neighbour_depth as nd
 import numpy as np
@@ -104,7 +105,9 @@ def neighbours(f, x, body, faces, patch, photos):
     obs, shifts, _ = nd.project_pairs(prior, [photos[i] for i in ids], maps, z, z)
     near = (prior + nd.guide(prior, obs, shifts)).round().clip(0, 255)
     sharp = nd.sharpen(near, obs[0][1], obs[1][0])
-    return near, near + sharp[..., None]
+    detail = (near + sharp[..., None]).round().clip(0, 255)
+    change = angular_contrast.refine(detail, obs)
+    return near, detail, detail + change[..., None]
 
 
 def assess(p, ref, fg):
@@ -145,15 +148,17 @@ def audit(root, cache):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours and detail",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail and angular contrast",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
     print("Refined above weighted", (scores[:, 4] > scores[:, 3]).sum(0))
     print(
-        "Neighbours and detail above refined", (scores[:, 5:] > scores[:, 4:5]).sum(0)
+        "Neighbours, detail and contrast above refined",
+        (scores[:, 5:] > scores[:, 4:5]).sum(0),
     )
     print("Detail above neighbours", (scores[:, 6] > scores[:, 5]).sum(0))
+    print("Contrast above detail", (scores[:, 7] > scores[:, 6]).sum(0))
     return scores
 
 
