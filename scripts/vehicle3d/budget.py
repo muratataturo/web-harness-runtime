@@ -72,7 +72,30 @@ def contributions(labels, local, score):
     return loss.tolist(), runs.tolist()
 
 
-def build(root, cache):
+def balance(labels, current, previous, delta):
+    """Partition both signs using the same current sector for each SSIM centre."""
+    if current.shape != previous.shape or labels.shape != current.shape:
+        raise ValueError("Mismatched sector comparison")
+    change = (current - previous).ravel()
+    sides = (
+        np.stack(
+            [
+                np.bincount(labels.ravel(), np.maximum(sign * change, 0), minlength=8)
+                for sign in (1, -1)
+            ]
+        )
+        / change.size
+    )
+    if (
+        sides.shape != (2, 8)
+        or not np.isfinite(sides).all()
+        or abs(sides[0].sum() - sides[1].sum() - delta) > 1e-9
+    ):
+        raise ValueError("Sector changes do not reconcile to official SSIM")
+    return sides.T.tolist()
+
+
+def build(root, cache, previous=None):
     from refine_photometric import verify_renders
 
     cv2.ocl.setUseOpenCL(False)
@@ -81,6 +104,8 @@ def build(root, cache):
     expected = {}
     refs = cache / "references"
     scores = read_scores(render, refs, expected)
+    if previous is not None:
+        prior = read_scores(previous / "render", refs, expected)
     bundle = json.loads((render / "component-rig.json").read_text())["bundle"]
     x = np.r_[bundle["parameters"], np.ravel(bundle["camera_corrections"])]
     with np.load(render / "metric-hull.npz") as model:
@@ -102,7 +127,8 @@ def build(root, cache):
             raise ValueError("Changed sector geometry")
         with np.load(file) as layers:
             mask = sectors(f, x, body, faces, layers)
-        loss, runs = contributions(mask[t + 5 : b - 5, l + 5 : r - 5], local, score)
+        labels = mask[t + 5 : b - 5, l + 5 : r - 5]
+        loss, runs = contributions(labels, local, score)
         data[key] = {
             "roi": roi,
             "ssim": score,
@@ -110,6 +136,11 @@ def build(root, cache):
             "parts": loss,
             "runs": runs,
         }
+        if previous is not None:
+            old = plate(previous / "render" / f"frame-{key}.png")
+            baseline = prior[key]["ssim"]
+            _, before, _ = breakdown(ref.crop(roi), old.crop(roi), baseline)
+            data[key]["changes"] = balance(labels, local, before, score - baseline)
     template = Path(__file__).with_name("budget.html").read_text()
     (root / "budget.html").write_text(
         template.replace(
@@ -122,5 +153,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--current", type=Path, required=True)
     parser.add_argument("--cache-dir", type=Path, required=True)
+    parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
-    build(args.current, args.cache_dir)
+    build(args.current, args.cache_dir, args.previous)

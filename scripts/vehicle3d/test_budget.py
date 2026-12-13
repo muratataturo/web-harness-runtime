@@ -21,6 +21,20 @@ class BudgetTests(unittest.TestCase):
         np.testing.assert_array_equal(np.repeat(runs[::2], runs[1::2]), labels.ravel())
         self.assertEqual(runs, [1, 2, 0, 3, 7, 1])
 
+    def test_both_signs_share_one_mask(self):
+        from budget import balance
+
+        labels = np.array([[1, 1], [1, 7]])
+        old = np.array([[0.0, 1.0], [0.5, 0.5]])
+        new = np.array([[0.5, 0.5], [1.0, 0.0]])
+        parts = balance(labels, new, old, 0)
+        np.testing.assert_allclose(parts[1], [0.25, 0.125])
+        np.testing.assert_allclose(parts[7], [0, 0.125])
+        with self.assertRaises(ValueError):
+            balance(labels, new, old, 0.01)
+        with self.assertRaises(ValueError):
+            balance(labels, new, old[:1], 0)
+
     def test_budget_rejects_mismatches(self):
         from budget import contributions
 

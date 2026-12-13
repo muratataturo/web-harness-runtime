@@ -51,6 +51,30 @@ def check_underbody(data, f, training):
         raise ValueError("Underbody outside projection")
 
 
+def check_joint(data, f, training):
+    keys = {"joint_sources", "joint_weight", "joint_tone", "joint_shift_px"}
+    expected = [(f - 2) % 36 + 1, f % 36 + 1]
+    if (
+        f not in TEST
+        or not set(expected).issubset(training)
+        or {k for k in data if k.startswith("joint_")} != keys
+        or not np.array_equal(data["joint_sources"], expected)
+    ):
+        raise ValueError("Unexpected joint projection sources")
+    weight, tone, shift = (
+        data[key] for key in ("joint_weight", "joint_tone", "joint_shift_px")
+    )
+    if (
+        weight.shape != (370, 880)
+        or tone.shape != weight.shape
+        or shift.shape != (*weight.shape, 2)
+        or not ((weight >= 0) & (weight <= 1)).all()
+        or not (np.abs(tone) <= 3).all()
+        or not (np.linalg.norm(shift, axis=2) <= 1).all()
+    ):
+        raise ValueError("Invalid joint projection correction")
+
+
 def check_rear_pane(data, f, training):
     keys = {
         "rear_pane_sections_m",
@@ -492,6 +516,8 @@ def check_details(data, f, training):
         check_curve(data, f, training)
     if any(k.startswith("rear_pane_") for k in data):
         check_rear_pane(data, f, training)
+    if any(k.startswith("joint_") for k in data):
+        check_joint(data, f, training)
     if any(k.startswith(("front_transfer_", "front_pane_")) for k in data):
         check_front_transfer(data, f, training)
     if any(k.startswith("end_") for k in data):

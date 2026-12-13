@@ -210,6 +210,7 @@
         <div class="score" id="actual"></div>
         <canvas aria-label="選んだ領域を強調したBlender描画"></canvas>
         <p id="note"></p>
+        <p id="change" hidden aria-live="polite"></p>
         <p id="priority" aria-live="polite"></p>
         <small
           >水色は選んだ領域に属する11×11画素の窓の中心です。固定ROIの端から5画素は中心に使いません。車体の部位は推定した奥行きと部品の投影範囲で大まかに分けています。</small
@@ -298,6 +299,26 @@
             "%）。ここだけを完全に一致させたと仮定すると " +
             num(s + p) +
             " です。";
+      const changes = state.changes;
+      const note = $("#change");
+      note.hidden = !changes;
+      if (changes) {
+        const [gain, loss] =
+          focus < 0
+            ? changes.reduce(([g, l], [a, b]) => [g + a, l + b], [0, 0])
+            : changes[focus];
+        const net = gain - loss;
+        note.textContent =
+          (focus < 0 ? "全領域" : names[focus]) +
+          "の前回比　改善分 +" +
+          gain.toFixed(7) +
+          "、悪化分 −" +
+          loss.toFixed(7) +
+          "、全体のSSIMへの寄与 " +
+          (net >= 0 ? "+" : "") +
+          net.toFixed(7) +
+          "。今回の区分で同じ窓を比較しています。";
+      }
       if (!photo) return;
       const [x, y, u, v] = state.roi;
       canvas.width = u - x;

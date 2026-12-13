@@ -13,6 +13,7 @@ import depth_blend
 import door_surface
 import end_surface
 import front_transfer
+import joint_projection
 import lateral_layers
 import mirror_hull
 import numpy as np
@@ -315,6 +316,8 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(bumper_curve.apply(adjusted, f, params, curves, cache))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             layers.update(rear_pane.apply(adjusted, f, params, full, rear))
+            adjusted = adjusted.round().clip(0, 255).astype("f")
+            layers.update(joint_projection.apply(adjusted, f, params, full, z))
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

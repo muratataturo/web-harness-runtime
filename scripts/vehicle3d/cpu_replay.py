@@ -11,6 +11,7 @@ import cv2
 import door_surface
 import end_surface
 import front_transfer
+import joint_projection
 import lateral_layers
 import mirror_hull
 import numpy as np
@@ -82,6 +83,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
                 "codec_",
                 "curve_",
                 "rear_pane_",
+                "joint_",
             )
         )
         for k in layers
@@ -214,6 +216,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         layers.update(bumper_curve.apply(pred, f, x, curves, cache))
         pred = pred.round().clip(0, 255).astype("f")
         layers.update(rear_pane.apply(pred, f, x, photos, rear))
+        pred = pred.round().clip(0, 255).astype("f")
+        layers.update(joint_projection.apply(pred, f, x, photos, layers["depth"]))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
