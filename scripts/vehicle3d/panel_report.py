@@ -130,6 +130,13 @@ def fit_summary(bundle):
             "窓越しの明るさは12枚ずつ入れ替えて検証し、"
             f"室内は1 mあたり{cabin['cells']}区画、窓は{cabin['resolution']}区画を選びました。"
         )
+    detail = bundle.get("detail_fit")
+    if detail and detail["best_step"] is not None:
+        summary += (
+            "</p><p>全方向で車体の明るさを局所的に補正しました。学習写真24枚のうち18枚を補正の学習目標に、6枚を反復回数の選択に使いました。"
+            f"内部の損失は {detail['baseline']:.5f} から {min(detail['losses']):.5f} へ下がり、{detail['best_step']} 回目の重みを採用しました。"
+            "この損失は人工的にぼかしやずれを加えた小領域で測っています。正式なSSIMはBlender描画から別途計算しています。"
+        )
     plates = bundle.get("plate_fit", {})
     if plates.get("accepted"):
         summary += f"</p><p>車名プレート付近の{plates['changed_vertices']}頂点を動かし、色を再推定しました。"

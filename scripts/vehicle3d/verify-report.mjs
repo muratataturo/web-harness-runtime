@@ -455,6 +455,15 @@ try {
     ["3番 ← 学習写真2・4番", "6番 ← 学習写真5・7番", "21番 ← 学習写真20・22番", "24番 ← 学習写真23・25番",
       "27番 ← 学習写真26・28番", "30番 ← 学習写真29・31番", "36番 ← 学習写真35・1番"]);
   assert.equal(depthViews.filter(t => t.includes("フロントガラス")).length, 3);
+  const detail = bundle.detail_fit;
+  assert.equal(detail.device, "cpu");
+  assert.deepEqual(detail.validation_targets, bundle.training_frames.filter((_, i) => i % 4 === 0));
+  assert.equal(detail.losses.length, 17);
+  assert.ok(detail.losses.every(Number.isFinite));
+  const minimum = Math.min(...detail.losses);
+  assert.ok(minimum < detail.baseline);
+  assert.equal(detail.best_step, 1 + 100 * detail.losses.indexOf(minimum));
+  assert.ok((await page.locator("#fit").innerText()).includes(detail.best_step + " 回目"));
   const plates = bundle.plate_fit;
   assert.ok(plates.accepted && plates.changed_vertices > 0);
   for (const plane of [plates.front, plates.rear]) {

@@ -29,6 +29,23 @@ def check_details(data, f, training):
         ):
             raise ValueError("Invalid detail footprint")
 
+    keys = {"detail_weight", "detail_origin", "detail_offset", "detail_sources"}
+    if keys.intersection(data.keys()):
+        if not keys.issubset(data.keys()):
+            raise ValueError("Incomplete detail evidence")
+        sources = data["detail_sources"]
+        off = np.asarray(data["detail_offset"])
+        weight = data["detail_weight"]
+        patch(data["detail_origin"], weight)
+        if (
+            list(sources) != [(f - 2) % 36 + 1, f % 36 + 1]
+            or not set(sources).issubset(training)
+            or off.shape != (2,)
+            or not np.isfinite(off).all()
+            or np.any(abs(off) > 6)
+            or weight.max() > 0.55001
+        ):
+            raise ValueError("Invalid learned detail pass")
     weights = ("peak_weight", "dash_weight", "screen_weight")
     if any(key in data for key in ("mixture_sources", *weights)):
         sources = data.get("mixture_sources", [])
@@ -522,6 +539,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     raise ValueError("Surface evidence changed")
                 with np.load(layer) as data:
                     check_details(data, f, rig["training_frames"])
+                    if ("detail_sources" in data) != (
+                        rig.get("detail_fit", {}).get("best_step") is not None
+                    ):
+                        raise ValueError("Missing or unexpected detail layer")
                     edge = data["boundary_weight"]
                     if (
                         edge.shape != (652, 1160)

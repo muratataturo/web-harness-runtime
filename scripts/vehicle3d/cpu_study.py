@@ -129,7 +129,7 @@ def calibrate(cache, render, target):
     return params, meta, texture_map, cabin, mirror, aperture, full
 
 
-def build(cache, render, stereo, out):
+def build(cache, render, stereo, out, learn_detail=False):
     request, rows = baseline(cache, render, stereo)
     cv2.ocl.setUseOpenCL(False)
     cv2.setNumThreads(6)
@@ -144,9 +144,21 @@ def build(cache, render, stereo, out):
     profile = jpeg_profile(
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
-    rig_hash = digest(target / "component-rig.json")
     with np.load(target / "metric-hull.npz") as model:
         body, faces = model["vertices"], model["faces"]
+    if learn_detail:
+        import cpu_detail
+
+        labels = {
+            i: Image.open(cache / "references" / f"spin-{i:02}.jpg").convert("RGB")
+            for i in TRAIN
+        }
+        net, report = cpu_detail.calibrate(params, body, faces, full, labels)
+        rig_file = target / "component-rig.json"
+        rig = json.loads(rig_file.read_text())
+        rig["bundle"]["detail_fit"] = report
+        save(rig_file, rig)
+    rig_hash = digest(target / "component-rig.json")
     for name, key in [("support.npz", "mesh"), ("projection-cameras.json", "cameras")]:
         shutil.copyfile(render / name, target / name)
         request[key] = str(target / name)
@@ -221,6 +233,12 @@ def build(cache, render, stereo, out):
             depth_blend.composite(output, f, params, body, faces, full, aperture)
         )
         pred = output.round().clip(0, 255).astype("uint8")
+        if learn_detail:
+            adjusted = pred.astype("f")
+            layers.update(
+                cpu_detail.composite(adjusted, f, params, body, faces, full, net)
+            )
+            pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)
         img.save(views / name)
@@ -266,9 +284,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for opt in ["cache-dir", "render", "stereo", "output", "blender"]:
         parser.add_argument("--" + opt, required=True, type=Path)
+    parser.add_argument("--learn-detail", action="store_true")
     args = parser.parse_args()
     output = args.output.resolve()
-    build(args.cache_dir, args.render, args.stereo, output)
+    build(args.cache_dir, args.render, args.stereo, output, args.learn_detail)
     render_models(args.blender, args.cache_dir, output)
     control(args.cache_dir, output, args.blender)
     raise SystemExit(score(args.cache_dir, args.render, output))
