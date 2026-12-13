@@ -251,6 +251,8 @@ if (!check && !process.argv.includes("--prepare")) {
       .replace(/<script src="([^"]+)"><\/script>/g, (_, file) =>
         script(read(root + file)),
       );
+  const localHarbor = inline(harbor);
+  fs.writeFileSync(".runtime/Onomichi.html", localHarbor);
   const photos = areas.map(
     (r) =>
       "data:image/webp;base64," +
@@ -271,7 +273,7 @@ if (!check && !process.argv.includes("--prepare")) {
       script(
         wrap(inline(frame)) +
           venue(inline(stage)) +
-          promenade(inline(harbor)) +
+          promenade(localHarbor) +
           "window.harborPoster='data:image/webp;base64," +
           fs.readFileSync(root + "data/harbor.webp").toString("base64") +
           "';" +

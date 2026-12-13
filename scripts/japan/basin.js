@@ -1,3 +1,5 @@
+import { waterSurface } from "./tide.js";
+import { ground, pierHeight, routeIndex } from "./roam.js";
 import * as T from "three";
 import { facadeMap } from "../neighborhood/surfaces.js";
 import { heightSampler, trail } from "./promenade.js";
@@ -19,35 +21,16 @@ export async function basin(group, pack) {
   map.anisotropy = 4;
   map.needsUpdate = true;
   // Spatial index for grading the ground and clearing footprints along the walk.
-  const cells = new Map();
-  for (let s = 0; s <= route.end; s += 1.6) {
-    const p = route.point(s);
-    p.s = s;
-    const a = p.x >> 5,
-      b = p.z >> 5;
-    for (let i = a - 1; i <= a + 1; i++)
-      for (let j = b - 1; j <= b + 1; j++) {
-        const k = i + 128 * j;
-        if (!cells.has(k)) cells.set(k, []);
-        cells.get(k).push(p);
-      }
-  }
-  function nearest(x, z) {
-    let q = 1e6,
-      which;
-    const list = cells.get((x >> 5) + 128 * (z >> 5));
-    if (list)
-      for (const p of list) {
-        const d = (x - p.x) ** 2 + (z - p.z) ** 2;
-        if (d < q) {
-          q = d;
-          which = p;
-        }
-      }
-    return { d: Math.sqrt(q), p: which };
-  }
+  const nearest = routeIndex(route);
   function grade(x, z) {
     const height = h(x, z);
+    const local = ground(x, z);
+    if (
+      (local.z > 13 && local.z < 94 && Math.abs(local.x) < 14) ||
+      (local.z >= 90 && local.z < 108 && Math.abs(local.x) < 82)
+    )
+      return pierHeight(local.z) - 0.34;
+    if (local.z >= 108 && local.z < 320 && Math.abs(local.x) < 82) return -1.2;
     const { d, p } = nearest(x, z);
     if (!p) return height;
     if (Math.hypot(x - 794, z - 673) < 28) return Math.min(height, 118.4);
@@ -93,6 +76,13 @@ export async function basin(group, pack) {
     }
     cx /= ring.length;
     cz /= ring.length;
+    const plaza = ground(cx, cz);
+    if (
+      plaza.z > 8 &&
+      plaza.z < 133 &&
+      Math.abs(plaza.x) < (plaza.z > 65 ? 84 : 45)
+    )
+      continue;
     const area = Math.abs(T.ShapeUtils.area(ring));
     const { p, d } = nearest(cx, cz);
     const rad = Math.max(...ring.map((v) => Math.hypot(v.x - cx, v.y - cz)));
@@ -228,39 +218,7 @@ export async function basin(group, pack) {
       new T.MeshBasicMaterial({ side: T.DoubleSide, color: 0x414246 }),
     ),
   );
-  // Channel with view dependent specular glints. Only water at sea level is visible.
-  const sea = new T.Mesh(
-    new T.PlaneGeometry(2048, 2048, 1, 1),
-    new T.ShaderMaterial({
-      uniforms: {
-        photo: { value: map },
-        time: { value: 0 },
-        sunset: { value: 0 },
-      },
-      vertexShader: `varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec3 p;uniform float time,sunset;uniform sampler2D photo;
- float hash(vec2 p){return fract(sin(dot(mod(p,1000.),vec2(31.12,41.26)))*4358.43);}
- float ripple(vec2 p){vec2 f=fract(p),j=floor(p);f=f*f*(3.-2.*f);
- return mix(mix(hash(j),hash(j+vec2(1.,0.)),f.x),mix(hash(j+vec2(0.,1.)),hash(j+1.),f.x),f.y);}
- void main(){
- vec3 eye=normalize(cameraPosition-p);
- vec2 st=p.xz*vec2(.098,.42)+vec2(time*.23,time*.6);
- float wave=ripple(st)*.65+ripple(st*2.43)*.35;
- vec3 n=normalize(vec3((wave-.5)*.31,1.,(ripple(st.yx)-.5)*.34));
- vec3 r=reflect(-eye,n);
- float shine=pow(max(0.,dot(r,normalize(vec3(.35,.22,1.)))),235.);
- vec3 ocean=mix(vec3(.018,.086,.124),vec3(.036,.18,.22),wave);
- ocean=mix(ocean,ocean*vec3(2.85,.88,.85),sunset);
- vec2 uv=p.xz/2048.;
- vec3 local=texture2D(photo,vec2(uv.x,1.-uv.y)).rgb;
- float boundary=smoothstep(0.,.15,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
- vec3 aft=vec3(1.,.66,.32)*sunset+vec3(.45,.65,.81)*(1.-sunset);
- vec3 water=mix(local*.6,ocean+vec3(1.,.67,.27)*shine*2.,boundary);
- gl_FragColor=vec4(mix(water,aft,.38*smoothstep(750.,2500.,distance(cameraPosition,p))),1.);}`,
-    }),
-  );
-  sea.rotation.x = -Math.PI / 2;
-  sea.position.set(1024, 0.19, 1024);
+  const sea = waterSurface(map);
   group.add(sea);
   return { route, h, nearest, sea, img, random, windowLight };
 }

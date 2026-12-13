@@ -176,10 +176,23 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
           continue;
         }
         if (s > r.end - 20) continue;
-        tube(deck ? ink : dark, 0, 0.56, z, 0.069, 1.15, 0.069);
-        for (const y of deck
-          ? [0.16, 0.32, 0.48, 0.64, 0.8, 0.96, 1.12]
-          : [0.44, 1.08])
+        if (deck) {
+          if (k === 1 && Math.abs(s - r.marks.展望台) < 2.08) continue;
+          for (let j = -4; j <= 4; j++)
+            box(
+              "#e6e8e5",
+              j * 0.16,
+              0.59 + j * 0.16 * Math.sin(p.slope),
+              z,
+              0.035,
+              1.07,
+              0.042,
+            );
+          box("#efede9", 0, 1.12, z, 1.63, 0.079, 0.067, 0, p.slope);
+          continue;
+        }
+        tube(dark, 0, 0.56, z, 0.069, 1.15, 0.069);
+        for (const y of [0.44, 1.08])
           box(
             y > 1 ? oak : ink,
             0,
@@ -192,7 +205,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
             p.slope,
           );
       }
-      if (deck) box(ink, 0, -6, 0, 0.18, 11.6, 0.26);
+      if (deck) box("#b4b6b4", 0, -6, 0, 0.18, 11.6, 0.26);
     }
   }
   road();
@@ -211,6 +224,46 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
   );
   const fabric = ["#a62f21", "#173e4c", "#eee1c7", "#d88742", "#464c35"];
   const cafe = r.streetStart + 21;
+  const canopy = new T.MeshStandardMaterial({
+    color: 0xe9e7cd,
+    emissive: 0xfff3cb,
+    emissiveIntensity: 0.83,
+    roughness: 0.54,
+  });
+  const cross = "#87965f";
+  const way = a.canvas(1024, 132, (ctx, w, h) => {
+    ctx.fillStyle = "#21314d";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#faf9e6";
+    ctx.font = "bold 64px sans-serif";
+    ctx.fillText("◀ 古寺めぐり 入口", 34, 72);
+    ctx.fillText("尾 道 本 通 り", 598, 72);
+    ctx.font = "24px sans-serif";
+    ctx.fillText("SENKOJI PARK  &  OLD TEMPLES", 66, 112);
+    ctx.fillText("WELCOME TO ONOMICHI", 617, 112);
+  });
+  const clock = a.canvas(256, 256, (ctx) => {
+    ctx.fillStyle = "#182233";
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = "#f4f3de";
+    ctx.beginPath();
+    ctx.arc(128, 128, 112, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.translate(128, 128);
+    ctx.fillStyle = "#192223";
+    ctx.textAlign = "center";
+    ctx.font = "bold 28px serif";
+    for (let i = 1; i <= 12; i++)
+      ctx.fillText(
+        String(i),
+        Math.sin((i * Math.PI) / 6) * 86,
+        9 - Math.cos((i * Math.PI) / 6) * 86,
+      );
+    ctx.rotate(-0.79);
+    ctx.fillRect(-5, -56, 10, 67);
+    ctx.rotate(1.95);
+    ctx.fillRect(-3, -85, 6, 88);
+  });
   for (let i = 0; i < 41; i++) {
     const distance = r.streetStart + i * 6 + 3;
     at(distance, 3);
@@ -244,7 +297,11 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
         6.6,
         face,
       );
-      if (!open) {
+      if (!open && (i * 3 + k) % 8 === 2) {
+        box(stone, 0, 1.54, k * 4, 6.2, 3.24, 0.26);
+        for (let m = 0; m < 36; m++)
+          box("#8f918d", 0, m * 0.085, k * 3.83, 5.94, 0.016, 0.072);
+      } else if (!open) {
         box(facadeMap("stores", j), 0, 1.54, k * 4.2, 6.18, 3.11, 0.26, face);
         for (let u = -2; u <= 2; u++)
           box(dark, u * 1.44, 1.64, k * 3.94, 0.117, 3.3, 0.25);
@@ -263,29 +320,72 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
         0.14,
         face,
       );
-      for (let u = 0; u < 9; u++) {
-        const x = (u - 4) * 0.59;
-        const h = 0.46 + 0.11 * Math.cos(i * 3 + u * 2);
-        box(color, x, 3 - h / 2, k * 3.28, 0.574, h, 0.044);
-        box("#ebd097", x, 2.98 - h, k * 3.248, 0.54, 0.027, 0.024);
-      }
-      lamp(-2.21, k * 3.08, 2.49);
+      if (i % 3 === 2 || open)
+        for (let u = 0; u < 9; u++) {
+          const x = (u - 4) * 0.59;
+          const h = 0.46 + 0.11 * Math.cos(i * 3 + u * 2);
+          box(color, x, 3 - h / 2, k * 3.28, 0.574, h, 0.044);
+          box("#ebd097", x, 2.98 - h, k * 3.248, 0.54, 0.027, 0.024);
+        }
+      if (i % 3 !== 0) lamp(-2.21, k * 3.08, 2.49);
       if ((i + k) % 3 === 0) planter(1.95, k * 2.85, 1.35);
       if (i % 2 === 0) {
         box(ink, -2.58, 3.03, k * 3.53, 0.13, 6.06, 0.14);
         box(slate, -2.58, 5.91, k * 3.63, 0.32, 0.35, 0.63);
       }
-      for (let u = 0; u < 7; u++) {
-        const z = (0.28 + u * 0.55) * k;
-        const y = 7.93 - 0.115 * z * z;
-        box(glass, 0, y, z, 6.23, 0.064, 0.58, Math.PI / 2, 0.23 * z);
-        box(ink, 0, y - 0.09, z, 6.23, 0.062, 0.044);
-        for (const x of [-2.94, 0])
-          box(ink, x, y - 0.07, z, 0.62, 0.12, 0.086, Math.PI / 2, 0.23 * z);
+      box("#bfbba8", 0, 5.86, k * 2.77, 6.31, 0.19, 2.05);
+      for (let j = -1; j <= 1; j++)
+        box(lit, j * 2, 5.739, k * 2.65, 1.77, 0.044, 0.073);
+      box(
+        canopy,
+        0,
+        6.32,
+        k * 0.889,
+        1.88,
+        0.068,
+        6.21,
+        Math.PI / 2,
+        0.239 * k,
+      );
+      box(cross, 0, 6.015, k * 1.81, 6.37, 0.213, 0.145);
+      for (let j = -2; j <= 2; j++) {
+        box(
+          cross,
+          j * 1.22,
+          6.24,
+          k * 0.88,
+          1.9,
+          0.147,
+          0.086,
+          Math.PI / 2,
+          0.239 * k,
+        );
       }
     }
-    box(ink, 0, 5.9, 0, 0.12, 0.11, 7.68);
-    if (i % 2 === 0) tube(warm, 0, 5.6, 0, 0.52, 0.1, 0.52);
+    box(cross, 0, 6.42, 0, 6.2, 0.204, 0.13);
+    if (i % 6 === 3) box(ink, 0, 5.78, 0, 0.062, 0.087, 7.22);
+    if (i === 1) {
+      box(
+        new T.MeshBasicMaterial({ map: way }),
+        0,
+        4.98,
+        0,
+        7.14,
+        0.995,
+        0.1,
+        -Math.PI / 2,
+      );
+      box(
+        new T.MeshBasicMaterial({ map: clock }),
+        -0.122,
+        4.89,
+        0,
+        1.176,
+        1.176,
+        0.215,
+        -Math.PI / 2,
+      );
+    }
   }
   at(r.streetStart, 5);
   box(ink, 0, 5.97, 0, 7.84, 1.77, 0.42, -Math.PI / 2);
@@ -301,6 +401,76 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
   );
   // Accessible bay with a continuous floor, counter, china and slatted ceiling.
   at(cafe, 3);
+  const soft = shape(a.soft),
+    round = shape(a.leaf);
+  const porcelain = new T.MeshStandardMaterial({
+    color: 0xfff5da,
+    roughness: 0.18,
+  });
+  const stainless = new T.MeshStandardMaterial({
+    color: 0xb9c6c5,
+    metalness: 0.75,
+    roughness: 0.24,
+  });
+  function serve(k, z, index) {
+    const x = k * 2.052,
+      y = 1.19;
+    const glaze = index === 1 ? porcelain : k === 1 ? "#2a6662" : "#943b2a";
+    soft(dark, x, 1.179, z, 0.43, 0.021, 0.605);
+    box("#e9d990", x, y + 0.001, z, 0.366, 0.002, 0.551);
+    const a = z - 0.137 * k;
+    tube(porcelain, x, y + 0.009, a, 0.19, 0.018, 0.19);
+    tube(glaze, x, y + 0.068, a, 0.126, 0.103, 0.126);
+    tube(porcelain, x, y + 0.12, a, 0.128, 0.006, 0.128);
+    tube("#422014", x, y + 0.124, a, 0.118, 0.003, 0.118);
+    for (let i = 0; i < 7; i++) {
+      const t = i * 0.065;
+      tube(
+        "#ecc690",
+        x - 0.012 + 0.024 * t,
+        y + 0.126 + t * 0.001,
+        a - 0.026 + 0.11 * t,
+        0.042 - 0.058 * t,
+        0.001,
+        0.01,
+      );
+    }
+    for (let i = 0; i < 12; i++) {
+      const t = (i * Math.PI) / 11;
+      round(
+        glaze,
+        x,
+        y + 0.072 + 0.033 * Math.cos(t),
+        a - k * (0.057 + 0.042 * Math.sin(t)),
+        0.014,
+        0.017,
+        0.018,
+      );
+    }
+    const b = z + k * 0.099;
+    tube(porcelain, x, y + 0.01, b, 0.223, 0.019, 0.223);
+    if (index % 2) {
+      for (let j = 0; j < 3; j++)
+        soft(
+          "#c28339",
+          x,
+          y + 0.035 + j * 0.029,
+          b,
+          0.14,
+          0.028,
+          0.13,
+          0.07 * j,
+        );
+      soft("#fff2a0", x, y + 0.086, b, 0.055, 0.016, 0.055, 0.32);
+    } else {
+      tube("#ffcd77", x, y + 0.066, b, 0.128, 0.09, 0.128);
+      tube("#954322", x, y + 0.113, b, 0.127, 0.006, 0.127);
+      round(porcelain, x, y + 0.13, b, 0.071, 0.046, 0.071);
+      round(red, x, y + 0.161, b, 0.034, 0.039, 0.034);
+    }
+    box(stainless, x - k * 0.139, y + 0.01, b, 0.013, 0.008, 0.183);
+    round(stainless, x - k * 0.139, y + 0.012, b - 0.091, 0.035, 0.014, 0.056);
+  }
   box(floor, 0, -0.085, -7.3, 6, 0.18, 7.5);
   box(plaster, 0, 1.8, -11, 6.1, 3.6, 0.2);
   box(dark, 0, 3.3, -7.5, 6.2, 0.21, 7);
@@ -312,7 +482,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
       const z = -5.3 - j;
       tube(ink, k * 1.53, 0.36, z, 0.1, 0.72, 0.1);
       tube(dark, k * 1.53, 0.76, z, 0.54, 0.1, 0.54);
-      tube(plaster, k * 2.13, 1.24, z, 0.135, 0.14, 0.135);
+      if (j !== 3) serve(k, z, j);
       lamp(k * 2, z, 2.42);
     }
   }
@@ -335,10 +505,81 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
   box(signs[0], 0, 2.32, -10.2, 2.85, 0.82, 0.14);
   box(dark, 0, 0.54, -9.77, 5.49, 1.13, 0.59);
   box(oak, 0, 1.14, -9.65, 5.52, 0.11, 0.88);
-  box(night, 0.54, 1.54, -9.64, 1.12, 0.69, 0.62);
+  // Espresso bar and glass cake cabinet
+  soft("#235455", 0.79, 1.48, -9.7, 1.16, 0.58, 0.46);
+  soft(stainless, 0.79, 1.234, -9.52, 1.18, 0.07, 0.61);
+  soft(stainless, 0.79, 1.699, -9.48, 1.19, 0.158, 0.458);
   for (let j = -1; j <= 1; j++) {
-    tube(ink, 0.54 + j * 0.36, 1.61, -9.31, 0.11, 0.14, 0.13);
-    tube(plaster, 0.54 + j * 0.36, 1.27, -9.19, 0.113, 0.149, 0.113);
+    const x = 0.79 + j * 0.352;
+    tube(stainless, x, 1.554, -9.366, 0.134, 0.15, 0.137);
+    box(ink, x + 0.08, 1.527, -9.291, 0.18, 0.044, 0.06, 0.19);
+    tube(porcelain, x, 1.328, -9.34, 0.128, 0.124, 0.128);
+    for (let k = -2; k <= 2; k++)
+      box(k ? ink : warm, x + k * 0.043, 1.699, -9.244, 0.028, 0.034, 0.017);
+  }
+  for (let j = 0; j < 7; j++)
+    tube(porcelain, 0.33 + j * 0.15, 1.844, -9.521, 0.135, 0.132, 0.135);
+  for (const y of [1.203, 1.457, 1.717]) {
+    box(stainless, -0.874, y, -9.56, 1.36, 0.023, 0.586);
+    if (y > 1.7) continue;
+    for (let i = 0; i < 5; i++) {
+      const x = -1.4 + 0.26 * i;
+      tube(porcelain, x, y + 0.025, -9.49, 0.207, 0.022, 0.207);
+      for (let j = 0; j < 4; j++)
+        tube(
+          j % 2 ? porcelain : "#d89549",
+          x,
+          y + 0.051 + j * 0.028,
+          -9.49,
+          0.156,
+          0.029,
+          0.156,
+        );
+      for (let j = -1; j <= 1; j++)
+        round(
+          y > 1.4 ? red : "#ffcb36",
+          x + j * 0.041,
+          y + 0.162,
+          -9.49,
+          0.043,
+          0.05,
+          0.048,
+        );
+    }
+    box(lit, -0.87, y + 0.219, -9.332, 1.28, 0.014, 0.018);
+  }
+  box(a.glazing("#c3e8df", 0.12), -0.874, 1.458, -9.254, 1.35, 0.5, 0.012);
+  for (const x of [-1.54, -0.21])
+    box(bronze, x, 1.46, -9.25, 0.03, 0.538, 0.028);
+  for (const k of sides) {
+    const menu = new T.MeshBasicMaterial({
+      map: a.canvas(512, 768, (c) => {
+        c.fillStyle = "#192e28";
+        c.fillRect(0, 0, 512, 768);
+        c.textAlign = "center";
+        c.fillStyle = "#f9d796";
+        c.font = "italic 63px serif";
+        c.fillText(k === 1 ? "Pâtisserie" : "Hand drip", 256, 108);
+        c.fillRect(62, 155, 388, 3);
+        c.font = "44px serif";
+        c.fillStyle = "#fff3dc";
+        const list =
+          k === 1
+            ? [
+                "島レモンケーキ",
+                "自家製プリン",
+                "厚切りトースト",
+                "季節のタルト",
+              ]
+            : ["ハウスブレンド", "深煎り珈琲", "カフェオレ", "アイスコーヒー"];
+        list.forEach((t, i) => c.fillText(t, 256, 267 + i * 113));
+        c.fillStyle = "#f9d796";
+        c.font = "30px serif";
+        c.fillText("ONOMICHI   •   COFFEE", 256, 710);
+      }),
+    });
+    box(oak, k * 2.18, 2.14, -10.143, 1.13, 1.598, 0.084);
+    box(menu, k * 2.18, 2.14, -10.097, 1.06, 1.525, 0.02);
   }
   for (let i = 0; i < 25; i++)
     box(dark, i * 0.24 - 2.88, 3.12, -7.36, 0.082, 0.12, 7.44);
@@ -353,82 +594,6 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
   planter(-1.21, -9.09, 1.9);
   planter(1.31, -9.08, 1.68);
 
-  at(0);
-  p.x -= p.sin * 10;
-  p.z -= p.cos * 10;
-  // Onomichi station. Deep eaves, glazed second floor and paired timber braces.
-  box(tile, 0, -0.22, -2, 92, 0.42, 48);
-  for (let k of sides) {
-    a.tree(
-      g,
-      p.x + k * 13 * p.cos + p.sin * 3,
-      p.y - 0.36,
-      p.z - k * 13 * p.sin + p.cos * 3,
-      10,
-      k + 1,
-    );
-    a.tree(
-      g,
-      p.x + k * 10 * p.cos + p.sin * 7,
-      p.y - 0.36,
-      p.z - k * 10 * p.sin + p.cos * 7,
-      6,
-      k + 1,
-    );
-    for (let i = 0; i < 9; i++)
-      box(oak, k * (4.3 + i * 1.97), 2, -11.28, 0.18, 4, 0.35);
-    for (let i = 0; i < 6; i++) {
-      box(lit, k * (4.78 + i * 3.95), 2.26, -11.49, 2.57, 1.54, 0.07);
-      for (let j = 0; j < 10; j++)
-        box(
-          dark,
-          k * (3.61 + i * 3.95 + j * 0.26),
-          2.26,
-          -11.4,
-          0.19,
-          1.68,
-          0.08,
-        );
-    }
-  }
-
-  for (let i = -5; i <= 5; i++) {
-    if (!i) continue;
-    if (i % 2) planter(i * 3.2, -4, 1.95);
-    for (let j = 0; j < 4; j++)
-      box(oak, i * 3.2, 0.52, -3.41 + j * 0.113, 2.36, 0.06, 0.11);
-    for (let k of sides) box(ink, i * 3.2 + k, 0.26, -3.21, 0.09, 0.51, 0.43);
-  }
-
-  box(dark, 0, 4.4, -18, 54, 8.8, 12);
-  box(night, 0, 4.63, -11.85, 53, 7.46, 0.28);
-  for (let i = -26; i <= 26; i += 1.3)
-    box(ink, i, 4.55, -11.61, 0.09, 7.8, 0.12);
-  box(oak, 0, 8.75, -16, 58, 0.55, 22);
-  box(ink, 0, 9.04, -16, 59, 0.16, 22.6);
-  box(dark, 0, 3.98, -9, 54, 0.47, 6.5);
-  for (let i = -24; i <= 24; i += 6) {
-    box(ink, i, 4.24, -8, 0.33, 8.54, 0.36);
-    for (let j = -1; j < 2; j += 2) {
-      box(oak, i + j * 1.06, 6.72, -8, 4.45, 0.27, 0.33, 0, j * 0.94);
-      box(dark, i + j * 1.06, 6.72, -7.81, 4.45, 0.082, 0.084, 0, j * 0.94);
-    }
-  }
-  box(
-    signboard("尾 道 駅", "#fff7d3", "#14262e"),
-    0,
-    4.2,
-    -5.49,
-    6.84,
-    1.76,
-    0.2,
-  );
-  for (let i = -2; i <= 2; i++) {
-    box(ink, i * 1.42, 0.48, -9, 0.35, 0.96, 2.04);
-    box("+#7cddad", i * 1.42, 0.95, -7.98, 0.31, 0.15, 0.08);
-  }
-  for (let i = -12; i <= 12; i++)
-    box(lit, i * 1.96, 3.7, -7.2, 0.73, 0.035, 0.21);
   for (let s = 10; s < r.streetStart - 8; s += 10) {
     at(s);
     for (const k of sides) {
@@ -583,26 +748,6 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
     0.24,
     -Math.PI / 2,
   );
-  // Small ferries break up the channel without being part of the walking surface.
-  g = world;
-  for (let i = 0; i < 6; i++) {
-    p = {
-      x: 347 + i * 208,
-      y: 0.31,
-      z: 1502 - i * 90 + random() * 64,
-      yaw: 0.39,
-      cos: Math.cos(0.39),
-      sin: Math.sin(0.39),
-    };
-    const hull = i % 2 ? red : "#206678";
-    box(hull, 0, 0.72, 0, 27, 1.57, 8);
-    box(plaster, 0, 1.69, 0, 27.6, 0.43, 8.3);
-    box(plaster, -1, 3.42, 0, 17, 3.04, 6.52);
-    box(night, -1, 4, 0, 17.23, 1.2, 6.74);
-    box(plaster, -1, 5.19, 0, 18.6, 0.52, 7.53);
-    box(plaster, 3, 6.03, 0, 6.54, 1.23, 5.03);
-    tube(ink, 0, 7.5, 0, 0.18, 5, 0.18);
-  }
   // Human-scale details. Rim, spokes and frame are physical geometry even up close.
   function bicycle(x, z, color) {
     const pipe = (x1, y1, x2, y2, t, mat) =>
@@ -850,7 +995,7 @@ export function quays(world, { route: r, h, random, nearest, prints }) {
     if (
       y < 36 ||
       nearest(x, z).d < 10 ||
-      Math.hypot(x - 954, z - 602) < 25 ||
+      Math.hypot(x - 954, z - 602) < 42 ||
       Math.hypot(x - 794, z - 673) < 29
     )
       continue;

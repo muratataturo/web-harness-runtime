@@ -24,10 +24,21 @@
 
 - 国土地理院の[標高タイル](https://maps.gsi.go.jp/development/demtile.html)と[空中写真、地図、街区](https://maps.gsi.go.jp/development/ichiran.html)を加工しています。`harbor-data.mjs` で DEM5A と z16 のタイルを揃え、512×512 の標高格子、背景写真、建物・道路・線路の形状を同梱します。街区の一部を省き、立体化に際して高さや窓、屋根を補っています。
 - `promenade.js` のコースは駅南側の広場、[芙美子通り](https://onomichi-hondoori.jp/about-us/detail.php?ac=2)、[千光寺公園](https://www.city.onomichi.hiroshima.jp/site/onomichikanko/1316.html)、[尾道市立美術館](https://www.onomichi-museum.jp/guide/)を参考に手で調整しています。通行可能性を調査した道路網ではありません。坂道と歩廊の高さ、幅、曲がり方、架空の喫茶店と美術館の間取り、装飾も演出です。実世界のナビには利用しないでください。
-- `basin.js` は街区の外形・地形・水面を、`quays.js` はコースに沿って歩道や屋根、家具などを生成します。`harbor.js` は同じシーンでカメラを進めます。左右移動は道幅や展示室の内側に限られます。屋外から[Google Maps URL](https://developers.google.com/maps/documentation/urls/get-started)を利用するのは「付近の実景」を選んだときです。
+- `basin.js` は街区の外形・地形・水面を、`quays.js` はコースに沿って歩道や屋根、家具などを生成します。`harbor.js` は同じシーンでカメラを進めます。ガイド中の左右移動は道幅や展示室の内側に限られます。屋外から[Google Maps URL](https://developers.google.com/maps/documentation/urls/get-started)を利用するのは「付近の実景」を選んだときです。
 - 展示例には The Metropolitan Museum of Art の Public Domain 画像を使用しています。葛飾北斎《冨嶽三十六景》の [56686](https://www.metmuseum.org/art/collection/search/56686)、[37320](https://www.metmuseum.org/art/collection/search/37320)、[36494](https://www.metmuseum.org/art/collection/search/36494)、[56135](https://www.metmuseum.org/art/collection/search/56135)、[36492](https://www.metmuseum.org/art/collection/search/36492)、[36505](https://www.metmuseum.org/art/collection/search/36505)、[55741](https://www.metmuseum.org/art/collection/search/55741) を収録しました。尾道市立美術館の所蔵や現在の展示を示すものではありません。
 
-通常のビルドは同梱済みのデータを使い、ネットワークに接続しません。データ更新時は `node scripts/japan/harbor-data.mjs --fetch` と `node scripts/japan/prints.mjs` を実行します。経路編集用の参照図は `--fetch --reference`、道路と空中写真の照合図は `--grid` でローカルに作成できます。
+### 駅前から海へ寄り道する
+
+[桟橋から始める](../../docs/japan/harbor.html#port) か、駅前で「自由歩行」（F）に切り替え、駅を背にして進みます。ドラッグで見回し、WASD または左下のパッドで移動します。左 Shift で早歩きできます。桟橋・展望台の階段は寄り道です。コースの距離には含みません。「道に戻る」は最寄りのコース上に視点を戻します。H で操作表示を隠せます。
+
+- [駅舎の構造と写真](https://www.kanebako-se.co.jp/works/view/363)、[芙美子通り](https://onomichi-hondoori.jp/about-us/detail.php?ac=2)、[千光寺頂上展望台の建築資料](https://jia-award.jia.or.jp/kenchikusen/2023/best-architecture/2315/)、[尾道市の港湾資料](https://www.city.onomichi.hiroshima.jp/soshiki/32/26631.html)を参考にしています。写真自体は同梱していません。駅構内の配置、桟橋の形、喫茶店とメニュー、人物、船の動きは演出です。らせん階段は途中までです。現地での移動には各施設の案内を確認してください。
+- `roam.js` は主経路と駅前広場、海沿い、桟橋、喫茶店、展望台、展示室の歩ける範囲を定義します。`jetty.js` と `peak.js` は歩行判定と同じ座標を参照します。一部の柱や植栽、券売機に衝突判定があります。人物や全ての家具、街区全域に対する衝突判定はありません。
+- `daylight.js` で表示負荷に応じて移動中の描画解像度を調整します。夕空は Poly Haven の [Industrial Sunset 02 (Pure Sky)](https://polyhaven.com/a/industrial_sunset_02_puresky)（[CC0](https://polyhaven.com/license)）を縮小して `data/evening.js` に収録しました。`tide.js` は港で反射用カメラを動かします。`travelers.js` が歩行をアニメーション化します。OS の「動きを減らす」が有効な場合、操作停止中の再描画を控えます。
+- 「環境音」は初期状態でオフです。`soundscape.js` が波、船、鳥、足音を Web Audio で合成します。現地録音は使いません。
+
+### 再生成と検証
+
+`node scripts/japan/build.mjs` は単体で開ける `.runtime/Onomichi.html` と全国版の `.runtime/Japan.html` を生成します。通常のビルドは同梱済みのデータを使い、ネットワークに接続しません。データ更新時は `node scripts/japan/harbor-data.mjs --fetch` と `node scripts/japan/prints.mjs` を実行します。経路編集用の参照図は `--fetch --reference`、道路と空中写真の照合図は `--grid` でローカルに作成できます。
 
 ```sh
 node scripts/japan/build.mjs

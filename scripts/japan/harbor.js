@@ -1,6 +1,21 @@
+import { soundscape } from "./soundscape.js";
+import { upperWalk } from "./peak.js";
+
+import { station } from "./station.js";
+import { travelers } from "./travelers.js";
 import * as T from "three";
 import { loadSurfaces } from "../neighborhood/surfaces.js";
-import { lens } from "../neighborhood/lens.js";
+import { daylight, film } from "./daylight.js";
+import { mirrorPass } from "./tide.js";
+import { waterfront } from "./jetty.js";
+import {
+  stairPoint,
+  fromPlaza,
+  origin,
+  walkable,
+  moveFree,
+  pierHeight,
+} from "./roam.js";
 import { basin } from "./basin.js";
 import { quays } from "./quays.js";
 import { metres, panoramaURL } from "./promenade.js";
@@ -38,9 +53,12 @@ async function distant(world, data) {
     const inside = x > 0 && x < 2048 && z > 0 && z < 2048;
     pos.setXYZ(i, x, inside ? -6 : h[v * 1024 + 2 * u] / 10 - 0.7, z);
   }
-  world.add(
-    new T.Mesh(geo, new T.MeshBasicMaterial({ map, side: T.DoubleSide })),
+  const hills = new T.Mesh(
+    geo,
+    new T.MeshBasicMaterial({ map, side: T.DoubleSide }),
   );
+  hills.layers.enable(3);
+  world.add(hills);
 }
 async function init() {
   const canvas = $("view"),
@@ -51,7 +69,7 @@ async function init() {
     });
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(63, 1, 0.076, 7500);
-  const draw = lens(renderer, scene, cam);
+  const draw = film(renderer, scene, cam);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -73,7 +91,9 @@ async function init() {
     }),
   );
   const { cafe, bins } = quays(scene, site);
+  const depot = station(scene);
   const { route: r, sea, img } = site;
+  upperWalk(scene, r);
   const hasArt = window.plan?.art !== false;
   const end = hasArt ? r.end + 20 : r.marks.展望台;
   const accent = new T.PointLight(0xffc068, 25, 14, 1.75),
@@ -96,7 +116,7 @@ async function init() {
   });
   sun.shadow.camera.updateProjectionMatrix();
   scene.environment = env.city;
-  scene.background = env.sky;
+
   const map = $("map").getContext("2d");
   const track = $("track");
   track.max = end;
@@ -115,25 +135,72 @@ async function init() {
       : []),
   ];
   const pos = { s: 0, room: 0, side: 0, yaw: 0, pitch: 0 };
-  const gradient = document.createElement("canvas");
-  gradient.width = 1024;
-  gradient.height = 512;
-  const c = gradient.getContext("2d"),
-    sky = c.createLinearGradient(0, 0, 0, 300);
-  for (const [u, col] of [
-    [0, "#14182e"],
-    [0.42, "#405078"],
-    [0.65, "#906986"],
-    [0.78, "#f28e62"],
-    [0.85, "#ffd787"],
-    [1, "#aab1a9"],
-  ])
-    sky.addColorStop(u, col);
-  c.fillStyle = sky;
-  c.fillRect(0, 0, 1024, 512);
-  const afterglow = new T.CanvasTexture(gradient);
-  afterglow.mapping = T.EquirectangularReflectionMapping;
-  afterglow.colorSpace = T.SRGBColorSpace;
+  const sound = soundscape($("audio"));
+  const citizens = travelers(scene, r),
+    harbor = waterfront(scene),
+    sky = await daylight(env, scene),
+    reflect = mirrorPass(renderer, scene, cam, sea);
+  const resolve = (x, z) => {
+    const hit = walkable(r, site, cafe, x, z);
+    return hit && hit.s <= end ? hit : null;
+  };
+  let free = null,
+    stamp = 0,
+    delta = 0;
+  function setFree(point) {
+    free = point;
+    $("roam").setAttribute("aria-pressed", !!point);
+    $("roam").textContent = point ? "道に戻る" : "自由歩行";
+    dirty = true;
+  }
+  function port() {
+    pause();
+    reset();
+    const spot = fromPlaza(0, 112);
+    Object.assign(pos, { s: 0, room: 0, yaw: 0, pitch: -0.038 });
+    setFree({
+      ...spot,
+      height: pierHeight(112),
+      yaw: origin.yaw - Math.PI,
+      port: true,
+    });
+  }
+  $("pier").onclick = () => {
+    if (free?.port) {
+      jump(0);
+      return;
+    }
+    port();
+  };
+  $("spiral").onclick = () => {
+    pause();
+    reset();
+    pos.s = r.marks.展望台;
+    pos.room = 0;
+    pos.pitch = -0.24;
+    setFree(stairPoint(r, 0.091));
+  };
+  $("roam").onclick = () => {
+    pause();
+    if (free) {
+      reset();
+      pos.room = 0;
+      return;
+    }
+    if (air) {
+      air = false;
+      $("air").setAttribute("aria-pressed", false);
+      paint(false);
+    }
+    const { x, y, z } = cam.position;
+    setFree({
+      x,
+      z,
+      height: y - 1.63,
+      yaw: cam.rotation.y - pos.yaw,
+      gallery: pos.s > r.end + 5,
+    });
+  };
   let entering = 0,
     dusk = false,
     auto = false,
@@ -153,10 +220,10 @@ async function init() {
     hemi.color.set(dusk ? 0x8190cf : 0xc3d8fe);
     hemi.groundColor.set(dusk ? 0xcd7856 : 0xffdaae);
     hemi.intensity = dusk ? 0.57 : 0.98;
-    scene.background = dusk ? afterglow : env.sky;
+    sky(dusk);
     scene.backgroundIntensity = dusk ? 1.44 : 1.03;
     scene.environmentIntensity = dusk ? 0.21 : 0.4;
-    scene.fog = new T.FogExp2(dusk ? 0xffbc94 : 0xacc8dc, 0.00054);
+
     sea.material.uniforms.sunset.value = +dusk;
     site.windowLight.value = +dusk;
     scene.backgroundRotation.y = dusk ? -1.9 : 0;
@@ -181,6 +248,7 @@ async function init() {
     $("auto").textContent = "▶ 自動で歩く";
   }
   function reset() {
+    setFree(null);
     pos.yaw = pos.pitch = pos.side = 0;
     air = false;
     $("air").setAttribute("aria-pressed", false);
@@ -197,8 +265,8 @@ async function init() {
     }
     if (i === 1) pos.pitch = 0.107;
     if (i === 4) {
-      pos.yaw = -1.34;
-      pos.pitch = -0.26;
+      pos.yaw = -1.76;
+      pos.pitch = -0.142;
     }
     if (i === 5) pos.pitch = 0.17;
     if (i === 6) {
@@ -206,8 +274,8 @@ async function init() {
       pos.yaw = 0.54;
     }
     if (room) {
-      pos.yaw = rad / 2 - 0.158;
-      pos.pitch = -0.046;
+      pos.yaw = rad / 2 - 0.29;
+      pos.pitch = -0.115;
     }
   }
   for (const [i, [label]] of stops.entries()) {
@@ -230,6 +298,10 @@ async function init() {
   }
   $("auto").onclick = () => {
     if (auto) return pause();
+    if (free) {
+      reset();
+      pos.room = 0;
+    }
     if (pos.s >= end) jump(0);
     entering = 0;
     auto = true;
@@ -308,18 +380,20 @@ async function init() {
       off = s > r.end ? s - r.end : 0;
     const p = r.frame(Math.min(s, r.end), s > r.end - 6 ? 8 : 3);
     const u = pos.side - pos.room;
-    const x = p.x + u * p.sin + off * p.cos,
-      z = p.z + u * p.cos - off * p.sin;
+    const x = free?.x ?? p.x + u * p.sin + off * p.cos,
+      z = free?.z ?? p.z + u * p.cos - off * p.sin;
     const y =
-      p.y + 1.63 + (moving ? 0.033 * Math.sin((pos.s + pos.room) * 8.2) : 0);
-    const yaw = p.yaw - rad / 2 + pos.yaw;
-    const pitch = clamp(pos.pitch + p.slope * 0.65, -1.28, 1.35);
+      (free?.height ?? p.y) +
+      1.63 +
+      (moving ? 0.033 * Math.sin((pos.s + pos.room) * 8.2) : 0);
+    const yaw = (free?.yaw ?? p.yaw - rad / 2) + pos.yaw;
+    const pitch = clamp(pos.pitch + (free ? 0 : p.slope * 0.65), -1.28, 1.35);
     cam.position.set(x, y + (air ? 83 : 0), z);
     if (air)
       cam.position.add(
         new T.Vector3(Math.sin(yaw) * 55, 0, Math.cos(yaw) * 55),
       );
-    if (!air && Math.abs(s - r.marks.展望台) < 8)
+    if (!free && !air && Math.abs(s - r.marks.展望台) < 8)
       cam.position.y +=
         0.38 * T.MathUtils.smootherstep(8 - Math.abs(s - r.marks.展望台), 0, 7);
     const bar = r.frame(cafe, 3);
@@ -343,15 +417,23 @@ async function init() {
       sun.target.position.copy(cam.position);
       sun.position
         .copy(cam.position)
-        .add(dusk ? new T.Vector3(48, 14, 32) : new T.Vector3(39, 48, 23));
+        .add(dusk ? new T.Vector3(9, 5, 50) : new T.Vector3(15, 38, 51));
       renderer.shadowMap.needsUpdate = true;
     }
     for (const [i, g] of bins)
       g.visible =
         Math.abs(i * 72 + 36 - s) < 236 ||
         Math.hypot(r.point(i * 72).x - x, r.point(i * 72).z - z) < 170;
-    const room = !air && (pos.room > 3.7 || off > 5);
-    draw(room ? "inside" : "front", dusk, moving);
+    depot.visible = s < 230 || air;
+    const room = !air && (pos.room > 3.7 || off > 5 || !!free?.station);
+    citizens(stamp / 1000, cam.position);
+    harbor(stamp / 1000, dusk);
+    reflect(stamp, !!free?.port, dirty && !moving);
+    sound(x, z, s, free?.port, room, air);
+    draw(room, dusk, moving, delta);
+    document.body.dataset.roam = free?.port ? "port" : free ? "free" : "guide";
+    document.body.dataset.position = x.toFixed(2) + "," + z.toFixed(2);
+
     const idx =
       s < r.streetStart - 10
         ? 0
@@ -370,11 +452,24 @@ async function init() {
           : Math.abs(s - cafe) < 3
             ? "← 左の喫茶店へ"
             : "ドラッグで見回す　↑ ↓ で道なりに移動";
-    $("door").hidden = air || Math.abs(s - cafe) > 7;
+    $("pier").textContent = free?.port ? "駅へ戻る" : "桟橋へ";
+    $("spiral").hidden = Math.abs(pos.s - r.marks.展望台) > 60;
+    $("door").hidden = !!free || air || Math.abs(s - cafe) > 7;
     $("door").textContent = pos.room > 3.67 ? "通りへ戻る" : "喫茶店に入る";
-    $("place").textContent = pos.room > 3.7 ? "本通りの喫茶店" : names[idx];
-    $("alt").textContent =
-      `${Math.round(s * metres).toLocaleString("ja-JP")} / ${Math.round(end * metres).toLocaleString("ja-JP")} m　　標高 約 ${Math.round(p.y)} m`;
+    $("place").textContent = free?.spiral
+      ? "展望台のらせん階段"
+      : free?.station
+        ? "尾道駅 コンコース"
+        : free?.port
+          ? "尾道港"
+          : pos.room > 3.7
+            ? "本通りの喫茶店"
+            : names[idx];
+    $("alt").textContent = free?.spiral
+      ? "千光寺公園　・　展望歩廊"
+      : free?.port
+        ? "駅前広場　・　海沿いの遊歩道"
+        : `${Math.round(s * metres).toLocaleString("ja-JP")} / ${Math.round(end * metres).toLocaleString("ja-JP")} m　　標高 約 ${Math.round(free?.height ?? p.y)} m`;
     track.value = s;
     buttons.forEach((b, i) =>
       b.setAttribute(
@@ -383,9 +478,11 @@ async function init() {
           ? pos.room > 3.7
           : i === 6
             ? off > 5
-            : !room && stops[i][3] === idx,
+            : !room && !free?.port && stops[i][3] === idx,
       ),
     );
+    if (free)
+      $("help").textContent = "見たい方向にドラッグ　WASD / 左パッドで移動";
     $("street").hidden = room;
     if (!room) $("street").href = panoramaURL(x, z, yaw, pitch);
     mini(x, z, yaw);
@@ -405,6 +502,8 @@ async function init() {
     "ArrowDown",
   ];
   addEventListener("keydown", (e) => {
+    if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
+      $("roam").click();
     if (e.code === "KeyH") $("photo").click();
     if (
       !inputs.includes(e.code) ||
@@ -453,9 +552,13 @@ async function init() {
   };
   canvas.onlostpointercapture = () => (drag = null);
   const key = (a, b) => Number(keys.has(a) || keys.has(b));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let lastPaint = 0;
   function step(t) {
     const dt = clamp((t - old) / 1000, 0, 0.15);
     old = t;
+    stamp = t;
+    delta = dt;
     const forward = auto
       ? 1
       : dy + key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown");
@@ -471,46 +574,78 @@ async function init() {
       if (pos.room === 5.72 || pos.room === 0) entering = 0;
       dirty = true;
     }
-    if (forward) {
-      if (!drag) {
-        const smooth = Math.exp(-dt * 1.55);
-        const lookout = auto
-          ? 1 -
-            T.MathUtils.smootherstep(Math.abs(pos.s - r.marks.展望台), 4, 30)
-          : 0;
-        pos.yaw = pos.yaw * smooth - 1.59 * lookout * (1 - smooth);
-        pos.pitch = pos.pitch * smooth - 0.28 * lookout * (1 - smooth);
+    if (free) {
+      if (forward || side) {
+        const length =
+          (dt * (keys.has("ShiftLeft") ? 4.8 : 2.54)) /
+          Math.max(1, Math.hypot(forward, side));
+        const heading = free.yaw + pos.yaw,
+          cs = Math.cos(heading),
+          sn = Math.sin(heading);
+
+        moveFree(
+          pos,
+          free,
+          length * (cs * side - sn * forward),
+          -length * (cs * forward + sn * side),
+          resolve,
+        );
+        if (pos.s > end) {
+          pos.s = end;
+          setFree(null);
+          pos.yaw = 0;
+        }
+        dirty = true;
       }
-      advance(dt * 1.65 * forward * (pos.room || pos.s > r.end ? 1 : rate));
-    }
-    if (side || forward) {
-      if (Math.abs(pos.s - cafe) < 2.3 && side < 0) {
-        pos.s = cafe;
-        pos.room = clamp(pos.room - side * dt * 2, 0, 8.27);
-      } else if (pos.room > 0)
-        pos.room = clamp(pos.room - side * dt * 2, 0, 8.27);
-      else {
-        const w =
-          pos.s > r.end + 14
-            ? Math.min(15, 1.4 + (pos.s - r.end - 14) * 4)
-            : pos.s > r.end - 6
-              ? 1.4
-              : pos.s > r.streetStart && pos.s < r.streetEnd
-                ? 2.18
-                : r.width(pos.s) - 0.91;
-        pos.side = clamp(pos.side + side * dt * 2, -w, w);
+    } else {
+      if (forward) {
+        if (!drag) {
+          const smooth = Math.exp(-dt * 1.55);
+          const lookout = auto
+            ? 1 -
+              T.MathUtils.smootherstep(Math.abs(pos.s - r.marks.展望台), 4, 30)
+            : 0;
+          pos.yaw = pos.yaw * smooth - 1.59 * lookout * (1 - smooth);
+          pos.pitch = pos.pitch * smooth - 0.28 * lookout * (1 - smooth);
+        }
+        advance(dt * 1.65 * forward * (pos.room || pos.s > r.end ? 1 : rate));
       }
-      dirty = true;
+      if (side || forward) {
+        if (Math.abs(pos.s - cafe) < 2.3 && side < 0) {
+          pos.s = cafe;
+          pos.room = clamp(pos.room - side * dt * 2, 0, 8.27);
+        } else if (pos.room > 0)
+          pos.room = clamp(pos.room - side * dt * 2, 0, 8.27);
+        else {
+          const w =
+            pos.s > r.end + 14
+              ? Math.min(15, 1.4 + (pos.s - r.end - 14) * 4)
+              : pos.s > r.end - 6
+                ? 1.4
+                : pos.s > r.streetStart && pos.s < r.streetEnd
+                  ? 2.18
+                  : r.width(pos.s) - 0.91;
+          pos.side = clamp(pos.side + side * dt * 2, -w, w);
+        }
+        dirty = true;
+      }
     }
-    sea.material.uniforms.time.value = t * 0.001;
-    if (dirty || moving !== playing) paint(moving);
+    if (
+      dirty ||
+      moving !== playing ||
+      (!document.hidden && !reduced.matches && t - lastPaint > 42)
+    ) {
+      paint(moving);
+      lastPaint = t;
+    }
     playing = moving;
     requestAnimationFrame(step);
   }
   addEventListener("resize", resize);
   resize();
   light();
-  jump(window.plan?.start || 0);
+  if (window.plan?.start === 7 || location.hash === "#port") port();
+  else jump(window.plan?.start || 0);
   paint(false);
   $("wait").hidden = true;
   requestAnimationFrame(step);
