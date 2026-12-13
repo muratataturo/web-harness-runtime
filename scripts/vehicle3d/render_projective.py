@@ -259,11 +259,11 @@ for frame in request["render_frames"]:
     scene.render.filepath = str(file)
     bpy.ops.render.render(write_still=True)
     checks.append(
-        dict(
-            frame=frame,
-            max_projection_error_px=max_error,
-            sha256=hashlib.sha256(file.read_bytes()).hexdigest(),
-        )
+        {
+            "frame": frame,
+            "max_projection_error_px": max_error,
+            "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+        }
     )
 scene["method"] = (
     "All photographs used for display only"
@@ -319,7 +319,10 @@ def setup_review():
         corners = np.array([list(point) for point in optics.view_frame(scene=scene)])
         corners = corners[:, :2] / -corners[:, 2, None]
         view = np.array(cam.matrix_world.inverted())
-        points = vertices @ view[:3, :3].T + view[:3, 3]
+        # Check the 3D transform without a BLAS call on a strided 3x3 slice.
+        points = np.einsum("ij,nj->ni", view[:3, :3], vertices) + view[:3, 3]
+        if not np.isfinite(points).all():
+            raise ValueError(f"Invalid review coordinates for {label}")
         depth = -points[:, 2]
         if depth.min() <= optics.clip_start or depth.max() >= optics.clip_end:
             raise ValueError(f"Review camera {label} clips depth")
@@ -354,18 +357,18 @@ review_margins = setup_review() if request.get("review") else {}
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "projective.blend"))
 (OUT / "projective-render-checks.json").write_text(
     json.dumps(
-        dict(
-            checks=checks,
-            source_frames=request["source_frames"],
-            source_image_count=len(request["source_frames"]),
-            renderer=bpy.app.version_string,
-            device=scene.cycles.device,
-            filter_width=scene.cycles.filter_width,
-            dither=scene.render.dither_intensity,
-            derived=derived,
-            review_margins=review_margins,
-            review_vertices=len(mesh.vertices),
-        ),
+        {
+            "checks": checks,
+            "source_frames": request["source_frames"],
+            "source_image_count": len(request["source_frames"]),
+            "renderer": bpy.app.version_string,
+            "device": scene.cycles.device,
+            "filter_width": scene.cycles.filter_width,
+            "dither": scene.render.dither_intensity,
+            "derived": derived,
+            "review_margins": review_margins,
+            "review_vertices": len(mesh.vertices),
+        },
         indent=2,
     )
 )

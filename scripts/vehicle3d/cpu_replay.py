@@ -1,4 +1,4 @@
-"""Repeat only the reflected texture pass on a completed pre-reflection run."""
+"""Resume from verified CPU textures before the reflection or bumper pass."""
 
 import argparse
 import json
@@ -7,6 +7,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import side_bound
 from cpu_study import control
 from framing import texture_mask
 from part_study import checked, render_models, save, score
@@ -34,7 +35,21 @@ def validate(request, checks, records, bundle):
             raise ValueError("Mismatched surface, rig or prior texture")
 
 
-def build(base, out, cache):
+def require_stage(layers, x, f, after_reflection):
+    from cpu_detail import reflection_angle
+
+    if "detail_weight" not in layers or any(
+        k.startswith(("hatch_", "cap_")) for k in layers
+    ):
+        raise ValueError("Missing detail or bumpers already processed")
+    expected = after_reflection and reflection_angle(f, x) <= 4
+    if any(k.startswith("reflected_") for k in layers) != expected or (
+        expected and "reflected_weight" not in layers
+    ):
+        raise ValueError("Inconsistent cached reflection stage")
+
+
+def build(base, out, cache, *, after_reflection=False):
     from cpu_detail import reflected
 
     render, views = base / "render", base / "stereo"
@@ -65,6 +80,7 @@ def build(base, out, cache):
         )
         for i in TRAIN
     }
+    maps = side_bound.distances(photos)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -85,12 +101,12 @@ def build(base, out, cache):
         surface = f"surface-{f:02}.npz"
         with np.load(checked(views / surface, row["surface_sha256"])) as a:
             layers = dict(a)
-        if "detail_weight" not in layers or any(
-            k.startswith("reflected_") for k in layers
-        ):
-            raise ValueError("Missing detail or already reflected")
+        require_stage(layers, x, f, after_reflection)
         pred = rgb.astype("f")
-        layers.update(reflected(pred, f, x, body, faces, photos))
+        if not after_reflection:
+            layers.update(reflected(pred, f, x, body, faces, photos))
+            pred = pred.round().clip(0, 255).astype("f")
+        layers.update(side_bound.composite(pred, f, x, body, faces, photos, maps))
         np.savez_compressed(stereo / surface, **layers)
         img = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
         img.save(stereo / name)
@@ -108,9 +124,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for opt in ["previous", "output", "cache-dir", "blender"]:
         parser.add_argument("--" + opt, type=Path, required=True)
+    parser.add_argument(
+        "--after-reflection",
+        action="store_true",
+        help="Use the previous run with the opposite-side pass already applied",
+    )
     args = parser.parse_args()
     out = args.output.resolve()
-    build(args.previous, out, args.cache_dir)
+    build(args.previous, out, args.cache_dir, after_reflection=args.after_reflection)
     render_models(args.blender, args.cache_dir, out)
     control(args.cache_dir, out, args.blender)
     raise SystemExit(score(args.cache_dir, args.previous / "render", out))

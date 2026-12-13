@@ -54,6 +54,29 @@ def check_details(data, f, training):
                 or not np.isfinite(local).all()
             ):
                 raise ValueError("Invalid local detail registration")
+    if "cap_shift_px" in data:
+        shift = data["cap_shift_px"]
+        if (
+            shift.shape != (208, 1160)
+            or not np.isfinite(shift).all()
+            or np.any(abs(shift) > 4.34001)
+            or np.any(shift[[0, -1]])
+        ):
+            raise ValueError("Invalid side envelope")
+    hatch = {"hatch_origin", "hatch_weight", "hatch_sources"}
+    if hatch.intersection(data.keys()):
+        if not hatch.issubset(data.keys()) or "cap_shift_px" not in data:
+            raise ValueError("Incomplete rear hatch pass")
+        weight = data["hatch_weight"]
+        patch(data["hatch_origin"], weight)
+        sources = list(data["hatch_sources"])
+        if (
+            sources != [f - 1, f - 2]
+            or not set(sources).issubset(training)
+            or weight.max() > 0.74001
+        ):
+            raise ValueError("Invalid rear hatch pass")
+
     reflected = {
         "reflected_source",
         "reflected_weight",

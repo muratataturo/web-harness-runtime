@@ -369,6 +369,12 @@ def reflected_weight(prior, value, points, support, penalty):
     ).astype("f")
 
 
+def reflection_angle(f, x):
+    m = turning_pose(f, x)
+    other = projection(opposite_view(f), x)
+    return abs(np.degrees(np.arcsin(m[2, 2]) - np.arcsin(other[2, 2])))
+
+
 def reflected(image, f, x, body, faces, photos):
     """Use a second angle of the opposite side only for similar elevations."""
     if f not in TEST or set(photos) != set(TRAIN):
@@ -376,7 +382,7 @@ def reflected(image, f, x, body, faces, photos):
     i = opposite_view(f)
     m = turning_pose(f, x)
     other = projection(i, x) @ np.diag([1, -1, 1, 1])
-    angle = abs(np.degrees(np.arcsin(m[2, 2]) - np.arcsin(other[2, 2])))
+    angle = reflection_angle(f, x)
     if angle > 4:
         return {}
     depth, support = surface(m, body, faces)

@@ -13,6 +13,7 @@ import numpy as np
 import perimeter
 import plate_fit
 import side_aperture
+import side_bound
 import sill_gap
 import studio_floor
 from cpu_bake import bake
@@ -153,6 +154,7 @@ def build(cache, render, stereo, out, learn_detail=False):
             i: Image.open(cache / "references" / f"spin-{i:02}.jpg").convert("RGB")
             for i in TRAIN
         }
+        maps = side_bound.distances(full)
         net, report = cpu_detail.calibrate(params, body, faces, full, labels)
         rig_file = target / "component-rig.json"
         rig = json.loads(rig_file.read_text())
@@ -241,6 +243,11 @@ def build(cache, render, stereo, out, learn_detail=False):
             pred = adjusted.round().clip(0, 255).astype("uint8")
             adjusted = pred.astype("f")
             layers.update(cpu_detail.reflected(adjusted, f, params, body, faces, full))
+            pred = adjusted.round().clip(0, 255).astype("uint8")
+            adjusted = pred.astype("f")
+            layers.update(
+                side_bound.composite(adjusted, f, params, body, faces, full, maps)
+            )
             pred = adjusted.round().clip(0, 255).astype("uint8")
         np.savez_compressed(surface, depth=z, origin=[128, 64], shift=shift, **layers)
         img = Image.fromarray(pred)

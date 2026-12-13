@@ -1,11 +1,11 @@
 {
   "scores03": {
-    "pixels": 0,
-    "windows": 0,
-    "ceiling": 0.9242712442261904,
-    "outside_gap": 0.02572875577380951,
-    "affine_ceiling": 0.9524418472331335,
-    "best_window_mean": 0.934494701819992
+    "pixels": 4245,
+    "windows": 12367,
+    "ceiling": 0.9377362567603188,
+    "outside_gap": 0.012263743239681157,
+    "affine_ceiling": 0.9529214397140089,
+    "best_window_mean": 0.9354894924296994
   },
   "fixed03": {
     "pixels": 0,
@@ -15,12 +15,12 @@
     "affine_ceiling": 0.8877734089244413
   },
   "scores06": {
-    "pixels": 0,
-    "windows": 0,
-    "ceiling": 0.9350826852148665,
-    "outside_gap": 0.014917314785133473,
-    "affine_ceiling": 0.9588760360335437,
-    "best_window_mean": 0.9455007043600154
+    "pixels": 5624,
+    "windows": 14477,
+    "ceiling": 0.9549957444855777,
+    "outside_gap": 0.0,
+    "affine_ceiling": 0.9597276766570476,
+    "best_window_mean": 0.9464855343235913
   },
   "fixed06": {
     "pixels": 0,
@@ -30,12 +30,12 @@
     "affine_ceiling": 0.893464757822047
   },
   "scores09": {
-    "pixels": 0,
-    "windows": 0,
-    "ceiling": 0.9342125926713619,
-    "outside_gap": 0.015787407328638037,
-    "affine_ceiling": 0.9604855024739768,
-    "best_window_mean": 0.9437829197936555
+    "pixels": 4448,
+    "windows": 12686,
+    "ceiling": 0.9418209692827507,
+    "outside_gap": 0.008179030717249236,
+    "affine_ceiling": 0.9608418525505993,
+    "best_window_mean": 0.944735535332131
   },
   "fixed09": {
     "pixels": 0,
@@ -45,12 +45,12 @@
     "affine_ceiling": 0.8830679546817435
   },
   "scores12": {
-    "pixels": 79228,
-    "windows": 97631,
-    "ceiling": 0.9812981296843419,
-    "outside_gap": 0.0,
+    "pixels": 0,
+    "windows": 0,
+    "ceiling": 0.9035586605788578,
+    "outside_gap": 0.04644133942114215,
     "affine_ceiling": 0.938854022899208,
-    "best_window_mean": 0.9212250146313808
+    "best_window_mean": 0.9182267965980345
   },
   "fixed12": {
     "pixels": 0,
@@ -60,12 +60,12 @@
     "affine_ceiling": 0.8603091502004281
   },
   "scores15": {
-    "pixels": 60036,
-    "windows": 80191,
-    "ceiling": 0.9833446064938238,
-    "outside_gap": 0.0,
+    "pixels": 0,
+    "windows": 0,
+    "ceiling": 0.9199106442998525,
+    "outside_gap": 0.03008935570014748,
     "affine_ceiling": 0.9453723700460304,
-    "best_window_mean": 0.9297447965384638
+    "best_window_mean": 0.9273189436812377
   },
   "fixed15": {
     "pixels": 0,
@@ -90,12 +90,12 @@
     "affine_ceiling": 0.8782148242809698
   },
   "scores21": {
-    "pixels": 0,
-    "windows": 0,
-    "ceiling": 0.9054952647928655,
-    "outside_gap": 0.044504735207134494,
-    "affine_ceiling": 0.9337963926222221,
-    "best_window_mean": 0.9210019098306784
+    "pixels": 12280,
+    "windows": 19119,
+    "ceiling": 0.9280006729945954,
+    "outside_gap": 0.021999327005404523,
+    "affine_ceiling": 0.9361205046798884,
+    "best_window_mean": 0.922740408250661
   },
   "fixed21": {
     "pixels": 0,
@@ -105,12 +105,12 @@
     "affine_ceiling": 0.8828903739400086
   },
   "scores24": {
-    "pixels": 0,
-    "windows": 0,
-    "ceiling": 0.9382427974801133,
-    "outside_gap": 0.011757202519886656,
-    "affine_ceiling": 0.9568412412440854,
-    "best_window_mean": 0.9466452408858745
+    "pixels": 1488,
+    "windows": 6461,
+    "ceiling": 0.9437826884962627,
+    "outside_gap": 0.006217311503737277,
+    "affine_ceiling": 0.9570617030665031,
+    "best_window_mean": 0.947011011838853
   },
   "fixed24": {
     "pixels": 0,
@@ -120,12 +120,12 @@
     "affine_ceiling": 0.8892112842685309
   },
   "scores27": {
-    "pixels": 0,
-    "windows": 0,
-    "ceiling": 0.9352442345466497,
-    "outside_gap": 0.014755765453350222,
-    "affine_ceiling": 0.9543596927311239,
-    "best_window_mean": 0.9431380517600055
+    "pixels": 1338,
+    "windows": 6827,
+    "ceiling": 0.938204327845455,
+    "outside_gap": 0.011795672154544912,
+    "affine_ceiling": 0.9543715120967443,
+    "best_window_mean": 0.9432378016971074
   },
   "fixed27": {
     "pixels": 0,
@@ -135,12 +135,12 @@
     "affine_ceiling": 0.8687372059154196
   },
   "scores30": {
-    "pixels": 78419,
-    "windows": 101361,
-    "ceiling": 0.9808230966573265,
-    "outside_gap": 0.0,
+    "pixels": 0,
+    "windows": 0,
+    "ceiling": 0.8999235604835222,
+    "outside_gap": 0.05007643951647778,
     "affine_ceiling": 0.9332736175133709,
-    "best_window_mean": 0.915262433764728
+    "best_window_mean": 0.9126907762633419
   },
   "fixed30": {
     "pixels": 0,
@@ -150,12 +150,12 @@
     "affine_ceiling": 0.8347129166205407
   },
   "scores33": {
-    "pixels": 55070,
-    "windows": 77332,
-    "ceiling": 0.9728235963958872,
-    "outside_gap": 0.0,
+    "pixels": 0,
+    "windows": 0,
+    "ceiling": 0.9013902575732741,
+    "outside_gap": 0.04860974242672589,
     "affine_ceiling": 0.9353149831812668,
-    "best_window_mean": 0.917682240283115
+    "best_window_mean": 0.9156554227516814
   },
   "fixed33": {
     "pixels": 0,
@@ -165,12 +165,12 @@
     "affine_ceiling": 0.775411926420498
   },
   "scores36": {
-    "pixels": 97984,
-    "windows": 131000,
-    "ceiling": 0.9770415147277288,
-    "outside_gap": 0.0,
+    "pixels": 0,
+    "windows": 0,
+    "ceiling": 0.919830017965438,
+    "outside_gap": 0.030169982034562004,
     "affine_ceiling": 0.9466801339681158,
-    "best_window_mean": 0.9318381758113249
+    "best_window_mean": 0.9294355860148703
   },
   "fixed36": {
     "pixels": 0,
