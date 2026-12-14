@@ -206,6 +206,7 @@ def finish(image, f, x, body, faces, photos, depth, gap):
     neighbours["plane_delta"] = change.round().astype("int8")
     neighbours["plane_depth_mm"] = (plane * 1000).round().astype("int32")
     mask |= texture_mask(Image.fromarray(image.astype("uint8")))
-    neighbours.update(reflected_detail.apply(image, views.pairs, views.shifts_px))
-    final = Image.fromarray(image.astype("uint8"))
-    return pairs | neighbours, final, mask | texture_mask(final)
+    evidence, final, coverage = reflected_detail.finish(
+        image, views.pairs, views.shifts_px, views.height_m
+    )
+    return pairs | neighbours | evidence, final, mask | coverage

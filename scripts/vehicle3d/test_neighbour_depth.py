@@ -247,6 +247,13 @@ class NeighbourTests(unittest.TestCase):
         for invalid in (vote * 0 + 8, vote * 0 - 8, vote.T, vote.astype("f")):
             with self.assertRaises(ValueError):
                 check_neighbours(reflected | {"symmetric_delta": invalid}, 36, TRAIN)
+        phase = {"phase_delta": vote * 0 - 6}
+        check_neighbours(reflected | phase, 36, TRAIN)
+        with self.assertRaises(ValueError):
+            check_neighbours(data | phase, 36, TRAIN)
+        for invalid in (vote * 0 - 7, vote * 0 + 7, vote.astype("f"), vote.T):
+            with self.assertRaises(ValueError):
+                check_neighbours(reflected | {"phase_delta": invalid}, 36, TRAIN)
         for key in ("plane_delta", "plane_depth_mm"):
             reflected.pop(key)
         with self.assertRaises(ValueError):

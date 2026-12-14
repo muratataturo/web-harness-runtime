@@ -12,6 +12,7 @@ import depth_posterior
 import neighbour_depth as nd
 import numpy as np
 import pair_confidence as pc
+import phase_detail
 import plane_support
 import reflected_detail
 import side_visibility
@@ -146,6 +147,10 @@ def neighbours(f, x, body, faces, patch, photos, views):
     plane, _ = plane_support.estimate(visible, views, mm, stereo, m, x, f)
     planar = (visible + plane[..., None]).round().clip(0, 255).astype("f")
     common = reflected_detail.estimate(planar, views.pairs, views.shifts_px)
+    reflected = (planar + common[..., None]).round().clip(0, 255).astype("f")
+    phase = phase_detail.estimate(
+        reflected, views.pairs, views.shifts_px, views.height_m
+    )
     return (
         near,
         detail,
@@ -156,7 +161,8 @@ def neighbours(f, x, body, faces, patch, photos, views):
         refined,
         visible,
         planar,
-        planar + common[..., None],
+        reflected,
+        reflected + phase[..., None],
     )
 
 
@@ -181,7 +187,7 @@ def mixed_patch(f, prior, clean):
 def stress_scores(f, prior, views, ref, fg):
     # Never export this reconstruction. It contains pieces of the training target.
     mixed = mixed_patch(f, prior, ref[REGION])
-    change = reflected_detail.estimate(mixed, views.pairs, views.shifts_px)
+    change = phase_detail.estimate(mixed, views.pairs, views.shifts_px, views.height_m)
     return [assess(p, ref, fg) for p in (mixed, mixed + change[..., None])]
 
 
@@ -219,7 +225,7 @@ def audit(root, cache, *, stress=False):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility, local planes and reflected detail",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility, local planes, reflected detail and local phase",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -238,6 +244,7 @@ def audit(root, cache, *, stress=False):
     print("Visibility above depth", (scores[:, 12] > scores[:, 11]).sum(0))
     print("Planes above visibility", (scores[:, 13] > scores[:, 12]).sum(0))
     print("Reflected above planes", (scores[:, 14] > scores[:, 13]).sum(0))
+    print("Phase above reflected", (scores[:, 15] > scores[:, 14]).sum(0))
     if stress:
         before, after = np.stack(synthetic, axis=1)
         if not np.isfinite([before, after]).all():

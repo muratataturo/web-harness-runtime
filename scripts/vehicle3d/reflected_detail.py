@@ -1,6 +1,7 @@
 """Confirm reflected detail against both real neighbours on a calibrated turntable."""
 
 import numpy as np
+import phase_detail
 from angular_contrast import refine
 from cpu_bundle import projection
 from cpu_capture import turning_pose
@@ -8,7 +9,7 @@ from edge_consensus import sources
 from framing import texture_mask
 from orbit_refinement import rays_to
 from pair_confidence import aligned_pairs, coherence
-from part_geometry import blur, grid
+from part_geometry import blur, grid, rays
 from perimeter import REGION, surface
 from PIL import Image
 from refine_photometric import TEST, TRAIN
@@ -79,6 +80,19 @@ def apply(image, pairs, shifts):
     return {"symmetric_delta": delta.round().astype("int8")}
 
 
+def finish(image, pairs, shifts, height):
+    """Preserve coverage from both passes for full runs and cache replays."""
+    evidence = apply(image, pairs, shifts)
+    mask = texture_mask(Image.fromarray(image.astype("uint8")))
+    patch = image[REGION]
+    delta = phase_detail.estimate(patch, pairs, shifts, height)
+    patch += delta[..., None]
+    patch[:] = patch.round().clip(0, 255)
+    evidence["phase_delta"] = delta.round().astype("int8")
+    result = Image.fromarray(image.astype("uint8"))
+    return evidence, result, mask | texture_mask(result)
+
+
 def validate_cache(layers, f, photos):
     from publish_refinement import check_details
 
@@ -88,7 +102,7 @@ def validate_cache(layers, f, photos):
         or "plane_depth_mm" not in layers
         or "pair_sources" not in layers
         or not np.array_equal(layers["pair_sources"], sources(f))
-        or any(k.startswith("symmetric_") for k in layers)
+        or any(k.startswith(("symmetric_", "phase_")) for k in layers)
     ):
         raise ValueError("Expected an unmodified local plane run with training sources")
     check_details(layers, f, TRAIN)
@@ -121,6 +135,7 @@ def replay(rgb, layers, f, x, body, faces, photos, projector, expected):
         )
     )
     image = rgb.astype("f")
-    detail = apply(image, pairs, shifts)
-    result = Image.fromarray(image.astype("uint8"))
-    return detail, result, old | texture_mask(result)
+    eye, ray = rays(camera, uv)
+    height = eye[2] + ray[..., 2] * z
+    detail, result, mask = finish(image, pairs, shifts, height)
+    return detail, result, old | mask

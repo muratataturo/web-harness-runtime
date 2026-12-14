@@ -21,6 +21,13 @@ def pitch_difference(camera, reflected):
     return abs(np.degrees(np.arcsin(camera[2, 2]) - np.arcsin(reflected[2, 2])))
 
 
+def roof_guard(height, shift):
+    # A common shift near a pixel can double the rails at the roof line.
+    roof = expit((height - 1.05) * 30)
+    motion = expit((shift - 0.75) * 12)
+    return 1 - 0.95 * motion * roof
+
+
 def weights(views, side_offsets_mm):
     # Both depth sweeps start at the same smoothed hull surface.
     common = views.offsets_mm[0].astype("f") / 1000
@@ -30,10 +37,7 @@ def weights(views, side_offsets_mm):
     mirror = np.exp(
         -((views.pitch_difference_deg / 4) ** 4) - (shifts[1:].mean() / 0.42) ** 2
     )
-    # A common shift near a pixel can double the rails at the roof line.
-    roof = expit((views.height_m - 1.05) * 30)
-    motion = expit((shifts[0] - 0.75) * 12)
-    return 0.88 * agreement + 0.12, mirror, 1 - 0.95 * roof * motion
+    return 0.88 * agreement + 0.12, mirror, roof_guard(views.height_m, shifts[0])
 
 
 def correction(patch, views, adjacent, side_offsets_mm):

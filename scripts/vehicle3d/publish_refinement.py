@@ -188,6 +188,11 @@ def check_neighbours(data, f, training):
         if symmetric != {"symmetric_delta"} or not planes:
             raise ValueError("Incomplete reflected detail evidence")
         corrections.append(("symmetric_delta", 7, (370, 880)))
+    phase = {k for k in data if k.startswith("phase_")}
+    if phase:
+        if phase != {"phase_delta"} or not symmetric:
+            raise ValueError("Incomplete phase evidence")
+        corrections.append(("phase_delta", 6, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -877,7 +882,15 @@ def check_details(data, f, training):
         check_confidence(data)
     if any(
         k.startswith(
-            ("neighbour_", "vote_", "posterior_", "visible_", "plane_", "symmetric_")
+            (
+                "neighbour_",
+                "vote_",
+                "posterior_",
+                "visible_",
+                "plane_",
+                "symmetric_",
+                "phase_",
+            )
         )
         for k in data
     ):
@@ -1522,6 +1535,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             visible_views = set()
             plane_views = set()
             symmetric_views = set()
+            phase_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1567,6 +1581,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         plane_views.add(f)
                     if "symmetric_delta" in data:
                         symmetric_views.add(f)
+                    if "phase_delta" in data:
+                        phase_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1707,6 +1723,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if symmetric_views != set(TEST):
                     raise ValueError("Incomplete reflected detail estimates")
                 interpolation += "反対側の写真を左右反転して投影し、前後の学習写真と補正方向が合う場所の明るさを調整しました。"
+            if phase_views:
+                if phase_views != set(TEST):
+                    raise ValueError("Incomplete phase estimates")
+                interpolation += "写真の組ごとに局所的なずれを推定し、複数の組で補正の向きが一致する細部を調整しました。位置ずれが大きい場合は屋根付近の補正を弱めました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:
