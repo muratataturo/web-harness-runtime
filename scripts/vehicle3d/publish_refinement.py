@@ -175,6 +175,14 @@ def check_neighbours(data, f, training):
                 ("visible_delta", 10, (370, 880)),
             ]
         )
+    planes = {k for k in data if k.startswith("plane_")}
+    if planes:
+        if planes != {"plane_delta", "plane_depth_mm"} or not visible:
+            raise ValueError("Incomplete local plane evidence")
+        z = data["plane_depth_mm"]
+        if z.dtype != np.int32 or z.shape != (124, 294) or z.min() <= 0:
+            raise ValueError("Invalid local plane depth")
+        corrections.append(("plane_delta", 6, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -863,7 +871,8 @@ def check_details(data, f, training):
     if any(k.startswith("confidence_") for k in data):
         check_confidence(data)
     if any(
-        k.startswith(("neighbour_", "vote_", "posterior_", "visible_")) for k in data
+        k.startswith(("neighbour_", "vote_", "posterior_", "visible_", "plane_"))
+        for k in data
     ):
         check_neighbours(data, f, training)
     if any(k.startswith("edge_") for k in data):
@@ -1504,6 +1513,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             vote_views = set()
             posterior_views = set()
             visible_views = set()
+            plane_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1545,6 +1555,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         posterior_views.add(f)
                     if "visible_delta" in data:
                         visible_views.add(f)
+                    if "plane_delta" in data:
+                        plane_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1677,6 +1689,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if visible_views != set(TEST):
                     raise ValueError("Incomplete side visibility estimates")
                 interpolation += "回転方向の手前と先の各2枚で奥行きを別々に推定し、手前の面に隠れた場所では、その写真からの補正を弱めました。"
+            if plane_views:
+                if plane_views != set(TEST):
+                    raise ValueError("Incomplete local plane estimates")
+                interpolation += "9×9画素ごとに13通りの奥行きを比べ、前後どちらかの写真と模様がよく合う位置、手前のタイヤとドア下の隙間では補正を弱めました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

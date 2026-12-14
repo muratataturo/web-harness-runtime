@@ -177,6 +177,23 @@ class ComparisonTests(unittest.TestCase):
         ratios = (2 * gains * 0.003 + 0.0009) / (0.0109 + 0.01 * gains**2)
         self.assertAlmostEqual(affine_ceiling(v, v, 0.3 * v), ratios.max(), places=8)
 
+    def test_change_grouped_before_threshold_crossing(self):
+        from compare_runs import change_balance
+
+        a = np.array([0.96, 0.95, 0.86, 0.92])
+        b = np.array([0.93, 0.96, 0.89, 0.98])
+        score = change_balance(b, a)
+        self.assertEqual(score["previous_high_fraction"], 0.5)
+        self.assertAlmostEqual(score["change_from_high"], -0.005)
+        self.assertAlmostEqual(score["change_from_low"], 0.0225)
+        for prev in (a, a * 0, a * 0 + 1):
+            row = change_balance(b, prev)
+            self.assertAlmostEqual(
+                row["change_from_low"] + row["change_from_high"], (b - prev).mean()
+            )
+        with self.assertRaises(ValueError):
+            change_balance(a, b * np.nan)
+
     def test_slow_progress_and_cancellation(self):
         from compare_runs import change_balance
 

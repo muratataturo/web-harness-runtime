@@ -157,7 +157,12 @@ def change_balance(current, previous):
     """Separate improvements and regressions using the same window denominator."""
     if current.shape != previous.shape or not current.size:
         raise ValueError("Mismatched local SSIM maps")
+    if not np.isfinite(current).all() or not np.isfinite(previous).all():
+        raise ValueError("Nonfinite local SSIM")
     delta = current - previous
+    # Group by the earlier run only. A window crossing the target stays in
+    # its original group. Keep the denominator fixed even for empty groups.
+    high = previous >= TARGET["ssim"]
     gain = float(np.maximum(delta, 0).mean())
     loss = float(np.maximum(-delta, 0).mean())
     gap = TARGET["ssim"] - float(previous.mean())
@@ -165,6 +170,9 @@ def change_balance(current, previous):
     # Review small or negative progress. This is independent of acceptance.
     return {
         "gain": gain,
+        "previous_high_fraction": float(high.mean()),
+        "change_from_high": float(np.where(high, delta, 0).mean()),
+        "change_from_low": float(np.where(high, 0, delta).mean()),
         "loss": loss,
         "slow_progress": bool(remaining > 0 and gain - loss < 0.05 * max(0, gap)),
         "gap_without_losses": max(0.0, gap - gain),

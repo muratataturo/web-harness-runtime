@@ -5,6 +5,7 @@ import angular_vote
 import depth_agreement
 import depth_posterior
 import numpy as np
+import plane_support
 import side_visibility
 import visibility_pairs as vp
 from cpu_bundle import TRAIN, projection
@@ -188,5 +189,20 @@ def finish(image, f, x, body, faces, photos, depth, gap):
     neighbours["visible_delta"] = delta.round().astype("int8")
     neighbours["visible_offset_mm"] = (1000 * dz).round().astype("int8")
     neighbours["visible_weight"] = (support.clip(0, 1) * 255).round().astype("uint8")
+    mask |= texture_mask(Image.fromarray(image.astype("uint8")))
+    change, plane = plane_support.estimate(
+        patch,
+        views,
+        neighbours["neighbour_offset_mm"],
+        stereo,
+        turning_pose(f, x),
+        x,
+        f,
+        gap,
+    )
+    patch += change[..., None]
+    patch[:] = patch.round().clip(0, 255)
+    neighbours["plane_delta"] = change.round().astype("int8")
+    neighbours["plane_depth_mm"] = (plane * 1000).round().astype("int32")
     final = Image.fromarray(image.astype("uint8"))
     return pairs | neighbours, final, mask | texture_mask(final)

@@ -226,6 +226,22 @@ class NeighbourTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_neighbours(data | change, 36, TRAIN)
 
+        plane = np.full((124, 294), 9500, "int32")
+        data.update(plane_delta=vote * 0, plane_depth_mm=plane)
+        check_neighbours(data, 36, TRAIN)
+        for key in ("visible_weight", "plane_delta", "plane_depth_mm"):
+            with self.assertRaises(ValueError):
+                check_neighbours({k: v for k, v in data.items() if k != key}, 36, TRAIN)
+        for change in (
+            {"plane_extra": vote},
+            {"plane_delta": vote * 0 + 7},
+            {"plane_depth_mm": plane.T},
+            {"plane_depth_mm": plane * 0},
+            {"plane_depth_mm": plane.astype("f")},
+        ):
+            with self.assertRaises(ValueError):
+                check_neighbours(data | change, 36, TRAIN)
+
     def test_z_buffer_and_outside(self):
         z = np.full((16, 32), 10, "f")
         z[:, 16:] += 0.20

@@ -12,6 +12,7 @@ import depth_posterior
 import neighbour_depth as nd
 import numpy as np
 import pair_confidence as pc
+import plane_support
 import side_visibility
 import visibility_pairs as vp
 from cpu_bundle import projection
@@ -120,14 +121,13 @@ def neighbours(f, x, body, faces, patch, photos, views):
     voted = (protected + delta[..., None]).round().clip(0, 255).astype("f")
     if ids[1:3] != sources(f)[:2]:
         raise ValueError("Bracketing sources changed")
+    stereo = ([blur(photos[i], 0.72) for i in ids[1:3]], maps[1:3], blur(z, 3))
     narrow, _ = depth_posterior.estimate(
         voted,
         views,
         (obs[0][1], obs[1][0]),
         mm,
-        [blur(photos[i], 0.72) for i in ids[1:3]],
-        maps[1:3],
-        blur(z, 3),
+        *stereo,
     )
     refined = (voted + narrow[..., None]).round().clip(0, 255).astype("f")
     delta, _, _ = side_visibility.estimate(
@@ -140,6 +140,9 @@ def neighbours(f, x, body, faces, patch, photos, views):
         mm,
         shifts,
     )
+    visible = (refined + delta[..., None]).round().clip(0, 255).astype("f")
+    # The internal rig has no fitted floor opening.
+    plane, _ = plane_support.estimate(visible, views, mm, stereo, m, x, f)
     return (
         near,
         detail,
@@ -148,7 +151,8 @@ def neighbours(f, x, body, faces, patch, photos, views):
         protected,
         voted,
         refined,
-        refined + delta[..., None],
+        visible,
+        visible + plane[..., None],
     )
 
 
@@ -190,7 +194,7 @@ def audit(root, cache):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement and visibility",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility and local planes",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -207,6 +211,7 @@ def audit(root, cache):
     print("Vote above protected", (scores[:, 10] > scores[:, 9]).sum(0))
     print("Depth above vote", (scores[:, 11] > scores[:, 10]).sum(0))
     print("Visibility above depth", (scores[:, 12] > scores[:, 11]).sum(0))
+    print("Planes above visibility", (scores[:, 13] > scores[:, 12]).sum(0))
     return scores
 
 
