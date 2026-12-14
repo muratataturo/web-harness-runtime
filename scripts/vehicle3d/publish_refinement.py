@@ -212,6 +212,14 @@ def check_neighbours(data, f, training):
             raise ValueError("Invalid adaptive training centres")
         validate_weights(data["adaptive_weights"])
         corrections.append(("adaptive_delta", 7, (370, 880)))
+    sided = {k for k in data if k.startswith("sided_")}
+    if sided:
+        from sided_detail import FEATURES
+
+        if not adaptive or sided != {"sided_delta", "sided_weights"}:
+            raise ValueError("Incomplete sided detail evidence")
+        validate_weights(data["sided_weights"], size=FEATURES)
+        corrections.append(("sided_delta", 7, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -910,6 +918,7 @@ def check_details(data, f, training):
                 "symmetric_",
                 "phase_",
                 "adaptive_",
+                "sided_",
             )
         )
         for k in data
@@ -1605,7 +1614,12 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     if "phase_delta" in data:
                         phase_views.add(f)
                     if "adaptive_weights" in data:
-                        adaptive_weights[f] = data["adaptive_weights"].tobytes()
+                        adaptive_weights[f] = (
+                            data["adaptive_weights"].tobytes(),
+                            data["sided_weights"].tobytes()
+                            if "sided_weights" in data
+                            else None,
+                        )
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1757,6 +1771,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 ):
                     raise ValueError("Expected one common adaptive fit for all views")
                 interpolation += "学習用の10方向で模様の強さと投影の一致度から補正量を推定し、12方向すべてに共通の係数を使いました。"
+                if next(iter(adaptive_weights.values()))[1] is not None:
+                    interpolation += "さらに前後それぞれ2枚から模様の動きを推定し、見えやすい側の細部を優先しました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

@@ -17,6 +17,7 @@ import phase_detail
 import plane_support
 import reflected_detail
 import side_visibility
+import sided_detail
 import visibility_pairs as vp
 from adaptive_detail import CENTRES
 from cpu_bundle import projection
@@ -131,7 +132,7 @@ def neighbours(f, x, body, faces, patch, photos, views):
         *stereo,
     )
     refined = (voted + narrow[..., None]).round().clip(0, 255).astype("f")
-    delta, _, _ = side_visibility.estimate(
+    delta, side = side_visibility.estimate(
         refined,
         views,
         [blur(photos[i], 0.72) for i in ids],
@@ -140,6 +141,7 @@ def neighbours(f, x, body, faces, patch, photos, views):
         mask,
         mm,
         shifts,
+        training=True,
     )
     visible = (refined + delta[..., None]).round().clip(0, 255).astype("f")
     # The internal rig has no fitted floor opening.
@@ -162,7 +164,7 @@ def neighbours(f, x, body, faces, patch, photos, views):
         planar,
         reflected,
         reflected + phase[..., None],
-    )
+    ), side
 
 
 def assess(p, ref, fg):
@@ -183,15 +185,6 @@ def mixed_patch(f, prior, clean):
     return (weight * prior + (1 - weight) * clean).round().clip(0, 255)
 
 
-def stress_scores(f, prior, views, ref, fg, weights):
-    # Never export this reconstruction. It contains pieces of the training target.
-    mixed = mixed_patch(f, prior, ref[REGION])
-    change = adaptive_detail.estimate(
-        mixed, views.pairs, views.shifts_px, views.height_m, weights
-    )
-    return [assess(p, ref, fg) for p in (mixed, mixed + change[..., None])]
-
-
 def training_cases(cache, x, body, faces):
     """Generate the same internal views for fitting and leave-one-centre-out checks."""
 
@@ -207,10 +200,11 @@ def training_cases(cache, x, body, faces):
         photos = {i: read("high-res", i) for i in sources(f)}
         results, views = candidates(f, x, body, faces, photos)
         four = {i: read("high-res", i) for i in TRAIN if (i - f) % 36 in (33, 35, 2, 3)}
-        results.extend(neighbours(f, x, body, faces, results[-1], four, views))
+        stages, side = neighbours(f, x, body, faces, results[-1], four, views)
+        results.extend(stages)
         ref = read("references", f)
         results[-1] = results[-1].round().clip(0, 255).astype("f")
-        yield f, results, views, ref
+        yield f, results, views, ref, side
 
 
 def statistics(f, prior, views, ref):
@@ -222,12 +216,51 @@ def statistics(f, prior, views, ref):
     return adaptive_detail.stats(inputs, target, mixed)
 
 
-def calibrate(cache, x, body, faces):
+def training_data(cache, x, body, faces, *, audit=False):
+    """Build the second fit from first-stage predictions made without that centre."""
     rows = {}
-    for f, results, views, ref in training_cases(cache, x, body, faces):
-        rows[f] = statistics(f, results[-1], views, ref)
+    saved = {}
+    for f, results, views, ref, side in training_cases(cache, x, body, faces):
+        prior = results[-1]
+        rows[f] = statistics(f, prior, views, ref)
+        scores = []
+        if audit:
+            fg = foreground(Image.fromarray(ref))
+            scores = [assess(p, ref, fg) for p in results]
+        saved[f] = (prior, views, ref, side, scores)
         print("Calibrated training centre", f, flush=True)
-    return adaptive_detail.fit(rows)
+    stats = {}
+    for f, (prior, views, ref, side, scores) in saved.items():
+        change = adaptive_detail.estimate(
+            prior,
+            views.pairs,
+            views.shifts_px,
+            views.height_m,
+            adaptive_detail.fit(rows, exclude=f),
+        )
+        patch = (prior + change[..., None]).round().clip(0, 255)
+        target = ref[REGION].astype("f")
+        mixed = mixed_patch(f, patch, target)
+
+        def measure(p, views=views, side=side, target=target):
+            x = sided_detail.features(
+                p, views.pairs, views.shifts_px, views.height_m, side
+            )
+            return adaptive_detail.stats(x, target, p)
+
+        # Add clean examples to limit unintended changes to already sharp textures.
+        stats[f] = measure(mixed) + 0.4 * measure(target)
+        if audit:
+            saved[f] = (patch, views, ref, side, scores)
+    return rows, stats, saved
+
+
+def calibrate(cache, x, body, faces):
+    rows, stats, _ = training_data(cache, x, body, faces)
+    return sided_detail.Fit(
+        adaptive_detail.fit(rows),
+        adaptive_detail.fit(stats, size=sided_detail.FEATURES),
+    )
 
 
 def audit(root, cache, *, stress=False):
@@ -242,29 +275,27 @@ def audit(root, cache, *, stress=False):
 
     rows = []
     synthetic = []
-    training = {}
-    saved = []
-    for f, results, views, ref in training_cases(cache, x, body, faces):
+    _, stats, saved = training_data(cache, x, body, faces, audit=True)
+    for f, (patch, views, ref, side, metrics) in saved.items():
         fg = foreground(Image.fromarray(ref))
-        metrics = [assess(p, ref, fg) for p in results]
-        prior = results[-1]
-        training[f] = statistics(f, prior, views, ref)
-        saved.append((f, metrics, prior, views, ref, fg))
-    for f, metrics, prior, views, ref, fg in saved:
-        weights = adaptive_detail.fit(training, exclude=f)
-        delta = adaptive_detail.estimate(
-            prior, views.pairs, views.shifts_px, views.height_m, weights
-        )
-        metrics.append(assess(prior + delta[..., None], ref, fg))
+        weights = adaptive_detail.fit(stats, exclude=f, size=sided_detail.FEATURES)
+
+        def compare(p, views=views, weights=weights, side=side, ref=ref, fg=fg):
+            delta = sided_detail.estimate(
+                p, views.pairs, views.shifts_px, views.height_m, side, weights
+            )
+            return [assess(q, ref, fg) for q in (p, p + delta[..., None])]
+
+        metrics.extend(compare(patch))
         print(f, sources(f), np.round(metrics, 6).tolist(), flush=True)
         rows.append(metrics)
         if stress:
-            synthetic.append(stress_scores(f, prior, views, ref, fg, weights))
+            synthetic.append(compare(mixed_patch(f, patch, ref[REGION])))
     scores = np.stack(rows)
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility, local planes, reflected detail, local phase and adaptive detail",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility, local planes, reflected detail, local phase, adaptive and sided detail",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -285,6 +316,7 @@ def audit(root, cache, *, stress=False):
     print("Reflected above planes", (scores[:, 14] > scores[:, 13]).sum(0))
     print("Phase above reflected", (scores[:, 15] > scores[:, 14]).sum(0))
     print("Adaptive above phase", (scores[:, 16] > scores[:, 15]).sum(0))
+    print("Sided above adaptive", (scores[:, 17] > scores[:, 16]).sum(0))
     if stress:
         before, after = np.stack(synthetic, axis=1)
         if not np.isfinite([before, after]).all():

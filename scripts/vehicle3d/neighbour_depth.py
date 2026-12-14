@@ -8,6 +8,7 @@ import numpy as np
 import plane_support
 import reflected_detail
 import side_visibility
+import sided_detail
 import visibility_pairs as vp
 from cpu_bundle import TRAIN, projection
 from cpu_capture import turning_pose
@@ -206,7 +207,8 @@ def finish(image, f, x, body, faces, photos, depth, gap, weights):
     neighbours["plane_delta"] = change.round().astype("int8")
     neighbours["plane_depth_mm"] = (plane * 1000).round().astype("int32")
     mask |= texture_mask(Image.fromarray(image.astype("uint8")))
+    side = sided_detail.project(*sides[:3], neighbours)
     evidence, final, coverage = reflected_detail.finish(
-        image, views.pairs, views.shifts_px, views.height_m, weights
+        image, views.pairs, views.shifts_px, views.height_m, weights, side
     )
     return pairs | neighbours | evidence, final, mask | coverage

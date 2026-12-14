@@ -104,26 +104,23 @@ def stats(x, target, p):
     return np.c_[xx.T @ (xx * t.reshape(-1, 1)), xx.T @ g.ravel()].astype("d")
 
 
-def fit(rows, exclude=None):
+def fit(rows, exclude=None, *, size=FEATURES):
     """Fit a single ridge regression, optionally omitting an internal target."""
     if set(rows) != set(CENTRES) or (exclude is not None and exclude not in CENTRES):
         raise ValueError("Incomplete training centres")
     matrices = [rows[f] for f in CENTRES if f != exclude]
-    if any(
-        s.shape != (FEATURES, FEATURES + 1) or not np.isfinite(s).all()
-        for s in matrices
-    ):
+    if any(s.shape != (size, size + 1) or not np.isfinite(s).all() for s in matrices):
         raise ValueError("Invalid training statistics")
     total = np.stack(matrices).sum(0)
     a, b = total[:, :-1], total[:, -1]
     weights = np.linalg.solve(a + 0.001 * np.diag(a.diagonal() + 1), b).astype("f")
-    validate_weights(weights)
+    validate_weights(weights, size=size)
     return weights
 
 
-def validate_weights(weights):
+def validate_weights(weights, *, size=FEATURES):
     if (
-        weights.shape != (FEATURES,)
+        weights.shape != (size,)
         or weights.dtype != np.float32
         or not np.isfinite(weights).all()
     ):

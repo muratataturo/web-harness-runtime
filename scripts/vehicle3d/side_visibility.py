@@ -107,7 +107,7 @@ def agreement(p, source, q, trust, keep, fields):
     return (keep * (1 - common) * proposal).clip(-10, 10)
 
 
-def estimate(p, views, imgs, maps, base, mask, offsets, shifts):
+def estimate(p, views, imgs, maps, base, mask, offsets, shifts, *, training=False):
     """Estimate independent depth and visibility for each side of the turntable."""
     if (
         len(imgs) != 4
@@ -140,4 +140,11 @@ def estimate(p, views, imgs, maps, base, mask, offsets, shifts):
     delta = agreement(p, (c, d, y, z, *views.pairs[0]), q, trust, keep, fields)
     if not np.isfinite(delta).all() or not (abs(dz) <= 0.09001).all():
         raise ValueError("Invalid visibility correction")
+    if training:
+        from sided_detail import Support
+
+        return delta, Support(
+            np.stack([c, d, y, z]).astype("uint8"),
+            (np.stack(fields).clip(0, 1) * 255).round().astype("uint8"),
+        )
     return delta, dz, np.stack(fields)

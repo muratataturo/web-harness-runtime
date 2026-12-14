@@ -3,6 +3,7 @@
 import adaptive_detail
 import numpy as np
 import phase_detail
+import sided_detail
 from angular_contrast import refine
 from cpu_bundle import projection
 from cpu_capture import turning_pose
@@ -81,7 +82,7 @@ def apply(image, pairs, shifts):
     return {"symmetric_delta": delta.round().astype("int8")}
 
 
-def finish(image, pairs, shifts, height, weights):
+def finish(image, pairs, shifts, height, weights, side):
     """Preserve coverage from all passes for full runs and cache replays."""
     evidence = apply(image, pairs, shifts)
     mask = texture_mask(Image.fromarray(image.astype("uint8")))
@@ -91,13 +92,19 @@ def finish(image, pairs, shifts, height, weights):
     patch[:] = patch.round().clip(0, 255)
     evidence["phase_delta"] = delta.round().astype("int8")
     mask |= texture_mask(Image.fromarray(image.astype("uint8")))
-    delta = adaptive_detail.estimate(patch, pairs, shifts, height, weights)
+    delta = adaptive_detail.estimate(patch, pairs, shifts, height, weights.adaptive)
     patch += delta[..., None]
     patch[:] = patch.round().clip(0, 255)
     evidence.update(
         adaptive_delta=delta.round().astype("int8"),
         adaptive_centres=np.array(adaptive_detail.CENTRES, "int16"),
-        adaptive_weights=weights,
+        adaptive_weights=weights.adaptive,
+    )
+    mask |= texture_mask(Image.fromarray(image.astype("uint8")))
+    delta = sided_detail.estimate(patch, pairs, shifts, height, side, weights.sided)
+    patch[:] = (patch + delta[..., None]).round().clip(0, 255)
+    evidence.update(
+        sided_delta=delta.round().astype("int8"), sided_weights=weights.sided
     )
     result = Image.fromarray(image.astype("uint8"))
     return evidence, result, mask | texture_mask(result)
@@ -112,7 +119,10 @@ def validate_cache(layers, f, photos):
         or "plane_depth_mm" not in layers
         or "pair_sources" not in layers
         or not np.array_equal(layers["pair_sources"], sources(f))
-        or any(k.startswith(("symmetric_", "phase_", "adaptive_")) for k in layers)
+        or any(
+            k.startswith(("symmetric_", "phase_", "adaptive_", "sided_"))
+            for k in layers
+        )
     ):
         raise ValueError("Expected an unmodified local plane run with training sources")
     check_details(layers, f, TRAIN)
@@ -147,5 +157,9 @@ def replay(rgb, layers, f, x, body, faces, photos, projector, expected, weights)
     image = rgb.astype("f")
     eye, ray = rays(camera, uv)
     height = eye[2] + ray[..., 2] * z
-    detail, result, mask = finish(image, pairs, shifts, height, weights)
+    neighbours = layers["neighbour_sources"]
+    textures = [blur(photos[i], 0.72) for i in neighbours]
+    maps = [rays_to(camera, projection(i, x), uv) for i in neighbours]
+    side = sided_detail.project(textures, maps, blur(z, 3), layers)
+    detail, result, mask = finish(image, pairs, shifts, height, weights, side)
     return detail, result, old | mask

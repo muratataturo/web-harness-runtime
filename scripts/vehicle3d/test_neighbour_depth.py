@@ -263,6 +263,19 @@ class NeighbourTests(unittest.TestCase):
         }
         full = reflected | phase | adaptive
         check_neighbours(full, 36, TRAIN)
+        from sided_detail import FEATURES as side_size
+
+        side = {"sided_weights": np.zeros(side_size, "f"), "sided_delta": vote * 0 + 7}
+        check_neighbours(full | side, 36, TRAIN)
+        for invalid in (
+            reflected | phase | side,
+            full | {"sided_weights": side["sided_weights"]},
+            full | side | {"sided_delta": vote * 0 + 8},
+            full | side | {"sided_weights": np.zeros(side_size - 1, "f")},
+            full | side | {"sided_weights": np.full(side_size, np.nan, "f")},
+        ):
+            with self.assertRaises(ValueError):
+                check_neighbours(invalid, 36, TRAIN)
         for key in (*adaptive, "phase_delta"):
             with self.assertRaises(ValueError):
                 check_neighbours({k: v for k, v in full.items() if k != key}, 36, TRAIN)
