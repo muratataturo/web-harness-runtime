@@ -170,7 +170,10 @@ def build(cache, render, stereo, out, learn_detail=False):
     with np.load(target / "metric-hull.npz") as model:
         body, faces = model["vertices"], model["faces"]
     if learn_detail:
+        import audit_pairs
         import cpu_detail
+
+        weights = audit_pairs.calibrate(cache, params, body, faces)
 
         labels = {
             i: Image.open(cache / "references" / f"spin-{i:02}.jpg").convert("RGB")
@@ -337,7 +340,15 @@ def build(cache, render, stereo, out, learn_detail=False):
             layers.update(edge_consensus.apply(adjusted, f, params, full, z))
             adjusted = adjusted.round().clip(0, 255).astype("f")
             detail, img, mask = neighbour_depth.finish(
-                adjusted, f, params, body, faces, full, z, layers.get("gap_weight")
+                adjusted,
+                f,
+                params,
+                body,
+                faces,
+                full,
+                z,
+                layers.get("gap_weight"),
+                weights,
             )
             layers.update(detail)
         else:

@@ -254,6 +254,27 @@ class NeighbourTests(unittest.TestCase):
         for invalid in (vote * 0 - 7, vote * 0 + 7, vote.astype("f"), vote.T):
             with self.assertRaises(ValueError):
                 check_neighbours(reflected | {"phase_delta": invalid}, 36, TRAIN)
+        from adaptive_detail import CENTRES, FEATURES
+
+        adaptive = {
+            "adaptive_delta": vote * 0 + 7,
+            "adaptive_centres": np.array(CENTRES, "int16"),
+            "adaptive_weights": np.zeros(FEATURES, "f"),
+        }
+        full = reflected | phase | adaptive
+        check_neighbours(full, 36, TRAIN)
+        for key in (*adaptive, "phase_delta"):
+            with self.assertRaises(ValueError):
+                check_neighbours({k: v for k, v in full.items() if k != key}, 36, TRAIN)
+        for bad in (
+            {"adaptive_delta": vote * 0 + 8},
+            {"adaptive_centres": np.array([3, *CENTRES[1:]], "int16")},
+            {"adaptive_weights": np.full(FEATURES, np.nan, "f")},
+            {"adaptive_weights": np.zeros(FEATURES + 1, "f")},
+            {"adaptive_extra": vote},
+        ):
+            with self.assertRaises(ValueError):
+                check_neighbours(full | bad, 36, TRAIN)
         for key in ("plane_delta", "plane_depth_mm"):
             reflected.pop(key)
         with self.assertRaises(ValueError):

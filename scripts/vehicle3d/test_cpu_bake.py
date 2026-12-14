@@ -126,7 +126,7 @@ class ComparisonTests(unittest.TestCase):
             revision_bound(local[:-1], changed)
 
     def test_nearby_window_mean(self):
-        from compare_runs import nearby_window_mean
+        from compare_runs import nearby_window_mean, window_diagnostics
         from skimage.metrics import structural_similarity
 
         a = np.random.default_rng(4).integers(0, 256, (14, 15, 3), dtype="uint8")
@@ -158,6 +158,16 @@ class ComparisonTests(unittest.TestCase):
             ]
         )
         self.assertAlmostEqual(nearby_window_mean(a, b, local), expected)
+        total, parts = window_diagnostics(
+            a, b, local, {"inside": (1, 0, 5, 3), "all": (0, 0, 5, 4)}
+        )
+        self.assertAlmostEqual(total, expected)
+        self.assertAlmostEqual(parts["all"]["nearby_window_mean"], expected)
+        self.assertAlmostEqual(parts["inside"]["nearby_window_mean"], 1.0)
+        self.assertAlmostEqual(parts["inside"]["ssim"], local[:3, 1:].mean())
+        self.assertLessEqual(parts["inside"]["affine_ceiling"], 1.0)
+        with self.assertRaises(ValueError):
+            window_diagnostics(a, b, local, {"outside": (-1, 0, 3, 2)})
         self.assertAlmostEqual(score(a, b), local.mean())
         self.assertLess(local.mean(), expected)
         self.assertLess(expected, 1)

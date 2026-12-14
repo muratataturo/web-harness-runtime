@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import adaptive_detail
 import angular_contrast
 import angular_vote
 import cv2
@@ -17,6 +18,7 @@ import plane_support
 import reflected_detail
 import side_visibility
 import visibility_pairs as vp
+from adaptive_detail import CENTRES
 from cpu_bundle import projection
 from front_transfer import displacement
 from glazing_sweep import sources
@@ -28,9 +30,6 @@ from perimeter import REGION, surface
 from PIL import Image
 from reconstruction import foreground
 from refine_photometric import TRAIN
-
-# Keep only centres with three distinct training sources, including the reflection.
-CENTRES = (2, 5, 8, 11, 17, 20, 23, 26, 29, 35)
 
 
 def warp(rgb, shift):
@@ -174,7 +173,7 @@ def assess(p, ref, fg):
 
 
 def mixed_patch(f, prior, clean):
-    """Synthetic stress test only. Keep some training detail intact between defects."""
+    """Keep some training detail intact between defects."""
     if f not in CENTRES or f not in TRAIN or prior.shape != clean.shape:
         raise ValueError("Expected matching patches from an internal training view")
     rng = np.random.default_rng(7500 + f)
@@ -184,11 +183,51 @@ def mixed_patch(f, prior, clean):
     return (weight * prior + (1 - weight) * clean).round().clip(0, 255)
 
 
-def stress_scores(f, prior, views, ref, fg):
+def stress_scores(f, prior, views, ref, fg, weights):
     # Never export this reconstruction. It contains pieces of the training target.
     mixed = mixed_patch(f, prior, ref[REGION])
-    change = phase_detail.estimate(mixed, views.pairs, views.shifts_px, views.height_m)
+    change = adaptive_detail.estimate(
+        mixed, views.pairs, views.shifts_px, views.height_m, weights
+    )
     return [assess(p, ref, fg) for p in (mixed, mixed + change[..., None])]
+
+
+def training_cases(cache, x, body, faces):
+    """Generate the same internal views for fitting and leave-one-centre-out checks."""
+
+    def read(folder, i):
+        if i not in TRAIN:
+            raise ValueError("Expected a training photo")
+        with Image.open(cache / folder / f"spin-{i:02}.jpg") as im:
+            return np.asarray(im.convert("RGB"))
+
+    for f in CENTRES:
+        if f not in TRAIN or f in sources(f):
+            raise ValueError("Expected an excluded training centre")
+        photos = {i: read("high-res", i) for i in sources(f)}
+        results, views = candidates(f, x, body, faces, photos)
+        four = {i: read("high-res", i) for i in TRAIN if (i - f) % 36 in (33, 35, 2, 3)}
+        results.extend(neighbours(f, x, body, faces, results[-1], four, views))
+        ref = read("references", f)
+        results[-1] = results[-1].round().clip(0, 255).astype("f")
+        yield f, results, views, ref
+
+
+def statistics(f, prior, views, ref):
+    target = ref[REGION].astype("f")
+    mixed = mixed_patch(f, prior, target)
+    inputs = adaptive_detail.features(
+        mixed, views.pairs, views.shifts_px, views.height_m
+    )
+    return adaptive_detail.stats(inputs, target, mixed)
+
+
+def calibrate(cache, x, body, faces):
+    rows = {}
+    for f, results, views, ref in training_cases(cache, x, body, faces):
+        rows[f] = statistics(f, results[-1], views, ref)
+        print("Calibrated training centre", f, flush=True)
+    return adaptive_detail.fit(rows)
 
 
 def audit(root, cache, *, stress=False):
@@ -201,31 +240,31 @@ def audit(root, cache, *, stress=False):
     with np.load(root / "render/metric-hull.npz") as mesh:
         body, faces = mesh["vertices"], mesh["faces"]
 
-    def read(folder, i):
-        if i not in TRAIN:
-            raise ValueError("Expected a training photo")
-        with Image.open(cache / folder / f"spin-{i:02}.jpg") as im:
-            return np.asarray(im.convert("RGB"))
-
     rows = []
     synthetic = []
-    for f in CENTRES:
-        photos = {i: read("high-res", i) for i in sources(f)}
-        results, views = candidates(f, x, body, faces, photos)
-        four = {i: read("high-res", i) for i in TRAIN if (i - f) % 36 in (33, 35, 2, 3)}
-        results.extend(neighbours(f, x, body, faces, results[-1], four, views))
-        ref = read("references", f)
+    training = {}
+    saved = []
+    for f, results, views, ref in training_cases(cache, x, body, faces):
         fg = foreground(Image.fromarray(ref))
-        metrics = np.array([assess(p, ref, fg) for p in results])
-        print(f, sources(f), metrics.round(6).tolist(), flush=True)
+        metrics = [assess(p, ref, fg) for p in results]
+        prior = results[-1]
+        training[f] = statistics(f, prior, views, ref)
+        saved.append((f, metrics, prior, views, ref, fg))
+    for f, metrics, prior, views, ref, fg in saved:
+        weights = adaptive_detail.fit(training, exclude=f)
+        delta = adaptive_detail.estimate(
+            prior, views.pairs, views.shifts_px, views.height_m, weights
+        )
+        metrics.append(assess(prior + delta[..., None], ref, fg))
+        print(f, sources(f), np.round(metrics, 6).tolist(), flush=True)
         rows.append(metrics)
         if stress:
-            synthetic.append(stress_scores(f, results[-2], views, ref, fg))
+            synthetic.append(stress_scores(f, prior, views, ref, fg, weights))
     scores = np.stack(rows)
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility, local planes, reflected detail and local phase",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility, local planes, reflected detail, local phase and adaptive detail",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -245,6 +284,7 @@ def audit(root, cache, *, stress=False):
     print("Planes above visibility", (scores[:, 13] > scores[:, 12]).sum(0))
     print("Reflected above planes", (scores[:, 14] > scores[:, 13]).sum(0))
     print("Phase above reflected", (scores[:, 15] > scores[:, 14]).sum(0))
+    print("Adaptive above phase", (scores[:, 16] > scores[:, 15]).sum(0))
     if stress:
         before, after = np.stack(synthetic, axis=1)
         if not np.isfinite([before, after]).all():

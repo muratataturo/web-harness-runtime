@@ -193,6 +193,25 @@ def check_neighbours(data, f, training):
         if phase != {"phase_delta"} or not symmetric:
             raise ValueError("Incomplete phase evidence")
         corrections.append(("phase_delta", 6, (370, 880)))
+    adaptive = {k for k in data if k.startswith("adaptive_")}
+    if adaptive:
+        from adaptive_detail import CENTRES, validate_weights
+
+        if not phase or adaptive != {
+            "adaptive_delta",
+            "adaptive_centres",
+            "adaptive_weights",
+        }:
+            raise ValueError("Incomplete adaptive detail evidence")
+        centres = data["adaptive_centres"]
+        if (
+            centres.dtype != np.int16
+            or not np.array_equal(centres, CENTRES)
+            or not set(CENTRES).issubset(training)
+        ):
+            raise ValueError("Invalid adaptive training centres")
+        validate_weights(data["adaptive_weights"])
+        corrections.append(("adaptive_delta", 7, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -890,6 +909,7 @@ def check_details(data, f, training):
                 "plane_",
                 "symmetric_",
                 "phase_",
+                "adaptive_",
             )
         )
         for k in data
@@ -1536,6 +1556,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             plane_views = set()
             symmetric_views = set()
             phase_views = set()
+            adaptive_weights = {}
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1583,6 +1604,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         symmetric_views.add(f)
                     if "phase_delta" in data:
                         phase_views.add(f)
+                    if "adaptive_weights" in data:
+                        adaptive_weights[f] = data["adaptive_weights"].tobytes()
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1727,6 +1750,13 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if phase_views != set(TEST):
                     raise ValueError("Incomplete phase estimates")
                 interpolation += "写真の組ごとに局所的なずれを推定し、複数の組で補正の向きが一致する細部を調整しました。位置ずれが大きい場合は屋根付近の補正を弱めました。"
+            if adaptive_weights:
+                if (
+                    set(adaptive_weights) != set(TEST)
+                    or len(set(adaptive_weights.values())) != 1
+                ):
+                    raise ValueError("Expected one common adaptive fit for all views")
+                interpolation += "学習用の10方向で模様の強さと投影の一致度から補正量を推定し、12方向すべてに共通の係数を使いました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

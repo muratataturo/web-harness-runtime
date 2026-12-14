@@ -112,6 +112,7 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
 def build(
     base, out, cache, *, after_reflection=False, after_bumpers=False, after_planes=False
 ):
+    from audit_pairs import calibrate
     from cpu_detail import reflected
 
     render, views = base / "render", base / "stereo"
@@ -164,6 +165,7 @@ def build(
         maps = side_bound.distances(photos)
         curves = bumper_curve.calibrate(x, photos)
         rear = rear_pane.calibrate(x, photos)
+    weights = calibrate(cache, x, body, faces)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -197,6 +199,7 @@ def build(
                 photos,
                 render / projector.name,
                 entry["sha256"],
+                weights,
             )
         else:
             require_stage(layers, x, f, after_reflection, after_bumpers)
@@ -271,6 +274,7 @@ def build(
                 photos,
                 layers["depth"],
                 layers.get("gap_weight"),
+                weights,
             )
         layers.update(detail)
         np.savez_compressed(stereo / surface, **layers)

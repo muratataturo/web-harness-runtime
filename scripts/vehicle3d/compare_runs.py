@@ -104,7 +104,7 @@ def breakdown(a, b, ssim):
     )
 
 
-def nearby_window_mean(reference, render, local):
+def window_diagnostics(reference, render, local, regions):
     """Compare complete windows within one pixel. Never emit offsets or pixels."""
     a, b = (np.asarray(im, dtype=float) / 255 for im in (reference, render))
     if a.shape != b.shape or local.shape != (a.shape[0] - 10, a.shape[1] - 10):
@@ -129,7 +129,26 @@ def nearby_window_mean(reference, render, local):
             lum = (2 * ma[i] * mb[j] + 0.01**2) / (ma[i] ** 2 + mb[j] ** 2 + 0.01**2)
             score = lum * (2 * cov + 0.03**2) / (va[i] + vb[j] + 0.03**2)
             np.maximum(best[i], score.mean(2), out=best[i])
-    return float(best.mean())
+    # The region coordinates refer to complete window centres in the cropped ROI.
+    # Retain scalars only. Overlapping boxes must not be added together.
+    cov = smooth(a * b) - ma * mb
+    summary = {}
+    for name, (x, y, u, v) in regions.items():
+        if not (0 <= x < u <= local.shape[1] and 0 <= y < v <= local.shape[0]):
+            raise ValueError("Invalid region inside the fixed ROI")
+        box = np.s_[y:v, x:u]
+        summary[name] = {
+            "ssim": float(local[box].mean()),
+            "nearby_window_mean": float(best[box].mean()),
+            "affine_ceiling": affine_ceiling(
+                np.maximum(va[box], 0), np.maximum(vb[box], 0), cov[box]
+            ),
+        }
+    return float(best.mean()), summary
+
+
+def nearby_window_mean(reference, render, local):
+    return window_diagnostics(reference, render, local, {})[0]
 
 
 def deficit(a, b, ssim):
@@ -233,8 +252,16 @@ def compare(current, previous, references):
             )
             data["bounds"][model + f]["affine_ceiling"] = ceiling
             if model == "scores":
-                data["bounds"][model + f]["nearby_window_mean"] = nearby_window_mean(
-                    ref, rgb, local
+                regions = {}
+                for frame, name, _, box in REGIONS:
+                    if frame != int(f):
+                        continue
+                    x, y, u, v = scored_box(box, roi)
+                    left, top = roi[0] + 5, roi[1] + 5
+                    regions[name] = (x - left, y - top, u - left, v - top)
+                nearby, by_region = window_diagnostics(ref, rgb, local, regions)
+                data["bounds"][model + f].update(
+                    nearby_window_mean=nearby, regions=by_region
                 )
         for key, folder in [
             ("previous", previous / "render"),

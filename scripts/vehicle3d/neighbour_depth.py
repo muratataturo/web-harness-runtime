@@ -146,7 +146,7 @@ def apply(image, f, x, body, faces, photos, depth):
     )
 
 
-def finish(image, f, x, body, faces, photos, depth, gap):
+def finish(image, f, x, body, faces, photos, depth, gap, weights):
     """Keep coverage from every intermediate estimate of the projector."""
     before = image.copy()
     pairs, middle, views, stereo = vp.apply(image, f, x, body, faces, photos, depth)
@@ -207,6 +207,6 @@ def finish(image, f, x, body, faces, photos, depth, gap):
     neighbours["plane_depth_mm"] = (plane * 1000).round().astype("int32")
     mask |= texture_mask(Image.fromarray(image.astype("uint8")))
     evidence, final, coverage = reflected_detail.finish(
-        image, views.pairs, views.shifts_px, views.height_m
+        image, views.pairs, views.shifts_px, views.height_m, weights
     )
     return pairs | neighbours | evidence, final, mask | coverage
