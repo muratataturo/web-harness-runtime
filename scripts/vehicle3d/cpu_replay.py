@@ -109,7 +109,9 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
         raise ValueError("Inconsistent cached reflection stage")
 
 
-def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
+def build(
+    base, out, cache, *, after_reflection=False, after_bumpers=False, after_planes=False
+):
     from cpu_detail import reflected
 
     render, views = base / "render", base / "stereo"
@@ -143,21 +145,25 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
     shadow = np.asarray(
         Image.open(checked(target / "contact-shadow.png", meta["shadow_sha256"]))
     )
-    mirror = mirror_hull.carve(photos, x)
-    if len(mirror[0]) != meta["mirror_vertices"]:
-        raise ValueError("Mirror reconstruction changed since the earlier run")
-    aperture = np.asarray(meta["aperture_fit"]["parameters"])
-    doors = door_surface.calibrate(x, meta["panel_profile_m"], photos)
-    roof = roof_surface.calibrate(photos, x, cache)
-    profile = jpeg_profile(
-        {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
-    )
-    tangent = tangent_filter.calibrate(cache)
-    texture = texture_response.calibrate(cache, profile)
-    panels = end_surface.panels(body, x, photos)
-    maps = side_bound.distances(photos)
-    curves = bumper_curve.calibrate(x, photos)
-    rear = rear_pane.calibrate(x, photos)
+    if after_planes:
+        if after_reflection or after_bumpers or "receiver" not in request:
+            raise ValueError("Expected the local plane stage with shadow receiver")
+    else:
+        mirror = mirror_hull.carve(photos, x)
+        if len(mirror[0]) != meta["mirror_vertices"]:
+            raise ValueError("Mirror reconstruction changed since the earlier run")
+        aperture = np.asarray(meta["aperture_fit"]["parameters"])
+        doors = door_surface.calibrate(x, meta["panel_profile_m"], photos)
+        roof = roof_surface.calibrate(photos, x, cache)
+        profile = jpeg_profile(
+            {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
+        )
+        tangent = tangent_filter.calibrate(cache)
+        texture = texture_response.calibrate(cache, profile)
+        panels = end_surface.panels(body, x, photos)
+        maps = side_bound.distances(photos)
+        curves = bumper_curve.calibrate(x, photos)
+        rear = rear_pane.calibrate(x, photos)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -178,70 +184,94 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         surface = f"surface-{f:02}.npz"
         with np.load(checked(views / surface, row["surface_sha256"])) as a:
             layers = dict(a)
-        require_stage(layers, x, f, after_reflection, after_bumpers)
-        pred = rgb.astype("f")
-        if not after_reflection and not after_bumpers:
-            layers.update(reflected(pred, f, x, body, faces, photos))
-            pred = pred.round().clip(0, 255).astype("f")
-        if not after_bumpers:
-            layers.update(side_bound.composite(pred, f, x, body, faces, photos, maps))
-            pred = pred.round().clip(0, 255).astype("f")
-        layers.update(cockpit.composite(pred, f, x, photos, aperture))
-        layers.update(windshield.composite(pred, f, x, photos))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(side_bound.apply(pred, f, x, maps, front=True))
-        layers.update(spoke_depth.apply(pred, f, x, meta["rims"], photos))
-        layers.update(lateral_layers.apply(pred, f, x, photos, aperture))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(stereo_residual.apply(pred, f, x, photos, layers["depth"]))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(
-            lateral_layers.window_frame(pred, f, x, body, faces, photos, layers)
-        )
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(mirror_hull.near_finish(pred, f, x, *mirror, photos))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(tangent_filter.apply(pred, tangent))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(roof_surface.apply(pred, f, x, layers["shift"], roof))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(door_surface.apply(pred, f, x, photos, layers, doors))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(end_surface.apply(pred, f, x, panels, photos))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(front_transfer.apply(pred, f, x, body, faces, photos, layers))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(tire_projection.apply(pred, f, x, photos))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(
-            underbody.apply(
-                pred, f, x, photos, shadow, meta["floor_fit"]["z_m"], layers
+        if after_planes:
+            from reflected_detail import replay
+
+            detail, img, mask = replay(
+                rgb,
+                layers,
+                f,
+                x,
+                body,
+                faces,
+                photos,
+                render / projector.name,
+                entry["sha256"],
             )
-        )
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(spoke_opening.apply(pred, f, x, photos, layers))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(transfer_response.apply(pred, layers, profile))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(bumper_curve.apply(pred, f, x, curves, cache))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(rear_pane.apply(pred, f, x, photos, rear))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(joint_projection.apply(pred, f, x, photos, layers["depth"]))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(transfer_response.chroma(pred, layers, profile))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(glazing_sweep.apply(pred, f, x, body, faces, photos))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(fascia_depth.apply(pred, f, x, photos, panels))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(texture_response.apply(pred, layers, texture))
-        pred = pred.round().clip(0, 255).astype("f")
-        layers.update(edge_consensus.apply(pred, f, x, photos, layers["depth"]))
-        pred = pred.round().clip(0, 255).astype("f")
-        detail, img, mask = neighbour_depth.finish(
-            pred, f, x, body, faces, photos, layers["depth"], layers.get("gap_weight")
-        )
+        else:
+            require_stage(layers, x, f, after_reflection, after_bumpers)
+            pred = rgb.astype("f")
+            if not after_reflection and not after_bumpers:
+                layers.update(reflected(pred, f, x, body, faces, photos))
+                pred = pred.round().clip(0, 255).astype("f")
+            if not after_bumpers:
+                layers.update(
+                    side_bound.composite(pred, f, x, body, faces, photos, maps)
+                )
+                pred = pred.round().clip(0, 255).astype("f")
+            layers.update(cockpit.composite(pred, f, x, photos, aperture))
+            layers.update(windshield.composite(pred, f, x, photos))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(side_bound.apply(pred, f, x, maps, front=True))
+            layers.update(spoke_depth.apply(pred, f, x, meta["rims"], photos))
+            layers.update(lateral_layers.apply(pred, f, x, photos, aperture))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(stereo_residual.apply(pred, f, x, photos, layers["depth"]))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(
+                lateral_layers.window_frame(pred, f, x, body, faces, photos, layers)
+            )
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(mirror_hull.near_finish(pred, f, x, *mirror, photos))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(tangent_filter.apply(pred, tangent))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(roof_surface.apply(pred, f, x, layers["shift"], roof))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(door_surface.apply(pred, f, x, photos, layers, doors))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(end_surface.apply(pred, f, x, panels, photos))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(front_transfer.apply(pred, f, x, body, faces, photos, layers))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(tire_projection.apply(pred, f, x, photos))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(
+                underbody.apply(
+                    pred, f, x, photos, shadow, meta["floor_fit"]["z_m"], layers
+                )
+            )
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(spoke_opening.apply(pred, f, x, photos, layers))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(transfer_response.apply(pred, layers, profile))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(bumper_curve.apply(pred, f, x, curves, cache))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(rear_pane.apply(pred, f, x, photos, rear))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(joint_projection.apply(pred, f, x, photos, layers["depth"]))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(transfer_response.chroma(pred, layers, profile))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(glazing_sweep.apply(pred, f, x, body, faces, photos))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(fascia_depth.apply(pred, f, x, photos, panels))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(texture_response.apply(pred, layers, texture))
+            pred = pred.round().clip(0, 255).astype("f")
+            layers.update(edge_consensus.apply(pred, f, x, photos, layers["depth"]))
+            pred = pred.round().clip(0, 255).astype("f")
+            detail, img, mask = neighbour_depth.finish(
+                pred,
+                f,
+                x,
+                body,
+                faces,
+                photos,
+                layers["depth"],
+                layers.get("gap_weight"),
+            )
         layers.update(detail)
         np.savez_compressed(stereo / surface, **layers)
         img.save(stereo / name)
@@ -251,7 +281,8 @@ def build(base, out, cache, *, after_reflection=False, after_bumpers=False):
         row.update(
             render_sha256=digest(stereo / name), surface_sha256=entry["surface_sha256"]
         )
-    studio_floor.prepare_support(request, x)
+    if not after_planes:
+        studio_floor.prepare_support(request, x)
     save(target / "projective-request.json", request)
     save(stereo / "records.json", records)
 
@@ -271,6 +302,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Repeat the cabin, frontal extent and spoke passes",
     )
+    stages.add_argument(
+        "--after-planes",
+        action="store_true",
+        help="Resume from a validated local plane projection before reflected detail",
+    )
     args = parser.parse_args()
     out = args.output.resolve()
     build(
@@ -279,6 +315,7 @@ if __name__ == "__main__":
         args.cache_dir,
         after_reflection=args.after_reflection,
         after_bumpers=args.after_bumpers,
+        after_planes=args.after_planes,
     )
     render_models(args.blender, args.cache_dir, out)
     control(args.cache_dir, out, args.blender)

@@ -242,6 +242,16 @@ class NeighbourTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_neighbours(data | change, 36, TRAIN)
 
+        reflected = data | {"symmetric_delta": vote * 0 + 7}
+        check_neighbours(reflected, 36, TRAIN)
+        for invalid in (vote * 0 + 8, vote * 0 - 8, vote.T, vote.astype("f")):
+            with self.assertRaises(ValueError):
+                check_neighbours(reflected | {"symmetric_delta": invalid}, 36, TRAIN)
+        for key in ("plane_delta", "plane_depth_mm"):
+            reflected.pop(key)
+        with self.assertRaises(ValueError):
+            check_neighbours(reflected, 36, TRAIN)
+
     def test_z_buffer_and_outside(self):
         z = np.full((16, 32), 10, "f")
         z[:, 16:] += 0.20

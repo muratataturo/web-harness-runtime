@@ -183,6 +183,11 @@ def check_neighbours(data, f, training):
         if z.dtype != np.int32 or z.shape != (124, 294) or z.min() <= 0:
             raise ValueError("Invalid local plane depth")
         corrections.append(("plane_delta", 6, (370, 880)))
+    symmetric = {k for k in data if k.startswith("symmetric_")}
+    if symmetric:
+        if symmetric != {"symmetric_delta"} or not planes:
+            raise ValueError("Incomplete reflected detail evidence")
+        corrections.append(("symmetric_delta", 7, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -871,7 +876,9 @@ def check_details(data, f, training):
     if any(k.startswith("confidence_") for k in data):
         check_confidence(data)
     if any(
-        k.startswith(("neighbour_", "vote_", "posterior_", "visible_", "plane_"))
+        k.startswith(
+            ("neighbour_", "vote_", "posterior_", "visible_", "plane_", "symmetric_")
+        )
         for k in data
     ):
         check_neighbours(data, f, training)
@@ -1514,6 +1521,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             posterior_views = set()
             visible_views = set()
             plane_views = set()
+            symmetric_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1557,6 +1565,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         visible_views.add(f)
                     if "plane_delta" in data:
                         plane_views.add(f)
+                    if "symmetric_delta" in data:
+                        symmetric_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1693,6 +1703,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if plane_views != set(TEST):
                     raise ValueError("Incomplete local plane estimates")
                 interpolation += "9×9画素ごとに13通りの奥行きを比べ、前後どちらかの写真と模様がよく合う位置、手前のタイヤとドア下の隙間では補正を弱めました。"
+            if symmetric_views:
+                if symmetric_views != set(TEST):
+                    raise ValueError("Incomplete reflected detail estimates")
+                interpolation += "反対側の写真を左右反転して投影し、前後の学習写真と補正方向が合う場所の明るさを調整しました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

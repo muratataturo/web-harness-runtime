@@ -13,6 +13,7 @@ import neighbour_depth as nd
 import numpy as np
 import pair_confidence as pc
 import plane_support
+import reflected_detail
 import side_visibility
 import visibility_pairs as vp
 from cpu_bundle import projection
@@ -143,6 +144,8 @@ def neighbours(f, x, body, faces, patch, photos, views):
     visible = (refined + delta[..., None]).round().clip(0, 255).astype("f")
     # The internal rig has no fitted floor opening.
     plane, _ = plane_support.estimate(visible, views, mm, stereo, m, x, f)
+    planar = (visible + plane[..., None]).round().clip(0, 255).astype("f")
+    common = reflected_detail.estimate(planar, views.pairs, views.shifts_px)
     return (
         near,
         detail,
@@ -152,7 +155,8 @@ def neighbours(f, x, body, faces, patch, photos, views):
         voted,
         refined,
         visible,
-        visible + plane[..., None],
+        planar,
+        planar + common[..., None],
     )
 
 
@@ -163,7 +167,25 @@ def assess(p, ref, fg):
     return [row["ssim"], row["psnr_db"]]
 
 
-def audit(root, cache):
+def mixed_patch(f, prior, clean):
+    """Synthetic stress test only. Keep some training detail intact between defects."""
+    if f not in CENTRES or f not in TRAIN or prior.shape != clean.shape:
+        raise ValueError("Expected matching patches from an internal training view")
+    rng = np.random.default_rng(7500 + f)
+    field = rng.standard_normal((12, 28)).astype("f")
+    z = cv2.resize(field, prior.shape[1::-1], interpolation=cv2.INTER_CUBIC)
+    weight = ((z - 0.42) * 2 + 0.5).clip(0, 1)[..., None]
+    return (weight * prior + (1 - weight) * clean).round().clip(0, 255)
+
+
+def stress_scores(f, prior, views, ref, fg):
+    # Never export this reconstruction. It contains pieces of the training target.
+    mixed = mixed_patch(f, prior, ref[REGION])
+    change = reflected_detail.estimate(mixed, views.pairs, views.shifts_px)
+    return [assess(p, ref, fg) for p in (mixed, mixed + change[..., None])]
+
+
+def audit(root, cache, *, stress=False):
     cv2.ocl.setUseOpenCL(False)
     cv2.setNumThreads(3)
     rig = json.loads((root / "render/component-rig.json").read_text())["bundle"]
@@ -180,6 +202,7 @@ def audit(root, cache):
             return np.asarray(im.convert("RGB"))
 
     rows = []
+    synthetic = []
     for f in CENTRES:
         photos = {i: read("high-res", i) for i in sources(f)}
         results, views = candidates(f, x, body, faces, photos)
@@ -190,11 +213,13 @@ def audit(root, cache):
         metrics = np.array([assess(p, ref, fg) for p in results])
         print(f, sources(f), metrics.round(6).tolist(), flush=True)
         rows.append(metrics)
+        if stress:
+            synthetic.append(stress_scores(f, results[-2], views, ref, fg))
     scores = np.stack(rows)
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility and local planes",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement, visibility, local planes and reflected detail",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -212,6 +237,16 @@ def audit(root, cache):
     print("Depth above vote", (scores[:, 11] > scores[:, 10]).sum(0))
     print("Visibility above depth", (scores[:, 12] > scores[:, 11]).sum(0))
     print("Planes above visibility", (scores[:, 13] > scores[:, 12]).sum(0))
+    print("Reflected above planes", (scores[:, 14] > scores[:, 13]).sum(0))
+    if stress:
+        before, after = np.stack(synthetic, axis=1)
+        if not np.isfinite([before, after]).all():
+            raise ValueError("Invalid stress metrics")
+        print("Synthetic training stress only (contains original detail)")
+        print("SSIM and PSNR before and after", before.mean(0), after.mean(0))
+        print("Regressions by metric", (after < before).sum(0))
+        if (after[:, 0] - before[:, 0]).mean() < 0:
+            print("Review damage to intact detail before widening the correction.")
     return scores
 
 
@@ -219,5 +254,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--current", type=Path, required=True)
     parser.add_argument("--cache-dir", type=Path, required=True)
+    parser.add_argument(
+        "--stress",
+        action="store_true",
+        help="Also check mixed clean and distorted training patches",
+    )
     args = parser.parse_args()
-    audit(args.current, args.cache_dir)
+    audit(args.current, args.cache_dir, stress=args.stress)

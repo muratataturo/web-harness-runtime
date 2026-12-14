@@ -6,6 +6,7 @@ import depth_agreement
 import depth_posterior
 import numpy as np
 import plane_support
+import reflected_detail
 import side_visibility
 import visibility_pairs as vp
 from cpu_bundle import TRAIN, projection
@@ -204,5 +205,7 @@ def finish(image, f, x, body, faces, photos, depth, gap):
     patch[:] = patch.round().clip(0, 255)
     neighbours["plane_delta"] = change.round().astype("int8")
     neighbours["plane_depth_mm"] = (plane * 1000).round().astype("int32")
+    mask |= texture_mask(Image.fromarray(image.astype("uint8")))
+    neighbours.update(reflected_detail.apply(image, views.pairs, views.shifts_px))
     final = Image.fromarray(image.astype("uint8"))
     return pairs | neighbours, final, mask | texture_mask(final)
