@@ -159,6 +159,22 @@ def check_neighbours(data, f, training):
                 ("posterior_delta", 10, (370, 880)),
             ]
         )
+    visible = {k for k in data if k.startswith("visible_")}
+    if visible:
+        if (
+            visible != {"visible_offset_mm", "visible_delta", "visible_weight"}
+            or not posterior
+        ):
+            raise ValueError("Incomplete side visibility evidence")
+        support = data["visible_weight"]
+        if support.dtype != np.uint8 or support.shape != (4, 370, 880):
+            raise ValueError("Invalid side visibility weights")
+        corrections.extend(
+            [
+                ("visible_offset_mm", 90, (2, 370, 880)),
+                ("visible_delta", 10, (370, 880)),
+            ]
+        )
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -846,7 +862,9 @@ def check_details(data, f, training):
         check_pairs(data)
     if any(k.startswith("confidence_") for k in data):
         check_confidence(data)
-    if any(k.startswith(("neighbour_", "vote_", "posterior_")) for k in data):
+    if any(
+        k.startswith(("neighbour_", "vote_", "posterior_", "visible_")) for k in data
+    ):
         check_neighbours(data, f, training)
     if any(k.startswith("edge_") for k in data):
         check_edges(data, f, training)
@@ -1485,6 +1503,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             agreement_views = set()
             vote_views = set()
             posterior_views = set()
+            visible_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1524,6 +1543,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         vote_views.add(f)
                     if "posterior_delta" in data:
                         posterior_views.add(f)
+                    if "visible_delta" in data:
+                        visible_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1652,6 +1673,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if posterior_views != set(TEST):
                     raise ValueError("Incomplete posterior depth estimates")
                 interpolation += "前後の学習写真を使って推定奥行きの前後80 mmを10 mm刻みで比較し、模様と明るさが近い候補ほど重くしました。"
+            if visible_views:
+                if visible_views != set(TEST):
+                    raise ValueError("Incomplete side visibility estimates")
+                interpolation += "回転方向の手前と先の各2枚で奥行きを別々に推定し、手前の面に隠れた場所では、その写真からの補正を弱めました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

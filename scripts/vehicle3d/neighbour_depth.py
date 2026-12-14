@@ -5,6 +5,7 @@ import angular_vote
 import depth_agreement
 import depth_posterior
 import numpy as np
+import side_visibility
 import visibility_pairs as vp
 from cpu_bundle import TRAIN, projection
 from cpu_capture import turning_pose
@@ -76,10 +77,11 @@ def sharpen(patch, left, right):
     return total.mean(2).clip(-10, 10)
 
 
-def project_pairs(patch, images, maps, z, depth):
+def project_pairs(patch, images, maps, z, depth, *, textures=None):
     """Project both pairs without sharing a depth across a visibility change."""
     base, dz, _ = vp.search(patch, images, maps, z, depth, pairs=SIDES, stride=2)
-    textures = [blur(im, 0.72) for im in images]
+    if textures is None:
+        textures = [blur(im, 0.72) for im in images]
     shifts = []
     for k, pair in enumerate(SIDES):
         a, b = [sample(textures[i], project_ray(maps[i], base + dz[k])) for i in pair]
@@ -108,10 +110,13 @@ def apply(image, f, x, body, faces, photos, depth):
     patch = image[REGION]
     m = turning_pose(f, x)
     uv = grid(140, 70, *patch.shape[1::-1])
-    z, _ = surface(m, body, faces)
+    z, mask = surface(m, body, faces)
     maps = [rays_to(m, projection(i, x), uv) for i in ids]
     images = [photos[i] for i in ids]
-    obs, shifts, mm = project_pairs(patch, images, maps, z, depth[6:376, 12:892])
+    textures = [blur(im, 0.72) for im in images]
+    obs, shifts, mm = project_pairs(
+        patch, images, maps, z, depth[6:376, 12:892], textures=textures
+    )
     delta = guide(patch, obs, shifts)
     patch[:] = (patch + delta).round().clip(0, 255)
     intermediate = Image.fromarray(image.astype("uint8"))
@@ -135,6 +140,7 @@ def apply(image, f, x, body, faces, photos, depth):
         },
         texture_mask(intermediate) | texture_mask(previous),
         adjacent,
+        (textures, maps, blur(z, 3), mask),
     )
 
 
@@ -144,7 +150,9 @@ def finish(image, f, x, body, faces, photos, depth, gap):
     pairs, middle, views, stereo = vp.apply(image, f, x, body, faces, photos, depth)
     image[:] = image.round().clip(0, 255)
     mask = vp.coverage(before, Image.fromarray(image.astype("uint8")), middle)
-    neighbours, coverage, adjacent = apply(image, f, x, body, faces, photos, depth)
+    neighbours, coverage, adjacent, sides = apply(
+        image, f, x, body, faces, photos, depth
+    )
     mask |= coverage | texture_mask(Image.fromarray(image.astype("uint8")))
     patch = image[REGION]
     proposal, change = depth_agreement.correction(
@@ -167,5 +175,18 @@ def finish(image, f, x, body, faces, photos, depth, gap):
     patch[:] = patch.round().clip(0, 255)
     neighbours["posterior_delta"] = delta.round().astype("int8")
     neighbours["posterior_offset_mm"] = (1000 * offset).round().astype("int8")
+    mask |= texture_mask(Image.fromarray(image.astype("uint8")))
+    delta, dz, support = side_visibility.estimate(
+        patch,
+        views,
+        *sides,
+        neighbours["neighbour_offset_mm"],
+        neighbours["neighbour_shift"],
+    )
+    patch += delta[..., None]
+    patch[:] = patch.round().clip(0, 255)
+    neighbours["visible_delta"] = delta.round().astype("int8")
+    neighbours["visible_offset_mm"] = (1000 * dz).round().astype("int8")
+    neighbours["visible_weight"] = (support.clip(0, 1) * 255).round().astype("uint8")
     final = Image.fromarray(image.astype("uint8"))
     return pairs | neighbours, final, mask | texture_mask(final)

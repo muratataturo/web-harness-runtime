@@ -12,6 +12,7 @@ import depth_posterior
 import neighbour_depth as nd
 import numpy as np
 import pair_confidence as pc
+import side_visibility
 import visibility_pairs as vp
 from cpu_bundle import projection
 from front_transfer import displacement
@@ -103,7 +104,7 @@ def neighbours(f, x, body, faces, patch, photos, views):
     if f not in CENTRES or set(photos) != set(ids) or not set(ids).issubset(TRAIN):
         raise ValueError("Expected four training photos excluding the centre")
     m = projection(f, x)
-    z, _ = surface(m, body, faces)
+    z, mask = surface(m, body, faces)
     uv = grid(140, 70, *z.shape[::-1])
     maps = [rays_to(m, projection(i, x), uv) for i in ids]
     prior = patch.round().clip(0, 255).astype("f")
@@ -128,6 +129,17 @@ def neighbours(f, x, body, faces, patch, photos, views):
         maps[1:3],
         blur(z, 3),
     )
+    refined = (voted + narrow[..., None]).round().clip(0, 255).astype("f")
+    delta, _, _ = side_visibility.estimate(
+        refined,
+        views,
+        [blur(photos[i], 0.72) for i in ids],
+        maps,
+        blur(z, 3),
+        mask,
+        mm,
+        shifts,
+    )
     return (
         near,
         detail,
@@ -135,7 +147,8 @@ def neighbours(f, x, body, faces, patch, photos, views):
         updated + proposal[..., None],
         protected,
         voted,
-        voted + narrow[..., None],
+        refined,
+        refined + delta[..., None],
     )
 
 
@@ -177,7 +190,7 @@ def audit(root, cache):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting and depth refinement",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting, depth refinement and visibility",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -193,6 +206,7 @@ def audit(root, cache):
     print("Protected above agreement", (scores[:, 9] > scores[:, 8]).sum(0))
     print("Vote above protected", (scores[:, 10] > scores[:, 9]).sum(0))
     print("Depth above vote", (scores[:, 11] > scores[:, 10]).sum(0))
+    print("Visibility above depth", (scores[:, 12] > scores[:, 11]).sum(0))
     return scores
 
 

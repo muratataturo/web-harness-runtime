@@ -6,6 +6,7 @@ import depth_agreement as da
 import depth_posterior as dp
 import neighbour_depth as nd
 import numpy as np
+import side_visibility as sv
 from audit_pairs import neighbours
 from part_geometry import grid
 from publish_refinement import check_neighbours
@@ -201,6 +202,82 @@ class NeighbourTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 check_neighbours(data | change, 36, TRAIN)
+
+        depth = np.zeros((2, 370, 880), "int8")
+        weight = np.zeros((4, 370, 880), "uint8")
+        data.update(visible_delta=vote, visible_offset_mm=depth, visible_weight=weight)
+        check_neighbours(data, 36, TRAIN)
+        for key in (
+            "posterior_delta",
+            "visible_weight",
+            "visible_delta",
+            "visible_offset_mm",
+        ):
+            with self.assertRaises(ValueError):
+                check_neighbours({k: v for k, v in data.items() if k != key}, 36, TRAIN)
+        for change in [
+            {"visible_other": vote},
+            {"visible_delta": vote + 4},
+            {"visible_weight": weight.astype("int8")},
+            {"visible_weight": weight[:2]},
+            {"visible_offset_mm": depth - 91},
+            {"visible_offset_mm": depth[0]},
+        ]:
+            with self.assertRaises(ValueError):
+                check_neighbours(data | change, 36, TRAIN)
+
+    def test_z_buffer_and_outside(self):
+        z = np.full((16, 32), 10, "f")
+        z[:, 16:] += 0.20
+        # Project both halves to the same sensor pixels.
+        uv = grid(10, 10, 32, 16)
+        uv[:, 16:, 0] -= 16
+        ray = np.dstack((uv, np.ones_like(z)))
+        mask = np.ones_like(z)
+        shift = np.zeros(2, "f")
+
+        def field():
+            return sv.visible((ray, np.zeros(3, "f")), z, mask, shift)
+
+        view = field()
+        self.assertTrue((view[:, :9] > 0.999).all())
+        self.assertTrue((view[:, 23:] < 0.001).all())
+        mask[:, :16] = 0
+        self.assertTrue((field()[:, 23:] > 0.999).all())
+        ray[:, :, 0] = -10
+        np.testing.assert_array_equal(field(), 0)
+        ray[:, :, 2] = 0
+        with self.assertRaises(ValueError):
+            field()
+
+    def test_uniform_side_visibility(self):
+        z = np.full((16, 32), 10, "f")
+        ray = (np.dstack((grid(1, 1, 32, 16), np.ones_like(z))), np.zeros(3, "f"))
+        patch = np.full((16, 32, 3), 128, "f")
+        offsets = np.zeros((3, *z.shape), "int16")
+        shifts = np.zeros((3, 2), "f")
+        views = da.BracketingViews(
+            [(patch, patch)] * 3, offsets, shifts, np.ones_like(z), 0
+        )
+
+        def compute(n):
+            return sv.estimate(
+                patch,
+                views,
+                [patch.astype("uint8")] * n,
+                [ray] * 4,
+                z,
+                np.ones_like(z),
+                offsets[:2],
+                shifts[:2],
+            )
+
+        delta, dz, fields = compute(4)
+        np.testing.assert_array_equal(delta, 0)
+        np.testing.assert_allclose(dz, 0, atol=1e-6)
+        np.testing.assert_allclose(fields, 1, atol=1e-6)
+        with self.assertRaises(ValueError):
+            compute(3)
 
     def test_posterior_symmetric_and_stable(self):
         offsets = np.linspace(-0.08, 0.08, 17, dtype="f")
