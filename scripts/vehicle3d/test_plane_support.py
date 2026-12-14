@@ -38,8 +38,13 @@ class PlaneTests(unittest.TestCase):
         self.assertTrue(np.any(expected[0]))
         for args in (self.args, (p, images[::-1], maps[::-1], z, views)):
             actual = planes.neighbourhoods(*args, batch=3)
-            for a, b in zip(actual, expected, strict=True):
+            for a, b in zip(actual[:3], expected[:3], strict=True):
                 np.testing.assert_allclose(a, b, atol=2e-6)
+            # Accumulating 13 float32 depths can differ by a few ULPs on
+            # different SIMD paths. Also check the stored depth in millimetres.
+            a, b = actual[3], expected[3]
+            np.testing.assert_array_max_ulp(a, b, maxulp=8)
+            np.testing.assert_array_equal((1000 * a).round(), (1000 * b).round())
 
     def test_bad_depth_or_missing_camera(self):
         p, images, maps, z, v = self.args
