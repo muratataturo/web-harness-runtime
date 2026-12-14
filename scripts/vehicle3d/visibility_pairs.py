@@ -191,7 +191,8 @@ def apply(image, f, x, body, faces, photos, depth):
         points[..., 2],
         pitch_difference(m, cameras[2]),
     )
-    return data | extra, Image.fromarray(intermediate.astype("uint8")), views
+    stereo = (textures[:2], maps[:2], base)
+    return data | extra, Image.fromarray(intermediate.astype("uint8")), views, stereo
 
 
 def coverage(before, image, intermediate=None):

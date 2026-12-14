@@ -8,6 +8,7 @@ import angular_contrast
 import angular_vote
 import cv2
 import depth_agreement as da
+import depth_posterior
 import neighbour_depth as nd
 import numpy as np
 import pair_confidence as pc
@@ -115,13 +116,26 @@ def neighbours(f, x, body, faces, patch, photos, views):
     proposal, final = da.correction(updated, views, (obs[0][1], obs[1][0]), mm)
     protected = (updated + final[..., None]).clip(0, 255)
     delta = angular_vote.proposal(protected, views, (obs[0][1], obs[1][0]), mm)
+    voted = (protected + delta[..., None]).round().clip(0, 255).astype("f")
+    if ids[1:3] != sources(f)[:2]:
+        raise ValueError("Bracketing sources changed")
+    narrow, _ = depth_posterior.estimate(
+        voted,
+        views,
+        (obs[0][1], obs[1][0]),
+        mm,
+        [blur(photos[i], 0.72) for i in ids[1:3]],
+        maps[1:3],
+        blur(z, 3),
+    )
     return (
         near,
         detail,
         updated,
         updated + proposal[..., None],
         protected,
-        protected + delta[..., None],
+        voted,
+        voted + narrow[..., None],
     )
 
 
@@ -163,7 +177,7 @@ def audit(root, cache):
     if not np.isfinite(scores).all():
         raise ValueError("Invalid training metrics")
     print(
-        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection and voting",
+        "Mean SSIM and PSNR for prior, fixed, uniform, weighted, refined, neighbours, detail, contrast, agreement, roof protection, voting and depth refinement",
         scores.mean(0),
     )
     print("Higher than fixed", (scores > scores[:, 1:2]).sum(0))
@@ -178,6 +192,7 @@ def audit(root, cache):
     print("Protected above contrast", (scores[:, 9] > scores[:, 7]).sum(0))
     print("Protected above agreement", (scores[:, 9] > scores[:, 8]).sum(0))
     print("Vote above protected", (scores[:, 10] > scores[:, 9]).sum(0))
+    print("Depth above vote", (scores[:, 11] > scores[:, 10]).sum(0))
     return scores
 
 

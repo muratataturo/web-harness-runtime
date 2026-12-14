@@ -149,6 +149,16 @@ def check_neighbours(data, f, training):
         ):
             raise ValueError("Incomplete angular vote")
         corrections.extend((key, 12, (370, 880)) for key in votes)
+    posterior = {k for k in data if k.startswith("posterior_")}
+    if posterior:
+        if posterior != {"posterior_offset_mm", "posterior_delta"} or not votes:
+            raise ValueError("Incomplete posterior depth evidence")
+        corrections.extend(
+            [
+                ("posterior_offset_mm", 80, (370, 880)),
+                ("posterior_delta", 10, (370, 880)),
+            ]
+        )
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -836,7 +846,7 @@ def check_details(data, f, training):
         check_pairs(data)
     if any(k.startswith("confidence_") for k in data):
         check_confidence(data)
-    if any(k.startswith(("neighbour_", "vote_")) for k in data):
+    if any(k.startswith(("neighbour_", "vote_", "posterior_")) for k in data):
         check_neighbours(data, f, training)
     if any(k.startswith("edge_") for k in data):
         check_edges(data, f, training)
@@ -1474,6 +1484,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
             contrast_views = set()
             agreement_views = set()
             vote_views = set()
+            posterior_views = set()
             edge_views = set()
             fascia = set()
             doors = set()
@@ -1511,6 +1522,8 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                         agreement_views.add(f)
                     if "vote_delta" in data:
                         vote_views.add(f)
+                    if "posterior_delta" in data:
+                        posterior_views.add(f)
                     if "edge_sources" in data:
                         edge_views.add(f)
                     if "fascia_sources" in data:
@@ -1635,6 +1648,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 if vote_views != set(TEST):
                     raise ValueError("Incomplete angular votes")
                 interpolation += "学習写真から得た8通りの投影で、明るさを変える向きが一致するほど補正を強め、ドア下から床が見える境界では補正を抑えました。"
+            if posterior_views:
+                if posterior_views != set(TEST):
+                    raise ValueError("Incomplete posterior depth estimates")
+                interpolation += "前後の学習写真を使って推定奥行きの前後80 mmを10 mm刻みで比較し、模様と明るさが近い候補ほど重くしました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

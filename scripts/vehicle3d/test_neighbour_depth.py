@@ -3,6 +3,7 @@ import unittest
 import angular_contrast as ac
 import angular_vote as av
 import depth_agreement as da
+import depth_posterior as dp
 import neighbour_depth as nd
 import numpy as np
 from audit_pairs import neighbours
@@ -185,6 +186,52 @@ class NeighbourTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 check_neighbours(data | change, 36, TRAIN)
+
+        data.update(posterior_delta=vote, posterior_offset_mm=vote * 10)
+        check_neighbours(data, 36, TRAIN)
+        for key in ("vote_delta", "posterior_delta", "posterior_offset_mm"):
+            with self.assertRaises(ValueError):
+                check_neighbours({k: v for k, v in data.items() if k != key}, 36, TRAIN)
+        for change in [
+            {"posterior_unknown": vote},
+            {"posterior_delta": vote + 3},
+            {"posterior_delta": vote.T},
+            {"posterior_offset_mm": vote * -10 - 1},
+            {"posterior_offset_mm": vote.astype("f")},
+        ]:
+            with self.assertRaises(ValueError):
+                check_neighbours(data | change, 36, TRAIN)
+
+    def test_posterior_symmetric_and_stable(self):
+        offsets = np.linspace(-0.08, 0.08, 17, dtype="f")
+        losses = np.full((17, 3, 5), 1000, "f")
+        np.testing.assert_allclose(dp.expected_offset(losses, offsets), 0, atol=1e-7)
+        losses[4] = 0
+        np.testing.assert_allclose(dp.expected_offset(losses, offsets), -0.04)
+        np.testing.assert_allclose(dp.expected_offset(losses[::-1], offsets), 0.04)
+        losses[5] = 0
+        dz = dp.expected_offset(losses, offsets)
+        self.assertTrue(((dz > -0.035) & (dz < -0.03)).all())
+
+    def test_posterior_uniform_and_invalid_depth(self):
+        z = np.full((24, 32), 10, "f")
+        p = np.full((*z.shape, 3), 128, "f")
+        offsets = np.zeros((3, *z.shape), np.int16)
+        views = da.BracketingViews(
+            [(p, p)] * 3, offsets, np.zeros((3, 2), "f"), np.zeros_like(z), 0.0
+        )
+        rgb = [np.full((60, 84, 3), 128, "uint8")] * 2
+        unit = np.dstack((grid(1, 1, 32, 24), np.ones_like(z)))
+        maps = [(unit, np.zeros(3, "f"))] * 2
+        args = (p, views, (p, p), offsets[:2], rgb, maps)
+        delta, dz = dp.estimate(*args, z)
+        np.testing.assert_allclose(dz, 0, atol=1e-7)
+        np.testing.assert_array_equal(delta, 0)
+        for invalid in (z * 0, z.T, z * np.nan):
+            with self.assertRaises(ValueError):
+                dp.estimate(*args, invalid)
+        with self.assertRaises(ValueError):
+            dp.estimate(*args[:4], rgb[:1], maps, z)
 
     def test_floor_guard_coordinates(self):
         shape = (652, 1160, 3)

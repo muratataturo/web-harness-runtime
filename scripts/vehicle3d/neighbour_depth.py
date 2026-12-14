@@ -3,6 +3,7 @@
 import angular_contrast
 import angular_vote
 import depth_agreement
+import depth_posterior
 import numpy as np
 import visibility_pairs as vp
 from cpu_bundle import TRAIN, projection
@@ -140,7 +141,7 @@ def apply(image, f, x, body, faces, photos, depth):
 def finish(image, f, x, body, faces, photos, depth, gap):
     """Keep coverage from every intermediate estimate of the projector."""
     before = image.copy()
-    pairs, middle, views = vp.apply(image, f, x, body, faces, photos, depth)
+    pairs, middle, views, stereo = vp.apply(image, f, x, body, faces, photos, depth)
     image[:] = image.round().clip(0, 255)
     mask = vp.coverage(before, Image.fromarray(image.astype("uint8")), middle)
     neighbours, coverage, adjacent = apply(image, f, x, body, faces, photos, depth)
@@ -158,5 +159,13 @@ def finish(image, f, x, body, faces, photos, depth, gap):
             image, views, adjacent, neighbours["neighbour_offset_mm"], gap
         )
     )
+    mask |= texture_mask(Image.fromarray(image.astype("uint8")))
+    delta, offset = depth_posterior.estimate(
+        patch, views, adjacent, neighbours["neighbour_offset_mm"], *stereo
+    )
+    patch += delta[..., None]
+    patch[:] = patch.round().clip(0, 255)
+    neighbours["posterior_delta"] = delta.round().astype("int8")
+    neighbours["posterior_offset_mm"] = (1000 * offset).round().astype("int8")
     final = Image.fromarray(image.astype("uint8"))
     return pairs | neighbours, final, mask | texture_mask(final)
