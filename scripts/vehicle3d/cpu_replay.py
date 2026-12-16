@@ -110,7 +110,14 @@ def require_stage(layers, x, f, after_reflection, after_bumpers=False):
 
 
 def build(
-    base, out, cache, *, after_reflection=False, after_bumpers=False, after_planes=False
+    base,
+    out,
+    cache,
+    *,
+    after_reflection=False,
+    after_bumpers=False,
+    after_planes=False,
+    after_sided=None,
 ):
     from audit_pairs import calibrate
     from cpu_detail import reflected
@@ -146,9 +153,11 @@ def build(
     shadow = np.asarray(
         Image.open(checked(target / "contact-shadow.png", meta["shadow_sha256"]))
     )
-    if after_planes:
+    if after_sided and after_planes:
+        raise ValueError("Choose one initial stage")
+    if after_planes or after_sided:
         if after_reflection or after_bumpers or "receiver" not in request:
-            raise ValueError("Expected the local plane stage with shadow receiver")
+            raise ValueError("Expected a cached projection with shadow receiver")
     else:
         mirror = mirror_hull.carve(photos, x)
         if len(mirror[0]) != meta["mirror_vertices"]:
@@ -165,7 +174,12 @@ def build(
         maps = side_bound.distances(photos)
         curves = bumper_curve.calibrate(x, photos)
         rear = rear_pane.calibrate(x, photos)
-    weights = calibrate(cache, x, body, faces)
+    if after_sided:
+        from ray_refinement import fit_modes
+
+        weights = fit_modes(cache, x, (body, faces), photos, [after_sided])[after_sided]
+    else:
+        weights = calibrate(cache, x, body, faces)
     for row in records:
         f = row["frame"]
         entry = request["derived"][str(f)]
@@ -186,7 +200,22 @@ def build(
         surface = f"surface-{f:02}.npz"
         with np.load(checked(views / surface, row["surface_sha256"])) as a:
             layers = dict(a)
-        if after_planes:
+        if after_sided:
+            from ray_refinement import replay as refine
+
+            detail, img, mask = refine(
+                rgb,
+                layers,
+                f,
+                x,
+                (body, faces),
+                photos,
+                render / projector.name,
+                entry["sha256"],
+                after_sided,
+                weights,
+            )
+        elif after_planes:
             from reflected_detail import replay
 
             detail, img, mask = replay(
@@ -285,13 +314,15 @@ def build(
         row.update(
             render_sha256=digest(stereo / name), surface_sha256=entry["surface_sha256"]
         )
-    if not after_planes:
+    if not (after_planes or after_sided):
         studio_floor.prepare_support(request, x)
     save(target / "projective-request.json", request)
     save(stereo / "records.json", records)
 
 
 if __name__ == "__main__":
+    from ray_refinement import MODES
+
     parser = argparse.ArgumentParser(description=__doc__)
     for opt in ["previous", "output", "cache-dir", "blender"]:
         parser.add_argument("--" + opt, type=Path, required=True)
@@ -311,6 +342,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Resume from a validated local plane projection before reflected detail",
     )
+    stages.add_argument(
+        "--after-sided",
+        choices=MODES,
+        help="Compare ray depth corrections on a verified V63 projection (fixed keeps depth unchanged)",
+    )
     args = parser.parse_args()
     out = args.output.resolve()
     build(
@@ -320,6 +356,7 @@ if __name__ == "__main__":
         after_reflection=args.after_reflection,
         after_bumpers=args.after_bumpers,
         after_planes=args.after_planes,
+        after_sided=args.after_sided,
     )
     render_models(args.blender, args.cache_dir, out)
     control(args.cache_dir, out, args.blender)

@@ -267,6 +267,25 @@ class NeighbourTests(unittest.TestCase):
 
         side = {"sided_weights": np.zeros(side_size, "f"), "sided_delta": vote * 0 + 7}
         check_neighbours(full | side, 36, TRAIN)
+        from ray_refinement import FEATURES as ray_size
+
+        step = {
+            "depthstep_mode": np.array("blend"),
+            "depthstep_mm": np.ones(vote.shape, "int16"),
+            "depthstep_weights": np.zeros(ray_size, "f"),
+            "depthstep_delta": vote * 0 + 9,
+        }
+        check_neighbours(full | side | step, 36, TRAIN)
+        for invalid in (
+            full | step,
+            full | side | {"depthstep_mode": np.array("depth")},
+            full | side | step | {"depthstep_mode": np.array("fixed")},
+            full | side | step | {"depthstep_mm": np.full(vote.shape, -32768, "int16")},
+            full | side | step | {"depthstep_delta": vote * 0 + 10},
+            full | side | step | {"depthstep_weights": np.zeros(ray_size - 1, "f")},
+        ):
+            with self.assertRaises(ValueError):
+                check_neighbours(invalid, 36, TRAIN)
         for invalid in (
             reflected | phase | side,
             full | {"sided_weights": side["sided_weights"]},

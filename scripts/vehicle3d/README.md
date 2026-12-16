@@ -483,6 +483,41 @@ python scripts/vehicle3d/audit_pairs.py --current "$V63" --cache-dir "$CACHE" --
 
 この試験は学習写真を部分的に使うため、未知方向の予測精度は測れません。合成結果は保存せず、Blenderの投影画像や正式な合否には反映しません。
 
+### V64で視線方向の奥行き補正を比較する
+
+上の手順で得たV63の出力を入力にします。`V64` には各案の出力用に空の親ディレクトリを指定します。比較の基準になるV63を上書きしません。1案だけならループの一覧を `blend` などに絞れます。採点の終了コード2は未達を表します。入力エラーと区別するために結果ファイルも確認します。
+
+```sh
+set -e
+for mode in fixed depth warp blend guarded contrast; do
+  out="$V64/$mode"
+  test ! -e "$out"
+  python scripts/vehicle3d/cpu_replay.py --after-sided "$mode" --previous "$V63" \
+    --output "$out" --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+  test -s "$out/render/refinement-metrics.json"
+done
+python scripts/vehicle3d/audit_baked.py --output "$V64/blend" \
+  --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+test -s "$V64/blend/baked/metrics.json"
+python scripts/vehicle3d/audit_rays.py --cache-dir "$CACHE" "$V63" \
+  "$V64/fixed" "$V64/depth" "$V64/warp" "$V64/blend" "$V64/guarded" "$V64/contrast"
+```
+
+`ray_refinement.py` は前後の学習写真を投影し、局所的に正規化した輝度差が小さくなる奥行きを求めます。視線に沿って±32、18、9、6 mmで差分を取り、1回の更新を各幅の1.6倍以内に制限します。変更は投影用の奥行きと模様に限り、カメラと車体メッシュは共通です。これらの値は実車の計測精度を示しません。
+
+|モード|奥行き|補正量の推定と制限|
+|---|---|---|
+|`fixed`|V63のまま|学習写真の一部に元の模様を残した例を使用。写真投影の比較用で、固定色モデルとは別|
+|`depth`|再推定|同じ例で再推定の効果を比較|
+|`warp`|再推定|高解像度の学習写真に位置ずれ、ぼけ、二重像とJPEGの影響を加えた例を使用|
+|`blend`|再推定|上の2種類の学習例の正規方程式を合算|
+|`guarded`|再推定|`blend` の補正を前後写真の一致度や位置ずれに応じて弱める|
+|`contrast`|再推定|`blend` の補正から、元の局所的な濃淡と相関する成分だけを抽出|
+
+学習側の10方向で、8種類の輝度差などに11種類の重みを掛け、88個の係数を推定します。前段の細部補正では各方向を除外して係数を計算しますが、基礎形状やカメラは共有しています。評価側12方向には同じ係数を使い、補正は各色±9階調以内です。`stereo/surface-*.npz` にモード、係数、奥行きの更新量、輝度補正を記録します。
+
+`audit_rays.py` は採点後にだけ使います。各方向で参照と描画のハッシュ、固定ROI、カメラ、投影面、車体メッシュ、投影の欠けを照合し、SSIMの変化を明るさ、コントラスト、構造の順に分解します。各11×11画素の窓で候補の最高点を取った参考値も出します。重なった窓同士の整合性は保証されません。採点画像から補正用の画像や位置情報を出力しません。
+
 ### 局所平面の推定とタイヤやドア下の保護
 
 `plane_support.neighbourhoods` は9×9画素を1枚の面として前後の写真に投影します。奥行きの候補は中央の推定値、それを前後に12、28、60 mm動かした値、上下左右3画素の位置の推定値、2段階で平滑化した値の計13通りです。画素ごとに異なる奥行きを選んだ場合に同じ模様の途中で投影位置が飛ぶのを抑える狙いです。計算は16行分の面に分け、重なる領域の寄与を足し合わせてから重みの合計で割ります。

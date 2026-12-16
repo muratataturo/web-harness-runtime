@@ -220,6 +220,31 @@ def check_neighbours(data, f, training):
             raise ValueError("Incomplete sided detail evidence")
         validate_weights(data["sided_weights"], size=FEATURES)
         corrections.append(("sided_delta", 7, (370, 880)))
+    steps = {k for k in data if k.startswith("depthstep_")}
+    if steps:
+        from ray_refinement import FEATURES as ray_size
+        from ray_refinement import MODES
+
+        if not sided or steps != {
+            "depthstep_weights",
+            "depthstep_delta",
+            "depthstep_mode",
+            "depthstep_mm",
+        }:
+            raise ValueError("Incomplete ray depth evidence")
+        validate_weights(data["depthstep_weights"], size=ray_size)
+        mm, mode = data["depthstep_mm"], data["depthstep_mode"]
+        if (
+            mode.shape != ()
+            or mode.item() not in MODES
+            or mm.shape != (370, 880)
+            or mm.dtype != np.int16
+            or mm.min() < -105
+            or mm.max() > 105
+            or (mode.item() == "fixed" and mm.any())
+        ):
+            raise ValueError("Invalid ray depth correction")
+        corrections.append(("depthstep_delta", 9, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -919,6 +944,7 @@ def check_details(data, f, training):
                 "phase_",
                 "adaptive_",
                 "sided_",
+                "depthstep_",
             )
         )
         for k in data
@@ -1619,6 +1645,12 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                             data["sided_weights"].tobytes()
                             if "sided_weights" in data
                             else None,
+                            data["depthstep_mode"].item()
+                            if "depthstep_mode" in data
+                            else None,
+                            data["depthstep_weights"].tobytes()
+                            if "depthstep_weights" in data
+                            else None,
                         )
                     if "edge_sources" in data:
                         edge_views.add(f)
@@ -1773,6 +1805,9 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                 interpolation += "学習用の10方向で模様の強さと投影の一致度から補正量を推定し、12方向すべてに共通の係数を使いました。"
                 if next(iter(adaptive_weights.values()))[1] is not None:
                     interpolation += "さらに前後それぞれ2枚から模様の動きを推定し、見えやすい側の細部を優先しました。"
+                mode = next(iter(adaptive_weights.values()))[2]
+                if mode:
+                    interpolation += f"隣接写真2枚の投影を使った追加補正（{mode}）を全方向に適用しました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

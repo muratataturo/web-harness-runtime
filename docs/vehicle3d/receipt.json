@@ -5,7 +5,7 @@
   "physicalAccuracyCertified": false,
   "exitCode": 2,
   "sourceFiles": {
-    "scripts/vehicle3d/README.md": "7ece8a029682ffec74b3246953dd410071784ad1766ab33a37de4ed42504ae7c",
+    "scripts/vehicle3d/README.md": "7c9975d4c74047e8b72213e2eb8da0297ce4fab68d36fd6ef74499e76126781e",
     "scripts/vehicle3d/adaptive_detail.py": "3da953297cfa1c7dba15724cbd1b26b429a961d3fef4e17531aac54dd8a703cc",
     "scripts/vehicle3d/angular_contrast.py": "4afb079877f1f6380f5e1a51f267607f7993cbcc0aa528297f7acc96394c17b1",
     "scripts/vehicle3d/angular_vote.py": "ddb319718f6557151418885c7f2fbd7cdad904d6d6f065e2b611a17296442750",
@@ -14,7 +14,8 @@
     "scripts/vehicle3d/audit_fascia.py": "eee038a0fab7d4c8ea288618bbdac79480de8cd290d5ce5905ebd93f27c70964",
     "scripts/vehicle3d/audit_glazing.py": "d2c638d0e2418bd054fe84accda6f3e07bd9681de56010485a02058e060a34d8",
     "scripts/vehicle3d/audit_images.py": "b6c7091a32bbaf5ee346e316f1314eae6661258d32222682ad28cd0a13ab9328",
-    "scripts/vehicle3d/audit_pairs.py": "f5701f19e63d9c90de166595a86e2c1be2ebe0198375e4998aea6129c145c440",
+    "scripts/vehicle3d/audit_pairs.py": "a2d6f67347da8c413ae26feaafae96425ca6ce8b51745613c947d0af8f4695bd",
+    "scripts/vehicle3d/audit_rays.py": "185bfc950ff14aac453e5b83e16255f35702e688f9dafdc7b56ef8a8bb57364d",
     "scripts/vehicle3d/budget.html": "9feedfe7d4d71a5ef60852ce778403d93896a12a15316f63860937cb1e78445e",
     "scripts/vehicle3d/budget.py": "c84dd7861fe900bcb97380fbcdd18821840ed0d1911ba6efe643be9c866d9d3e",
     "scripts/vehicle3d/build_scene.py": "1e2bad2ad52d401ed5c8da14da91f6acf9c18a4771868c83efcb9456c5086b03",
@@ -32,7 +33,7 @@
     "scripts/vehicle3d/cpu_capture.py": "241e92176bd989194e7968f76e480bbc00c85c61ac3e39a14ebfa86b5857edb1",
     "scripts/vehicle3d/cpu_detail.py": "2b86ad1dfb626656030e4f720aebd936325cacdb2f33bfa666f9f2e94e7496d1",
     "scripts/vehicle3d/cpu_mesh.py": "6586493839704f1be6028f0b9921cf3e3b031d9e3425eec22437eee3b3126596",
-    "scripts/vehicle3d/cpu_replay.py": "cfbdca13123b86e1ce14b0451a89598c53212910491e33f6f73aaa3a63fe2d7b",
+    "scripts/vehicle3d/cpu_replay.py": "aeb66298d95c107ab36cb338c25e7d68f88354d5feb39ce3e74c0d25af8e6856",
     "scripts/vehicle3d/cpu_study.py": "2d5a9854eab10613089841ab33cf305f989e076a0e76000de8adcf7a8ffff197",
     "scripts/vehicle3d/cpu_surface.py": "3f25866fbed10e248f1c7afaa37295d6398077615779c611a0b12629076ff570",
     "scripts/vehicle3d/dense_motion.py": "e81aa90de16cbe810f243f61d42bb0a64b5fa8e194bd7af012a9eb1e6742690a",
@@ -78,9 +79,10 @@
     "scripts/vehicle3d/phase_detail.py": "f806107683b6513fdbc08b8c673dfc6ca7c92b8a648fb977e150a8b5e15575e1",
     "scripts/vehicle3d/plane_support.py": "5276f831bf47d7a87848024a019da728f2d14ee7db20d5b45d2bfb3b5bee56f1",
     "scripts/vehicle3d/plate_fit.py": "55e11e7b47fbc32e0c7c0218f696a1fe67da399bdf14933a9bd6c6daee236ef2",
-    "scripts/vehicle3d/publish_refinement.py": "0e94d59ffa24a9f89d21213ec0856bcf220cf25383f34fe779e77983492e2d20",
+    "scripts/vehicle3d/publish_refinement.py": "bac265201390e351c8c34cfa9dd43249755eb5cd68e9f5225cb0555608f40163",
     "scripts/vehicle3d/publish_snapshot.py": "62421b8526f7fa0e1458ed13263b6e82afb62707ddad157671f2137b152f7ac9",
     "scripts/vehicle3d/quality.py": "6db5c0862ddf47e3ac5aa2dbd074f5d60fa530cdb945710dfa19a5d13e64f369",
+    "scripts/vehicle3d/ray_refinement.py": "819168f829dbae4b1a9ed1f3fa8a3f7b0d8ed729c21a1da570c6476d4b353675",
     "scripts/vehicle3d/rear_pane.py": "b139af680a9e0bf10420a561854c60af27e95b8e50a6bbb850b908fbc5aca08a",
     "scripts/vehicle3d/reconstruction.py": "084f2b3320ac69bff7cbd9a1585509ccdd122d23eaf15c7c1178cf349c4f550e",
     "scripts/vehicle3d/refine_photometric.py": "10b922cc6da26fe6abe6dbdfc8b01225a8bd446182bd93b5261dd322426e6441",
@@ -131,7 +133,7 @@
     "scripts/vehicle3d/test_image_metrics.py": "c6165bcdaac8f4a1aa4d1b3081b4955fb0fe9106a6f598f117100c461fdd6bcd",
     "scripts/vehicle3d/test_joint_projection.py": "ae6caa49dbb51ac993a7476c53692d7344be50b300dce45644388df386a573ca",
     "scripts/vehicle3d/test_lateral_layers.py": "78dc77901eaed5faf1dcf1170e12d1d5e90c3774846c210842df264a8b2772b8",
-    "scripts/vehicle3d/test_neighbour_depth.py": "0b2300c98a655c9b033268496693568dbd5262b5bf91a39c7b695c3fdba4647a",
+    "scripts/vehicle3d/test_neighbour_depth.py": "2f3e055cf0d43e14fe265a2e38bcd10bd4b56170cd51df859288cee29d01ca49",
     "scripts/vehicle3d/test_oblique.py": "737e219733d317f0a87c4f541f10bceb9c51dff976d881908b54f4814832b2a5",
     "scripts/vehicle3d/test_orbit.py": "d81a215ed05681740d109149d1c1c12545b60eb64a43ad44493cd2fd9925e0d9",
     "scripts/vehicle3d/test_pair_confidence.py": "6e9b39d6d40a0c30e3576aaad08a7eec26fdec51bd8a06718f6e1334351e0960",
@@ -142,6 +144,7 @@
     "scripts/vehicle3d/test_photometric.py": "94ba33ed838e7df6eea32912a78ba694917a88308a05675e17de1caf8fc93945",
     "scripts/vehicle3d/test_plane_support.py": "48c72feea88f7d2323f20986acce720ac95141ff7f18d8430db9e6d1f69313e9",
     "scripts/vehicle3d/test_plate_fit.py": "f259c922ad8ba483b88f60be698ca699df510588d0ab7f1f646935ce6a135f35",
+    "scripts/vehicle3d/test_ray_refinement.py": "2f68dffb610c8c858ef91edc659e813b3c6736de7b769cc4694b092d5672cdbd",
     "scripts/vehicle3d/test_rear_pane.py": "4417bea449fc898882eb8dc76a2cfd8ee9366270772868fde856897c65070634",
     "scripts/vehicle3d/test_reflected_detail.py": "f5234509cf44d0a0de1e4e7a968a30b5416383e65cc3fedfe36da07e6acb53e1",
     "scripts/vehicle3d/test_roof_surface.py": "db3060012027a8774edbe71348f0a3b665468713487a93fa20e6a4f8ad88d3eb",
@@ -197,8 +200,8 @@
   },
   "reviewFiles": {
     "README.md": {
-      "bytes": 74700,
-      "sha256": "bd5e25abfcbbe0ecd84a0e9c41eb369aff88f26f78cde554a4d44e904fc26e88"
+      "bytes": 78616,
+      "sha256": "0aefc0729c9a8999e6fd3dd429da75f30e3f0b23a652ce47beaa64229371173f"
     },
     "after.jpg": {
       "bytes": 29126,
@@ -1141,8 +1144,8 @@
       "sha256": "214c5992b3caeff13735108b0b726dbffd44b1e584b3233d75153ea7c99e77e3"
     },
     "refinement-receipt.json": {
-      "bytes": 59855,
-      "sha256": "926afeb2c51bdff3cad52fdecc767a0ce6e3ba29bbca42a9f3c8fa0dcc093238"
+      "bytes": 60189,
+      "sha256": "908c0682fc02d1a6a101ea85e4d7e950b48e0776d8e0a443f4d323bc2738486e"
     },
     "refinement-render-checks.json": {
       "bytes": 24524,

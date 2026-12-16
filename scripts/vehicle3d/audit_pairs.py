@@ -250,8 +250,7 @@ def training_data(cache, x, body, faces, *, audit=False):
 
         # Add clean examples to limit unintended changes to already sharp textures.
         stats[f] = measure(mixed) + 0.4 * measure(target)
-        if audit:
-            saved[f] = (patch, views, ref, side, scores)
+        saved[f] = (patch, views, ref, side, scores)
     return rows, stats, saved
 
 

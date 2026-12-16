@@ -1,0 +1,77 @@
+import unittest
+
+import numpy as np
+from part_geometry import grid
+from ray_refinement import (
+    FEATURES,
+    confidence,
+    contrast_only,
+    features,
+    observations,
+    simulate,
+    solve,
+)
+from refine_photometric import TEST, TRAIN
+
+
+class TestRayDepth(unittest.TestCase):
+    def setUp(self):
+        self.zero = np.zeros(2, "f")
+        self.z = np.full((64, 96), 2, "f")
+        uv = grid(0, 0, 96, 64)
+        # Opposing horizontal baselines, coincident texture at a depth of 2 m.
+        self.maps = [
+            (
+                np.dstack((uv[..., 0] - b / 2, uv[..., 1], self.z / 2)),
+                np.array([b, 0, 0], "f"),
+            )
+            for b in (-120, 120)
+        ]
+        self.photo = np.random.default_rng(5).integers(
+            0, 256, (112, 166, 3), dtype="uint8"
+        )
+
+    def test_recovers_both_signs(self):
+        for error in (-0.026, 0.026):
+            data = solve([self.photo] * 2, self.maps, self.z + error, self.zero)
+            a, u, b, v, dz, _, _ = data[:, 8:-8, 8:-8]
+            self.assertAlmostEqual(float(np.median(dz)), -1000 * error, delta=3)
+            self.assertLess(np.mean(abs(u - v)), np.mean(abs(a - b)) * 0.25)
+
+    def test_fixed_depth_and_feature_count(self):
+        z = self.z + 0.026
+        data = solve([self.photo] * 2, self.maps, z, self.zero, fixed=True)
+        self.assertFalse(data[4:].any())
+        np.testing.assert_array_equal(data[[0, 2]], data[[1, 3]])
+        p = self.photo[:64, :96].astype("f")
+        inputs = features(p, data, z, self.zero)
+        self.assertEqual(inputs.shape, (*z.shape, FEATURES))
+        self.assertTrue(np.isfinite(inputs).all())
+        gate = confidence(p, data, self.zero)
+        self.assertTrue(((gate >= 0) & (gate <= 1.00001)).all())
+
+    def test_no_texture_no_displacement(self):
+        flat = np.full_like(self.photo, 180)
+        result = solve([flat, flat], self.maps, self.z, self.zero)
+        self.assertFalse(result[4:].any())
+
+    def test_contrast_ignores_flat_regions_and_uniform_changes(self):
+        flat = np.full((64, 96, 3), 128, "f")
+        self.assertFalse(contrast_only(flat, self.photo[:64, :96, 0].astype("f")).any())
+        patch = self.photo[:64, :96]
+        self.assertLess(abs(contrast_only(patch, self.z)).max(), 1e-5)
+        delta = contrast_only(patch, patch.mean(2, dtype="f") - 128)
+        self.assertEqual(abs(delta).max(), 9)
+
+    def test_bad_depth(self):
+        for depth in (np.nan, 0, -1):
+            with self.assertRaises(ValueError):
+                solve([self.photo] * 2, self.maps, self.z * depth, self.zero)
+
+    def test_forbid_evaluation_photos(self):
+        with self.assertRaises(ValueError):
+            simulate(TEST[0], None, None, None)
+        with self.assertRaises(ValueError):
+            observations(
+                TEST[0], None, None, dict.fromkeys([*TRAIN, TEST[1]]), None, None
+            )
