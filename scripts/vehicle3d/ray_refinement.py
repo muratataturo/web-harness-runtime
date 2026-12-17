@@ -245,17 +245,18 @@ def fit_modes(cache, x, mesh, photos, modes, *, depths=None):
         raise ValueError("Unexpected trial modes or sources")
     if set(modes) == {registration.WARP}:
         return {registration.WARP: np.empty(0, "f")}
-    align_modes = set(modes).intersection(registration.MODES) - {registration.WARP}
-    # Visibility guards only affect inference. Use exactly the same 3D fit.
-    if align_modes.intersection(registration.GUARDED):
-        align_modes = align_modes.difference(registration.GUARDED) | {"align-3d"}
+    # Guards and an extra iteration change inference only.
+    fitting = {m: registration.FIT_AS.get(m, m) for m in modes}
+    align_modes = set(fitting.values()).intersection(registration.MODES) - {
+        registration.WARP
+    }
     if align_modes and depths is None:
         depths = registration.buffers(x, mesh)
     profile = jpeg_profile(
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
     _, sided, saved = training_data(cache, x, *mesh)
-    rows = {mode: {} for mode in set(modes) | align_modes}
+    rows = {mode: {} for mode in fitting.values()}
     motion_modes = set(modes).intersection(texture_motion.MODES)
     ray_modes = set(modes).intersection(MODES)
     for f in CENTRES:
@@ -269,21 +270,21 @@ def fit_modes(cache, x, mesh, photos, modes, *, depths=None):
         target = ref[REGION].astype("f")
         mixed = mixed_patch(f, patch, target)
         if align_modes:
-            images, mask = registration.observations(
-                f, x, mesh, depths, photos, views.offsets_mm[0], shift
+            choices, mask = registration.observations(
+                f, x, mesh, depths, photos, views.offsets_mm[0], shift, align_modes
             )
-            args = images, mask, views.height_m, shift
             simulated = (
                 simulate(f, patch, photos[f], profile)
-                if align_modes - {"align-native"}
+                if align_modes.difference(registration.NATIVE)
                 else None
             )
-            for mode in align_modes:
+            for mode, images in choices:
+                args = images, mask, views.height_m, shift
                 rows[mode][f] = registration.calibration(
                     mode,
                     args,
                     mixed,
-                    patch if mode == "align-native" else simulated,
+                    patch if mode in registration.NATIVE else simulated,
                     target,
                 )
             print("Registration fit", f, flush=True)
@@ -345,15 +346,13 @@ def fit_modes(cache, x, mesh, photos, modes, *, depths=None):
     for mode, data in rows.items():
         if mode == registration.WARP:
             weights[mode] = np.empty(0, "f")
-        elif mode in registration.GUARDED:
-            continue
         elif mode in align_modes:
             weights[mode] = fit(data, size=registration.FEATURES, ridge=0.002)
         elif mode in motion_modes:
             weights[mode] = fit(data, size=texture_motion.FEATURES, ridge=0.002)
         else:
             weights[mode] = fit(data, size=FEATURES)
-    return {m: weights["align-3d" if m in registration.GUARDED else m] for m in modes}
+    return {m: weights[model] for m, model in fitting.items()}
 
 
 def replay(
@@ -397,7 +396,7 @@ def replay(
         if depths is None:
             depths = registration.buffers(x, mesh)
         z = blur(depth, 3) + offsets.astype("f") * 0.001
-        images = np.stack(list(registration.project(f, x, depths, photos, z, shift)))
+        _, images = next(registration.variants(f, x, depths, photos, z, shift, [mode]))
         delta, evidence = registration.correction(
             f, p, (images, mask, height, shift), mode, coef
         )

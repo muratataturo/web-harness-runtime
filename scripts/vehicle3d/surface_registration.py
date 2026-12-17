@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 import cv2
 import numpy as np
+import source_stereo
 from adaptive_detail import stats
 from cpu_bake import raster
 from cpu_bundle import projection
@@ -14,12 +15,16 @@ from panel_optics import sample
 from part_geometry import blur, grid
 from perimeter import REGION, surface
 from refine_photometric import TEST, TRAIN
+from source_stereo import MODES as STEREO
+from source_stereo import bilinear
 from texture_motion import sources
 
 FEATURES = 96
 WARP = "align-warp"
+NATIVE = ("align-native", "stereo-native")
 GUARDED = ("align-union", "align-hidden")
-MODES = (WARP, "align-2d", "align-open", "align-3d", "align-native", *GUARDED)
+FIT_AS = {**dict.fromkeys(GUARDED, "align-3d"), "stereo-twice": "stereo-refit"}
+MODES = (WARP, "align-2d", "align-open", "align-3d", "align-native", *GUARDED, *STEREO)
 
 
 def buffers(x, mesh):
@@ -33,10 +38,6 @@ def buffer(camera, mesh):
     depth = np.zeros((652, 1160), "f")
     depth.flat[pixels] = np.sum(z[vertices] * weights, axis=1)
     return depth
-
-
-def bilinear(a, q):
-    return cv2.remap(a, q, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 def occlusion(depth, uv, z):
@@ -256,18 +257,49 @@ def signals(p, data, mask, height, shift, mode):
     )
 
 
-def observations(f, x, mesh, depths, photos, offsets, shift):
+def variants(f, x, depths, photos, nominal, shift, modes):
+    """Share stereo reconstruction across all variants for one training centre."""
+    stereo = set(modes).intersection(STEREO)
+    if stereo:
+        paired = {
+            p: source_stereo.fit_pair(x, depths, photos, *p)
+            for p in source_stereo.pairs(f)
+        }
+    for adjust in (False, True):
+        selected = [
+            mode
+            for mode in modes
+            if (mode in ("stereo-refit", "stereo-twice")) == adjust
+        ]
+        if not selected:
+            continue
+        z = source_stereo.refine(f, x, nominal, paired) if adjust else nominal
+        data = np.stack(list(project(f, x, depths, photos, z, shift)))
+        if stereo.intersection(selected):
+            vis, match = np.stack(
+                list(source_stereo.visibility(f, x, z, shift, paired)), 1
+            )
+        for mode in selected:
+            yield (
+                mode,
+                source_stereo.apply_support(data, vis, match, mode)
+                if mode in stereo
+                else data,
+            )
+
+
+def observations(f, x, mesh, depths, photos, offsets, shift, modes):
     camera = turning_pose(f, x) if f in TEST else projection(f, x)
     depth, mask = surface(camera, *mesh)
     nominal = blur(depth, 3) + offsets.astype("f") * 0.001
-    return np.stack(list(project(f, x, depths, photos, nominal, shift))), mask
+    return variants(f, x, depths, photos, nominal, shift, modes), mask
 
 
 def calibration(mode, args, mixed, extra, target):
     def row(p):
         return stats(signals(p, *args, mode), target, p)
 
-    if mode == "align-native":
+    if mode in NATIVE:
         return row(mixed) + 0.25 * row(extra) + 0.2 * row(target)
     if mode not in MODES or mode == WARP:
         raise ValueError("Expected a learned registration model")
@@ -304,6 +336,10 @@ def correction(f, p, args, mode, weights):
         delta = warp(p, flow) - p
     else:
         change = (signals(p, *args, mode) @ weights).clip(-12, 12)
+        if mode == "stereo-twice":
+            intermediate = (p + change[..., None]).clip(0, 255)
+            extra = (signals(intermediate, *args, mode) @ weights).clip(-12, 12)
+            change = (change + extra).clip(-12, 12)
         if mode in GUARDED:
             change *= attenuation(data, mode)
         evidence["registration_delta"] = change.round().astype("int8")

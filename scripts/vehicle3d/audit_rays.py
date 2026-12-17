@@ -91,7 +91,7 @@ def visibility_groups(visibility, mask, roi):
     return frame[y + 5 : v - 5, x + 5 : u - 5]
 
 
-def groups_from_baseline(root, cache, boxes, *, visibility=False):
+def groups_from_baseline(root, cache, boxes, *, visibility=False, stereo=False):
     """Reproject training photographs at V63 depths, without reading scores."""
     import surface_registration as reg
     import texture_motion
@@ -113,7 +113,7 @@ def groups_from_baseline(root, cache, boxes, *, visibility=False):
         )
         for f in TRAIN
     }
-    depths = reg.buffers(x, mesh) if visibility else None
+    depths = reg.buffers(x, mesh) if visibility or stereo else None
     for k in sorted(boxes):
         f = int(k)
         file = root / "stereo" / f"surface-{k}.npz"
@@ -124,8 +124,10 @@ def groups_from_baseline(root, cache, boxes, *, visibility=False):
             ):
                 raise ValueError("Expected the V63 baseline first")
             args = photos, layers["pair_offset_mm"][0], layers["pair_shift_px"][0]
-            if visibility:
-                data, mask = reg.observations(f, x, mesh, depths, *args)
+            if visibility or stereo:
+                mode = "stereo-match" if stereo else "align-3d"
+                choices, mask = reg.observations(f, x, mesh, depths, *args, [mode])
+                _, data = next(choices)
                 group = visibility_groups(data[1:3, 1], mask, boxes[k])
             else:
                 data = texture_motion.observe(f, x, mesh, *args)
@@ -133,10 +135,12 @@ def groups_from_baseline(root, cache, boxes, *, visibility=False):
         yield group
 
 
-def diagnose(runs, refs, *, degrees=False, motion=False, visibility=False):
-    grouped = motion or visibility
-    label = "visibility" if visibility else "motion"
-    counts = range(4 if visibility else 3)
+def diagnose(
+    runs, refs, *, degrees=False, motion=False, visibility=False, stereo=False
+):
+    grouped = motion or visibility or stereo
+    label = "stereo" if stereo else "visibility" if visibility else "motion"
+    counts = range(4 if visibility or stereo else 3)
     renders = [run / "render" for run in runs]
     tables, boxes = check_inputs(renders, refs)
     terms = []
@@ -145,7 +149,7 @@ def diagnose(runs, refs, *, degrees=False, motion=False, visibility=False):
     if grouped:
         cv2.ocl.setUseOpenCL(False)
         groups = groups_from_baseline(
-            runs[0], refs.parent, boxes, visibility=visibility
+            runs[0], refs.parent, boxes, visibility=visibility, stereo=stereo
         )
         changes = []
         shares = []
@@ -200,7 +204,7 @@ def diagnose(runs, refs, *, degrees=False, motion=False, visibility=False):
     if grouped:
         legend = (
             "outside, neither, one, both"
-            if visibility
+            if visibility or stereo
             else "small, uncertain, consistent"
         )
         print(label, legend, "share, initial loss", np.mean(shares, axis=0).round(9))
@@ -234,6 +238,11 @@ if __name__ == "__main__":
         help="Group SSIM gains by visibility from adjacent training cameras",
     )
     group.add_argument(
+        "--stereo",
+        action="store_true",
+        help="Group SSIM gains by stereo-match support from adjacent training cameras",
+    )
+    group.add_argument(
         "--motion",
         action="store_true",
         help="Group SSIM gains by residual motion on a V63 baseline",
@@ -245,4 +254,5 @@ if __name__ == "__main__":
         degrees=args.degrees,
         motion=args.motion,
         visibility=args.visibility,
+        stereo=args.stereo,
     )

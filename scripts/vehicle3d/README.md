@@ -598,6 +598,48 @@ python scripts/vehicle3d/audit_rays.py --visibility --degrees --cache-dir "$CACH
 
 `--visibility` は採点後にV63の車体と学習写真から可視性を再計算します。11×11画素の窓の中心が車体マスクの外か、内側で前後の可視性が0.5以上の写真が0、1、2枚かで分類します。各組について全窓に占める割合、V63のSSIM損失と各案のSSIMの変化への寄与を出力します。4組の寄与を足すと固定ROI全体の値になります。
 
+### V67で学習写真の奥行きを再構築する
+
+出発点は6案ともV63です。V66の `align-3d` と比べ、学習写真側での奥行き推定と、評価方向に投影する点の奥行き更新の影響を分けて検証します。空の出力先の親ディレクトリを `V67` に指定してください。終了コード2は目標未達を表します。
+
+```sh
+set -e
+for mode in stereo-near stereo-match stereo-joint stereo-refit stereo-native stereo-twice; do
+  out="$V67/$mode"
+  test ! -e "$out"
+  python scripts/vehicle3d/cpu_replay.py --after-sided "$mode" --previous "$V63" \
+    --output "$out" --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+  test -s "$out/render/refinement-metrics.json"
+done
+python scripts/vehicle3d/audit_baked.py --output "$V67/stereo-refit" \
+  --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+test -s "$V67/stereo-refit/baked/metrics.json"
+python scripts/vehicle3d/audit_rays.py --stereo --degrees --cache-dir "$CACHE" \
+  "$V63" "$V66/align-3d" "$V67/stereo-near" "$V67/stereo-match" \
+  "$V67/stereo-joint" "$V67/stereo-refit" "$V67/stereo-native" "$V67/stereo-twice"
+python scripts/vehicle3d/audit_stereo.py --cache-dir "$CACHE" "$V63"
+```
+
+最後の診断にV66を含める場合は上の手順で `align-3d` を作っておきます。単独で試す場合はループと診断の対象を絞ってください。診断の先頭にはV63を指定します。
+
+- `source_stereo.py` が回転順の手前の2枚、先の2枚を組にします。各組で基準とする写真を入れ替え、4枚それぞれの奥行きを推定します。学習側の中央10方向では−3、−1、+2、+3枚、評価方向では−2、−1、+1、+2枚を使い、中央の写真はステレオ計算から外します。
+- 車体の三角形を投影した深度から手前300 mm、奥約2 mまでを探索します。縦横2画素刻みで明るさと正規化した濃淡の変化を照合し、最小コストの前後を補間します。模様の強さ、照合コスト、周囲との奥行きの差から信頼度を求めます。
+- 投影した点と学習写真側の面の前後関係で遮蔽を判定します。別に、奥行きの差の絶対値が55 mmで信頼度が半分になる重みを使い、平滑化して2倍し、最大1に制限した値を一致度とします。
+- `stereo-refit` ではV63の投影点の前後80 mmを8 mm間隔で調べます。両隣から支持される候補と元の奥行きに近い候補を優先して加重平均し、更新した奥行きで4枚を投影し直します。メッシュとカメラはV63と共通です。
+
+|モード|位置ずれの推定に使う重み|
+|---|---|
+|`stereo-near`|学習写真で推定した奥行きから遮蔽を判定|
+|`stereo-match`|学習写真の奥行きとの一致度|
+|`stereo-joint`|V66と今回の遮蔽判定の幾何平均に、0.18＋0.82×一致度を掛ける|
+|`stereo-refit`|投影点の奥行きを再推定した上で `stereo-joint` と同じ計算を適用|
+|`stereo-native`|一致度を使い、学習例とその重みだけをV66の `align-native` と同様に変更|
+|`stereo-twice`|`stereo-refit` の係数を共有し、1回目の補正後の画素で位置ずれを再計算。2回分の補正の合計も±12階調に制限|
+
+`audit_stereo.py` は学習側の中央10方向だけを使い、信頼度と実際の模様の一致度の順位相関を調べます。車体マスク内で濃淡の変化がある部分に絞り、前後の写真と中央の写真の局所コントラスト・構造の一致度を測ります。各方向の両隣で求めた20個の相関係数を平均します。
+
+V66と同様に96個の係数と同じ補正量の上限を使います。採点後の `--stereo` は車体の外と、車体上で両隣の写真との一致度が0.5以上の枚数が0、1、2の計4組に分けます。全案を同じ場所で比較できるよう、分類には常に `stereo-match` の一致度を使います。評価写真は分類に使いません。
+
 ### 局所平面の推定とタイヤやドア下の保護
 
 `plane_support.neighbourhoods` は9×9画素を1枚の面として前後の写真に投影します。奥行きの候補は中央の推定値、それを前後に12、28、60 mm動かした値、上下左右3画素の位置の推定値、2段階で平滑化した値の計13通りです。画素ごとに異なる奥行きを選んだ場合に同じ模様の途中で投影位置が飛ぶのを抑える狙いです。計算は16行分の面に分け、重なる領域の寄与を足し合わせてから重みの合計で割ります。
