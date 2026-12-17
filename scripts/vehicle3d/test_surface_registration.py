@@ -48,10 +48,17 @@ class RegistrationTests(unittest.TestCase):
         for mode in reg.MODES:
             with self.subTest(mode=mode):
                 weights = np.ones(0 if mode == reg.WARP else reg.FEATURES, "f")
-                delta, evidence = reg.correction(3, p, args, mode, weights)
+                case = args
+                if mode.startswith("points-"):
+                    case = (
+                        data[: 2 if mode in ("points-cross", "points-side") else 4, :3],
+                        *args[1:],
+                    )
+                delta, evidence = reg.correction(3, p, case, mode, weights)
                 np.testing.assert_array_equal(delta, 0)
                 np.testing.assert_array_equal(
-                    evidence["registration_sources"], [1, 2, 4, 5]
+                    evidence["registration_sources"],
+                    [2, 4] if mode == "points-cross" else [1, 2, 4, 5],
                 )
                 if mode == reg.WARP:
                     np.testing.assert_array_equal(evidence["registration_shift"], 0)

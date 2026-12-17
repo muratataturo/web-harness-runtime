@@ -285,7 +285,7 @@ def check_neighbours(data, f, training):
             mode.shape != ()
             or mode.item() not in reg.MODES
             or source_ids.dtype != np.int16
-            or not np.array_equal(source_ids, reg.sources(f)[0])
+            or not np.array_equal(source_ids, reg.source_ids(f, mode.item()))
         ):
             raise ValueError("Invalid registration mode or source frames")
         warp = mode.item() == reg.WARP
@@ -303,7 +303,7 @@ def check_neighbours(data, f, training):
             ):
                 raise ValueError("Invalid registration displacement")
         else:
-            corrections.append((field, 12, (370, 880)))
+            corrections.append((field, reg.change_limit(mode.item()), (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -1880,6 +1880,7 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     count = (
                         4
                         if mode in texture_motion.MODES + surface_registration.MODES
+                        and mode != "points-cross"
                         else 2
                     )
                     interpolation += f"隣接写真{count}枚の投影を使った追加補正（{mode}）を全方向に適用しました。"

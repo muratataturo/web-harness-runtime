@@ -640,6 +640,45 @@ python scripts/vehicle3d/audit_stereo.py --cache-dir "$CACHE" "$V63"
 
 V66と同様に96個の係数と同じ補正量の上限を使います。採点後の `--stereo` は車体の外と、車体上で両隣の写真との一致度が0.5以上の枚数が0、1、2の計4組に分けます。全案を同じ場所で比較できるよう、分類には常に `stereo-match` の一致度を使います。評価写真は分類に使いません。
 
+### V68で学習写真の点を直接投影する
+
+V63から各案を独立に作成します。新しい出力先を `V68` とします。終了コード2は目標未達です。単独で試す場合はループと診断の一覧を絞ってください。V67の2回補正を診断に含める場合は先に上の手順で `stereo-twice` を作成してください。
+
+```sh
+set -e
+for mode in points-side points-cross points-both points-native points-twice points-three; do
+  out="$V68/$mode"
+  test ! -e "$out"
+  python scripts/vehicle3d/cpu_replay.py --after-sided "$mode" --previous "$V63" \
+    --output "$out" --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+  test -s "$out/render/refinement-metrics.json"
+done
+python scripts/vehicle3d/audit_baked.py --output "$V68/points-both" \
+  --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+test -s "$V68/points-both/baked/metrics.json"
+python scripts/vehicle3d/audit_stereo.py --points --cache-dir "$CACHE" "$V63"
+python scripts/vehicle3d/audit_rays.py --points --cache-dir "$CACHE" \
+  "$V63" "$V67/stereo-twice" "$V68/points-side" "$V68/points-cross" \
+  "$V68/points-both" "$V68/points-native" "$V68/points-twice" "$V68/points-three"
+```
+
+1. `point_transport.py` は評価方向に近い前後1枚ずつを基準とし、同じ側のもう1枚、または反対側の1枚と対応を取ります。学習側では中央から−1枚と+2枚、評価側では−1枚と+1枚が基準です。中央の写真をステレオ計算から外します。
+2. 各画素の奥行きから3次元の点を復元し、描画先に投影します。小数画素位置に応じて近傍4画素に重みを配分し、信頼できる最前面から40 mm以上奥にある点を弱めます。点の重なりと奥行きのばらつきから信頼度を求めます。点が来ない画素の信頼度は0です。
+3. 投影した奥行きで学習写真を高解像度のまま再度サンプリングします。濃淡の差と2段階の範囲で推定した位置ずれから8種類の信号を作り、局所的な一致度など12種類の重みを掛けます。V67と同様に96個の係数を学習し、全方向で共有します。補正は各色に同じ量を加えます。
+
+|モード|組み合わせと反復|
+|---|---|
+|`points-side`|同じ側の写真で奥行きを推定。前後合わせて4枚を使用|
+|`points-cross`|中央を挟む2枚を互いの奥行き推定に使用|
+|`points-both`|両方の組み方による4通りの投影を併用|
+|`points-native`|併用した上で、ずれを模擬した学習例を元の推定に変更。学習の重みはV67の `stereo-native` と同じ|
+|`points-twice`|併用案の係数で2回補正し、合計を±12階調に制限|
+|`points-three`|同じ係数で3回補正。各回の補正と次の入力に反映する累積量は±12階調、最終的な合計は±24階調に制限|
+
+`audit_stereo.py --points` は学習側10方向で、両隣との奥行きの一致度がともに0.5未満の車体部分を対象にします。投影した点の信頼度が少なくとも1通りで0.25以上になった部分の割合を算出します。さらに、そのうち模様のある場所で信頼度が最高の投影を選び、中央の写真と局所コントラスト・構造の一致度を比較します。
+
+`audit_rays.py --points` は採点後に、窓の中心を車体マスク外、両隣との一致度が低く点も不足、両隣との一致度が低く点が届く、それ以外の車体部分の4組に分けます。学習写真から求めた同一の分類で各案の寄与を比較します。両隣との一致度はV67の `stereo-match`、点の信頼度は `points-both` を使います。
+
 ### 局所平面の推定とタイヤやドア下の保護
 
 `plane_support.neighbourhoods` は9×9画素を1枚の面として前後の写真に投影します。奥行きの候補は中央の推定値、それを前後に12、28、60 mm動かした値、上下左右3画素の位置の推定値、2段階で平滑化した値の計13通りです。画素ごとに異なる奥行きを選んだ場合に同じ模様の途中で投影位置が飛ぶのを抑える狙いです。計算は16行分の面に分け、重なる領域の寄与を足し合わせてから重みの合計で割ります。

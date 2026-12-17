@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 import cv2
 import numpy as np
+import point_transport
 import source_stereo
 from adaptive_detail import stats
 from cpu_bake import raster
@@ -21,10 +22,24 @@ from texture_motion import sources
 
 FEATURES = 96
 WARP = "align-warp"
-NATIVE = ("align-native", "stereo-native")
+NATIVE = ("align-native", "stereo-native", "points-native")
 GUARDED = ("align-union", "align-hidden")
-FIT_AS = {**dict.fromkeys(GUARDED, "align-3d"), "stereo-twice": "stereo-refit"}
-MODES = (WARP, "align-2d", "align-open", "align-3d", "align-native", *GUARDED, *STEREO)
+FIT_AS = {
+    **dict.fromkeys(GUARDED, "align-3d"),
+    "stereo-twice": "stereo-refit",
+    "points-twice": "points-both",
+    "points-three": "points-both",
+}
+MODES = (
+    WARP,
+    "align-2d",
+    "align-open",
+    "align-3d",
+    "align-native",
+    *GUARDED,
+    *STEREO,
+    *point_transport.MODES,
+)
 
 
 def buffers(x, mesh):
@@ -202,6 +217,8 @@ def warp(p, offset):
 
 
 def signals(p, data, mask, height, shift, mode):
+    if mode in point_transport.MODES:
+        return point_transport.signals(p, data, mask, height, shift)
     y = p.mean(2, dtype="f") - 128
     gx, gy = gradients(y)
 
@@ -259,6 +276,10 @@ def signals(p, data, mask, height, shift, mode):
 
 def variants(f, x, depths, photos, nominal, shift, modes):
     """Share stereo reconstruction across all variants for one training centre."""
+    points = set(modes).intersection(point_transport.MODES)
+    if points:
+        yield from point_transport.variants(f, x, depths, photos, shift, points)
+        modes = set(modes) - points
     stereo = set(modes).intersection(STEREO)
     if stereo:
         paired = {
@@ -316,6 +337,15 @@ def attenuation(data, mode):
     raise ValueError("Expected a visibility guard")
 
 
+def source_ids(f, mode):
+    ids = sources(f)[0]
+    return ids[1:3] if mode == "points-cross" else ids
+
+
+def change_limit(mode):
+    return 24 if mode == "points-three" else 12
+
+
 def correction(f, p, args, mode, weights):
     from adaptive_detail import validate_weights
 
@@ -326,7 +356,7 @@ def correction(f, p, args, mode, weights):
     evidence = {
         "registration_mode": np.array(mode),
         "registration_weights": weights,
-        "registration_sources": np.array(sources(f)[0], "int16"),
+        "registration_sources": np.array(source_ids(f, mode), "int16"),
     }
     if mode == WARP:
         a, b, _, conf, agree, support, _, _ = estimate(p.mean(2, dtype="f") - 128, data)
@@ -336,10 +366,13 @@ def correction(f, p, args, mode, weights):
         delta = warp(p, flow) - p
     else:
         change = (signals(p, *args, mode) @ weights).clip(-12, 12)
-        if mode == "stereo-twice":
-            intermediate = (p + change[..., None]).clip(0, 255)
+        extra_steps = {"stereo-twice": 1, "points-twice": 1, "points-three": 2}
+        for _ in range(extra_steps.get(mode, 0)):
+            intermediate = (p + change.clip(-12, 12)[..., None]).clip(0, 255)
             extra = (signals(intermediate, *args, mode) @ weights).clip(-12, 12)
-            change = (change + extra).clip(-12, 12)
+            change = change + extra
+        limit = change_limit(mode)
+        change = change.clip(-limit, limit)
         if mode in GUARDED:
             change *= attenuation(data, mode)
         evidence["registration_delta"] = change.round().astype("int8")

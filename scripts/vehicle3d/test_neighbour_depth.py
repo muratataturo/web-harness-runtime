@@ -301,7 +301,20 @@ class NeighbourTests(unittest.TestCase):
         }
         check_neighbours(full | side | warp, 36, TRAIN)
         check_neighbours(full | side | aligned, 36, TRAIN)
+        cross = aligned | {
+            "registration_mode": np.array("points-cross"),
+            "registration_sources": np.array([35, 1], "int16"),
+        }
+        triple = aligned | {
+            "registration_mode": np.array("points-three"),
+            "registration_delta": vote * 0 + 24,
+        }
+        check_neighbours(full | side | cross, 36, TRAIN)
+        check_neighbours(full | side | triple, 36, TRAIN)
         for invalid in (
+            cross | {"registration_sources": aligned["registration_sources"]},
+            triple | {"registration_mode": np.array("points-twice")},
+            triple | {"registration_delta": vote * 0 + 25},
             warp | step,
             aligned | velocity,
             aligned | warp,

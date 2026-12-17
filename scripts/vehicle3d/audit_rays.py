@@ -91,7 +91,25 @@ def visibility_groups(visibility, mask, roi):
     return frame[y + 5 : v - 5, x + 5 : u - 5]
 
 
-def groups_from_baseline(root, cache, boxes, *, visibility=False, stereo=False):
+def point_groups(stereo, points, mask, roi):
+    """Split the least-supported stereo windows by independent point coverage."""
+    from perimeter import REGION
+
+    groups = visibility_groups(stereo, mask, roi)
+    if points.shape != (4, *mask.shape):
+        raise ValueError("Invalid point coverage")
+    frame = np.zeros((652, 1160), dtype=bool)
+    frame[REGION] = points.max(0) >= 0.25
+    x, y, u, v = roi
+    covered = frame[y + 5 : v - 5, x + 5 : u - 5]
+    groups[groups >= 2] = 3
+    groups[(groups == 1) & covered] = 2
+    return groups
+
+
+def groups_from_baseline(
+    root, cache, boxes, *, visibility=False, stereo=False, points=False
+):
     """Reproject training photographs at V63 depths, without reading scores."""
     import surface_registration as reg
     import texture_motion
@@ -113,7 +131,7 @@ def groups_from_baseline(root, cache, boxes, *, visibility=False, stereo=False):
         )
         for f in TRAIN
     }
-    depths = reg.buffers(x, mesh) if visibility or stereo else None
+    depths = reg.buffers(x, mesh) if visibility or stereo or points else None
     for k in sorted(boxes):
         f = int(k)
         file = root / "stereo" / f"surface-{k}.npz"
@@ -124,7 +142,18 @@ def groups_from_baseline(root, cache, boxes, *, visibility=False, stereo=False):
             ):
                 raise ValueError("Expected the V63 baseline first")
             args = photos, layers["pair_offset_mm"][0], layers["pair_shift_px"][0]
-            if visibility or stereo:
+            if points:
+                choices, mask = reg.observations(
+                    f, x, mesh, depths, *args, ["stereo-match", "points-both"]
+                )
+                maps = dict(choices)
+                group = point_groups(
+                    maps["stereo-match"][1:3, 1],
+                    maps["points-both"][:, 1],
+                    mask,
+                    boxes[k],
+                )
+            elif visibility or stereo:
                 mode = "stereo-match" if stereo else "align-3d"
                 choices, mask = reg.observations(f, x, mesh, depths, *args, [mode])
                 _, data = next(choices)
@@ -136,11 +165,20 @@ def groups_from_baseline(root, cache, boxes, *, visibility=False, stereo=False):
 
 
 def diagnose(
-    runs, refs, *, degrees=False, motion=False, visibility=False, stereo=False
+    runs,
+    refs,
+    *,
+    degrees=False,
+    motion=False,
+    visibility=False,
+    stereo=False,
+    points=False,
 ):
-    grouped = motion or visibility or stereo
+    grouped = motion or visibility or stereo or points
     label = "stereo" if stereo else "visibility" if visibility else "motion"
-    counts = range(4 if visibility or stereo else 3)
+    if points:
+        label = "points"
+    counts = range(3 if motion else 4)
     renders = [run / "render" for run in runs]
     tables, boxes = check_inputs(renders, refs)
     terms = []
@@ -149,7 +187,12 @@ def diagnose(
     if grouped:
         cv2.ocl.setUseOpenCL(False)
         groups = groups_from_baseline(
-            runs[0], refs.parent, boxes, visibility=visibility, stereo=stereo
+            runs[0],
+            refs.parent,
+            boxes,
+            visibility=visibility,
+            stereo=stereo,
+            points=points,
         )
         changes = []
         shares = []
@@ -207,6 +250,10 @@ def diagnose(
             if visibility or stereo
             else "small, uncertain, consistent"
         )
+        if points:
+            legend = (
+                "outside, low without coverage, low with coverage, stereo supported"
+            )
         print(label, legend, "share, initial loss", np.mean(shares, axis=0).round(9))
         for path, values in zip(runs, np.mean(changes, axis=0), strict=True):
             print(path, label, legend, values.round(9))
@@ -243,6 +290,11 @@ if __name__ == "__main__":
         help="Group SSIM gains by stereo-match support from adjacent training cameras",
     )
     group.add_argument(
+        "--points",
+        action="store_true",
+        help="Split low stereo support by forward point coverage",
+    )
+    group.add_argument(
         "--motion",
         action="store_true",
         help="Group SSIM gains by residual motion on a V63 baseline",
@@ -255,4 +307,5 @@ if __name__ == "__main__":
         motion=args.motion,
         visibility=args.visibility,
         stereo=args.stereo,
+        points=args.points,
     )
