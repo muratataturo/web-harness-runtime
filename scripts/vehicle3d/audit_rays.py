@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import cv2
 import numpy as np
 from compare_runs import breakdown, read_scores
 from panel_report import plate
@@ -34,23 +35,61 @@ def check_inputs(renders, refs):
     return tables, boxes
 
 
-def diagnose(runs, refs):
+def by_degree(reference, prediction, score):
+    """Split 1-SSIM into brightness and orthogonal components of local RGB error."""
+    # QR orthogonalizes the monomials under the 11-tap Gaussian measure.
+    x = np.arange(-5, 6, dtype=float)
+    root = np.sqrt(cv2.getGaussianKernel(11, 1.5).ravel())
+    basis, _ = np.linalg.qr(root[:, None] * np.vander(x, 5, increasing=True))
+    kernels = (root[:, None] * basis).T.copy()
+
+    def moment(z, i=0, j=0):
+        return cv2.sepFilter2D(z, -1, kernels[i], kernels[j])[5:-5, 5:-5]
+
+    a, b = (np.asarray(im, dtype=float) / 255 for im in (reference, prediction))
+    u, v = moment(a), moment(b)
+    lum = (2 * u * v + 0.01**2) / (u * u + v * v + 0.01**2)
+    weight = lum / (moment(a * a + b * b) - u * u - v * v + 0.03**2)
+    # 1 - C*S is the variance of the error divided by the SSIM denominator.
+    diff = a - b
+    variance_loss = float((weight * (moment(diff * diff) - (u - v) ** 2)).mean())
+    brightness = float((1 - lum).mean())
+    if not abs(1 - score - brightness - variance_loss) < 1e-9:
+        raise ValueError("Degree decomposition differs from official SSIM")
+    bands = []
+    for degree in range(1, 5):
+        bands.append(
+            sum(
+                float((weight * moment(diff, i, degree - i) ** 2).mean())
+                for i in range(degree + 1)
+            )
+        )
+    return np.array([brightness, *bands, variance_loss - sum(bands)])
+
+
+def diagnose(runs, refs, *, degrees=False):
     renders = [run / "render" for run in runs]
     tables, boxes = check_inputs(renders, refs)
     terms = []
     best = []
+    bands = []
     for k in sorted(boxes):
         ref = plate(refs / f"spin-{k}.jpg").crop(boxes[k])
         losses = []
         top = None
+        row = []
         for render, scores in zip(renders, tables, strict=True):
             img = plate(render / f"frame-{k}.png").crop(boxes[k])
             loss, local, _ = breakdown(ref, img, scores[k]["ssim"])
             losses.append(loss)
+            if degrees:
+                row.append(by_degree(ref, img, scores[k]["ssim"]))
             top = local if top is None else np.maximum(top, local)
         # Independent choices per overlapping window cannot be rendered in general.
         best.append(float(top.mean()))
         terms.append(losses)
+        if degrees:
+            bands.append(row)
     mean = np.mean(terms, axis=0)
     for path, table, delta in zip(runs, tables, mean[0] - mean, strict=True):
         scores = [row["ssim"] for row in table.values()]
@@ -60,6 +99,9 @@ def diagnose(runs, refs):
             "L C S contributions",
             delta.round(8),
         )
+    if degrees:
+        for path, values in zip(runs, np.mean(bands, axis=0), strict=True):
+            print(path, "loss by degree (brightness, 1, 2, 3, 4, 5+)", values.round(8))
     print(
         "Diagnostic only, independent best windows",
         dict(zip(sorted(boxes), best, strict=True)),
@@ -73,5 +115,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "runs", nargs="+", type=Path, help="Baseline followed by completed trials"
     )
+    parser.add_argument(
+        "--degrees",
+        action="store_true",
+        help="Partition local SSIM loss by polynomial degree",
+    )
     args = parser.parse_args()
-    diagnose([run.resolve() for run in args.runs], args.cache_dir / "references")
+    diagnose(
+        [run.resolve() for run in args.runs],
+        args.cache_dir / "references",
+        degrees=args.degrees,
+    )

@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+from audit_rays import by_degree
 from part_geometry import grid
 from ray_refinement import (
     FEATURES,
@@ -75,3 +76,23 @@ class TestRayDepth(unittest.TestCase):
             observations(
                 TEST[0], None, None, dict.fromkeys([*TRAIN, TEST[1]]), None, None
             )
+
+
+class TestLossByDegree(unittest.TestCase):
+    def test_affine_error(self):
+        # A centred ramp on one window has no brightness or higher-order loss.
+        a = np.full((11, 11, 3), 128.0)
+        x = np.arange(-5, 6, dtype=float)
+        b = a + x[None, :, None]
+        w = np.exp(-0.5 * (x / 1.5) ** 2)
+        variance = np.average(x * x, weights=w) / 255**2
+        expected = 0.03**2 / (variance + 0.03**2)
+        np.testing.assert_allclose(
+            by_degree(a, b, expected), [0, 1 - expected, 0, 0, 0, 0], atol=1e-10
+        )
+        with self.assertRaises(ValueError):
+            by_degree(a, b, 1.0)
+
+    def test_same_texture(self):
+        a = np.random.default_rng(2).integers(0, 256, (24, 35, 3), dtype="uint8")
+        np.testing.assert_allclose(by_degree(a, a, 1), 0, atol=1e-12)

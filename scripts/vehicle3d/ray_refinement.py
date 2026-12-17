@@ -167,7 +167,8 @@ def observations(f, x, mesh, photos, offsets, shift, *, fixed=False):
     return solve([photos[i] for i in ids], rays, nominal, shift, fixed=fixed)
 
 
-MODES = ("fixed", "depth", "warp", "blend", "guarded", "contrast")
+BLENDED = ("blend", "guarded", "contrast", "smooth")
+MODES = ("fixed", "depth", "warp", *BLENDED)
 
 
 def simulate(f, inp, photo, profile):
@@ -275,11 +276,11 @@ def fit_modes(cache, x, mesh, photos, modes):
             conventional = measure(mixed, values)
             if "depth" in rows:
                 rows["depth"][f] = conventional
-            if set(modes) & {"warp", "blend", "guarded", "contrast"}:
+            if set(modes) & {"warp", *BLENDED}:
                 augmented = measure(simulate(f, patch, photos[f], profile), values)
                 if "warp" in rows:
                     rows["warp"][f] = augmented
-                for mode in ("blend", "guarded", "contrast"):
+                for mode in BLENDED:
                     if mode in rows:
                         rows[mode][f] = augmented + conventional
         print("Ray fit", f, flush=True)
@@ -324,6 +325,8 @@ def replay(rgb, layers, f, x, mesh, photos, projector, expected, mode, coef):
         delta = delta * confidence(p, values, shift)
     elif mode == "contrast":
         delta = contrast_only(p, delta)
+    elif mode == "smooth":
+        delta = blur(delta, 1.1)
     if not np.isfinite(delta).all():
         raise ValueError("Invalid correction")
     pred = rgb.astype("f")

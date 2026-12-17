@@ -489,7 +489,7 @@ python scripts/vehicle3d/audit_pairs.py --current "$V63" --cache-dir "$CACHE" --
 
 ```sh
 set -e
-for mode in fixed depth warp blend guarded contrast; do
+for mode in fixed depth warp blend guarded contrast smooth; do
   out="$V64/$mode"
   test ! -e "$out"
   python scripts/vehicle3d/cpu_replay.py --after-sided "$mode" --previous "$V63" \
@@ -499,8 +499,8 @@ done
 python scripts/vehicle3d/audit_baked.py --output "$V64/blend" \
   --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
 test -s "$V64/blend/baked/metrics.json"
-python scripts/vehicle3d/audit_rays.py --cache-dir "$CACHE" "$V63" \
-  "$V64/fixed" "$V64/depth" "$V64/warp" "$V64/blend" "$V64/guarded" "$V64/contrast"
+python scripts/vehicle3d/audit_rays.py --degrees --cache-dir "$CACHE" "$V63" \
+  "$V64/fixed" "$V64/depth" "$V64/warp" "$V64/blend" "$V64/guarded" "$V64/contrast" "$V64/smooth"
 ```
 
 `ray_refinement.py` は前後の学習写真を投影し、局所的に正規化した輝度差が小さくなる奥行きを求めます。視線に沿って±32、18、9、6 mmで差分を取り、1回の更新を各幅の1.6倍以内に制限します。変更は投影用の奥行きと模様に限り、カメラと車体メッシュは共通です。これらの値は実車の計測精度を示しません。
@@ -513,10 +513,13 @@ python scripts/vehicle3d/audit_rays.py --cache-dir "$CACHE" "$V63" \
 |`blend`|再推定|上の2種類の学習例の正規方程式を合算|
 |`guarded`|再推定|`blend` の補正を前後写真の一致度や位置ずれに応じて弱める|
 |`contrast`|再推定|`blend` の補正から、元の局所的な濃淡と相関する成分だけを抽出|
+|`smooth`|再推定|`blend` の補正量だけを標準偏差1.1画素のガウスフィルターで平滑化|
 
 学習側の10方向で、8種類の輝度差などに11種類の重みを掛け、88個の係数を推定します。前段の細部補正では各方向を除外して係数を計算しますが、基礎形状やカメラは共有しています。評価側12方向には同じ係数を使い、補正は各色±9階調以内です。`stereo/surface-*.npz` にモード、係数、奥行きの更新量、輝度補正を記録します。
 
 `audit_rays.py` は採点後にだけ使います。各方向で参照と描画のハッシュ、固定ROI、カメラ、投影面、車体メッシュ、投影の欠けを照合し、SSIMの変化を明るさ、コントラスト、構造の順に分解します。各11×11画素の窓で候補の最高点を取った参考値も出します。重なった窓同士の整合性は保証されません。採点画像から補正用の画像や位置情報を出力しません。
+
+`--degrees` では別の切り口で誤差を調べます。SSIMの明るさの項を L とすると、1−SSIM は 1−L と、局所的な画素差の分散に L を掛けて両画像の分散の和と安定化定数の合計で割った値に分けられます。11×11画素のガウス窓と同じ重みで直交化した多項式を使い、後者を1次（局所的な傾き）、2次、3次、4次、残りの5次以上に分解します。次数は模様の複雑さを調べる目安です。各方向で明るさと各成分の和が 1−SSIM と一致することを誤差 1e-9 未満で検査します。
 
 ### 局所平面の推定とタイヤやドア下の保護
 
