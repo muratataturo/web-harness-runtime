@@ -559,6 +559,45 @@ python scripts/vehicle3d/audit_rays.py --motion --degrees --cache-dir "$CACHE" \
 
 `--motion` は採点後に先頭のV63から学習写真の投影を再計算し、各窓の中心で、動きが0.5画素/ステップ未満、残りのうち往復の信頼度が0.5未満、0.5以上の3組に分類します。投影範囲外は動きゼロとして扱います。各組の寄与は組内のSSIM差の総和を固定ROIの全窓数で割った値です。3組の和が各案のV63からのSSIM差になります。分類は診断専用です。
 
+### V66で奥行きと遮蔽による補正を検証する
+
+V63の出力から7案を独立に作成します。V64やV65の補正は加えません。新しい出力先の親ディレクトリを `V66` に指定します。1案だけ試す場合はループを `align-3d` に絞り、最後の診断もV63とその案だけにしてください。終了コード2は目標未達を示します。
+
+```sh
+set -e
+for mode in align-warp align-2d align-open align-3d align-native align-union align-hidden; do
+  out="$V66/$mode"
+  test ! -e "$out"
+  python scripts/vehicle3d/cpu_replay.py --after-sided "$mode" --previous "$V63" \
+    --output "$out" --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+  test -s "$out/render/refinement-metrics.json"
+done
+python scripts/vehicle3d/audit_baked.py --output "$V66/align-3d" \
+  --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+test -s "$V66/align-3d/baked/metrics.json"
+python scripts/vehicle3d/audit_rays.py --visibility --degrees --cache-dir "$CACHE" \
+  "$V63" "$V66/align-warp" "$V66/align-2d" "$V66/align-open" "$V66/align-3d" \
+  "$V66/align-native" "$V66/align-union" "$V66/align-hidden"
+```
+
+1. `surface_registration.py` で学習側24台のカメラから車体の三角形を投影し、各画素で一番手前の面までの奥行きを求めます。V63の推定点を前後4枚に投影し、近傍3×3画素の奥行きの最大値より30 mm以上奥にある点の重みを落とします。差が95 mmで重みは半分になります。境界での誤差を考慮して平滑化するため、実際の遮蔽を確定する値ではありません。
+2. 学習側の10方向では中央から−3、−1、+2、+3枚、評価方向では−2、−1、+1、+2枚を使います。投影座標の微分と写真の濃淡から、上下左右のずれと奥行きのずれを同時に推定します。推定値は投影素材の補正に使います。メッシュとカメラはV63のままです。
+3. 学習する案は広さの異なる2つの範囲で推定し、8種類の信号と12種類の重みから96個の係数を求めます。細部を部分的に残した例、ずれを模擬した例、元の学習写真の重みは1、0.45、0.45で、正則化係数は0.002です。12方向共通の係数でRGB各色に同じ補正を加え、±12階調に制限します。
+
+|モード|処理|
+|---|---|
+|`align-warp`|係数を学習せず、推定した位置に従って各軸最大0.9画素移動する|
+|`align-2d`|中央の推定画像の勾配だけを使い、奥行きのずれをゼロとする|
+|`align-open`|3次元のずれを推定するときに遮蔽による重みを外す|
+|`align-3d`|奥行きと遮蔽を両方使う|
+|`align-native`|ずれを模擬した例を元の推定で置き換え、重みを1、0.25、0.2に変更する|
+|`align-union`|両側から見えにくい部分を保護する。前後の可視性を a、b とし、補正量に平滑化した a+b−ab を掛ける|
+|`align-hidden`|両側から見えやすい部分を保護する。補正量に1から平滑化した ab を引いた値を掛ける|
+
+最後の2案は `align-3d` と同じ係数を使います。各方向の `stereo/surface-*.npz` に `registration_mode`、`registration_weights`、`registration_sources` と、直接移動なら `registration_shift`、学習した補正なら `registration_delta` を保存します。
+
+`--visibility` は採点後にV63の車体と学習写真から可視性を再計算します。11×11画素の窓の中心が車体マスクの外か、内側で前後の可視性が0.5以上の写真が0、1、2枚かで分類します。各組について全窓に占める割合、V63のSSIM損失と各案のSSIMの変化への寄与を出力します。4組の寄与を足すと固定ROI全体の値になります。
+
 ### 局所平面の推定とタイヤやドア下の保護
 
 `plane_support.neighbourhoods` は9×9画素を1枚の面として前後の写真に投影します。奥行きの候補は中央の推定値、それを前後に12、28、60 mm動かした値、上下左右3画素の位置の推定値、2段階で平滑化した値の計13通りです。画素ごとに異なる奥行きを選んだ場合に同じ模様の途中で投影位置が飛ぶのを抑える狙いです。計算は16行分の面に分け、重なる領域の寄与を足し合わせてから重みの合計で割ります。

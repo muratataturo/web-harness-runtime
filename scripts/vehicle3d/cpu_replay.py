@@ -26,6 +26,7 @@ import spoke_depth
 import spoke_opening
 import stereo_residual
 import studio_floor
+import surface_registration as registration
 import tangent_filter
 import texture_response
 import tire_projection
@@ -174,10 +175,15 @@ def build(
         maps = side_bound.distances(photos)
         curves = bumper_curve.calibrate(x, photos)
         rear = rear_pane.calibrate(x, photos)
+    depths = None
     if after_sided:
         from ray_refinement import fit_modes
 
-        weights = fit_modes(cache, x, (body, faces), photos, [after_sided])[after_sided]
+        if after_sided in registration.MODES:
+            depths = registration.buffers(x, (body, faces))
+        weights = fit_modes(
+            cache, x, (body, faces), photos, [after_sided], depths=depths
+        )[after_sided]
     else:
         weights = calibrate(cache, x, body, faces)
     for row in records:
@@ -214,6 +220,7 @@ def build(
                 entry["sha256"],
                 after_sided,
                 weights,
+                depths=depths,
             )
         elif after_planes:
             from reflected_detail import replay
@@ -345,8 +352,8 @@ if __name__ == "__main__":
     )
     stages.add_argument(
         "--after-sided",
-        choices=MODES + motion_modes,
-        help="Compare ray depth or texture motion corrections on a verified V63 projection (fixed keeps depth unchanged)",
+        choices=MODES + motion_modes + registration.MODES,
+        help="Compare depth, motion or registration corrections on a verified V63 projection (fixed keeps depth unchanged)",
     )
     args = parser.parse_args()
     out = args.output.resolve()

@@ -79,8 +79,21 @@ def motion_groups(speed, reliability, roi):
     return frame[y + 5 : v - 5, x + 5 : u - 5]
 
 
-def groups_from_baseline(root, cache, boxes):
+def visibility_groups(visibility, mask, roi):
+    """Count visible bracketing views at the centres of the official SSIM windows."""
+    from perimeter import REGION
+
+    frame = np.zeros((652, 1160), dtype=np.uint8)
+    if mask.shape != frame[REGION].shape or visibility.shape != (2, *mask.shape):
+        raise ValueError("Invalid visibility maps")
+    frame[REGION] = np.where(mask > 0.5, 1 + (visibility >= 0.5).sum(0), 0)
+    x, y, u, v = roi
+    return frame[y + 5 : v - 5, x + 5 : u - 5]
+
+
+def groups_from_baseline(root, cache, boxes, *, visibility=False):
     """Reproject training photographs at V63 depths, without reading scores."""
+    import surface_registration as reg
     import texture_motion
     from part_study import checked
     from PIL import Image
@@ -100,37 +113,44 @@ def groups_from_baseline(root, cache, boxes):
         )
         for f in TRAIN
     }
+    depths = reg.buffers(x, mesh) if visibility else None
     for k in sorted(boxes):
         f = int(k)
         file = root / "stereo" / f"surface-{k}.npz"
         with np.load(checked(file, records[str(f)]["surface_sha256"])) as layers:
             if "sided_weights" not in layers or any(
-                name.startswith(("depthstep_", "velocity_")) for name in layers
+                name.startswith(("depthstep_", "velocity_", "registration_"))
+                for name in layers
             ):
                 raise ValueError("Expected the V63 baseline first")
-            data = texture_motion.observe(
-                f,
-                x,
-                mesh,
-                photos,
-                layers["pair_offset_mm"][0],
-                layers["pair_shift_px"][0],
-            )
-        yield motion_groups(data[11], data[8], boxes[k])
+            args = photos, layers["pair_offset_mm"][0], layers["pair_shift_px"][0]
+            if visibility:
+                data, mask = reg.observations(f, x, mesh, depths, *args)
+                group = visibility_groups(data[1:3, 1], mask, boxes[k])
+            else:
+                data = texture_motion.observe(f, x, mesh, *args)
+                group = motion_groups(data[11], data[8], boxes[k])
+        yield group
 
 
-def diagnose(runs, refs, *, degrees=False, motion=False):
+def diagnose(runs, refs, *, degrees=False, motion=False, visibility=False):
+    grouped = motion or visibility
+    label = "visibility" if visibility else "motion"
+    counts = range(4 if visibility else 3)
     renders = [run / "render" for run in runs]
     tables, boxes = check_inputs(renders, refs)
     terms = []
     best = []
     bands = []
-    if motion:
+    if grouped:
         cv2.ocl.setUseOpenCL(False)
-        groups = groups_from_baseline(runs[0], refs.parent, boxes)
+        groups = groups_from_baseline(
+            runs[0], refs.parent, boxes, visibility=visibility
+        )
         changes = []
+        shares = []
     for k in sorted(boxes):
-        if motion:
+        if grouped:
             group = next(groups)
             contributions = []
         ref = plate(refs / f"spin-{k}.jpg").crop(boxes[k])
@@ -141,11 +161,17 @@ def diagnose(runs, refs, *, degrees=False, motion=False):
             img = plate(render / f"frame-{k}.png").crop(boxes[k])
             loss, local, _ = breakdown(ref, img, scores[k]["ssim"])
             losses.append(loss)
-            if motion:
+            if grouped:
                 if len(losses) == 1:
                     initial = local
+                    shares.append(
+                        [
+                            [(group == i).mean(), ((group == i) * (1 - local)).mean()]
+                            for i in counts
+                        ]
+                    )
                 contributions.append(
-                    [float(((local - initial) * (group == i)).mean()) for i in range(3)]
+                    [float(((local - initial) * (group == i)).mean()) for i in counts]
                 )
             if degrees:
                 row.append(by_degree(ref, img, scores[k]["ssim"]))
@@ -153,10 +179,12 @@ def diagnose(runs, refs, *, degrees=False, motion=False):
         # Independent choices per overlapping window cannot be rendered in general.
         best.append(float(top.mean()))
         terms.append(losses)
-        if motion:
+        if grouped:
             changes.append(contributions)
             print(
-                k, "motion contributions vs first run", np.array(contributions).round(8)
+                k,
+                label + " contributions vs first run",
+                np.array(contributions).round(8),
             )
         if degrees:
             bands.append(row)
@@ -169,9 +197,15 @@ def diagnose(runs, refs, *, degrees=False, motion=False):
             "L C S contributions",
             delta.round(8),
         )
-    if motion:
+    if grouped:
+        legend = (
+            "outside, neither, one, both"
+            if visibility
+            else "small, uncertain, consistent"
+        )
+        print(label, legend, "share, initial loss", np.mean(shares, axis=0).round(9))
         for path, values in zip(runs, np.mean(changes, axis=0), strict=True):
-            print(path, "motion groups (small, uncertain, consistent)", values.round(9))
+            print(path, label, legend, values.round(9))
     if degrees:
         for path, values in zip(runs, np.mean(bands, axis=0), strict=True):
             print(path, "loss by degree (brightness, 1, 2, 3, 4, 5+)", values.round(8))
@@ -193,7 +227,13 @@ if __name__ == "__main__":
         action="store_true",
         help="Partition local SSIM loss by polynomial degree",
     )
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--visibility",
+        action="store_true",
+        help="Group SSIM gains by visibility from adjacent training cameras",
+    )
+    group.add_argument(
         "--motion",
         action="store_true",
         help="Group SSIM gains by residual motion on a V63 baseline",
@@ -204,4 +244,5 @@ if __name__ == "__main__":
         args.cache_dir / "references",
         degrees=args.degrees,
         motion=args.motion,
+        visibility=args.visibility,
     )

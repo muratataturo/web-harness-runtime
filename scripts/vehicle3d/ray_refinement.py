@@ -2,6 +2,7 @@
 
 import cv2
 import numpy as np
+import surface_registration as registration
 import texture_motion
 from adaptive_detail import CENTRES
 from cpu_bundle import projection
@@ -229,7 +230,7 @@ def contrast_only(patch, delta):
     return (detail * gain).clip(-9, 9)
 
 
-def fit_modes(cache, x, mesh, photos, modes):
+def fit_modes(cache, x, mesh, photos, modes, *, depths=None):
     """Fit on training centres only. Modes may share one expensive projection pass."""
     import sided_detail
     from adaptive_detail import fit, stats
@@ -238,15 +239,23 @@ def fit_modes(cache, x, mesh, photos, modes):
 
     if (
         not modes
-        or not set(modes) <= set(MODES + texture_motion.MODES)
+        or not set(modes) <= set(MODES + texture_motion.MODES + registration.MODES)
         or set(photos) != set(TRAIN)
     ):
         raise ValueError("Unexpected trial modes or sources")
+    if set(modes) == {registration.WARP}:
+        return {registration.WARP: np.empty(0, "f")}
+    align_modes = set(modes).intersection(registration.MODES) - {registration.WARP}
+    # Visibility guards only affect inference. Use exactly the same 3D fit.
+    if align_modes.intersection(registration.GUARDED):
+        align_modes = align_modes.difference(registration.GUARDED) | {"align-3d"}
+    if align_modes and depths is None:
+        depths = registration.buffers(x, mesh)
     profile = jpeg_profile(
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
     _, sided, saved = training_data(cache, x, *mesh)
-    rows = {mode: {} for mode in modes}
+    rows = {mode: {} for mode in set(modes) | align_modes}
     motion_modes = set(modes).intersection(texture_motion.MODES)
     ray_modes = set(modes).intersection(MODES)
     for f in CENTRES:
@@ -259,6 +268,25 @@ def fit_modes(cache, x, mesh, photos, modes):
         patch = (prior + change[..., None]).round().clip(0, 255).astype("f")
         target = ref[REGION].astype("f")
         mixed = mixed_patch(f, patch, target)
+        if align_modes:
+            images, mask = registration.observations(
+                f, x, mesh, depths, photos, views.offsets_mm[0], shift
+            )
+            args = images, mask, views.height_m, shift
+            simulated = (
+                simulate(f, patch, photos[f], profile)
+                if align_modes - {"align-native"}
+                else None
+            )
+            for mode in align_modes:
+                rows[mode][f] = registration.calibration(
+                    mode,
+                    args,
+                    mixed,
+                    patch if mode == "align-native" else simulated,
+                    target,
+                )
+            print("Registration fit", f, flush=True)
         if motion_modes:
             data = texture_motion.observe(
                 f, x, mesh, photos, views.offsets_mm[0], shift
@@ -313,15 +341,24 @@ def fit_modes(cache, x, mesh, photos, modes):
                     if mode in rows:
                         rows[mode][f] = augmented + conventional
         print("Ray fit", f, flush=True)
-    return {
-        mode: fit(data, size=texture_motion.FEATURES, ridge=0.002)
-        if mode in motion_modes
-        else fit(data, size=FEATURES)
-        for mode, data in rows.items()
-    }
+    weights = {}
+    for mode, data in rows.items():
+        if mode == registration.WARP:
+            weights[mode] = np.empty(0, "f")
+        elif mode in registration.GUARDED:
+            continue
+        elif mode in align_modes:
+            weights[mode] = fit(data, size=registration.FEATURES, ridge=0.002)
+        elif mode in motion_modes:
+            weights[mode] = fit(data, size=texture_motion.FEATURES, ridge=0.002)
+        else:
+            weights[mode] = fit(data, size=FEATURES)
+    return {m: weights["align-3d" if m in registration.GUARDED else m] for m in modes}
 
 
-def replay(rgb, layers, f, x, mesh, photos, projector, expected, mode, coef):
+def replay(
+    rgb, layers, f, x, mesh, photos, projector, expected, mode, coef, *, depths=None
+):
     from adaptive_detail import validate_weights
     from framing import texture_mask
     from part_geometry import rays
@@ -330,30 +367,41 @@ def replay(rgb, layers, f, x, mesh, photos, projector, expected, mode, coef):
     from publish_refinement import check_details
 
     if (
-        mode not in MODES + texture_motion.MODES
+        mode not in MODES + texture_motion.MODES + registration.MODES
         or f not in TEST
         or set(photos) != set(TRAIN)
         or "sided_weights" not in layers
-        or any(k.startswith(("depthstep_", "velocity_")) for k in layers)
+        or any(
+            k.startswith(("depthstep_", "velocity_", "registration_")) for k in layers
+        )
     ):
         raise ValueError("Expected an unmodified sided projection")
     if not np.array_equal(layers["pair_sources"], sources(f)):
         raise ValueError("Mismatched bracketing sources")
     check_details(layers, f, TRAIN)
     moving = mode in texture_motion.MODES
-    validate_weights(coef, size=texture_motion.FEATURES if moving else FEATURES)
+    if mode not in registration.MODES:
+        validate_weights(coef, size=texture_motion.FEATURES if moving else FEATURES)
     with Image.open(checked(projector, expected)) as img:
         if img.mode != "RGBA" or not np.array_equal(np.asarray(img)[:, :, :3], rgb):
             raise ValueError("Unexpected projector")
         old = np.asarray(img)[:, :, 3] > 0
     shift = layers["pair_shift_px"][0]
     camera = turning_pose(f, x)
-    depth, _ = surface(camera, *mesh)
+    depth, mask = surface(camera, *mesh)
     eye, ray = rays(camera, grid(140, 70, *depth.shape[1::-1]))
     height = eye[2] + ray[..., 2] * depth
     p = rgb[REGION].astype("f")
     offsets = layers["pair_offset_mm"][0]
-    if moving:
+    if mode in registration.MODES:
+        if depths is None:
+            depths = registration.buffers(x, mesh)
+        z = blur(depth, 3) + offsets.astype("f") * 0.001
+        images = np.stack(list(registration.project(f, x, depths, photos, z, shift)))
+        delta, evidence = registration.correction(
+            f, p, (images, mask, height, shift), mode, coef
+        )
+    elif moving:
         data = texture_motion.tracks(
             f, x, photos, blur(depth, 3) + offsets.astype("f") * 0.001, shift
         )
@@ -378,6 +426,6 @@ def replay(rgb, layers, f, x, mesh, photos, projector, expected, mode, coef):
     if not np.isfinite(delta).all():
         raise ValueError("Invalid correction")
     pred = rgb.astype("f")
-    pred[REGION] += delta[..., None]
+    pred[REGION] += delta[..., None] if delta.ndim == 2 else delta
     result = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
     return evidence, result, old | texture_mask(result)

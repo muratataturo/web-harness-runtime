@@ -272,6 +272,38 @@ def check_neighbours(data, f, training):
             raise ValueError("Invalid texture motion sources or mode")
         validate_weights(data["velocity_weights"], size=texture_motion.FEATURES)
         corrections.append(("velocity_delta", 12, (370, 880)))
+    registration_keys = {key for key in data if key.startswith("registration_")}
+    if registration_keys:
+        import surface_registration as reg
+
+        required = {"registration_mode", "registration_weights", "registration_sources"}
+        if steps or motion or not sided or not required.issubset(registration_keys):
+            raise ValueError("Incomplete or conflicting registration evidence")
+        mode = data["registration_mode"]
+        source_ids = data["registration_sources"]
+        if (
+            mode.shape != ()
+            or mode.item() not in reg.MODES
+            or source_ids.dtype != np.int16
+            or not np.array_equal(source_ids, reg.sources(f)[0])
+        ):
+            raise ValueError("Invalid registration mode or source frames")
+        warp = mode.item() == reg.WARP
+        field = "registration_shift" if warp else "registration_delta"
+        if registration_keys != required | {field}:
+            raise ValueError("Unexpected registration fields")
+        validate_weights(data["registration_weights"], size=0 if warp else reg.FEATURES)
+        if warp:
+            uv = data[field]
+            if (
+                uv.shape != (370, 880, 2)
+                or uv.dtype != np.float32
+                or not np.isfinite(uv).all()
+                or np.max(abs(uv)) > 0.9
+            ):
+                raise ValueError("Invalid registration displacement")
+        else:
+            corrections.append((field, 12, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -973,6 +1005,7 @@ def check_details(data, f, training):
                 "sided_",
                 "depthstep_",
                 "velocity_",
+                "registration_",
             )
         )
         for k in data
@@ -1668,17 +1701,22 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     if "phase_delta" in data:
                         phase_views.add(f)
                     if "adaptive_weights" in data:
-                        trial = "velocity" if "velocity_mode" in data else "depthstep"
+                        trial = next(
+                            (
+                                prefix
+                                for prefix in ("registration", "velocity", "depthstep")
+                                if f"{prefix}_mode" in data
+                            ),
+                            None,
+                        )
                         adaptive_weights[f] = (
                             data["adaptive_weights"].tobytes(),
                             data["sided_weights"].tobytes()
                             if "sided_weights" in data
                             else None,
-                            data[f"{trial}_mode"].item()
-                            if f"{trial}_mode" in data
-                            else None,
+                            data[f"{trial}_mode"].item() if trial is not None else None,
                             data[f"{trial}_weights"].tobytes()
-                            if f"{trial}_weights" in data
+                            if trial is not None
                             else None,
                         )
                     if "edge_sources" in data:
@@ -1836,9 +1874,14 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     interpolation += "さらに前後それぞれ2枚から模様の動きを推定し、見えやすい側の細部を優先しました。"
                 mode = next(iter(adaptive_weights.values()))[2]
                 if mode:
+                    import surface_registration
                     import texture_motion
 
-                    count = 4 if mode in texture_motion.MODES else 2
+                    count = (
+                        4
+                        if mode in texture_motion.MODES + surface_registration.MODES
+                        else 2
+                    )
                     interpolation += f"隣接写真{count}枚の投影を使った追加補正（{mode}）を全方向に適用しました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")

@@ -285,6 +285,34 @@ class NeighbourTests(unittest.TestCase):
             "velocity_delta": vote * 0 + 12,
         }
         check_neighbours(full | side | velocity, 36, TRAIN)
+        import surface_registration as reg
+
+        warp = {
+            "registration_mode": np.array(reg.WARP),
+            "registration_sources": velocity["velocity_sources"],
+            "registration_weights": np.empty(0, "f"),
+            "registration_shift": np.zeros((370, 880, 2), "f"),
+        }
+        aligned = {
+            "registration_mode": np.array("align-3d"),
+            "registration_sources": velocity["velocity_sources"],
+            "registration_weights": np.zeros(reg.FEATURES, "f"),
+            "registration_delta": vote * 0 + 12,
+        }
+        check_neighbours(full | side | warp, 36, TRAIN)
+        check_neighbours(full | side | aligned, 36, TRAIN)
+        for invalid in (
+            warp | step,
+            aligned | velocity,
+            aligned | warp,
+            warp | {"registration_weights": np.ones(1, "f")},
+            warp | {"registration_shift": np.ones((370, 880, 2), "f")},
+            aligned | {"registration_sources": np.array([34, 35, 36, 1], "int16")},
+            aligned | {"registration_delta": vote * 0 + 13},
+            aligned | {"registration_mode": np.array("unknown")},
+        ):
+            with self.assertRaises(ValueError):
+                check_neighbours(full | side | invalid, 36, TRAIN)
         for invalid in (
             full | velocity,
             full | side | velocity | step,
