@@ -67,13 +67,72 @@ def by_degree(reference, prediction, score):
     return np.array([brightness, *bands, variance_loss - sum(bands)])
 
 
-def diagnose(runs, refs, *, degrees=False):
+def motion_groups(speed, reliability, roi):
+    """Classify centres with the same crop as breakdown, including the outer background."""
+    from perimeter import REGION
+
+    frame = np.zeros((652, 1160), dtype=np.uint8)
+    if speed.shape != frame[REGION].shape or reliability.shape != speed.shape:
+        raise ValueError("Invalid motion maps")
+    frame[REGION] = np.where(speed < 0.5, 0, np.where(reliability < 0.5, 1, 2))
+    x, y, u, v = roi
+    return frame[y + 5 : v - 5, x + 5 : u - 5]
+
+
+def groups_from_baseline(root, cache, boxes):
+    """Reproject training photographs at V63 depths, without reading scores."""
+    import texture_motion
+    from part_study import checked
+    from PIL import Image
+    from refine_photometric import TRAIN, verify_renders
+
+    render = root / "render"
+    records = verify_renders(render, cache)["derived"]
+    meta = json.loads((render / "component-rig.json").read_text())["bundle"]
+    if meta["training_frames"] != TRAIN:
+        raise ValueError("Unexpected calibration split")
+    x = np.r_[meta["parameters"], np.ravel(meta["camera_corrections"])]
+    with np.load(render / "metric-hull.npz") as hull:
+        mesh = hull["vertices"], hull["faces"]
+    photos = {
+        f: np.asarray(
+            Image.open(cache / "high-res" / f"spin-{f:02}.jpg").convert("RGB")
+        )
+        for f in TRAIN
+    }
+    for k in sorted(boxes):
+        f = int(k)
+        file = root / "stereo" / f"surface-{k}.npz"
+        with np.load(checked(file, records[str(f)]["surface_sha256"])) as layers:
+            if "sided_weights" not in layers or any(
+                name.startswith(("depthstep_", "velocity_")) for name in layers
+            ):
+                raise ValueError("Expected the V63 baseline first")
+            data = texture_motion.observe(
+                f,
+                x,
+                mesh,
+                photos,
+                layers["pair_offset_mm"][0],
+                layers["pair_shift_px"][0],
+            )
+        yield motion_groups(data[11], data[8], boxes[k])
+
+
+def diagnose(runs, refs, *, degrees=False, motion=False):
     renders = [run / "render" for run in runs]
     tables, boxes = check_inputs(renders, refs)
     terms = []
     best = []
     bands = []
+    if motion:
+        cv2.ocl.setUseOpenCL(False)
+        groups = groups_from_baseline(runs[0], refs.parent, boxes)
+        changes = []
     for k in sorted(boxes):
+        if motion:
+            group = next(groups)
+            contributions = []
         ref = plate(refs / f"spin-{k}.jpg").crop(boxes[k])
         losses = []
         top = None
@@ -82,12 +141,23 @@ def diagnose(runs, refs, *, degrees=False):
             img = plate(render / f"frame-{k}.png").crop(boxes[k])
             loss, local, _ = breakdown(ref, img, scores[k]["ssim"])
             losses.append(loss)
+            if motion:
+                if len(losses) == 1:
+                    initial = local
+                contributions.append(
+                    [float(((local - initial) * (group == i)).mean()) for i in range(3)]
+                )
             if degrees:
                 row.append(by_degree(ref, img, scores[k]["ssim"]))
             top = local if top is None else np.maximum(top, local)
         # Independent choices per overlapping window cannot be rendered in general.
         best.append(float(top.mean()))
         terms.append(losses)
+        if motion:
+            changes.append(contributions)
+            print(
+                k, "motion contributions vs first run", np.array(contributions).round(8)
+            )
         if degrees:
             bands.append(row)
     mean = np.mean(terms, axis=0)
@@ -99,6 +169,9 @@ def diagnose(runs, refs, *, degrees=False):
             "L C S contributions",
             delta.round(8),
         )
+    if motion:
+        for path, values in zip(runs, np.mean(changes, axis=0), strict=True):
+            print(path, "motion groups (small, uncertain, consistent)", values.round(9))
     if degrees:
         for path, values in zip(runs, np.mean(bands, axis=0), strict=True):
             print(path, "loss by degree (brightness, 1, 2, 3, 4, 5+)", values.round(8))
@@ -120,9 +193,15 @@ if __name__ == "__main__":
         action="store_true",
         help="Partition local SSIM loss by polynomial degree",
     )
+    parser.add_argument(
+        "--motion",
+        action="store_true",
+        help="Group SSIM gains by residual motion on a V63 baseline",
+    )
     args = parser.parse_args()
     diagnose(
         [run.resolve() for run in args.runs],
         args.cache_dir / "references",
         degrees=args.degrees,
+        motion=args.motion,
     )

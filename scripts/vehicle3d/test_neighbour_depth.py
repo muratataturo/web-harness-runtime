@@ -276,6 +276,31 @@ class NeighbourTests(unittest.TestCase):
             "depthstep_delta": vote * 0 + 9,
         }
         check_neighbours(full | side | step, 36, TRAIN)
+        from texture_motion import FEATURES as motion_size
+
+        velocity = {
+            "velocity_mode": np.array("layers"),
+            "velocity_sources": np.array([34, 35, 1, 2], "int16"),
+            "velocity_weights": np.zeros(motion_size, "f"),
+            "velocity_delta": vote * 0 + 12,
+        }
+        check_neighbours(full | side | velocity, 36, TRAIN)
+        for invalid in (
+            full | velocity,
+            full | side | velocity | step,
+            full | side | velocity | {"velocity_mode": np.array("unknown")},
+            full
+            | side
+            | velocity
+            | {"velocity_sources": np.array([34, 35, 36, 1], "int16")},
+            full | side | velocity | {"velocity_delta": vote * 0 + 13},
+            full
+            | side
+            | velocity
+            | {"velocity_weights": np.full(motion_size, np.nan, "f")},
+        ):
+            with self.assertRaises(ValueError):
+                check_neighbours(invalid, 36, TRAIN)
         for invalid in (
             full | step,
             full | side | {"depthstep_mode": np.array("depth")},

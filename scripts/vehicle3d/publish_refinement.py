@@ -245,6 +245,33 @@ def check_neighbours(data, f, training):
         ):
             raise ValueError("Invalid ray depth correction")
         corrections.append(("depthstep_delta", 9, (370, 880)))
+    motion = {k for k in data if k.startswith("velocity_")}
+    if motion:
+        import texture_motion
+
+        if (
+            steps
+            or not sided
+            or motion
+            != {
+                "velocity_sources",
+                "velocity_mode",
+                "velocity_delta",
+                "velocity_weights",
+            }
+        ):
+            raise ValueError("Incomplete or conflicting texture motion evidence")
+        mode = data["velocity_mode"]
+        ids, _ = texture_motion.sources(f)
+        if (
+            mode.shape != ()
+            or mode.item() not in texture_motion.MODES
+            or data["velocity_sources"].dtype != np.int16
+            or not np.array_equal(data["velocity_sources"], ids)
+        ):
+            raise ValueError("Invalid texture motion sources or mode")
+        validate_weights(data["velocity_weights"], size=texture_motion.FEATURES)
+        corrections.append(("velocity_delta", 12, (370, 880)))
     ids = [(f + k - 1) % 36 + 1 for k in (-2, -1, 1, 2)]
     if (
         {k for k in data if k.startswith("neighbour_")} != keys
@@ -945,6 +972,7 @@ def check_details(data, f, training):
                 "adaptive_",
                 "sided_",
                 "depthstep_",
+                "velocity_",
             )
         )
         for k in data
@@ -1640,16 +1668,17 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     if "phase_delta" in data:
                         phase_views.add(f)
                     if "adaptive_weights" in data:
+                        trial = "velocity" if "velocity_mode" in data else "depthstep"
                         adaptive_weights[f] = (
                             data["adaptive_weights"].tobytes(),
                             data["sided_weights"].tobytes()
                             if "sided_weights" in data
                             else None,
-                            data["depthstep_mode"].item()
-                            if "depthstep_mode" in data
+                            data[f"{trial}_mode"].item()
+                            if f"{trial}_mode" in data
                             else None,
-                            data["depthstep_weights"].tobytes()
-                            if "depthstep_weights" in data
+                            data[f"{trial}_weights"].tobytes()
+                            if f"{trial}_weights" in data
                             else None,
                         )
                     if "edge_sources" in data:
@@ -1807,7 +1836,10 @@ def publish(cache, render, destination, stereo=None, showcase=None, ssim_dir=Non
                     interpolation += "さらに前後それぞれ2枚から模様の動きを推定し、見えやすい側の細部を優先しました。"
                 mode = next(iter(adaptive_weights.values()))[2]
                 if mode:
-                    interpolation += f"隣接写真2枚の投影を使った追加補正（{mode}）を全方向に適用しました。"
+                    import texture_motion
+
+                    count = 4 if mode in texture_motion.MODES else 2
+                    interpolation += f"隣接写真{count}枚の投影を使った追加補正（{mode}）を全方向に適用しました。"
             if edge_views and edge_views != set(TEST):
                 raise ValueError("Incomplete edge evidence")
             if fascia:

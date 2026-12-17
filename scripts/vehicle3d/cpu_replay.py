@@ -322,6 +322,7 @@ def build(
 
 if __name__ == "__main__":
     from ray_refinement import MODES
+    from texture_motion import MODES as motion_modes
 
     parser = argparse.ArgumentParser(description=__doc__)
     for opt in ["previous", "output", "cache-dir", "blender"]:
@@ -344,8 +345,8 @@ if __name__ == "__main__":
     )
     stages.add_argument(
         "--after-sided",
-        choices=MODES,
-        help="Compare ray depth corrections on a verified V63 projection (fixed keeps depth unchanged)",
+        choices=MODES + motion_modes,
+        help="Compare ray depth or texture motion corrections on a verified V63 projection (fixed keeps depth unchanged)",
     )
     args = parser.parse_args()
     out = args.output.resolve()

@@ -2,6 +2,7 @@
 
 import cv2
 import numpy as np
+import texture_motion
 from adaptive_detail import CENTRES
 from cpu_bundle import projection
 from cpu_capture import turning_pose
@@ -235,13 +236,19 @@ def fit_modes(cache, x, mesh, photos, modes):
     from audit_pairs import mixed_patch, training_data
     from cpu_capture import jpeg_profile
 
-    if not modes or not set(modes) <= set(MODES) or set(photos) != set(TRAIN):
+    if (
+        not modes
+        or not set(modes) <= set(MODES + texture_motion.MODES)
+        or set(photos) != set(TRAIN)
+    ):
         raise ValueError("Unexpected trial modes or sources")
     profile = jpeg_profile(
         {i: cache / "references" / f"spin-{i:02}.jpg" for i in TRAIN}
     )
     _, sided, saved = training_data(cache, x, *mesh)
     rows = {mode: {} for mode in modes}
+    motion_modes = set(modes).intersection(texture_motion.MODES)
+    ray_modes = set(modes).intersection(MODES)
     for f in CENTRES:
         prior, views, ref, side, _ = saved[f]
         shift = views.shifts_px[0]
@@ -252,6 +259,28 @@ def fit_modes(cache, x, mesh, photos, modes):
         patch = (prior + change[..., None]).round().clip(0, 255).astype("f")
         target = ref[REGION].astype("f")
         mixed = mixed_patch(f, patch, target)
+        if motion_modes:
+            data = texture_motion.observe(
+                f, x, mesh, photos, views.offsets_mm[0], shift
+            )
+            simulated = (
+                simulate(f, patch, photos[f], profile)
+                if motion_modes - {"layers-native"}
+                else None
+            )
+            for mode in motion_modes:
+                rows[mode][f] = texture_motion.calibration(
+                    mode,
+                    data,
+                    views.height_m,
+                    shift,
+                    mixed,
+                    patch if mode == "layers-native" else simulated,
+                    target,
+                )
+            print("Motion fit", f, flush=True)
+        if not ray_modes:
+            continue
         values = observations(
             f,
             x,
@@ -259,7 +288,7 @@ def fit_modes(cache, x, mesh, photos, modes):
             photos,
             views.offsets_mm[0],
             shift,
-            fixed=set(modes) == {"fixed"},
+            fixed=ray_modes == {"fixed"},
         )
 
         def measure(image, samples, views=views, shift=shift, target=target):
@@ -272,11 +301,11 @@ def fit_modes(cache, x, mesh, photos, modes):
             raw[3] = raw[2]
             raw[4:] = 0
             rows["fixed"][f] = measure(mixed, raw)
-        if set(modes) - {"fixed"}:
+        if ray_modes - {"fixed"}:
             conventional = measure(mixed, values)
             if "depth" in rows:
                 rows["depth"][f] = conventional
-            if set(modes) & {"warp", *BLENDED}:
+            if ray_modes & {"warp", *BLENDED}:
                 augmented = measure(simulate(f, patch, photos[f], profile), values)
                 if "warp" in rows:
                     rows["warp"][f] = augmented
@@ -284,7 +313,12 @@ def fit_modes(cache, x, mesh, photos, modes):
                     if mode in rows:
                         rows[mode][f] = augmented + conventional
         print("Ray fit", f, flush=True)
-    return {mode: fit(data, size=FEATURES) for mode, data in rows.items()}
+    return {
+        mode: fit(data, size=texture_motion.FEATURES, ridge=0.002)
+        if mode in motion_modes
+        else fit(data, size=FEATURES)
+        for mode, data in rows.items()
+    }
 
 
 def replay(rgb, layers, f, x, mesh, photos, projector, expected, mode, coef):
@@ -296,46 +330,54 @@ def replay(rgb, layers, f, x, mesh, photos, projector, expected, mode, coef):
     from publish_refinement import check_details
 
     if (
-        mode not in MODES
+        mode not in MODES + texture_motion.MODES
         or f not in TEST
         or set(photos) != set(TRAIN)
         or "sided_weights" not in layers
-        or any(k.startswith("depthstep_") for k in layers)
+        or any(k.startswith(("depthstep_", "velocity_")) for k in layers)
     ):
         raise ValueError("Expected an unmodified sided projection")
     if not np.array_equal(layers["pair_sources"], sources(f)):
         raise ValueError("Mismatched bracketing sources")
     check_details(layers, f, TRAIN)
-    validate_weights(coef, size=FEATURES)
+    moving = mode in texture_motion.MODES
+    validate_weights(coef, size=texture_motion.FEATURES if moving else FEATURES)
     with Image.open(checked(projector, expected)) as img:
         if img.mode != "RGBA" or not np.array_equal(np.asarray(img)[:, :, :3], rgb):
             raise ValueError("Unexpected projector")
         old = np.asarray(img)[:, :, 3] > 0
     shift = layers["pair_shift_px"][0]
-    values = observations(
-        f, x, mesh, photos, layers["pair_offset_mm"][0], shift, fixed=mode == "fixed"
-    )
     camera = turning_pose(f, x)
     depth, _ = surface(camera, *mesh)
     eye, ray = rays(camera, grid(140, 70, *depth.shape[1::-1]))
     height = eye[2] + ray[..., 2] * depth
     p = rgb[REGION].astype("f")
-    delta = (features(p, values, height, shift) @ coef).clip(-9, 9)
-    if mode == "guarded":
-        delta = delta * confidence(p, values, shift)
-    elif mode == "contrast":
-        delta = contrast_only(p, delta)
-    elif mode == "smooth":
-        delta = blur(delta, 1.1)
+    offsets = layers["pair_offset_mm"][0]
+    if moving:
+        data = texture_motion.tracks(
+            f, x, photos, blur(depth, 3) + offsets.astype("f") * 0.001, shift
+        )
+        delta, evidence = texture_motion.correction(
+            p, data, height, shift, mode, coef, f
+        )
+    else:
+        values = observations(f, x, mesh, photos, offsets, shift, fixed=mode == "fixed")
+        delta = (features(p, values, height, shift) @ coef).clip(-9, 9)
+        if mode == "guarded":
+            delta = delta * confidence(p, values, shift)
+        elif mode == "contrast":
+            delta = contrast_only(p, delta)
+        elif mode == "smooth":
+            delta = blur(delta, 1.1)
+        evidence = {
+            "depthstep_delta": delta.round().astype("int8"),
+            "depthstep_weights": coef,
+            "depthstep_mm": values[4].round().astype("int16"),
+            "depthstep_mode": np.array(mode),
+        }
     if not np.isfinite(delta).all():
         raise ValueError("Invalid correction")
     pred = rgb.astype("f")
     pred[REGION] += delta[..., None]
     result = Image.fromarray(pred.round().clip(0, 255).astype("uint8"))
-    evidence = {
-        "depthstep_delta": delta.round().astype("int8"),
-        "depthstep_weights": coef,
-        "depthstep_mm": values[4].round().astype("int16"),
-        "depthstep_mode": np.array(mode),
-    }
     return evidence, result, old | texture_mask(result)
