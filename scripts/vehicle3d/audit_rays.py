@@ -67,6 +67,55 @@ def by_degree(reference, prediction, score):
     return np.array([brightness, *bands, variance_loss - sum(bands)])
 
 
+def by_pattern(reference, prediction, score):
+    """Project mean-centred RGB residuals onto contrast and spatial derivatives."""
+    a, b = (np.asarray(im, dtype=float) / 255 for im in (reference, prediction))
+
+    def g(v):
+        return cv2.GaussianBlur(v, (11, 11), 1.5)[5:-5, 5:-5]
+
+    u, v = g(a), g(b)
+    lum = (2 * u * v + 0.01**2) / (u * u + v * v + 0.01**2)
+    w = lum / (g(a * a + b * b) - u * u - v * v + 0.03**2)
+    brightness = float((1 - lum).mean())
+    x, y = [cv2.Sobel(b, -1, i, 1 - i, ksize=1, scale=0.5) for i in (1, 0)]
+    fields = [a - b, b, x, y]
+    means = [u - v, v, g(x), g(y)]
+
+    # Weighted inner product of two centred RGB fields. A common coefficient
+    # across channels keeps a change in hue distinct from a change in contrast.
+    def dot(i, j):
+        return np.mean(w * (g(fields[i] * fields[j]) - means[i] * means[j]), axis=2)
+
+    total = dot(0, 0)
+    if not abs(1 - score - brightness - total.mean()) < 1e-9:
+        raise ValueError("Inconsistent SSIM")
+    power = dot(1, 1)
+
+    def stable(num, den):
+        return np.divide(num, den, out=np.zeros_like(num), where=den > 1e-10)
+
+    # Project out the predicted pattern first, then orthogonalize the two
+    # derivatives starting with the stronger axis. Skip degenerate directions.
+    r, c, d = [dot(1, i) for i in (0, 2, 3)]
+    contrast = stable(r * r, power)
+    xx = dot(2, 2) - stable(c * c, power)
+    xy = dot(2, 3) - stable(c * d, power)
+    yy = dot(3, 3) - stable(d * d, power)
+    rx = dot(0, 2) - stable(r * c, power)
+    ry = dot(0, 3) - stable(r * d, power)
+    use = xx >= yy
+    xx, yy = np.maximum(xx, yy), np.minimum(xx, yy)
+    rx, ry = np.where(use, rx, ry), np.where(use, ry, rx)
+    displacement = stable(rx * rx, xx) + stable(
+        (ry - stable(rx * xy, xx)) ** 2, yy - stable(xy * xy, xx)
+    )
+    left = total - contrast - displacement
+    if not np.isfinite(left).all() or left.min() < -1e-7:
+        raise ValueError("Invalid residual after projection")
+    return np.array([brightness, contrast.mean(), displacement.mean(), left.mean()])
+
+
 def motion_groups(speed, reliability, roi):
     """Classify centres with the same crop as breakdown, including the outer background."""
     from perimeter import REGION
@@ -169,6 +218,7 @@ def diagnose(
     refs,
     *,
     degrees=False,
+    patterns=False,
     motion=False,
     visibility=False,
     stereo=False,
@@ -184,6 +234,7 @@ def diagnose(
     terms = []
     best = []
     bands = []
+    patterns_by_view = []
     if grouped:
         cv2.ocl.setUseOpenCL(False)
         groups = groups_from_baseline(
@@ -204,6 +255,7 @@ def diagnose(
         losses = []
         top = None
         row = []
+        pattern_row = []
         for render, scores in zip(renders, tables, strict=True):
             img = plate(render / f"frame-{k}.png").crop(boxes[k])
             loss, local, _ = breakdown(ref, img, scores[k]["ssim"])
@@ -222,6 +274,8 @@ def diagnose(
                 )
             if degrees:
                 row.append(by_degree(ref, img, scores[k]["ssim"]))
+            if patterns:
+                pattern_row.append(by_pattern(ref, img, scores[k]["ssim"]))
             top = local if top is None else np.maximum(top, local)
         # Independent choices per overlapping window cannot be rendered in general.
         best.append(float(top.mean()))
@@ -235,6 +289,13 @@ def diagnose(
             )
         if degrees:
             bands.append(row)
+        if patterns:
+            patterns_by_view.append(pattern_row)
+            print(
+                k,
+                "loss by pattern (brightness, contrast, derivatives, residual)",
+                np.array(pattern_row).round(8),
+            )
     mean = np.mean(terms, axis=0)
     for path, table, delta in zip(runs, tables, mean[0] - mean, strict=True):
         scores = [row["ssim"] for row in table.values()]
@@ -257,6 +318,9 @@ def diagnose(
         print(label, legend, "share, initial loss", np.mean(shares, axis=0).round(9))
         for path, values in zip(runs, np.mean(changes, axis=0), strict=True):
             print(path, label, legend, values.round(9))
+    if patterns:
+        for path, values in zip(runs, np.mean(patterns_by_view, axis=0), strict=True):
+            print(path, "mean loss by pattern", values.round(8))
     if degrees:
         for path, values in zip(runs, np.mean(bands, axis=0), strict=True):
             print(path, "loss by degree (brightness, 1, 2, 3, 4, 5+)", values.round(8))
@@ -277,6 +341,11 @@ if __name__ == "__main__":
         "--degrees",
         action="store_true",
         help="Partition local SSIM loss by polynomial degree",
+    )
+    parser.add_argument(
+        "--patterns",
+        action="store_true",
+        help="Decompose loss into brightness, local contrast, spatial derivatives and residual",
     )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
@@ -304,6 +373,7 @@ if __name__ == "__main__":
         [run.resolve() for run in args.runs],
         args.cache_dir / "references",
         degrees=args.degrees,
+        patterns=args.patterns,
         motion=args.motion,
         visibility=args.visibility,
         stereo=args.stereo,

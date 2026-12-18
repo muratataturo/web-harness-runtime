@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from audit_rays import by_degree
+from audit_rays import by_degree, by_pattern
 from part_geometry import grid
 from ray_refinement import (
     FEATURES,
@@ -96,3 +96,50 @@ class TestLossByDegree(unittest.TestCase):
     def test_same_texture(self):
         a = np.random.default_rng(2).integers(0, 256, (24, 35, 3), dtype="uint8")
         np.testing.assert_allclose(by_degree(a, a, 1), 0, atol=1e-12)
+
+
+class TestLossByPattern(unittest.TestCase):
+    def test_constant_image_has_only_brightness_loss(self):
+        a = np.full((11, 11, 3), 64.0)
+        b = 2 * a
+        score = (2 * 64 * 128 + 6.5025) / (64**2 + 128**2 + 6.5025)
+        np.testing.assert_allclose(
+            by_pattern(a, b, score), [1 - score, 0, 0, 0], atol=1e-10
+        )
+        with self.assertRaises(ValueError):
+            by_pattern(a, b, 1)
+
+    def test_orthogonal_gradient_and_contrast(self):
+        x = np.arange(-5, 6, dtype=float)
+        w = np.exp(-0.5 * (x / 1.5) ** 2)
+        pattern = x**2 - np.average(x**2, weights=w)
+        gradient = 2 * x
+        gradient[[0, -1]] = 0
+
+        def rgb(y):
+            return np.broadcast_to(128 + y[None, :, None], (11, 11, 3)).copy()
+
+        for i, error in enumerate([pattern, gradient]):
+            truth = pattern + error
+            loss = np.average(error**2, weights=w) / (
+                np.average(pattern**2 + truth**2, weights=w) + 58.5225
+            )
+            expected = np.zeros(4)
+            expected[i + 1] = loss
+            for axis in (0, 1):
+                result = by_pattern(
+                    rgb(truth).swapaxes(axis, 1),
+                    rgb(pattern).swapaxes(axis, 1),
+                    1 - loss,
+                )
+                np.testing.assert_allclose(result, expected, atol=1e-10)
+
+    def test_missing_texture_stays_in_residual(self):
+        ramp = np.arange(-5, 6, dtype=float)
+        flat = np.full((11, 11, 3), 128.0)
+        truth = flat + ramp[:, None, None]
+        variance = np.average(ramp**2, weights=np.exp(-0.5 * (ramp / 1.5) ** 2))
+        score = 58.5225 / (variance + 58.5225)
+        np.testing.assert_allclose(
+            by_pattern(truth, flat, score), [0, 0, 0, 1 - score], atol=1e-10
+        )
