@@ -1,0 +1,139 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KICKS　12方向の原寸比較</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1232px;padding:18px;background:#102028;color:#f4fbfd;font:16px/1.5 system-ui}
+h1{font-size:clamp(18px,3vw,26px);margin:0}header,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}small,a{color:#87dfd5}
+nav{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}button{background:#1d3643;border:1px solid #446372;color:inherit;border-radius:6px;font:inherit;cursor:pointer;padding:6px}
+button[aria-pressed=true]{background:#94ead9;color:#102028}#scroller{overflow:auto;border-radius:7px;margin:10px 0}#stage{width:100%;max-width:1160px;position:relative;aspect-ratio:1160/652;background:#fff;--pos:50%;touch-action:pan-y;cursor:ew-resize}
+#stage.native{width:1160px}img{position:absolute;inset:0;display:block;width:100%;background:#fff;pointer-events:none}
+#photo{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}#bar{position:absolute;top:0;bottom:0;width:2px;left:var(--pos);background:#00b5a1}
+input{accent-color:#94ead9;flex:1}#score{font-variant-numeric:tabular-nums}p{margin:10px 0}#mode{font-weight:600}
+@media(max-width:760px){nav{grid-template-columns:repeat(6,1fr)}body{padding:10px}}
+
+#focus{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 8px}
+#focus[hidden]{display:none} #focus button{font-size:14px}
+#areas{pointer-events:none;position:absolute;inset:0}
+#areas i{position:absolute;border:2px solid #e54610;box-shadow:0 0 0 1px #fff;border-radius:4px}
+#terms{border-top:1px solid #446372;margin:16px 0;padding-top:14px}
+#strip{height:10px;border-radius:4px;overflow:hidden;display:flex;margin:8px 0}
+#strip i:nth-child(1){background:#fecf78}#strip i:nth-child(2){background:#89d4fa}#strip i:nth-child(3){background:#87dfd5}
+#termText{font-variant-numeric:tabular-nums;font-size:15px}#focusNote{color:#c5d6e0;margin:8px 0;font-size:14px}
+</style>
+<header><h1>KICKS　学習から外した12方向</h1><a href="comparison/photometric-panels.html">部位の比較と再試行</a><a href="comparison/photometric-refinement.html">差分画像と計測条件</a><a href="render/bodywork.png">車体プレビュー</a></header>
+<p>固定した車体範囲で SSIM 0.95以上、PSNR 21 dB以上が目標です。固定色の車体は別計測です。</p>
+<nav aria-label="方向"></nav>
+<p id="score" aria-live="polite"></p>
+<div class="tools"><button id="ref">参照写真</button><input aria-label="境界の位置" type="range" min="0" max="100" value="50" step=".1"><button id="render">写真投影</button><button id="previous" aria-pressed="false">前回の写真投影</button><button id="heat" aria-pressed="false">局所SSIM</button><button id="trial" aria-pressed="false">固定色の車体</button><button id="both" aria-pressed="false">固定色の新旧</button><button id="fixedHeat" aria-pressed="false">固定色の局所SSIM</button><button id="filter" aria-pressed="false">描画設定の差</button><button id="scale" aria-pressed="false">原寸 1160 × 652</button></div>
+<div id="scroller"><div id="stage"><img id="output" alt="Blenderの描画"><img id="photo" alt="評価写真"><div id="areas"></div><div id="bar"></div></div></div>
+<div class="tools"><span id="mode"></span><small>境界をドラッグ　／　スペースで写真と描画を交互に表示　／　← → で方向を変更</small></div>
+<div id="focus" hidden></div><div id="focusNote"></div>
+<section id="terms"><b>SSIMの低下分（1 − SSIM）</b><div id="strip" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="termText"></div><small>左から、局所的な平均の明るさ、コントラスト、明暗の並び方の順に、固定範囲での低下分を分けて表示します。各項の値は分ける順序に依存します。</small>
+<p id="balance"></p><p id="ceiling"></p><small>前回とRGBが違う画素に重なる11×11の窓だけを、すべて局所SSIM 1と仮定した上限です。実測値と区別してください。窓は重なりを除いて数えます。</small></section>
+<script>
+const {bounds,deficits,scores,previous,fixed,prior,control,zones,names,old,refs}=/*results*/
+const ids=Object.keys(scores).sort(), $=s=>document.querySelector(s), stage=$('#stage'),range=$('input')
+
+
+let focused=''
+function showZones(){
+ const fixedMode=['both','trial','fixedHeat'].includes(action)
+ const prefix=(fixedMode?'baked':'render')+'-'+Number(current)+'-'
+ const list=Object.entries(zones).filter(([key])=>key.startsWith(prefix)).sort((a,b)=>b[1].fraction-a[1].fraction)
+ const group=$('#focus'),layer=$('#areas'),note=$('#focusNote')
+ group.replaceChildren()
+ layer.replaceChildren()
+ group.hidden=!list.length
+ note.textContent=''
+ if(!list.length)return
+ group.textContent=(fixedMode?'今回の固定色':'今回の写真投影')+'のSSIM低下分に占める割合'
+ for(const [key,value] of list){
+  const region=key.slice(prefix.length)
+  const b=document.createElement('button')
+  b.textContent=names[region]+' '+(value.fraction*100).toFixed(1)+'%'
+  b.setAttribute('aria-pressed',String(region===focused))
+  b.onclick=()=>{focused=focused===region?'':region;showZones()}
+  group.append(b)
+  if(region===focused){
+   for(const [x,y,u,v] of value.boxes){
+    const box=document.createElement('i')
+    Object.assign(box.style,{left:(100*x/1160)+'%',top:(100*y/652)+'%',width:(100*(u-x)/1160)+'%',height:(100*(v-y)/652)+'%'})
+    layer.append(box)
+   }
+   const [x,y,u,v]=value.boxes[0]
+   $('#scroller').scrollLeft=(x+u)/2*stage.offsetWidth/1160-$('#scroller').clientWidth/2
+   move((x+u)/2/1160*100)
+   note.textContent=names[region]+'の枠内の寄与は '+value.region_deficit.toFixed(4)+'。採点範囲全体の低下分（1 − SSIM）は '+value.total_deficit.toFixed(4)+' です。'
+  }
+ }
+ if(!note.textContent)note.textContent='部位を選ぶと画像に診断範囲を表示します。割合は枠内の局所的な低下分を合計し、採点範囲全体の低下分で割った値です。部位の枠は重なることがあり、枠外にも誤差があります。'
+}
+
+let current, action='ref'
+const opts=['previous','trial','both','heat','fixedHeat','filter']
+function select(id){
+ if(current!==id)focused=""
+ current=id
+ const f=['trial','both','fixedHeat'].includes(action), m=f?fixed[id]:scores[id], last=f?prior[id]:previous[id]
+ const file=id+'.png'
+ const left=action==='both'?['前回の固定色',old+'/baked/frame-']:action==='previous'?['前回の写真投影',old+'/render/frame-']:action==='filter'?['従来設定','control/render/frame-']:['参照写真',refs+'/spin-']
+ const right=action==='heat'?['局所SSIM','overlays/ssim-']:action==='fixedHeat'?['固定色の局所SSIM','overlays/fixed-']:f?['固定色の車体','baked/frame-']:['写真投影','render/frame-']
+ $('#photo').src=left[1]+(left[0]==='参照写真'?id+'.jpg':file)
+ $('#output').src=right[1]+file
+ $('#photo').alt=left[0]
+ $('#output').alt=right[0]
+ $('#score').textContent=id+' 番　'+(f?'固定色の車体（別計測）':'写真投影')+'　SSIM '+m.ssim.toFixed(4)+'　PSNR '+m.psnr_db.toFixed(2)+' dB　前回 SSIM '+last.ssim.toFixed(4)+' ／ '+last.psnr_db.toFixed(2)+' dB　SSIM目標まで '+Math.max(0,.95-m.ssim).toFixed(4)
+ if(action==='filter')$('#score').textContent=id+' 番　SSIM　従来設定 '+control[id].ssim.toFixed(5)+'　新設定 '+m.ssim.toFixed(5)
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===id))
+ for(const name of opts)$('#'+name).ariaPressed=String(action===name)
+ const bound=bounds[(f?'fixed':'scores')+id]
+ const audit=bound.balance
+ $('#balance').hidden=f
+ if(!f){
+   const message='前回比の内訳　改善分 +'+audit.gain.toFixed(6)+'　悪化分 −'+audit.loss.toFixed(6)+'　各窓の差を正負に分け、全窓数で割った値です。'
+   const review=audit.slow_progress?' 前回の目標差の5%を埋められませんでした。'+(audit.gap_without_losses>0?'悪化分をすべて防いでも、あと '+audit.gap_without_losses.toFixed(5)+' 必要です。':'改善した窓を保ち、悪化した窓を調べる余地があります。'):''
+   $('#balance').textContent=message+review
+ }
+ $('#ceiling').textContent='変更された '+bound.pixels.toLocaleString('ja-JP')+' 画素に重なる窓は '+bound.windows.toLocaleString('ja-JP')+' 個。今回と同じ画素だけを直した場合のSSIM上限は '+bound.ceiling.toFixed(5)+' です。'+(bound.outside_gap>0?' それ以外の範囲で少なくとも '+bound.outside_gap.toFixed(5)+' の改善が必要です。':'')
+ $('#ceiling').textContent+=' 各窓のRGB別に平均を一致させ、非負の倍率を一つずつ選んだ場合のSSIM上限は '+bound.affine_ceiling.toFixed(5)+' です。窓同士の整合性や色の範囲は考慮しません。'
+ if(!f)$('#ceiling').textContent+=' 同じ採点範囲で、各窓と上下左右・斜めの1画素隣までを比べて最大値を集めた平均は '+bound.nearby_window_mean.toFixed(5)+' です。位置ずれへの感度を調べる参考値で、採点やカメラ調整には使いません。'
+ if(!f)$('#ceiling').textContent+=' 今回と前回の写真投影、従来設定、固定色の4つから、各窓の最良値だけを集めても平均は '+bound.best_window_mean.toFixed(5)+' です。これは仮の比較で、画像を合成した結果ではありません。'
+ const terms=deficits[(f?'fixed':'scores')+id]
+ const total=terms.reduce((a,b)=>a+b,0)
+ const label=['明るさ','コントラスト','構造']
+ $('#termText').textContent=(f?'固定色':'写真投影')+'　'+terms.map((v,i)=>{
+   const pct=total?100*v/total:0
+   $('#strip').children[i].style.width=pct+'%'
+   return label[i]+' '+v.toFixed(4)+'（'+pct.toFixed(1)+'%）'
+ }).join('　')
+ showZones()
+ location.hash=id
+ move(range.value)
+}
+function move(v){
+ range.value=v
+ const x=Number(range.value)
+ stage.style.setProperty('--pos',x+'%')
+ $('#bar').hidden=x===100||x===0
+ const l=$('#photo').alt, r=$('#output').alt
+ $('#mode').textContent=x===100?l:x===0?r:'左が'+l+'　右が'+r
+}
+ids.forEach(id=>{const b=document.createElement('button');b.textContent=id;b.onclick=()=>select(id);$('nav').append(b)})
+range.oninput=()=>move(range.value)
+for(const name of [...opts,'ref','render'])$('#'+name).onclick=()=>{
+ focused=""
+ action=action===name?'ref':name
+ select(current)
+ move(name==='ref'?100:['heat','fixedHeat','render'].includes(action)?0:50)
+}
+$('#scale').onclick=e=>e.target.setAttribute('aria-pressed',stage.classList.toggle('native'))
+function slide(e){let r=stage.getBoundingClientRect();move(100*(e.clientX-r.left)/r.width)}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);slide(e)}
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))slide(e)}
+window.onkeydown=e=>{
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)move(range.value==='100'?0:100)}
+ if(e.target!==range&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(ids[(ids.indexOf(current)+(e.key==='ArrowLeft'?11:1))%12])}
+}
+window.onhashchange=()=>{let id=location.hash.slice(1);if(ids.includes(id)&&current!==id)select(id)}
+select(ids.includes(location.hash.slice(1))?location.hash.slice(1):'21');move(50)
+</script></html>

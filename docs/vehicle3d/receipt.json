@@ -1,0 +1,1372 @@
+{
+  "schemaVersion": 1,
+  "status": "image-match-failed",
+  "precisionStatus": "not-certified",
+  "physicalAccuracyCertified": false,
+  "exitCode": 2,
+  "sourceFiles": {
+    "scripts/vehicle3d/README.md": "b14befdc41305999103239597419a66fc5931bf430b75faf18b165ab16a317cc",
+    "scripts/vehicle3d/adaptive_detail.py": "2e23f1b732afd5d9ab52ed68d8a94f7c26e0a0f20b0d00112c23e07a75da90b3",
+    "scripts/vehicle3d/angular_contrast.py": "4afb079877f1f6380f5e1a51f267607f7993cbcc0aa528297f7acc96394c17b1",
+    "scripts/vehicle3d/angular_vote.py": "ddb319718f6557151418885c7f2fbd7cdad904d6d6f065e2b611a17296442750",
+    "scripts/vehicle3d/animate_scene.py": "5f030c9f114340cab04b1d4de78c6bc062690593361b8bd0fa9180183fd65041",
+    "scripts/vehicle3d/audit_baked.py": "d3d00f78b93dcc075983859659675ea4b97d1af299a013db6c1612618bc57b02",
+    "scripts/vehicle3d/audit_fascia.py": "eee038a0fab7d4c8ea288618bbdac79480de8cd290d5ce5905ebd93f27c70964",
+    "scripts/vehicle3d/audit_glazing.py": "d2c638d0e2418bd054fe84accda6f3e07bd9681de56010485a02058e060a34d8",
+    "scripts/vehicle3d/audit_images.py": "b6c7091a32bbaf5ee346e316f1314eae6661258d32222682ad28cd0a13ab9328",
+    "scripts/vehicle3d/audit_pairs.py": "a2d6f67347da8c413ae26feaafae96425ca6ce8b51745613c947d0af8f4695bd",
+    "scripts/vehicle3d/audit_rays.py": "ac4f70571dda1e41558fee96942b4bf19dff44f06bd06af75d5947856e6a6af4",
+    "scripts/vehicle3d/audit_stereo.py": "e938439841c8a2ed244d0f9688a0c6bfedebdff02a17d0af50c09b2f34c158ce",
+    "scripts/vehicle3d/budget.html": "9feedfe7d4d71a5ef60852ce778403d93896a12a15316f63860937cb1e78445e",
+    "scripts/vehicle3d/budget.py": "c84dd7861fe900bcb97380fbcdd18821840ed0d1911ba6efe643be9c866d9d3e",
+    "scripts/vehicle3d/build_scene.py": "1e2bad2ad52d401ed5c8da14da91f6acf9c18a4771868c83efcb9456c5086b03",
+    "scripts/vehicle3d/build_showcase.py": "268efe7eedd6145024f012943acb3d304e6af0d3e367097f67806b3c02e5b80d",
+    "scripts/vehicle3d/bumper_curve.py": "9d2ca754c198c7a31450311cee84349a2cee8fc348433539be44a6bc2eab3fa8",
+    "scripts/vehicle3d/cabin_rays.py": "4ec5796aa304683e544910dadab8040bfc49c35c1ce7a3e13c6496880c3b8688",
+    "scripts/vehicle3d/check_animation.py": "be5b5b6f6058a6cd5fb597eec4b172fd8fda5865c88b1a83310291d68df0bb17",
+    "scripts/vehicle3d/cli.mjs": "981bd233e924eac840245a6b2c24fe57ac70817546c1573764ab1684095150cc",
+    "scripts/vehicle3d/cockpit.py": "87bd21f491271e6f254c9f449f5b277e20c748751760bb0de976401264ad7191",
+    "scripts/vehicle3d/compare_runs.py": "77b9f4e6be63c8aa3b7bad966a6432496e676a5d875da4dceb34af5f5500e95b",
+    "scripts/vehicle3d/comparison.html": "e145fc3b338c8cc7410e470de455d6d40302582e30aedcd7b23b0738efbeec95",
+    "scripts/vehicle3d/cpu_bake.py": "e7c9b89f51bba471b260b83441aa1fbb27d6a2f1b2cb65b1290df0cf4a5c7f80",
+    "scripts/vehicle3d/cpu_body.py": "45958ee8de36ad8de7f748074048f2e186eb5decbbfae0533fe9670a3941f283",
+    "scripts/vehicle3d/cpu_bundle.py": "43deb71efad46f9ccb1e49b68136768237e93583a8018c0d9e75b0b141959405",
+    "scripts/vehicle3d/cpu_capture.py": "241e92176bd989194e7968f76e480bbc00c85c61ac3e39a14ebfa86b5857edb1",
+    "scripts/vehicle3d/cpu_detail.py": "2b86ad1dfb626656030e4f720aebd936325cacdb2f33bfa666f9f2e94e7496d1",
+    "scripts/vehicle3d/cpu_mesh.py": "6586493839704f1be6028f0b9921cf3e3b031d9e3425eec22437eee3b3126596",
+    "scripts/vehicle3d/cpu_replay.py": "7460fcd18d95a3de91b114c9f90a73eb92d2ce6c99e94b144bfd339bbcea1916",
+    "scripts/vehicle3d/cpu_study.py": "2d5a9854eab10613089841ab33cf305f989e076a0e76000de8adcf7a8ffff197",
+    "scripts/vehicle3d/cpu_surface.py": "3f25866fbed10e248f1c7afaa37295d6398077615779c611a0b12629076ff570",
+    "scripts/vehicle3d/dense_motion.py": "e81aa90de16cbe810f243f61d42bb0a64b5fa8e194bd7af012a9eb1e6742690a",
+    "scripts/vehicle3d/depth.html": "4920ab5fe7d90ce4dbac22e6333412a5b1ef09fdb2b994d813c07c677bbb254b",
+    "scripts/vehicle3d/depth_agreement.py": "001c6e552c65c230cfb773c5f8a244fd4471623f350ab458979324ece8d06b76",
+    "scripts/vehicle3d/depth_blend.py": "fcb6fdcebc9ee6aa4e65af9b42beca82891555c34f7a0d5af61ab368c241df10",
+    "scripts/vehicle3d/depth_posterior.py": "735925cca5ba9564065eb68b0f884892bf60f2166a378a1e6b5f542ebacdd145",
+    "scripts/vehicle3d/depth_report.py": "adc3071a48e721fb8a033f26e1321143e4990dc7b23ffe8b137fb3e68fe1534c",
+    "scripts/vehicle3d/door_surface.py": "c447df325264ebb0bd955dc99b46815f302adcca6f6c940df80feed164e74ef9",
+    "scripts/vehicle3d/edge_consensus.py": "b16d3caaf9d970bb5a17fa0fa350ad6158c71fabfeeed601b55e5e6c962ae68e",
+    "scripts/vehicle3d/end_surface.py": "d5ff3c3c168b1021c70004d9fa3415263d4cdfa135700e13cf24a040544137b0",
+    "scripts/vehicle3d/export_dxf.py": "bf504156b0764fe004d42bbdfd6e9bef5f269917c5c5cbc188836c3cdd44397a",
+    "scripts/vehicle3d/export_parts.py": "3bb4de717d100cdef767d6e56878a69289f5c390f8fb9896ca5c0e4f5b01d4f3",
+    "scripts/vehicle3d/export_reconstruction.py": "069d351c029615fdead00f50eee822acaa1394e41e07add00f2bc1baf3a300f1",
+    "scripts/vehicle3d/fascia_depth.py": "d00cf0c59885d7d70d7a6a0834bd7e74358769a4fe4f6c77c4c44a704e131f76",
+    "scripts/vehicle3d/feature_tracks.py": "448f3dd8c9ba512cd433c4a0a52128002443eb9518903dd41f11a8fcbff4f4d0",
+    "scripts/vehicle3d/framing.py": "8babd0f823b42bba4e36ff2cba3eca8dec7018c8f074373d447a3b5af5697b8c",
+    "scripts/vehicle3d/front_transfer.py": "b3d0479b9e64bbba4328566d4c8dd703f4cae9a679170971c2ab0c3a3f5d590c",
+    "scripts/vehicle3d/glass_layers.py": "25b834e22b6596b45e01265ce099a8e7ce48044712ecd8c5ab063a01f23cc7f6",
+    "scripts/vehicle3d/glazing_sweep.py": "33268bb895e5771bb3c8bf48a264562b76822c4917a8e3c1ac218898ad9ff9bf",
+    "scripts/vehicle3d/image_metrics.py": "b9bc7dd6228540621f95f21bf57019aa5bc635baf706a35343daf30d83e878f3",
+    "scripts/vehicle3d/joint_projection.py": "6a21018d10c9ea350a681d2bf3ef30d62d89acc1535cdb05a408c1977bf6ce43",
+    "scripts/vehicle3d/lateral_layers.py": "50c906ae4a3dc86b43effcdb4d051986070e9ef62359e6ef076c9646d2d42bf5",
+    "scripts/vehicle3d/localize_input.py": "0a509d5d21664194596e43c2b7964d8250786709221a75b8766deea7614b02f0",
+    "scripts/vehicle3d/make_drawing.py": "d4dcdc025548df358fa5a7c4f3d85f4f492846f40c526b5441a7753c0f991ea6",
+    "scripts/vehicle3d/mesh_topology.py": "04237a4839c404e3e3a6c6c5931eacef451b6d309d97796e662e24d099cd9afc",
+    "scripts/vehicle3d/mirror_hull.py": "08511d917c0c2244d4f4f793cd8caf47dabe742ee1e764b26f0b306cf1313e5f",
+    "scripts/vehicle3d/multiscale.py": "6d88e6f0e8847fd04c23e81f37d5381914c4479389d6d0672ce5d9abcd822fea",
+    "scripts/vehicle3d/native.html": "5027ee2f2a63a90c6d5fb225ee4dab71229796c84b65241232e1812611313513",
+    "scripts/vehicle3d/neighbour_depth.py": "b6de043ff11c1fcb7e4fca7f0131afdee454e573581fc861d89e37a98ffc997d",
+    "scripts/vehicle3d/novel_view.py": "fdf897bbe35b008881eb1d297be5bc46a74060f8a3b8ff9fbf85a281e12e69bb",
+    "scripts/vehicle3d/oblique.py": "1a7c3b63062e070b460585e97b5ee165b7d44590ad41dec76d9a913f65bac599",
+    "scripts/vehicle3d/orbit_refinement.py": "da76fee858665682e6e960708e28f20052636d830cffc2f84d3ef2d271d7f475",
+    "scripts/vehicle3d/orbit_study.py": "6159d4616142f97e7ba818947a1f96cfb69930840be29af01b3317d5efb6b9b4",
+    "scripts/vehicle3d/pair_confidence.py": "c19affa36d842485bcef723b695c79ebe799dfedbe266d47d991cf30c7cf1f83",
+    "scripts/vehicle3d/panel_optics.py": "002076278e3ac2edab8fcc4678c9712491d8d545d3c69ffa9fafba54883f844d",
+    "scripts/vehicle3d/panel_report.py": "2dab8456f471d7508cd93bf2f7a2069923b35f2711f3fbc54c59e7c70cc4c7fc",
+    "scripts/vehicle3d/panels.html": "d18fbc228cd6ba1c9a298999adef5569b5e8feca08a4ee1c72db4a16bf0243b5",
+    "scripts/vehicle3d/part_geometry.py": "48518dd3a5339ccc34a01d6b7a8fb77d7f6117c74c4cf70ae1daea005519a746",
+    "scripts/vehicle3d/part_study.py": "4b717f5222cac742bed67de939037cccd3408fc83b63521b4ab76116b6f23dc9",
+    "scripts/vehicle3d/perimeter.py": "8ea5f3809ffc775e640900fa4ed2806ac3e98fb84a77896e093a2d2bde087aee",
+    "scripts/vehicle3d/perspective_model.py": "f6d95f40df6f578e0386f6aab54309c0f1a81050633b918612ed9f30aaaa5c80",
+    "scripts/vehicle3d/phase_detail.py": "f806107683b6513fdbc08b8c673dfc6ca7c92b8a648fb977e150a8b5e15575e1",
+    "scripts/vehicle3d/plane_support.py": "5276f831bf47d7a87848024a019da728f2d14ee7db20d5b45d2bfb3b5bee56f1",
+    "scripts/vehicle3d/plate_fit.py": "55e11e7b47fbc32e0c7c0218f696a1fe67da399bdf14933a9bd6c6daee236ef2",
+    "scripts/vehicle3d/point_transport.py": "a1fd9a2b027c6b16f1d7af388e446a47220ccdd37fa93f500afc0b5e66162c3b",
+    "scripts/vehicle3d/publish_refinement.py": "56910305f560e890bb36467d18d7dfe3e88414afa2723a4e133974c2918fde27",
+    "scripts/vehicle3d/publish_snapshot.py": "62421b8526f7fa0e1458ed13263b6e82afb62707ddad157671f2137b152f7ac9",
+    "scripts/vehicle3d/quality.py": "6db5c0862ddf47e3ac5aa2dbd074f5d60fa530cdb945710dfa19a5d13e64f369",
+    "scripts/vehicle3d/ray_refinement.py": "a4d129df6fc4ea82a0226247b207b13116b8b6657c2b1428cbd708874f63c41b",
+    "scripts/vehicle3d/rear_pane.py": "b139af680a9e0bf10420a561854c60af27e95b8e50a6bbb850b908fbc5aca08a",
+    "scripts/vehicle3d/reconstruction.py": "084f2b3320ac69bff7cbd9a1585509ccdd122d23eaf15c7c1178cf349c4f550e",
+    "scripts/vehicle3d/refine_photometric.py": "10b922cc6da26fe6abe6dbdfc8b01225a8bd446182bd93b5261dd322426e6441",
+    "scripts/vehicle3d/reflected_detail.py": "49e3d6f91d41244806a8aadf7db7927e69b7997e5ff1eaf9c96bccab71b7e8ea",
+    "scripts/vehicle3d/render_baked.py": "20c4fc501dbab5fbc50d47dbe39a02b7231bd30fc9f0695e2d49e61a22e61a44",
+    "scripts/vehicle3d/render_image_audit.py": "9df1e7f0b40ce4426d614bafe67620c1fb3402c6c7e9227a11dc4153f7b7bd17",
+    "scripts/vehicle3d/render_projective.py": "5f254edce0263b430a3bc79f068d67ded2b5bbd27dfc1a22880cb65fd0c1a9e9",
+    "scripts/vehicle3d/report.py": "3eb4923ebde2f0f5c30603e9c701c4ef92a024edf3ee609f35e66681cb0ba74c",
+    "scripts/vehicle3d/requirements-motion.txt": "64ec9b058e284093085b1f7023305d69cdbdabfea81b9e38bee85333d84d181a",
+    "scripts/vehicle3d/requirements-photometric.txt": "ba5a2401b3baab04fb59b05ba3adc224950a7e2133ea89d7a42474fdd495379f",
+    "scripts/vehicle3d/requirements.txt": "d122ac4b19be9bdbed59f1d187820a09c290bc7aa6e31bc6cc4732e8b019e267",
+    "scripts/vehicle3d/roof_surface.py": "8ef2e07874a2053e7a4d1d6a26fae00cb18c026a1efe90135987c72dfaa4772f",
+    "scripts/vehicle3d/runtime.py": "eea39a9d4a12c603e64f63acbfc228078ad28b987bf0da526d3a5ce4f9088ebc",
+    "scripts/vehicle3d/sfm_refine.py": "80f5e84e64e0ed50329c6e873a6dff0bd77b69f81b31610752babbec968d18ca",
+    "scripts/vehicle3d/show_surfaces.py": "c38d93d3484629b77fdb1b69ce13e6659a8d478263553d8f7a2d3842d8797ed5",
+    "scripts/vehicle3d/side_aperture.py": "36de35db72f33e5710c8d9043173872aa14aa370cc3c0a3be3c69b77efb70e70",
+    "scripts/vehicle3d/side_bound.py": "09959d269abdd63df9b19c36e1a4f6c6887b602ef5cacfac783cf1a713bc8158",
+    "scripts/vehicle3d/side_visibility.py": "d38882c268ede6b0a83e8184a8a6cba74817320a227b8caf601421e0d1c83f52",
+    "scripts/vehicle3d/sided_detail.py": "947dc81c4adf57c8e088d8da20e3017de10e8dd2f5854b24e9e7c0cc08b47108",
+    "scripts/vehicle3d/sill_gap.py": "1060951505ec54a8ab32258bf258fe2015c5a8f5a183336c9d4209c0fdafd966",
+    "scripts/vehicle3d/simulate.py": "b014ed824955ce678dc188f265136ae87654b3ea66f6b4f3890a00291fc00a98",
+    "scripts/vehicle3d/source_stereo.py": "09942f1f029e5d84bf359e70b550a21e02e91c361b9ad2e753583700f468b5f4",
+    "scripts/vehicle3d/spoke_depth.py": "d645ddff3d3d5ca949879208a748235005fce73ce2b5dd704382a72a3d4eaf33",
+    "scripts/vehicle3d/spoke_opening.py": "75654b3fc8f96358045d1a9bf6536d5948f8b286cf6d8a4bec82d8fff25f8ec2",
+    "scripts/vehicle3d/stereo_residual.py": "cddb8921f67836ab644a8e8da4f48d2176c2ed0e0217a4b8d2a11a71abd67695",
+    "scripts/vehicle3d/stereo_views.py": "b6466211c5cc79249111df4e893e470f22417f55bcd5bb779be8bfe2cc649e4e",
+    "scripts/vehicle3d/studio_floor.py": "4dc428af2b230b558f999d9bc1b16c44416dd5fee738e1dcb4d1d975dfc85969",
+    "scripts/vehicle3d/surface_registration.py": "6fe443a47f7800e661f287a8defb1219598da1fa064cc0af8d0f3411e145cdca",
+    "scripts/vehicle3d/surface_study.py": "3304327b0eb8ad9b533ffb8fac7c45f8e5b8c90be90faadc2d76ead21c012c8b",
+    "scripts/vehicle3d/sweep.html": "65c408b7fe26528dd34d9ff058415c6e95b4fae93f5d5acf18bb1468b6470df5",
+    "scripts/vehicle3d/sweep_report.py": "79e344ad9d737b63089f40414f54d514eeffa5dea19fccf14ed7117ca5324a83",
+    "scripts/vehicle3d/tangent_filter.py": "36a04f566767127500b5af2c4766c2a6c27fcaddf8f32c4da7d7014e835040ca",
+    "scripts/vehicle3d/test_adaptive_detail.py": "d463bf05c9453d64714d7dd3be95fdac5d476b90da94815e8565a2f5cdcc1834",
+    "scripts/vehicle3d/test_budget.py": "fcdfe10c2cd013089d2e64fe85cb9bffcf590dc7b5dc26115ab5d607eaea9ce9",
+    "scripts/vehicle3d/test_bumper_curve.py": "f88a5ff469a36fd6d52e036a41d73aba2e700d169a88c68615855eb05e143c2b",
+    "scripts/vehicle3d/test_chroma.py": "1b7489efcdb8c9e6b218277a2960ceefcb738da0862343541c73b1e1e6fa3f4d",
+    "scripts/vehicle3d/test_cockpit.py": "09f36d85731dc6a37df522d8bf627bf692e0a01255d81ebc6eb1965c5be539f0",
+    "scripts/vehicle3d/test_cpu.py": "08980ba7d2242d652fd79af86d4c8e233b03581bbafa05ad2ee91aad35d28819",
+    "scripts/vehicle3d/test_cpu_bake.py": "841918cac3c4e02719a1da749a3a6c52884aa0637e2003a80892fda974ce72c7",
+    "scripts/vehicle3d/test_cpu_detail.py": "b121027bb87218ba73170babe27dfa010e1a525fa682a7691c8c22b259af074f",
+    "scripts/vehicle3d/test_dense_motion.py": "f6e0bb1739ce71c9c805ff4fa19795c4ee606f6c6a09fbc0bf901398941d3e12",
+    "scripts/vehicle3d/test_depth_blend.py": "abc9ab52e68076e5c45c140a23c8677102ec263c63d0e331bb4d270339ab23f1",
+    "scripts/vehicle3d/test_depth_report.py": "ff58455fa2dd499df2a4016ddbb9cc6b0f85c1dc1cd79c0079d88ad7b9d1fe7e",
+    "scripts/vehicle3d/test_door_surface.py": "4897f48a9a4433a41fc6f0284a67c00a38085435b810e11d7f8ab1486b42cbf5",
+    "scripts/vehicle3d/test_edge_consensus.py": "c4217d8ff32b17785ac208a3a8e76c76a4ed206ceefabab1c28e4af10d135621",
+    "scripts/vehicle3d/test_end_surface.py": "aa1c22f4fe679df5da3a0420c0df6b02115f746ab885b05049ed3edf22c3341e",
+    "scripts/vehicle3d/test_fascia_depth.py": "a6cfde6deba6e4d655939304b64b5ef48be311d2faafe27d082652a20fb5c21a",
+    "scripts/vehicle3d/test_front_transfer.py": "97c869cba16ac350298171620bd8c40ca31b8ef7d2a24f5bf3067deb0b28cb50",
+    "scripts/vehicle3d/test_glazing_sweep.py": "f70b796b20d0be6561c2afc7ef4ba76e9529b65aac7237628083b9591fe1444a",
+    "scripts/vehicle3d/test_image_metrics.py": "c6165bcdaac8f4a1aa4d1b3081b4955fb0fe9106a6f598f117100c461fdd6bcd",
+    "scripts/vehicle3d/test_joint_projection.py": "ae6caa49dbb51ac993a7476c53692d7344be50b300dce45644388df386a573ca",
+    "scripts/vehicle3d/test_lateral_layers.py": "78dc77901eaed5faf1dcf1170e12d1d5e90c3774846c210842df264a8b2772b8",
+    "scripts/vehicle3d/test_neighbour_depth.py": "331f6ef78bfc85a8914c16aadb4ed155748d57c92182fb3693d3d9707f061b35",
+    "scripts/vehicle3d/test_oblique.py": "737e219733d317f0a87c4f541f10bceb9c51dff976d881908b54f4814832b2a5",
+    "scripts/vehicle3d/test_orbit.py": "d81a215ed05681740d109149d1c1c12545b60eb64a43ad44493cd2fd9925e0d9",
+    "scripts/vehicle3d/test_pair_confidence.py": "6e9b39d6d40a0c30e3576aaad08a7eec26fdec51bd8a06718f6e1334351e0960",
+    "scripts/vehicle3d/test_panel_optics.py": "674b08aee7850aa4a6e75dd14767c3eb07a77d1619a368164917eee8608d7dd0",
+    "scripts/vehicle3d/test_part_geometry.py": "4b06225fba84e1dd9d631b8cfe018dde71031bc17a6a40e804f266c1baa9b431",
+    "scripts/vehicle3d/test_perimeter.py": "8cd19eba7adb57103ad657f866877eeaec2abf63c7f7c0e0c9b80dd74a50338c",
+    "scripts/vehicle3d/test_phase_detail.py": "8ad2101ed99ddc42b0562838eea462545a095560f0810ddeacdd407e10b818a5",
+    "scripts/vehicle3d/test_photometric.py": "94ba33ed838e7df6eea32912a78ba694917a88308a05675e17de1caf8fc93945",
+    "scripts/vehicle3d/test_plane_support.py": "48c72feea88f7d2323f20986acce720ac95141ff7f18d8430db9e6d1f69313e9",
+    "scripts/vehicle3d/test_plate_fit.py": "f259c922ad8ba483b88f60be698ca699df510588d0ab7f1f646935ce6a135f35",
+    "scripts/vehicle3d/test_point_transport.py": "226414df1727396629a73d7609b031307d4bf001d33053db379f2f0893a64736",
+    "scripts/vehicle3d/test_ray_refinement.py": "3e38a65a1e686e32a9bd7fe1ad3d8ba91119e02f1e9307d5c131b44dc04cef51",
+    "scripts/vehicle3d/test_rear_pane.py": "4417bea449fc898882eb8dc76a2cfd8ee9366270772868fde856897c65070634",
+    "scripts/vehicle3d/test_reflected_detail.py": "f5234509cf44d0a0de1e4e7a968a30b5416383e65cc3fedfe36da07e6acb53e1",
+    "scripts/vehicle3d/test_roof_surface.py": "db3060012027a8774edbe71348f0a3b665468713487a93fa20e6a4f8ad88d3eb",
+    "scripts/vehicle3d/test_runtime.py": "a27b2fd51290c1f4867f247220c94ef6c6cd10c1804c6f9069733155b9f03354",
+    "scripts/vehicle3d/test_side_aperture.py": "2e1d0ce19b9bbf254a0403e67336b61c3ccf41912227c5c13a813bf773e0792c",
+    "scripts/vehicle3d/test_side_bound.py": "650afc532db761ef2d9ec61c00f284d858d61f6483fd84f4ee30bd16c9b03a3b",
+    "scripts/vehicle3d/test_sided_detail.py": "e90b8506c0520977d28c20077f77ba21aa81941e99eeea29d7eaa4663ad5dc69",
+    "scripts/vehicle3d/test_source_stereo.py": "954a7a5490659525ec6de39fd50b38a44cae21607cc7aa7fe3fbda5da2e0974e",
+    "scripts/vehicle3d/test_spoke_depth.py": "997903305d5ec2b42a61307c0baefc88378e957a93392f079b6430b8694c9f4c",
+    "scripts/vehicle3d/test_spoke_opening.py": "ef34dc5f17d2b4edd937573582ab3d73d6d22adc400d44634408654757e98ac9",
+    "scripts/vehicle3d/test_stereo_residual.py": "8d1e020cb5e1ba2c1072bcf906f9667179ec6c337b35d34556090d1de931341e",
+    "scripts/vehicle3d/test_studio.py": "5c82cf04a42afef09a7f3b1fb0dd23b37bbc058fd8eb903a42d949e7cec764a8",
+    "scripts/vehicle3d/test_surface_registration.py": "47138c04d2f2530669f07b66fda33d7b32b1849fe5330d96ae337fefa812d9fc",
+    "scripts/vehicle3d/test_tangent_filter.py": "8d01198b8bd039520b11cd142a2b6a0f9821ed6200bf33e2d016795349916555",
+    "scripts/vehicle3d/test_texture_motion.py": "20dbc6b5bea80065145d565c9dc1fb76da0fe2e7d5fb4d15c65df48c3847a23d",
+    "scripts/vehicle3d/test_texture_response.py": "a5f0e772b299a6e8e275942a64f7a1a2eb4728a253d32273cb489a861db3b773",
+    "scripts/vehicle3d/test_tire_projection.py": "db790ac3a05b74fffe8780a40ca789b296384c10aa6a5d68cd74b52f2342a35a",
+    "scripts/vehicle3d/test_transfer_response.py": "82d247f73e285faa4a43e147903cad333ba4811e8a50d105f7664ca2238c7b68",
+    "scripts/vehicle3d/test_underbody.py": "725c37cfd35b6c689e9718a768a06eb216ab66f9c9ea1fe9bec5398c342d718c",
+    "scripts/vehicle3d/test_visibility_pairs.py": "86d944d2b6cdebe742b77c5ece41e6e67a706003f4e0c5be9c878158ff83165a",
+    "scripts/vehicle3d/test_visibility_report.py": "79a8473f47968fd592b46c0854434d706f02a49b495d847bb78a797886638e00",
+    "scripts/vehicle3d/test_windshield.py": "72212bfbab840a203b0e402241211a1b6f038dd40bb8817c9a16789e5d520652",
+    "scripts/vehicle3d/texture_motion.py": "56630145845f370a17cb7cbeb67734ea259c854dcdd2ca25c3d45b97f20212c2",
+    "scripts/vehicle3d/texture_response.py": "59190d2de54e6a3a936ba87ad7decd17bd637c544d38b44ea243453efd117dd8",
+    "scripts/vehicle3d/tire_projection.py": "67944848b290af980aa1536b263e17bc6fe4e89934d3c57d0dae1e6143067b86",
+    "scripts/vehicle3d/transfer_response.py": "5bc200b46e66066d99d027235109d4115397251e68272ba7cf1abcab24c097da",
+    "scripts/vehicle3d/underbody.py": "68ac7f37eb94e7ddd9e3481b8c504f232db5cf1e1733ea84b90d83b0a1326043",
+    "scripts/vehicle3d/verify-report.mjs": "ea9d264164a05d610f04eeddff928e05353b8e0ac07a0816983eab55d45aa6d5",
+    "scripts/vehicle3d/verify_outputs.py": "4eae75017b9533b2f1b2ba182a612fb39ed8303d69d825945b8349bfd4bb1032",
+    "scripts/vehicle3d/visibility.html": "21aefc610e04cd24e55922aa961a9a6f836cf28bb979da1f263fdac46d5efa4b",
+    "scripts/vehicle3d/visibility_pairs.py": "1b2189a4328c37e254bab7d7ce5fba97c289261a7f6ee17897d2f1dcd30237cd",
+    "scripts/vehicle3d/visibility_report.py": "5dd943436c7f4b9564d6a9a513441269609c4f9fba8892ab02e9f6f0cd175785",
+    "scripts/vehicle3d/windshield.py": "ee6934322ca8beb04f0923d8b7d32ff4804213408fcb4c0267ce1a50a40988e8"
+  },
+  "configSha256": "b1dee762e1482cc91ae4aa6b25374b399d79a6c945559868ec0aa9282bcb2843",
+  "generatedFiles": {
+    "reconstructed.blend": {
+      "bytes": 7326324,
+      "sha256": "6429ec0008388ac216978ea7f0bcb0cb8ba54d83dcddb39235841b5c162f2e1b",
+      "includedInGit": false
+    },
+    "reconstructed.glb": {
+      "bytes": 2840464,
+      "sha256": "8c4e1c1e1d504bb1533d5b0e5952970ce6e4befa348a287b44903d3b55308f48",
+      "includedInGit": false
+    },
+    "reconstructed.stl": {
+      "bytes": 5976584,
+      "sha256": "f5750cf9f0f24604c7110291c3dace1c42422347a358e1c7f693ad47d7365c81",
+      "includedInGit": false
+    },
+    "selected-mesh.npz": {
+      "bytes": 2614279,
+      "sha256": "0083f549b8bb18898da5df5ae7712af756ae808adebbae260a5d1b52dcf963d0",
+      "includedInGit": false
+    }
+  },
+  "reviewFiles": {
+    "README.md": {
+      "bytes": 109943,
+      "sha256": "bdcb590630b479cbd4a11fb37bad34a12ba47aad61974cb05c6c9f48af4d5738"
+    },
+    "after.jpg": {
+      "bytes": 29126,
+      "sha256": "9347e474d7c26396efa15d03958f0b8fcc2f4c37f9b5694d2583e5789fb4a59e"
+    },
+    "before.jpg": {
+      "bytes": 29167,
+      "sha256": "244418aca6a64ed57ceda5050a21faa8eed5ed2d5332164a60698e61e8b365e3"
+    },
+    "component-rig.json": {
+      "bytes": 33607,
+      "sha256": "606e2b0a995c329174c88b5d0a75f9343222bc4c9d6e8a71eb670e6bbc2d2380"
+    },
+    "events.jsonl": {
+      "bytes": 3612,
+      "sha256": "5fe797f56d8bee4108879e939d08e6f81df46daa705dde5cf9408151cb281c55"
+    },
+    "evidence.json": {
+      "bytes": 11108,
+      "sha256": "7c9586a06952a3eeecb3d81b0e53b2b64d9fb659bcae1aea972ee86729f5af37"
+    },
+    "image-audit.html": {
+      "bytes": 373950,
+      "sha256": "da80276e86fd91737d34f23b9a68c6f762017787c43a2296aae3b311e97877b7"
+    },
+    "image-metrics.json": {
+      "bytes": 60511,
+      "sha256": "0393751da14c24b22944a5a45e300294e4bf91b579d966053fda851006984e0e"
+    },
+    "image-render-checks.json": {
+      "bytes": 10428,
+      "sha256": "c4d76a55bcbbcf6d5b4dd00d81513a512ac5bf79387f1627e60e488dc4a4580a"
+    },
+    "index.html": {
+      "bytes": 379272,
+      "sha256": "87bc42d33d91c7aee3edabcd4fc4cbafeb3af731dc20172a52cf258bfdff8d2d"
+    },
+    "photometric-panels.html": {
+      "bytes": 239992,
+      "sha256": "4a654f7261db3367eb1d55595e06ea0cecb259ebfe09df49c2a9ede430d58384"
+    },
+    "photometric-refinement.html": {
+      "bytes": 40666,
+      "sha256": "b9de51f46aeeeb07538e2def19c4c01a7c28a8748395b94dcb43dcbf033bd357"
+    },
+    "prior-drawing.pdf": {
+      "bytes": 71524,
+      "sha256": "fbd1609840c8d9eaa202bef1b24b09dd266cef0c0785c62e626bca71ec08eaee"
+    },
+    "prior-motion.jpg": {
+      "bytes": 38054,
+      "sha256": "28154566e6accbe013b42ec42019b5ff942b1fdf2fbc3c558758dad83dfca140"
+    },
+    "prior-verification.json": {
+      "bytes": 2873,
+      "sha256": "c4146da14e0e288bbce6b6e9eea1b776ebf8e7a2f4c76f9db093600fc4cac898"
+    },
+    "refinement-03-depth.webp": {
+      "bytes": 6816,
+      "sha256": "ec8f65bee13f0e796c1c98723f8347c83553f7805ed8b56e3f0d92222c00176c"
+    },
+    "refinement-03-diff.webp": {
+      "bytes": 7412,
+      "sha256": "2068778a74bee03c5f247e415fab5a4f86b0a47fa562d00dac8f0254bf7fd88f"
+    },
+    "refinement-03-error.webp": {
+      "bytes": 7442,
+      "sha256": "39fb11809ec7c60034f9ec574a966e78d7a234d0488b0ea37a40bc696646dee6"
+    },
+    "refinement-03-fixed-diff.webp": {
+      "bytes": 10662,
+      "sha256": "768e165a87bd39715431c5948a3368e3cd2fbffe1f546450c118786fb7acf90a"
+    },
+    "refinement-03-fixed-map.webp": {
+      "bytes": 10058,
+      "sha256": "abbe71f6e1357f41eb85ca3a37344d9c53d90ecd4d4f7553d8719c83ad4737fd"
+    },
+    "refinement-03-fixed.webp": {
+      "bytes": 6244,
+      "sha256": "bffb2b5b6daad360840bde40fca1fd3cdc9a7a78e1dc3792eb2f72477bf27e6f"
+    },
+    "refinement-03-reference.webp": {
+      "bytes": 7264,
+      "sha256": "ca8dd4a0071a9d05f269db5088ce2fb309ad7cb96bd6a53d00d82f5f8d1a8ed3"
+    },
+    "refinement-03-render.webp": {
+      "bytes": 6810,
+      "sha256": "2f69fa9e378bf0f0c8002e8de9dae9944c10621581442f13cbc8d4a8bfed1a7e"
+    },
+    "refinement-03-ssim.webp": {
+      "bytes": 7756,
+      "sha256": "c102722c2112e4646bbdfa87d1076bd2d4aeaadf666a7157f02263d2b5720f3d"
+    },
+    "refinement-06-depth.webp": {
+      "bytes": 7046,
+      "sha256": "d07cdea5a03cd1f4657f4722682613cb6ab7ae8f4c88f98771cf071f69da03d9"
+    },
+    "refinement-06-diff.webp": {
+      "bytes": 6404,
+      "sha256": "d2386b85531b8ae0a35c06327d437fbeaf1985001b6209888940bc4fe1a2829b"
+    },
+    "refinement-06-error.webp": {
+      "bytes": 6372,
+      "sha256": "2bd2c432d40eaffce5ac2562a65c34b11bc04e6d605419e1230bfe0c46e0783c"
+    },
+    "refinement-06-fixed-diff.webp": {
+      "bytes": 9904,
+      "sha256": "c8c19130f537bfaafa24529731bb8c9122dc5f1762b65d385f5f385261e41226"
+    },
+    "refinement-06-fixed-map.webp": {
+      "bytes": 9670,
+      "sha256": "1e2820fbee6ce4201395552ea6875dbd7a4be8d83d3de15800fd8384e940913f"
+    },
+    "refinement-06-fixed.webp": {
+      "bytes": 6308,
+      "sha256": "2b8513a5d9f31baf307e0a10596689e73e8d6e0cc1f42493be0d7a6d242d1b02"
+    },
+    "refinement-06-reference.webp": {
+      "bytes": 7092,
+      "sha256": "34bd06b358bf89ba88638c1edf866ab4d2b1648d341cd2ea7833ea21625d8254"
+    },
+    "refinement-06-render.webp": {
+      "bytes": 6986,
+      "sha256": "104c9f0c923ed3609e559e923ad56479e54216882a40d84c830238d4a8e6925b"
+    },
+    "refinement-06-ssim.webp": {
+      "bytes": 7038,
+      "sha256": "a08cfce93dc1a1db0441ba48763998c8a5e1fb2dc43fdbda82f7d21da09c4616"
+    },
+    "refinement-09-depth.webp": {
+      "bytes": 6938,
+      "sha256": "bb9c9110631011c5b26b3bcd51f12971b805152bdffdfd3b480fb85fb27e6a01"
+    },
+    "refinement-09-diff.webp": {
+      "bytes": 6850,
+      "sha256": "af70141596aafb49673169642bd05faf0bd2169703411b713aca7b44a5f6ccb9"
+    },
+    "refinement-09-error.webp": {
+      "bytes": 6816,
+      "sha256": "3ffc0862de66c1f57fce5f35493171ee4c5c38a0169dd2131b0fd634a5ddef31"
+    },
+    "refinement-09-fixed-diff.webp": {
+      "bytes": 10502,
+      "sha256": "1b6f749986080773517efcba77cbe0629ee8fdc8c2a1badebd4667daaf33c48e"
+    },
+    "refinement-09-fixed-map.webp": {
+      "bytes": 10002,
+      "sha256": "c6b1957e667e5596c78f955bdddfffe7e47c52a195281453a6b5309ff319e8dc"
+    },
+    "refinement-09-fixed.webp": {
+      "bytes": 6660,
+      "sha256": "e0ddaffba7576537d6368a7d409637a6571eb5b81aaaefa3c72b3a7854a5dec8"
+    },
+    "refinement-09-reference.webp": {
+      "bytes": 7212,
+      "sha256": "91e5fdf62c4fdf6f7b03fcf31a62b184f06f7504889dcb60bc4a8360fc6d1261"
+    },
+    "refinement-09-render.webp": {
+      "bytes": 6950,
+      "sha256": "12b8e45aa48b3b9e0a7711c9d4f6e3bc0c7aa370ec0f8eba113feb2cab9f872c"
+    },
+    "refinement-09-ssim.webp": {
+      "bytes": 7282,
+      "sha256": "3752522db6a49522ace7ffae7e90d0c162b2ba2dfa3553a7ee24c709ffbd35cd"
+    },
+    "refinement-12-depth.webp": {
+      "bytes": 5332,
+      "sha256": "f73102b96a09f01c3b16bf527286655bada918a4af92984613ff65fada8e912b"
+    },
+    "refinement-12-diff.webp": {
+      "bytes": 6040,
+      "sha256": "b00509fea9a7e20e723cafa77039c13cba98f37c5e305fdf772bb42967dc6715"
+    },
+    "refinement-12-error.webp": {
+      "bytes": 6100,
+      "sha256": "c1e36f2cf589b3bb8768cdfdbb80531ffc6df2c9b17a1e366c92d3a75e26017e"
+    },
+    "refinement-12-fixed-diff.webp": {
+      "bytes": 8618,
+      "sha256": "127fedbc07392beeea473ab68983206cd0e0aa4166874a423941308722024b81"
+    },
+    "refinement-12-fixed-map.webp": {
+      "bytes": 7826,
+      "sha256": "241c642d31a427c5d761b1a155a32648d8c3612d02a42097f292a8c24cc06adf"
+    },
+    "refinement-12-fixed.webp": {
+      "bytes": 5004,
+      "sha256": "0688c6b31eb479b4d7105437f9d9a7ea5ee692020e4f560c86af00a92c3440bb"
+    },
+    "refinement-12-reference.webp": {
+      "bytes": 5626,
+      "sha256": "12f87e600975c8edabf2fb45039bc2b3bd9eb6dfbfc629c9d20145c39f6bb2a1"
+    },
+    "refinement-12-render.webp": {
+      "bytes": 5304,
+      "sha256": "9e80236f5c3c66c2eb5d7b35d952065b22dc2adef88bd4bebbb5a5c5e4e1e045"
+    },
+    "refinement-12-ssim.webp": {
+      "bytes": 5976,
+      "sha256": "e1d0e518709e7a74cdc05a7da9abefc6602cdba3315cfb79e1d27305569e4b78"
+    },
+    "refinement-15-depth.webp": {
+      "bytes": 4674,
+      "sha256": "ab4690cad88f42475ffee8db2b68fdff29eb81d46a0f092e0f85607662ad1793"
+    },
+    "refinement-15-diff.webp": {
+      "bytes": 5044,
+      "sha256": "1b518dd2a073de88bbb3aeb602aeb96902c19456c3ab939c45992129aa2a60f2"
+    },
+    "refinement-15-error.webp": {
+      "bytes": 4864,
+      "sha256": "0e9d5587b2d58c9633483577026a173a9163ac425a202cbd4a6e552724751b5f"
+    },
+    "refinement-15-fixed-diff.webp": {
+      "bytes": 8142,
+      "sha256": "84fb4b42ec2ee236e768f380bbc209f7d34a1f06fdd10f0c793efdb28176a8c3"
+    },
+    "refinement-15-fixed-map.webp": {
+      "bytes": 6930,
+      "sha256": "d6a9aa3f920048fed93423bcb804609b5c21b405c2cb1010e0e39c17149aa97f"
+    },
+    "refinement-15-fixed.webp": {
+      "bytes": 4370,
+      "sha256": "ce449f1cce2b90b9c6b743afd5ecd080d4cc732653be4b08766846e6779ecb71"
+    },
+    "refinement-15-reference.webp": {
+      "bytes": 4714,
+      "sha256": "bbad4192de92d4902bf476e1df57b34ca41a65f395122368bc8477a107ddd58e"
+    },
+    "refinement-15-render.webp": {
+      "bytes": 4642,
+      "sha256": "9b04f13ef800226e4bd34c41f7a5d12c3f5390aeb16342c2d1279896fa0c1867"
+    },
+    "refinement-15-ssim.webp": {
+      "bytes": 4868,
+      "sha256": "5fab987639b1b12b4d6376a8f939cb6f012ffde53e97e5ed30325a53b4a8485b"
+    },
+    "refinement-18-depth.webp": {
+      "bytes": 6980,
+      "sha256": "57e0d84c0bf7b7b4d52115efa9d99371e76feae97cf02c352e5848fe0258744e"
+    },
+    "refinement-18-diff.webp": {
+      "bytes": 7798,
+      "sha256": "796a3c1ef01e03445921811479aedbbcb2811c624dff18e146064dec34538d48"
+    },
+    "refinement-18-error.webp": {
+      "bytes": 7734,
+      "sha256": "11f96cf21a3010fdea91bc10ec7d0273aa49a1025b3b9366c2e299881e8bee20"
+    },
+    "refinement-18-fixed-diff.webp": {
+      "bytes": 10638,
+      "sha256": "53a2fdad84902ac55a3630d9f55ef16f02dbf64ae5e5321fc80810190c769ad0"
+    },
+    "refinement-18-fixed-map.webp": {
+      "bytes": 9998,
+      "sha256": "751d631568468a295b9d2559205707e0be88585b254f053f7de2c491b31675bd"
+    },
+    "refinement-18-fixed.webp": {
+      "bytes": 6468,
+      "sha256": "bf195127ce49a8889817aadb059a4524f2cdd696a2551f44f650617170988a3f"
+    },
+    "refinement-18-reference.webp": {
+      "bytes": 7530,
+      "sha256": "a9a72a72203190a0bab574c63282dfa8d3b6ac7d23f7c88f032c97103a05ac01"
+    },
+    "refinement-18-render.webp": {
+      "bytes": 6982,
+      "sha256": "54355c6d9bee77ab89dbe4860ac8c29b5c5346893279e67348b2025c524b39dc"
+    },
+    "refinement-18-ssim.webp": {
+      "bytes": 7900,
+      "sha256": "1e53754dcc7ad4ec372bfac80963bc077d09c4b1f16e038c00d5b948aae2d41e"
+    },
+    "refinement-21-depth.webp": {
+      "bytes": 7106,
+      "sha256": "eafe5d20c105c33c41703d3daca83616861a8aa227bdcdf8433f9b1cba89ce3f"
+    },
+    "refinement-21-diff.webp": {
+      "bytes": 8562,
+      "sha256": "07820b6e5b2250a560d7f8afb5302b542b8a4ec9df7b1bf6aeb6ebe087cf7635"
+    },
+    "refinement-21-error.webp": {
+      "bytes": 8458,
+      "sha256": "aab60f63f5a1b26a9e98281fbc2c24a09a1c02671db88f5c08c353ab842a5908"
+    },
+    "refinement-21-fixed-diff.webp": {
+      "bytes": 11634,
+      "sha256": "47d0e0bbc8b92de8865c24a522376e140d234b7b2584341ab9dde838c543b083"
+    },
+    "refinement-21-fixed-map.webp": {
+      "bytes": 10678,
+      "sha256": "329e3a260ddab35cbfe1777c331d7e7451e7b406e802c32d3cce99370b277202"
+    },
+    "refinement-21-fixed.webp": {
+      "bytes": 6722,
+      "sha256": "18e49128391f965aff0b444f3a5d4c468592a76cda87bec34ca89ac477d4a1cd"
+    },
+    "refinement-21-reference.webp": {
+      "bytes": 7676,
+      "sha256": "171f15d47ea0d3a93eed7806ef4b893719552c190733b1e8ebf50383ecf8f426"
+    },
+    "refinement-21-render.webp": {
+      "bytes": 7112,
+      "sha256": "19f02a787e5d86f4b7f75c53acbbfc968f5266a1b760b0398533cf883d90810a"
+    },
+    "refinement-21-ssim.webp": {
+      "bytes": 8696,
+      "sha256": "d22159bedca99dc7190e65c465fd7fc59e1d407aa517ac562dab81fbc8e1e5c8"
+    },
+    "refinement-24-depth.webp": {
+      "bytes": 7074,
+      "sha256": "5bdb2728395a26713a60f6d22fa64199824624b9ee1bce422a4c0819e4669aca"
+    },
+    "refinement-24-diff.webp": {
+      "bytes": 7314,
+      "sha256": "e401ed31f859821f2ff784a0d9f6bcf7ed0ac0d4aee342d5329881d0a77749fa"
+    },
+    "refinement-24-error.webp": {
+      "bytes": 7242,
+      "sha256": "7110efb8376017e2011e83ddd43f829f4efc96dc6a5c8ba130da638cc75ee8ab"
+    },
+    "refinement-24-fixed-diff.webp": {
+      "bytes": 11072,
+      "sha256": "c16a273328f35180c4d6ae3f14b56316ce1e4c6045e62a68e4b6c1c1d2a299d3"
+    },
+    "refinement-24-fixed-map.webp": {
+      "bytes": 10606,
+      "sha256": "4850a99e979a6c264d0b217727192f21637602a6709f493961c0e9a9db9eb122"
+    },
+    "refinement-24-fixed.webp": {
+      "bytes": 6400,
+      "sha256": "b0cce06aaf4dc251ebca638c1dea6df9cfb2613a8be1e7ef9aa1209a3c05e211"
+    },
+    "refinement-24-reference.webp": {
+      "bytes": 7368,
+      "sha256": "5d2c31da68ffb535b20081f6c3e389a8c2c61d3e742fa53d7323dd91fdc8f2e9"
+    },
+    "refinement-24-render.webp": {
+      "bytes": 7094,
+      "sha256": "b2504d6c63d13ee157a17faedeee1aaae59f18bdecd1b85852401db4cdc9ddfa"
+    },
+    "refinement-24-ssim.webp": {
+      "bytes": 7880,
+      "sha256": "3851e473b0ede1ed3ba43ca78e3da3fd4c8c5421192ae0cf899a5632db71fede"
+    },
+    "refinement-27-depth.webp": {
+      "bytes": 7048,
+      "sha256": "7c1ddad4312f334a3625e49e803c643382371503f6fbea3c358c5c70823cf2bc"
+    },
+    "refinement-27-diff.webp": {
+      "bytes": 7290,
+      "sha256": "b0b1c50f86b823230c9600f78a1645beb14478d7085f881f8d6c155bfc3fc775"
+    },
+    "refinement-27-error.webp": {
+      "bytes": 7198,
+      "sha256": "edeac8f4744d4535218cf4c53ec9eec7835fa4c386f09e7ea587b2f6f4e00f50"
+    },
+    "refinement-27-fixed-diff.webp": {
+      "bytes": 11524,
+      "sha256": "2820059fb952420e8d56b0a6dc81bda419d62e36b50e336acff2cd20c0c4672c"
+    },
+    "refinement-27-fixed-map.webp": {
+      "bytes": 10716,
+      "sha256": "d44530c508441b4387de8215f5445da06da965ddf4558fb9bac1825d0907c37e"
+    },
+    "refinement-27-fixed.webp": {
+      "bytes": 6546,
+      "sha256": "5cf0279431a615afc32f15ac58436836dabf35aff6f62c59126609f813d5a9f4"
+    },
+    "refinement-27-reference.webp": {
+      "bytes": 7476,
+      "sha256": "273808c6dbb5b83619aab6e3bcc33600cb9daece3dfdcc606f810062c375834f"
+    },
+    "refinement-27-render.webp": {
+      "bytes": 7074,
+      "sha256": "87712051f1994b18050c377187cdf533dc45dd6547271a3d9d9c4296ce098dce"
+    },
+    "refinement-27-ssim.webp": {
+      "bytes": 8060,
+      "sha256": "fe1be21b0eb92ca701993efd53f6b7e5e29b44f7979fa2524607de9ffd3adb15"
+    },
+    "refinement-30-depth.webp": {
+      "bytes": 5302,
+      "sha256": "0959fda535ecb77ead5a1d850b58ebbc804c7211ac6871c895b2dec8bc412ee5"
+    },
+    "refinement-30-diff.webp": {
+      "bytes": 6492,
+      "sha256": "244bea522574400c9503149478322e67c006c759369865f1bb1850283afe2531"
+    },
+    "refinement-30-error.webp": {
+      "bytes": 6464,
+      "sha256": "aa5b9d58c956d51eb570fbd1930dc98bd9be9271036bae52027feef2c1c256ad"
+    },
+    "refinement-30-fixed-diff.webp": {
+      "bytes": 9676,
+      "sha256": "3eab5b11745d1d3248aa5b11f3f1106c8081cd45c6067a32a4610c52350047cf"
+    },
+    "refinement-30-fixed-map.webp": {
+      "bytes": 8666,
+      "sha256": "8740cf81d514852cc48ab33c9b3e373c77b5dcc13c9a2f09e5216a6840664d56"
+    },
+    "refinement-30-fixed.webp": {
+      "bytes": 5028,
+      "sha256": "c3a985b4a6c2d5e6068d8934bd1ad1b5b300f7599f0e507192e5643c44f36f4d"
+    },
+    "refinement-30-reference.webp": {
+      "bytes": 5646,
+      "sha256": "4eed257ec34829982fb171754c965784ff0ca5783d5878accdb8a55c4352707b"
+    },
+    "refinement-30-render.webp": {
+      "bytes": 5296,
+      "sha256": "60c110688f2ad9fcea6328c82348f5e15a5a662e84636def492075fe37c7b08f"
+    },
+    "refinement-30-ssim.webp": {
+      "bytes": 6468,
+      "sha256": "09cbc9607fa5e8e96754f6b4f2ef4b00b5e6d063b2455c13063ee2c57df92b71"
+    },
+    "refinement-33-depth.webp": {
+      "bytes": 4382,
+      "sha256": "49991e7ef9ee77a10d90761d1fbf0fcdc8d5aa0828f1acbe62cf59423683fade"
+    },
+    "refinement-33-diff.webp": {
+      "bytes": 5262,
+      "sha256": "c76a1fcc1ebd94f141cc17e6bc2636bab2b1a4576f4e2c778f265a51807151e7"
+    },
+    "refinement-33-error.webp": {
+      "bytes": 5266,
+      "sha256": "375587a11b4898eee010aca4ce2c9307a6eb5100305ddd9af288d1a197704fd5"
+    },
+    "refinement-33-fixed-diff.webp": {
+      "bytes": 8380,
+      "sha256": "cf9460a0ce791599904b0696f064580ed2d1609a2165955468e704edc5864de0"
+    },
+    "refinement-33-fixed-map.webp": {
+      "bytes": 7120,
+      "sha256": "2ef3ddd4bd8bde1b9c8a44c5abc570558b7de93af2d4e5bbec31c83a3fb8e949"
+    },
+    "refinement-33-fixed.webp": {
+      "bytes": 4372,
+      "sha256": "28ee3e57e8fe60094591d97794bf797b99ebc4f9053ff5744d9e63fadfaeada7"
+    },
+    "refinement-33-reference.webp": {
+      "bytes": 4662,
+      "sha256": "f3aae637dec8d4e0808655bc19e097209fffdaf455254ca476ea3a4557e47f2e"
+    },
+    "refinement-33-render.webp": {
+      "bytes": 4402,
+      "sha256": "4b591d6a84d4f280b9be9596bddff86e4124556bd9050d6b5338ee8f0a300f4e"
+    },
+    "refinement-33-ssim.webp": {
+      "bytes": 5246,
+      "sha256": "7349330a094356686dced72489f78a9732816431224d71141459117e3fed6dc3"
+    },
+    "refinement-36-depth.webp": {
+      "bytes": 6448,
+      "sha256": "a602231545c43301caf3a3f639fecdba5a7ad693ad30c99ecfc5f4c40a61ffa8"
+    },
+    "refinement-36-diff.webp": {
+      "bytes": 7092,
+      "sha256": "acc518212cd924f46e55162a0cfd6aa2e92269792c7e224a0ce7cd4c806de67f"
+    },
+    "refinement-36-error.webp": {
+      "bytes": 7068,
+      "sha256": "a0991d3c841509140a49096b93756474d6141664907d44e204a23b101a12b25f"
+    },
+    "refinement-36-fixed-diff.webp": {
+      "bytes": 10588,
+      "sha256": "86895ffdc190e8f95d4867a7342034b3cb3c1c23d5df7a38568e36e8dc84d312"
+    },
+    "refinement-36-fixed-map.webp": {
+      "bytes": 9902,
+      "sha256": "47c1e55a4c457b407f55e8387a7a76668954450b3a45ad392e1602584521e064"
+    },
+    "refinement-36-fixed.webp": {
+      "bytes": 6022,
+      "sha256": "40f804b2334b1162c8b93a1d46dd5a1954d97023bbe184afd382ceac951d4feb"
+    },
+    "refinement-36-reference.webp": {
+      "bytes": 6742,
+      "sha256": "d79c9ddb0b926dfb5bedecc74dfe617eb9eac0b87c541a0e0e3da8a633e16d80"
+    },
+    "refinement-36-render.webp": {
+      "bytes": 6462,
+      "sha256": "283c1df4ba582055f70c12be681c00afc914d948356ebe67b7293f09931d7270"
+    },
+    "refinement-36-ssim.webp": {
+      "bytes": 7284,
+      "sha256": "36eaf2ec6e0f65eb9b7501c9fc21fcba345e60b368f7c68c4c979795a582e6ad"
+    },
+    "refinement-aperture-03.webp": {
+      "bytes": 4054,
+      "sha256": "1e92518a527473474eb1328f8c58aed44ad3cb2db2091a248b5ceefa4f698a2b"
+    },
+    "refinement-aperture-06.webp": {
+      "bytes": 4594,
+      "sha256": "cce0c465985a587c23650bd5933583ef6f0bf32ae5a854a56d11a35d6c8b51de"
+    },
+    "refinement-aperture-21.webp": {
+      "bytes": 2294,
+      "sha256": "2fe5db12c599e312bcdff2e2484363b8a62deffcb6a559703fb854d29d43398e"
+    },
+    "refinement-aperture-24.webp": {
+      "bytes": 2838,
+      "sha256": "8d5ab8f121a4a3793ffe60abf83f11802f6e2c48db80fe853219ce60c6cfb0ab"
+    },
+    "refinement-backplate-fixed.webp": {
+      "bytes": 3920,
+      "sha256": "fddc36a6e98432e7ccecad7fe781f842ae45710413ba295ff8003e1124fb4a8e"
+    },
+    "refinement-backplate-photo.webp": {
+      "bytes": 3908,
+      "sha256": "90371e075b581df9c4ba50d44f09f7179df54d9ec474e8f639f1e66a496de4f7"
+    },
+    "refinement-backplate-projected.webp": {
+      "bytes": 3844,
+      "sha256": "3fe03d87b09b659704085fce8cdbd0f72b3ea3c7beb92e0b452d47f6727c5c38"
+    },
+    "refinement-baked.json": {
+      "bytes": 16109,
+      "sha256": "5a0a601fc1f5431fe4363af44d3bd927439853ac3b1c9991abf0075dfd9426a6"
+    },
+    "refinement-control.json": {
+      "bytes": 24008,
+      "sha256": "e52fc304243ee932e3a37b9c8f1cbd27a468f6fbcef2d1eeb4cce67ea19b49b8"
+    },
+    "refinement-dashboard-fixed.webp": {
+      "bytes": 4540,
+      "sha256": "7bc379c963f3035b29e62354124cf4eb0ee9e3abb0ebe4dc2034fefd1ee3a95d"
+    },
+    "refinement-dashboard-photo.webp": {
+      "bytes": 4292,
+      "sha256": "465a3aef97236aff8a6474e23f5e77b081a0c2af206e5f2c2505d1d6b8b28571"
+    },
+    "refinement-dashboard-projected.webp": {
+      "bytes": 4908,
+      "sha256": "5fd92aa8dcd0751cde778728d89d2a73153c993667f9054075aad816ffffa35a"
+    },
+    "refinement-eaves-fixed.webp": {
+      "bytes": 6602,
+      "sha256": "ecdeeb3e3c7b346706de1bb75a3831e07cc2cd6aff027ae872256ebec8956706"
+    },
+    "refinement-eaves-photo.webp": {
+      "bytes": 5850,
+      "sha256": "19c3a4d43191733a2263b3c3c72069c42ce9ec2072a8bcc53a422cde20dde6d9"
+    },
+    "refinement-eaves-projected.webp": {
+      "bytes": 6290,
+      "sha256": "f028dc9717e5b3681d5808f568ad5f700aa49366b2677838df0294809e37958a"
+    },
+    "refinement-flank-fixed.webp": {
+      "bytes": 12756,
+      "sha256": "cd64a465bd73fb0b039c329c6db478b56edd365b0fd4dd248722f0f565f093c1"
+    },
+    "refinement-flank-photo.webp": {
+      "bytes": 12098,
+      "sha256": "ecb82af2777e0883fea9fa4e5409b7d735ce11454d54ac6278c94cbaee86dbe2"
+    },
+    "refinement-flank-projected.webp": {
+      "bytes": 12296,
+      "sha256": "0b89cb8721ecd1393406f24d146744749757352a8705edfa081d469b7ebb58d1"
+    },
+    "refinement-floor09-fixed.webp": {
+      "bytes": 1978,
+      "sha256": "db17d67b27f25d8104f3d8081602a8dd3a34e08d45b9aa97b7fc7c30d555ffba"
+    },
+    "refinement-floor09-photo.webp": {
+      "bytes": 1500,
+      "sha256": "cf4eaff350d10b275b4cf6b8f159e880be4ae71fad64022f2d5ccc025abc2a29"
+    },
+    "refinement-floor09-projected.webp": {
+      "bytes": 1762,
+      "sha256": "0639e0ce2f89a10647599544d4b364d74f40decd2bed383f656fbdfe0ec40907"
+    },
+    "refinement-floor12-fixed.webp": {
+      "bytes": 4732,
+      "sha256": "12193d54a1bbdfae88ca0c6080220ec2e14b9665b7fa6797842a8566d3031e18"
+    },
+    "refinement-floor12-photo.webp": {
+      "bytes": 3698,
+      "sha256": "3e121d47248426e326b35b85d771cea18d1bc4aba66fa002b935aa096722cfbd"
+    },
+    "refinement-floor12-projected.webp": {
+      "bytes": 3880,
+      "sha256": "f655effac1fda22e80bca0cca426c110a568fd51f09a0a2b10adcda7197837e6"
+    },
+    "refinement-floor15-fixed.webp": {
+      "bytes": 5968,
+      "sha256": "c16dfdd4c5c2735dd3ff3912f0260d32432cc084d14e76761ab68e72ea615ff8"
+    },
+    "refinement-floor15-photo.webp": {
+      "bytes": 4292,
+      "sha256": "bc98e3a45791100e2f41a3bfd26aee57604dd5f17419076c88053f2e201835df"
+    },
+    "refinement-floor15-projected.webp": {
+      "bytes": 4772,
+      "sha256": "65be653cb07615a170a4de36cab919dfffe1820a34163e22640dc825e71304c3"
+    },
+    "refinement-floor18-fixed.webp": {
+      "bytes": 2806,
+      "sha256": "ebcb0fbc56fc32d9c5a3199ae41f87a138b9b0adefb110879fe35d1bfd125cdd"
+    },
+    "refinement-floor18-photo.webp": {
+      "bytes": 2556,
+      "sha256": "4dbc2a23fa7fe2d8045026fee5bbe21a41c20a7f5d6ef54b82d8c0555bb19887"
+    },
+    "refinement-floor18-projected.webp": {
+      "bytes": 2354,
+      "sha256": "3ef9867dbde54fdb1001ee52602f2f6c246b1ec188cdf28941dda5a3dd9974ea"
+    },
+    "refinement-floor30-fixed.webp": {
+      "bytes": 2394,
+      "sha256": "a5e1bb73db6ecac6112ee0ef0b14bf672ee1d3beb262eb1cc1f771e301261093"
+    },
+    "refinement-floor30-photo.webp": {
+      "bytes": 1870,
+      "sha256": "b01b857faf933498cccaac3cb60dc3854de431a05ade7c1dc854b40d5c8afdd8"
+    },
+    "refinement-floor30-projected.webp": {
+      "bytes": 1868,
+      "sha256": "8a8c2b1ecac161c4ef7d55c295e700f61ada559727bfc24bce472903a966b03b"
+    },
+    "refinement-floor33-fixed.webp": {
+      "bytes": 2876,
+      "sha256": "fa4826c8f373d94b4e5c84f5bb78c8ea9ac22a924a9e9611bd3eaa15eaf4ce62"
+    },
+    "refinement-floor33-photo.webp": {
+      "bytes": 2056,
+      "sha256": "8146de5abc6239172b4dc663b2cda653839d155b6ed57b0cd5baadeb0dfc8288"
+    },
+    "refinement-floor33-projected.webp": {
+      "bytes": 2036,
+      "sha256": "470a2a26010ebc8a13d052b7739b1ddd03193497f6403907969b91eee504f58b"
+    },
+    "refinement-floor36-fixed.webp": {
+      "bytes": 1864,
+      "sha256": "b296c9fd70eab7041be326edf6ee30d08391e0855cc39329d85ef30c005dbc85"
+    },
+    "refinement-floor36-photo.webp": {
+      "bytes": 1712,
+      "sha256": "e1d6128bafc684e5270b90e10bec130df2efd0b158bdc8f2187fd578374b140c"
+    },
+    "refinement-floor36-projected.webp": {
+      "bytes": 1712,
+      "sha256": "2042c196917c393e74f994fb6c21b34533d953c88969b08770b8f401d3a4157f"
+    },
+    "refinement-frontcorner-fixed.webp": {
+      "bytes": 1196,
+      "sha256": "e3864d084347104e175b90e68427afa7d8faeea6a3b948ea48a3086946bb69f7"
+    },
+    "refinement-frontcorner-photo.webp": {
+      "bytes": 1356,
+      "sha256": "41f7b75a9e794b1a12942d6b8d92bbe4c30eb2f260d79cd1b56b9568c821b1be"
+    },
+    "refinement-frontcorner-projected.webp": {
+      "bytes": 1228,
+      "sha256": "1ef3537e5d90d0066cf673959e1c206d31ca8610dba697723298135516c7488d"
+    },
+    "refinement-frontpane-fixed.webp": {
+      "bytes": 12596,
+      "sha256": "111a2ffe034fc68c457eb757abd7b5fbeeb49a7a74f0026a64865f937fd7896b"
+    },
+    "refinement-frontpane-photo.webp": {
+      "bytes": 9978,
+      "sha256": "0d89aa94182b9b62d405c7b341ff88f869d1d7bfc1393747c6e816377e3ad533"
+    },
+    "refinement-frontpane-projected.webp": {
+      "bytes": 11534,
+      "sha256": "43c0fb1586f139b65cde717d2696b797363e4174417598608221357347f418cb"
+    },
+    "refinement-frontplate-fixed.webp": {
+      "bytes": 3986,
+      "sha256": "9435e0bb1205edbd63745a620e05cb00dc97eee3cfcbc3925109ec9a37b6bcca"
+    },
+    "refinement-frontplate-photo.webp": {
+      "bytes": 3470,
+      "sha256": "8660e8c05c01eb90c470ae84314de2b96577cc79bd441018d96053f78070b607"
+    },
+    "refinement-frontplate-projected.webp": {
+      "bytes": 3730,
+      "sha256": "ed4144d51d60dfa17f93846b3e02e45a09e2d13feaa7cb996733871309eb63e1"
+    },
+    "refinement-frontrim-fixed.webp": {
+      "bytes": 7012,
+      "sha256": "d01dd6b9016636c679da0f2c770a836c98d0c9f11f5c08ef9b1a317f5f647de8"
+    },
+    "refinement-frontrim-photo.webp": {
+      "bytes": 7596,
+      "sha256": "74cbac78b80d714dcf715325fc139b9786ce14fbb3a1c664fee94c893fb7d68e"
+    },
+    "refinement-frontrim-projected.webp": {
+      "bytes": 6752,
+      "sha256": "095cda96bc2d4acf7f6f668941ade4416c6065dfbcd150521ff4db08c99c432c"
+    },
+    "refinement-frontseats-fixed.webp": {
+      "bytes": 11804,
+      "sha256": "2fdb6d80cb4fb741e650c5aa8270df6ca1b2ab1e0f69558a84a2529ed82d933a"
+    },
+    "refinement-frontseats-photo.webp": {
+      "bytes": 10290,
+      "sha256": "aa8a70c4a32430ad171bd0817fc94feb2e2b897548783776ee0c6569abf67e98"
+    },
+    "refinement-frontseats-projected.webp": {
+      "bytes": 10456,
+      "sha256": "9fa753b542dd6456b91c186ffbcd64a7ea803b77d15dd5fce927847c4e779fbe"
+    },
+    "refinement-frontwheel-fixed.webp": {
+      "bytes": 6368,
+      "sha256": "a850da25340827064245fa730941ac3133ee58e0eab51b1dede7b90a3353047b"
+    },
+    "refinement-frontwheel-photo.webp": {
+      "bytes": 6692,
+      "sha256": "aef89988d9a7bc788a63550768d5c440ab4f22cb247a2d2c9a7dbc4f1f1b0a6a"
+    },
+    "refinement-frontwheel-projected.webp": {
+      "bytes": 6364,
+      "sha256": "e027294be4f0db00b62b71643430f7706ce93dff6ab8108f54ef2ab78d3e4d5b"
+    },
+    "refinement-gap-fixed.webp": {
+      "bytes": 1986,
+      "sha256": "6065666ea0fd6da673d5c74fc33fa044950d7243f2c1cdd1e0faad006bf3a648"
+    },
+    "refinement-gap-photo.webp": {
+      "bytes": 2268,
+      "sha256": "c8bb1d939172eb652e173d38106de0c02641a29a0df6497bfcca310f64e46127"
+    },
+    "refinement-gap-projected.webp": {
+      "bytes": 1974,
+      "sha256": "433eacdd1acb4862376233b06bed856760ef7279fa86b8ef8303c69791a830f6"
+    },
+    "refinement-hatch-fixed.webp": {
+      "bytes": 12422,
+      "sha256": "a675bc60461856a5272bb8c08d1202b188181477f6d5d9442c351656e5302b9a"
+    },
+    "refinement-hatch-photo.webp": {
+      "bytes": 13074,
+      "sha256": "39a6db94470fdc2a87f829f17c19ed5ae205678b1c407bd75649e67f1eca0a74"
+    },
+    "refinement-hatch-projected.webp": {
+      "bytes": 12860,
+      "sha256": "f0057ee6ce0454952c18a0ee6c48e080737547ba56878033e744349480d21553"
+    },
+    "refinement-hoodline-fixed.webp": {
+      "bytes": 3240,
+      "sha256": "e4f87913e49424e99353fc12ed9b90ab619533b39145f30d3146b0e433c83780"
+    },
+    "refinement-hoodline-photo.webp": {
+      "bytes": 3746,
+      "sha256": "07d02cc38c4699d2789aa103cc572700050301791c6d76739cdae0e4c55db827"
+    },
+    "refinement-hoodline-projected.webp": {
+      "bytes": 3152,
+      "sha256": "e4e60814a8fbf8a5073b52971ae9ac7cf4c0ea1491570f0df615304a16092809"
+    },
+    "refinement-housing-fixed.webp": {
+      "bytes": 1296,
+      "sha256": "28eda3f043717eb16e9e1049d122ac9793832dc918e5666ce891bf9d1c7eda9c"
+    },
+    "refinement-housing-photo.webp": {
+      "bytes": 1812,
+      "sha256": "8c3baaf8cab2996e2dcef503c5607c7388284d0552ceec9b2e5d7acae03a52e3"
+    },
+    "refinement-housing-projected.webp": {
+      "bytes": 1650,
+      "sha256": "2278d0c3cd0aab162a65e971b042710106d6302a423fb7b0891ffaee220b914f"
+    },
+    "refinement-input-diff.webp": {
+      "bytes": 2452,
+      "sha256": "b2dced1c5b99aab4ae7be986fba0b2519440562e09b58ef6d2464fe0203f0a7f"
+    },
+    "refinement-input-reference.webp": {
+      "bytes": 5710,
+      "sha256": "84506e7d3777e7bb491a045732ff82170340a43f40005c2bbc3ee36e2dd4ef93"
+    },
+    "refinement-input-render.webp": {
+      "bytes": 5414,
+      "sha256": "76dbe39e73880f5aa7b6a74af61cf1bfdad34f8fbb1eeb4154c4a1211a2a4878"
+    },
+    "refinement-leftglass-fixed.webp": {
+      "bytes": 10542,
+      "sha256": "8f93a5e33b4e9fd5d8188d60774f85c2bff53a055a73ba498749a8a344d98814"
+    },
+    "refinement-leftglass-photo.webp": {
+      "bytes": 8418,
+      "sha256": "83650b2f5804d9caf2328a9558822663d1a1834abeae2b25ef0c99fbe2bc3253"
+    },
+    "refinement-leftglass-projected.webp": {
+      "bytes": 10620,
+      "sha256": "5ef219a84de80196d219ffb06bcfca0ef57710f6c709bf88265a9970d91bf993"
+    },
+    "refinement-metrics.json": {
+      "bytes": 24000,
+      "sha256": "9b617689b0db0217ea9aef902cadfa8bafbee35f3066e08fa78910afc49c8544"
+    },
+    "refinement-mirror-fixed.webp": {
+      "bytes": 2924,
+      "sha256": "fa00ef74ef29ede333bd41aa6a02482440ab8f264d897775f275c21570d73a21"
+    },
+    "refinement-mirror-photo.webp": {
+      "bytes": 2674,
+      "sha256": "a78458717d17170ac3531c9f40923813e15c68f58bd19959393c468223fc4024"
+    },
+    "refinement-mirror-projected.webp": {
+      "bytes": 2670,
+      "sha256": "95560375cda8af29af3c41e6c234fc0a9bed78921e7e38cc24892e3029011ab4"
+    },
+    "refinement-oblique-fixed.webp": {
+      "bytes": 37172,
+      "sha256": "9eb7c9c1907c004609fbe91e5f090eb6328e320b86100d6c2dff231713fafddb"
+    },
+    "refinement-oblique-photo.webp": {
+      "bytes": 37082,
+      "sha256": "8a491dbcdc39d563e2a772af346a59bceea47739894999b1545a89aa7cf534eb"
+    },
+    "refinement-oblique-projected.webp": {
+      "bytes": 36886,
+      "sha256": "6aa3f7f972d2af6df995071454927428524ace08a3f79e03e1e2094ddae399b9"
+    },
+    "refinement-opening-fixed.webp": {
+      "bytes": 9220,
+      "sha256": "6a7612e6db610d2fb110c1360637a58ee1db6d01075edf58f4aacc2418385fdf"
+    },
+    "refinement-opening-photo.webp": {
+      "bytes": 7132,
+      "sha256": "f89e424ae177f9254b44b49ca6df8bcb70ac374fa5fd01d39cdf9fca72edf06e"
+    },
+    "refinement-opening-projected.webp": {
+      "bytes": 9658,
+      "sha256": "e6a229ba34ad777a049db67c5880d1236ea93e63984b6bf40f531bf5044d118c"
+    },
+    "refinement-othermirror-fixed.webp": {
+      "bytes": 1922,
+      "sha256": "85d38251c357bf1e71b968ba94aef6718009e3c7bfef4c41ea0d7b193ac0aedf"
+    },
+    "refinement-othermirror-photo.webp": {
+      "bytes": 2514,
+      "sha256": "9e78a782373c82eb00b67ee0d2a3a681628668046e1f26b9d2a77d4c60120b96"
+    },
+    "refinement-othermirror-projected.webp": {
+      "bytes": 2272,
+      "sha256": "427b7847d9452ca1cc6b203f3b3274d1ba846001e808282e217f37ae7f1c66fe"
+    },
+    "refinement-panels.json": {
+      "bytes": 8368,
+      "sha256": "061438e421251582728a68746a181f037613bff2587890525a955722e92f6dbd"
+    },
+    "refinement-panorama-fixed.webp": {
+      "bytes": 17342,
+      "sha256": "f792aa1a83e7f75a0a4825b7bec41f30d6316c136af1e7e50cabe553ae6c6ec2"
+    },
+    "refinement-panorama-photo.webp": {
+      "bytes": 13134,
+      "sha256": "423313a85ed5a3a873edf4c6a85f36d07d7c8b2dfa0b016012855a7e9e1baedb"
+    },
+    "refinement-panorama-projected.webp": {
+      "bytes": 16382,
+      "sha256": "68bd0f68bb91019b1496972b5a33f15bfed9f7be5576b57bd165dbf07cff2552"
+    },
+    "refinement-rearPane12-fixed.webp": {
+      "bytes": 6078,
+      "sha256": "35811c73482ba13a1d5203a1166555ca412e0d90f4033cdf2d0dc0867a7982f4"
+    },
+    "refinement-rearPane12-photo.webp": {
+      "bytes": 4568,
+      "sha256": "41212b55e694be358892d098dc5fdbaca0891f580066aefe470f67ce6b8d1944"
+    },
+    "refinement-rearPane12-projected.webp": {
+      "bytes": 5836,
+      "sha256": "2adc8275daaa8269f7c5884d5db1da2444409ee33c55d6b2d4cfaa203c5d144a"
+    },
+    "refinement-rearPane15-fixed.webp": {
+      "bytes": 6220,
+      "sha256": "7a4678818444753179c5816a38761d10ce443d330a96925698f7b431c021c82c"
+    },
+    "refinement-rearPane15-photo.webp": {
+      "bytes": 3646,
+      "sha256": "aa040374e6d5c5360ce1c480a724e076a8c7fed67d4eca8e885a5604d9291b1e"
+    },
+    "refinement-rearPane15-projected.webp": {
+      "bytes": 5998,
+      "sha256": "d2a1e00f872189dada94c3fa506075ed068dd7adfdbdbd65a1fc6b3d68bf3c4a"
+    },
+    "refinement-rearcorner-fixed.webp": {
+      "bytes": 1470,
+      "sha256": "3cafc6e280da14d46298a39512b1d3bb907bf5244e379883dd809b0c7ea5d999"
+    },
+    "refinement-rearcorner-photo.webp": {
+      "bytes": 1636,
+      "sha256": "e3386d52784a26fc3c062dba37c1d832d84506b116dedae48ab0d382055f3e15"
+    },
+    "refinement-rearcorner-projected.webp": {
+      "bytes": 1522,
+      "sha256": "81632c7bd147f432107215b5de5c4bec84f580e0d1b0e8fb2322a7770898262f"
+    },
+    "refinement-reargap-fixed.webp": {
+      "bytes": 2038,
+      "sha256": "1928c27adfb59968cf8ca1b4c7cd9ca886c608c79f32dd3c5557a65a0e7b461a"
+    },
+    "refinement-reargap-photo.webp": {
+      "bytes": 2218,
+      "sha256": "759389cd2d4ee47f524dc2b545aeb56165a6c84dd5f4c153ece6a66ef7ed1672"
+    },
+    "refinement-reargap-projected.webp": {
+      "bytes": 2084,
+      "sha256": "b21c46bc65263f259e7e4804496ec0bf0e38b4f4a226168ce9233f57897e6be6"
+    },
+    "refinement-rearrim-fixed.webp": {
+      "bytes": 6886,
+      "sha256": "1739ee4d467304a5fe3885b68bd515f9628fa1e19ea288621ac68c1568a380b3"
+    },
+    "refinement-rearrim-photo.webp": {
+      "bytes": 7590,
+      "sha256": "70b5d542156d7647e35274b4fdb37a6b48112be34cdb794480465a842b9970e8"
+    },
+    "refinement-rearrim-projected.webp": {
+      "bytes": 6794,
+      "sha256": "1f2ec695f46d0fd784ae8ee58286d996a6957358705fc87a55f5fc9f44db3a32"
+    },
+    "refinement-reartrim-fixed.webp": {
+      "bytes": 19992,
+      "sha256": "7eefce6397ca508183ff98bab8e05b1276aaf606caeef8bb89d23a73e3f98a2e"
+    },
+    "refinement-reartrim-photo.webp": {
+      "bytes": 19916,
+      "sha256": "9b06fb524bcb272352e54821027395901b61db9d58fcbc8078614b731fdc9834"
+    },
+    "refinement-reartrim-projected.webp": {
+      "bytes": 19764,
+      "sha256": "0bfc45eae2172443c1b656f3de42ef63abf45cb2cfd9fa83dc5e3beb3173f248"
+    },
+    "refinement-receding-fixed.webp": {
+      "bytes": 34290,
+      "sha256": "2c72839a704315fb8af7f4fc6ca36f4e0b16fe407df49e43297aa5b0e1a94686"
+    },
+    "refinement-receding-photo.webp": {
+      "bytes": 33222,
+      "sha256": "5fd63e39829737d7fdafa15d46bff69907477330f43d7ebfb19858c80f8e1340"
+    },
+    "refinement-receding-projected.webp": {
+      "bytes": 35240,
+      "sha256": "214c5992b3caeff13735108b0b726dbffd44b1e584b3233d75153ea7c99e77e3"
+    },
+    "refinement-receipt.json": {
+      "bytes": 61218,
+      "sha256": "3b78e7408b0c5d269ed9c9c3c4dd02c51516fd4c144e8530f3dbf82f6586439e"
+    },
+    "refinement-render-checks.json": {
+      "bytes": 24524,
+      "sha256": "8796adac30f94e865a124dec2f4e5c889ba7ecedcbd6e85415c63f2cd9612156"
+    },
+    "refinement-rightglass-fixed.webp": {
+      "bytes": 11988,
+      "sha256": "8db84c46ee2cf81fbfdfd70cff2de2814d38f37c02c3daf713cc01ffa438ccf3"
+    },
+    "refinement-rightglass-photo.webp": {
+      "bytes": 9204,
+      "sha256": "31a5b0983ebb24a076632a6c312ec019c9805405408b6237b7f8caf4c49f6d81"
+    },
+    "refinement-rightglass-projected.webp": {
+      "bytes": 12152,
+      "sha256": "d6eea68bbb4716736e42346da7478504bc3d08947d3a6422113d290928f1ead3"
+    },
+    "refinement-roofline-fixed.webp": {
+      "bytes": 3440,
+      "sha256": "ab920627eb7856fbdc21d8c84eb8b8ebbad58f305e99f91285044f18ef0659e8"
+    },
+    "refinement-roofline-photo.webp": {
+      "bytes": 3362,
+      "sha256": "e0bd5621e4563016759948ef80c2d37f7278382cc55c216c81b5b09071dd2817"
+    },
+    "refinement-roofline-projected.webp": {
+      "bytes": 3372,
+      "sha256": "d251213975cfb97e0bf4662aa7beaff27e1eb7ad3d4a7f01451879e0da2685d5"
+    },
+    "refinement-showcase-01.webp": {
+      "bytes": 13186,
+      "sha256": "be1d8a564aebcbf2a5770f48d4a67db80c8a321b5547c06dca142cda8f7abc35"
+    },
+    "refinement-showcase-05.webp": {
+      "bytes": 11604,
+      "sha256": "01410593ac4af236d4f71a5d7e7f7b5e302b539278c0879db84a6b03072ea58c"
+    },
+    "refinement-showcase-14.webp": {
+      "bytes": 9540,
+      "sha256": "70abdc9c5fdb2077709e77787afce09bfc29950cb82c01db58d53e487e90656d"
+    },
+    "refinement-showcase-37.webp": {
+      "bytes": 12978,
+      "sha256": "85b682b1a9e8f2fd89aa2939f57d6c2d227517da97b06844320c937141e7db27"
+    },
+    "refinement-showcase.json": {
+      "bytes": 46177,
+      "sha256": "58cc1c268d74e78c41a0652c5392df601db9e1575bdbd1496e4e90c5d06856b0"
+    },
+    "refinement-side-fixed.webp": {
+      "bytes": 10516,
+      "sha256": "dca87a94074c34092a3fbb3529a570b4d8e7b1d7a9f0f074ee5ac4a1cd98a94b"
+    },
+    "refinement-side-photo.webp": {
+      "bytes": 9448,
+      "sha256": "49a02c0de788ae889f8d19190c22eb4ebfd18bb091fb9af603b9130b3ec1c0e1"
+    },
+    "refinement-side-projected.webp": {
+      "bytes": 11336,
+      "sha256": "85f6c936c59f87c9f4a41ebb19e8c94cea34e78a900687bb496b3badac873289"
+    },
+    "refinement-sidewindow-fixed.webp": {
+      "bytes": 7588,
+      "sha256": "f6999dccc28ef4ce8a96e7148fc96253f3d0733a05a6ac3dfc9bd616b0805635"
+    },
+    "refinement-sidewindow-photo.webp": {
+      "bytes": 6778,
+      "sha256": "e73d9ce2c91cf368065675e17333b186146aff7bfd7a354ba9dfd923d51115cd"
+    },
+    "refinement-sidewindow-projected.webp": {
+      "bytes": 7486,
+      "sha256": "016452d1dc59989a809dde1c6517e172d84493a16fc96ba49c41ec7e96ccfd7b"
+    },
+    "refinement-sill-fixed.webp": {
+      "bytes": 11114,
+      "sha256": "73a23f9ef6f9399d75e321944db695bc8fb687da5b9d90c88acb30cb04c53725"
+    },
+    "refinement-sill-photo.webp": {
+      "bytes": 10738,
+      "sha256": "0e2323c74edde424f04f754c51578943d9a0c4d172ba5b33e540f65d196732d7"
+    },
+    "refinement-sill-projected.webp": {
+      "bytes": 10760,
+      "sha256": "e3c7285c4e624d2820d2d8dc29d1d3325775819dcdcf7ac79dbd97e087cea8d5"
+    },
+    "refinement-stereo.json": {
+      "bytes": 42274,
+      "sha256": "84a6ee7704bf65023788fe99ae967215e2879610b6dd35eeca09cbe79fa3da4e"
+    },
+    "refinement-tread09-fixed.webp": {
+      "bytes": 4484,
+      "sha256": "57c3e98c2a926993b0d47e0279de7b1815d1035282c6bcbaf6cfd9185092e27f"
+    },
+    "refinement-tread09-photo.webp": {
+      "bytes": 4270,
+      "sha256": "1c32b01924caaf95a0ce76a4fae9bef47316b0e294bbdf7e22888d7bf4f547e5"
+    },
+    "refinement-tread09-projected.webp": {
+      "bytes": 4136,
+      "sha256": "895b7d40ab1266336901b581a73e3cfd3a7d534e4f98795806152e696662c2cf"
+    },
+    "refinement-tread12-fixed.webp": {
+      "bytes": 3262,
+      "sha256": "72d0530708e9d77fcb359430a94b2bd51fa6606ed525251cbc3f085ef1db56a5"
+    },
+    "refinement-tread12-photo.webp": {
+      "bytes": 3196,
+      "sha256": "5d5434d32c79e82fc48df7dd51213843ce7f2115f3fa294b95d7aeddd49e6c9e"
+    },
+    "refinement-tread12-projected.webp": {
+      "bytes": 2914,
+      "sha256": "ea4d260560541427ea88b854952818762d2f41e3023def670cb56c919bbd5f60"
+    },
+    "refinement-tread15-fixed.webp": {
+      "bytes": 3066,
+      "sha256": "da625b001c0715b0759fa31eeabf42a653df19eace43cb77109acfd873da64a7"
+    },
+    "refinement-tread15-photo.webp": {
+      "bytes": 2822,
+      "sha256": "97fbe082c21a5f5e4fb340a74eb499bc8f51b60fb31cf290e1106886b7c79246"
+    },
+    "refinement-tread15-projected.webp": {
+      "bytes": 2724,
+      "sha256": "c3930b7b26b6b19525cb2c3c14af1b491c05b2d92ca3d381df6d3fcb4db9fcd5"
+    },
+    "refinement-tread18-fixed.webp": {
+      "bytes": 5424,
+      "sha256": "0f5ec08ca995a355909c0816ed236fec619b1afb7de0101d015f09c14ace2feb"
+    },
+    "refinement-tread18-photo.webp": {
+      "bytes": 5648,
+      "sha256": "9c73445a41b7b5c2b34533544fc4d244ef058664e2ab7a532c9524e9346f9a61"
+    },
+    "refinement-tread18-projected.webp": {
+      "bytes": 5468,
+      "sha256": "990bb45bc6197964ee428bf71064d849bffdc892b36f548b271c4f630467efb3"
+    },
+    "refinement-tread30-fixed.webp": {
+      "bytes": 2664,
+      "sha256": "065cb7fc9f6f68a42afcbbdcdac23e14a2519a16402791e3a0a81f1fde69e6c3"
+    },
+    "refinement-tread30-photo.webp": {
+      "bytes": 2406,
+      "sha256": "a2cd12be88879622ee07c849046584a7cdd1cf55e7bc1d0e88b09efd734bddcf"
+    },
+    "refinement-tread30-projected.webp": {
+      "bytes": 2098,
+      "sha256": "5bcf16d871ec2df2f061f5358f0fd0a5799eaa870f5feabd0bb17e3ae82e2aef"
+    },
+    "refinement-tread33-fixed.webp": {
+      "bytes": 2006,
+      "sha256": "2496b2b2e171ab9261d68406480407ad00e26ddaa449afc9e7076bf944b220b1"
+    },
+    "refinement-tread33-photo.webp": {
+      "bytes": 1828,
+      "sha256": "c32f068768df8ed3e88c81b796ae57900ae45f6dc685e27c3c9c99d4436266c5"
+    },
+    "refinement-tread33-projected.webp": {
+      "bytes": 1542,
+      "sha256": "0773973519b1853827dcb4ba1558debcf79389aca8c63a0d5f6fad2224ca051d"
+    },
+    "refinement-tread36-fixed.webp": {
+      "bytes": 2762,
+      "sha256": "3d9f8487b69d95ffc1ca1f8e48eead0d0701d8a045737d8692c1efab0cec42c9"
+    },
+    "refinement-tread36-photo.webp": {
+      "bytes": 2620,
+      "sha256": "1592b19d687368d6702a478888a2144ac65465672b2640bb7a412eaa226b3a12"
+    },
+    "refinement-tread36-projected.webp": {
+      "bytes": 2264,
+      "sha256": "4422d0d35fc9acbf743e7a1caf26a92ad7d68ba4ef5c7c52c29115724c0e976c"
+    },
+    "refinement-wheel-fixed.webp": {
+      "bytes": 6614,
+      "sha256": "d66540bd39721d0094ecf3a71f2772e58a846ecf4ee178f4d970b13ed2a64d01"
+    },
+    "refinement-wheel-photo.webp": {
+      "bytes": 6696,
+      "sha256": "f96708f7f7696fd463746ee540ced5e57562418655a3ee624e20621902c669f0"
+    },
+    "refinement-wheel-projected.webp": {
+      "bytes": 6790,
+      "sha256": "4f23145d2434ecf8bfc9cedd15cad04b3fade22e0b2b18ba775e738a68b0bf3b"
+    },
+    "refinement-windshield-fixed.webp": {
+      "bytes": 14148,
+      "sha256": "b1076a305a7b9d3f0a8ee984ec69044a4d5d5b224d604a6dab7bc8b7e581253f"
+    },
+    "refinement-windshield-photo.webp": {
+      "bytes": 11780,
+      "sha256": "77ae58cf8a601356694631fdf3e088c0f827e1fa6b71dc51aa98e2e34c8b320f"
+    },
+    "refinement-windshield-projected.webp": {
+      "bytes": 12470,
+      "sha256": "14d14c7b09b9d08ca470365c17feb66333eb564db15d336bf0472ad619dced90"
+    },
+    "result.json": {
+      "bytes": 7324,
+      "sha256": "94d77f622a54075a2f7dab34b09a9e5d080bea6a0c072c145449af05f0edeb89"
+    },
+    "revision-bounds.json": {
+      "bytes": 16916,
+      "sha256": "4d4111b9ceef227989f5f44fd7d840aa7b8c37f73f67e3756153f8aa9f802c72"
+    },
+    "surface-study.webp": {
+      "bytes": 59062,
+      "sha256": "f8249b0c446c991ca0624886c7cc5c609cb51a4479f492eb72c9c259d8ffab45"
+    },
+    "test-overlays.jpg": {
+      "bytes": 26276,
+      "sha256": "33ccdcc618fd23a64f6460791c294cc0fa4801bcbc9e1da6aad4e58c2045eb44"
+    }
+  }
+}

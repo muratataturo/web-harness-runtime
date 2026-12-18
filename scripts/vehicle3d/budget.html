@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>日産キックス ｜ 部位別のSSIM診断</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f4f5;
+      color: #182b35;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 30px 22px;
+    }
+    header,
+    nav,
+    .controls,
+    .score {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 32px);
+      margin: 4px 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 10px;
+    }
+    p {
+      margin: 8px 0;
+    }
+    a {
+      color: #006257;
+    }
+    section,
+    article {
+      border: 1px solid #d4dce1;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      margin: 18px 0;
+      gap: 6px;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: white;
+      color: inherit;
+      font: inherit;
+      border: 1px solid #c3cfd5;
+      border-radius: 7px;
+      padding: 8px;
+    }
+    button[aria-pressed="true"] {
+      color: white;
+      background: #143643;
+      border-color: #143643;
+    }
+    nav button {
+      display: grid;
+      gap: 4px;
+      font-weight: 700;
+    }
+    button small {
+      font-size: 12px;
+      font-weight: 500;
+      color: inherit;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 14px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      margin: 8px 0 10px;
+    }
+    small,
+    footer {
+      color: #506672;
+      font-size: 13px;
+    }
+    .score {
+      justify-content: start;
+      gap: 24px;
+    }
+    .score b {
+      display: block;
+      font-size: 23px;
+    }
+    .result {
+      background: #143643;
+      border-radius: 8px;
+      color: white;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .result b {
+      font-size: 22px;
+      color: #91efcd;
+    }
+    #sliders label {
+      display: grid;
+      grid-template-columns: 7.6em 1fr 4.6em;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 0;
+      border-top: 1px solid #e7ecef;
+    }
+    label small {
+      text-align: right;
+    }
+    label span {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: #007962;
+    }
+    label.active {
+      background: #e3f5ef;
+    }
+    #sliders i {
+      height: 5px;
+      border-radius: 2px;
+      display: block;
+      background: #4277ad;
+    }
+    footer {
+      margin-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    a,
+    button,
+    input {
+      touch-action: manipulation;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #4c8dca;
+    }
+    @media (max-width: 930px) {
+      nav {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 16px 10px;
+      }
+      section,
+      article {
+        padding: 14px;
+      }
+    }
+    @media (max-width: 520px) {
+      nav {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .score {
+        gap: 16px;
+      }
+      .score b {
+        font-size: 20px;
+      }
+      #sliders label {
+        grid-template-columns: 7.3em 1fr 4.3em;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>部位別のSSIM診断</h1>
+      <div><a href="native.html">原寸と誤差分布</a></div>
+    </header>
+    <p>日産キックス　写真投影　学習から外した12方向のBlender描画</p>
+    <nav aria-label="方向と実測SSIM"></nav>
+    <div class="layout">
+      <article>
+        <div class="controls">
+          <h2 id="title"></h2>
+          <select id="layer" aria-label="強調する範囲"></select>
+        </div>
+        <div class="score" id="actual"></div>
+        <canvas aria-label="選んだ領域を強調したBlender描画"></canvas>
+        <p id="note"></p>
+        <p id="change" hidden aria-live="polite"></p>
+        <p id="priority" aria-live="polite"></p>
+        <small
+          >水色は選んだ領域に属する11×11画素の窓の中心です。固定ROIの端から5画素は中心に使いません。車体の部位は推定した奥行きと部品の投影範囲で大まかに分けています。</small
+        >
+      </article>
+      <section>
+        <div class="controls">
+          <h2>仮に誤差を減らせたら</h2>
+          <button id="reset">仮定をリセット</button>
+        </div>
+        <p>
+          青い棒は各領域の実測の低下分です。つまみで、そこから何％減らせるかを仮定します。
+        </p>
+        <div id="sliders"></div>
+        <div class="result" aria-live="polite" id="estimate"></div>
+      </section>
+    </div>
+    <footer>
+      目標は各方向でSSIM 0.95以上かつPSNR 21
+      dB以上です。仮定の計算では描画とPSNRは変わりません。採点済みの局所SSIMのみに基づき、画像の生成やカメラ補正には使いません。
+      <details>
+        <summary>計算方法と注意点</summary>
+        各窓の中心を必ず1領域に割り当てました。領域内の各窓で 1 − 局所SSIM
+        を足し、全領域の窓数で割ります。合計は車体全体の 1 − 実測SSIM
+        と一致します。仮定の値は実測SSIMに各低下分と仮定した割合の積を足したものです。窓は重なり、現実に各領域を独立に直せる保証はありません。窓周辺には支柱や車体上部の一部が含まれ、前後の外装は他の分類に当てはまらない車体を含みます。背景には投影面の外側と影の一部が含まれます。
+      </details>
+    </footer>
+  </main>
+  <script>
+    const data = __DATA__,
+      names = [
+        "背景と影",
+        "前後の外装など",
+        "車体側面",
+        "窓と支柱周辺",
+        "屋根周辺",
+        "手前の車輪",
+        "ミラー周辺",
+        "車体下端",
+      ],
+      $ = (s) => document.querySelector(s),
+      num = (x) => x.toFixed(5),
+      keys = Object.keys(data).sort();
+    let view = keys.reduce((a, b) => (data[a].ssim <= data[b].ssim ? a : b)),
+      state,
+      photo,
+      region,
+      focus = 3,
+      ticket = 0;
+    const selects = $("#layer"),
+      canvas = $("canvas"),
+      ctx = canvas.getContext("2d");
+    selects.add(new Option("強調なし", -1));
+    names.forEach((n, i) => selects.add(new Option(n, i)));
+    const values = Array(names.length).fill(0);
+    function estimate() {
+      const val =
+          state.ssim +
+          state.parts.reduce((a, p, i) => a + (p * values[i]) / 100, 0),
+        g = 0.95 - val;
+      $("#estimate").innerHTML =
+        "仮定のSSIM　<b>" +
+        num(val) +
+        "</b><br>" +
+        (g > 0 ? "0.95まであと " + num(g) : "仮定の計算では0.95以上") +
+        "　実測は " +
+        num(state.ssim);
+    }
+    function paint() {
+      selects.value = focus;
+      document
+        .querySelectorAll("label")
+        .forEach((el) =>
+          el.classList.toggle("active", Number(el.dataset.part) === focus),
+        );
+      const p = state.parts[focus],
+        s = state.ssim;
+      $("#note").textContent =
+        focus < 0
+          ? "Blender描画を白背景で表示しています。"
+          : names[focus] +
+            "の低下分は " +
+            num(p) +
+            "（全低下分の" +
+            ((100 * p) / (1 - s)).toFixed(1) +
+            "%）。ここだけを完全に一致させたと仮定すると " +
+            num(s + p) +
+            " です。";
+      const changes = state.changes;
+      const note = $("#change");
+      note.hidden = !changes;
+      if (changes) {
+        const [gain, loss] =
+          focus < 0
+            ? changes.reduce(([g, l], [a, b]) => [g + a, l + b], [0, 0])
+            : changes[focus];
+        const net = gain - loss;
+        note.textContent =
+          (focus < 0 ? "全領域" : names[focus]) +
+          "の前回比　改善分 +" +
+          gain.toFixed(7) +
+          "、悪化分 −" +
+          loss.toFixed(7) +
+          "、全体のSSIMへの寄与 " +
+          (net >= 0 ? "+" : "") +
+          net.toFixed(7) +
+          "。今回の区分で同じ窓を比較しています。";
+      }
+      if (!photo) return;
+      const [x, y, u, v] = state.roi;
+      canvas.width = u - x;
+      canvas.height = v - y;
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, u - x, v - y);
+      ctx.drawImage(photo, -x, -y);
+      if (focus >= 0) {
+        const w = u - x - 10;
+        ctx.fillStyle = "rgba(0,206,246,.40)";
+        for (let i = 0; i < region.length; i++) {
+          if (region[i] !== focus) continue;
+          let j = i;
+          while (
+            j + 1 < region.length &&
+            (j + 1) % w &&
+            region[j + 1] === focus
+          )
+            j++;
+          ctx.fillRect(5 + (i % w), 5 + Math.floor(i / w), 1 + j - i, 1);
+          i = j;
+        }
+      }
+    }
+    async function show(k) {
+      const t = ++ticket;
+      view = k;
+      state = data[k];
+      photo = null;
+      $("nav")
+        .querySelectorAll("button")
+        .forEach((b) => b.setAttribute("aria-pressed", b.value === k));
+      $("#title").textContent = k + "番の実測";
+      $("#actual").innerHTML =
+        "<div>SSIM<b>" +
+        num(state.ssim) +
+        "</b></div><div>PSNR<b>" +
+        state.psnr.toFixed(2) +
+        " dB</b></div><div>目標との差<b>" +
+        num(Math.max(0, 0.95 - state.ssim)) +
+        "</b></div>";
+      $("#sliders").replaceChildren();
+      const ordered = names
+        .map((_, i) => i)
+        .sort((i, j) => state.parts[j] - state.parts[i]);
+      const gap = 0.95 - state.ssim;
+      const selected = [];
+      let loss = 0;
+      for (const i of ordered) {
+        if (loss >= gap) break;
+        selected.push(names[i]);
+        loss += state.parts[i];
+      }
+      $("#priority").textContent =
+        gap > 0
+          ? "SSIM 0.95までの差を埋めるには、少なくとも" +
+            selected.length +
+            "領域の改善が必要です。低下分が大きい順に「" +
+            selected.join("」「") +
+            "」だけで補うと仮定すると、合計の" +
+            ((100 * gap) / loss).toFixed(1) +
+            "%を減らす必要があります。"
+          : "この方向のSSIMは0.95以上です。";
+      for (const i of ordered) {
+        let row = document.createElement("label");
+        row.dataset.part = i;
+        row.innerHTML =
+          "<span>" +
+          names[i] +
+          '<i style="width:' +
+          (100 * state.parts[i]) / state.parts[ordered[0]] +
+          '%"></i></span><input aria-label="' +
+          names[i] +
+          'で減らす割合" type="range" min="0" max="100" value="' +
+          values[i] +
+          '"><small>' +
+          num(state.parts[i]) +
+          "<br><b>" +
+          values[i] +
+          "%</b></small>";
+        const input = row.querySelector("input");
+        input.onfocus = () => {
+          focus = i;
+          paint();
+        };
+        input.oninput = () => {
+          values[i] = Number(input.value);
+          row.querySelector("b").textContent = input.value + "%";
+          focus = i;
+          paint();
+          estimate();
+        };
+        $("#sliders").append(row);
+      }
+      const [l, y, r, b] = state.roi;
+      region = new Uint8Array((r - l - 10) * (b - y - 10));
+      let start = 0;
+      for (let i = 0; i < state.runs.length; i += 2) {
+        let n = state.runs[i + 1];
+        region.fill(state.runs[i], start, start + n);
+        start += n;
+      }
+      if (start !== region.length) throw Error("領域のサイズ不一致");
+      estimate();
+      paint();
+      let img = new Image();
+      img.src = "render/frame-" + k + ".png";
+      await img.decode();
+      if (t !== ticket) return;
+      photo = img;
+      paint();
+      document.body.dataset.ready = k;
+    }
+    keys.forEach((k) => {
+      let b = document.createElement("button");
+      b.innerHTML = k + "<small>" + data[k].ssim.toFixed(4) + "</small>";
+      b.value = k;
+      b.onclick = () => show(k);
+      $("nav").append(b);
+    });
+    selects.onchange = () => {
+      focus = Number(selects.value);
+      paint();
+    };
+    $("#reset").onclick = () => {
+      values.fill(0);
+      show(view);
+    };
+    show(view);
+  </script>
+</html>
