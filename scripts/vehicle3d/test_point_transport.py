@@ -18,6 +18,13 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(pt.neighbours(36, False), [(35, 34), (1, 2)])
         self.assertEqual(pt.neighbours(36, True), [(35, 1), (1, 35)])
 
+    def test_either_neighbour_can_protect_a_matched_surface(self):
+        for value, expected in [(0, 1), (0.25, 0.5), (0.5, 0), (0.8, 0)]:
+            support = np.zeros((2, 20, 20), "f")
+            support[0] = value
+            for order in (support, support[::-1]):
+                np.testing.assert_allclose(pt.second_weight(order), expected, atol=1e-6)
+
     def test_bilinear_coverage_conserves_single_point(self):
         uv = np.array([[1.25, 2.5]], "f")
         z, w = pt.scatter(uv, np.array([3.0], "f"), np.ones(1, "f"), (5, 5))

@@ -679,6 +679,35 @@ python scripts/vehicle3d/audit_rays.py --points --cache-dir "$CACHE" \
 
 `audit_rays.py --points` は採点後に、窓の中心を車体マスク外、両隣との一致度が低く点も不足、両隣との一致度が低く点が届く、それ以外の車体部分の4組に分けます。学習写真から求めた同一の分類で各案の寄与を比較します。両隣との一致度はV67の `stereo-match`、点の信頼度は `points-both` を使います。
 
+### V69で奥行きが合う部分の再補正を弱める
+
+V68と同じくV63から各案を独立に作成します。新しい出力先を `V69` とします。最後の診断ではV68の2案も比較します。終了コード2は目標未達です。
+
+```sh
+set -e
+for mode in points-gated points-native-twice points-native-gated; do
+  out="$V69/$mode"
+  test ! -e "$out"
+  python scripts/vehicle3d/cpu_replay.py --after-sided "$mode" --previous "$V63" \
+    --output "$out" --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+  test -s "$out/render/refinement-metrics.json"
+done
+python scripts/vehicle3d/audit_baked.py --output "$V69/points-native-gated" \
+  --cache-dir "$CACHE" --blender "$BLENDER" || test "$?" = 2
+test -s "$V69/points-native-gated/baked/metrics.json"
+python scripts/vehicle3d/audit_rays.py --points --cache-dir "$CACHE" \
+  "$V63" "$V68/points-native" "$V68/points-twice" "$V69/points-gated" \
+  "$V69/points-native-twice" "$V69/points-native-gated"
+```
+
+|モード|学習係数|2回目の補正|
+|---|---|---|
+|`points-gated`|`points-both` と共通|奥行きの一致度で弱める|
+|`points-native-twice`|`points-native` と共通|等倍|
+|`points-native-gated`|`points-native` と共通|奥行きの一致度で弱める|
+
+前後の近い学習写真2枚それぞれについて、V67の `stereo-match` と同じ方法で投影面との奥行きの一致度を求めます。生の一致度を2倍して0〜1に収め、2枚のうち高い方を1から引いた後、標準偏差2.5画素で平滑化します。これを2回目の補正量にだけ掛けます。各回と合計は±12階調までとし、1回目の結果を0〜255に収めて丸めずに2回目へ渡します。評価写真や方向ごとの係数は使いません。
+
 ### 局所平面の推定とタイヤやドア下の保護
 
 `plane_support.neighbourhoods` は9×9画素を1枚の面として前後の写真に投影します。奥行きの候補は中央の推定値、それを前後に12、28、60 mm動かした値、上下左右3画素の位置の推定値、2段階で平滑化した値の計13通りです。画素ごとに異なる奥行きを選んだ場合に同じ模様の途中で投影位置が飛ぶのを抑える狙いです。計算は16行分の面に分け、重なる領域の寄与を足し合わせてから重みの合計で割ります。

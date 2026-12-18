@@ -12,7 +12,9 @@ from panel_optics import sample
 from part_geometry import blur, grid
 from perimeter import REGION
 from refine_photometric import TEST, TRAIN
-from source_stereo import fit_pair, pairs
+from source_stereo import fit_pair, pairs, visibility
+
+GATED = ("points-gated", "points-native-gated")
 
 MODES = (
     "points-side",
@@ -21,6 +23,8 @@ MODES = (
     "points-native",
     "points-twice",
     "points-three",
+    "points-native-twice",
+    *GATED,
 )
 
 
@@ -103,7 +107,13 @@ def transport(camera, other, depth, trust, shift, tex):
     return np.stack([y, w, z])
 
 
-def variants(f, x, depths, photos, shift, modes):
+def second_weight(match):
+    """Leave supported surfaces close to the first estimate."""
+    strength = (match * 2).clip(0, 1)
+    return blur(1 - strength.max(0), 2.5)
+
+
+def variants(f, x, depths, photos, shift, modes, *, nominal=None):
     """Use the same two source images with independent stereo partners."""
     if (
         set(photos) != set(TRAIN)
@@ -115,10 +125,17 @@ def variants(f, x, depths, photos, shift, modes):
         raise ValueError("Invalid point projection shift")
     camera = turning_pose(f, x) if f in TEST else projection(f, x)
 
+    gated = set(modes).intersection(GATED)
+    if gated and nominal is None:
+        raise ValueError("Expected nominal depth for second-pass weighting")
+    side_depths = {}
+
     def views(cross):
         points = []
         for i, j in neighbours(f, cross):
             depth, trust = fit_pair(x, depths, photos, i, j)
+            if gated and not cross:
+                side_depths[i, j] = depth, trust
             tex = blur(photos[i].mean(2, dtype="f") - 128, 0.75)
             points.append(transport(camera, projection(i, x), depth, trust, shift, tex))
         return np.stack(points)
@@ -127,13 +144,18 @@ def variants(f, x, depths, photos, shift, modes):
         side = views(False)
     if set(modes) - {"points-side"}:
         cross = views(True)
+    if gated:
+        support = visibility(f, x, nominal, shift, side_depths, inner_only=True)
+        gate = second_weight(np.stack([match for _, match in support]))
+    if set(modes) - {"points-side", "points-cross"}:
+        combined = np.concatenate([side, cross])
     for mode in modes:
         if mode == "points-side":
             yield mode, side
         elif mode == "points-cross":
             yield mode, cross
         else:
-            yield mode, np.concatenate([side, cross])
+            yield mode, (combined, gate) if mode in GATED else combined
 
 
 class Evidence(NamedTuple):

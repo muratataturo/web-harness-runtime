@@ -101,13 +101,14 @@ def fit_pair(x, depths, photos, i, j):
     return out, trust
 
 
-def visibility(f, x, z, shift, paired):
+def visibility(f, x, z, shift, paired, *, inner_only=False):
     """Measure occlusion and depth agreement separately at each projected point."""
     camera = turning_pose(f, x) if f in TEST else projection(f, x)
     local = grid(0, 0, *z.shape[::-1]) + shift
     z = bilinear(z, local)
     uv = local + np.float32([140, 70])
-    for pair in pairs(f):
+    ids = pairs(f)
+    for pair in ids[1:3] if inner_only else ids:
         depth, trust = paired[pair]
         ray = rays_to(camera, projection(pair[0], x), uv)
         pos = project_ray(ray, z)

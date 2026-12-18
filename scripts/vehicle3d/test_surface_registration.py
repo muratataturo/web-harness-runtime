@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import surface_registration as reg
@@ -54,6 +55,8 @@ class RegistrationTests(unittest.TestCase):
                         data[: 2 if mode in ("points-cross", "points-side") else 4, :3],
                         *args[1:],
                     )
+                if mode in reg.point_transport.GATED:
+                    case = ((case[0], mask), *args[1:])
                 delta, evidence = reg.correction(3, p, case, mode, weights)
                 np.testing.assert_array_equal(delta, 0)
                 np.testing.assert_array_equal(
@@ -62,6 +65,30 @@ class RegistrationTests(unittest.TestCase):
                 )
                 if mode == reg.WARP:
                     np.testing.assert_array_equal(evidence["registration_shift"], 0)
+
+    def test_only_second_step_is_weighted_and_total_stays_bounded(self):
+        p = np.full((3, 4, 3), 252, "f")
+        mask = np.ones(p.shape[:2], "f")
+        gate = np.array([[0, 0.25, 0.5, 1]] * 3, "f")
+        points = np.zeros((4, 3, *gate.shape), "f")
+        args = ((points, gate), mask, mask, np.zeros(2))
+        features = np.zeros((*gate.shape, reg.FEATURES), "f")
+        features[:, :, 0] = 8
+        for mode in reg.point_transport.GATED:
+            with (
+                self.subTest(mode=mode),
+                patch.object(reg, "signals", return_value=features) as model,
+            ):
+                delta, evidence = reg.correction(
+                    3, p, args, mode, np.ones(reg.FEATURES, "f")
+                )
+                self.assertEqual(model.call_count, 2)
+                np.testing.assert_array_equal(model.call_args.args[0], 255)
+                self.assertIs(model.call_args.args[1], points)
+                np.testing.assert_array_equal(delta[..., 0], [[8, 10, 12, 12]] * 3)
+                np.testing.assert_array_equal(
+                    evidence["registration_delta"], delta[..., 0]
+                )
 
     def test_visibility_bins_at_window_centres(self):
         from audit_rays import visibility_groups

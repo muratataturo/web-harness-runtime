@@ -5,7 +5,7 @@
   "physicalAccuracyCertified": false,
   "exitCode": 2,
   "sourceFiles": {
-    "scripts/vehicle3d/README.md": "c2b445b227d0e3cda1b757dbb43beb8da5946aa31cfbc03a88a0dad2bb170bf7",
+    "scripts/vehicle3d/README.md": "9b615469cd8d48554df01d971f57d90c35e40c6c5953c03e40effd834116c042",
     "scripts/vehicle3d/adaptive_detail.py": "2e23f1b732afd5d9ab52ed68d8a94f7c26e0a0f20b0d00112c23e07a75da90b3",
     "scripts/vehicle3d/angular_contrast.py": "4afb079877f1f6380f5e1a51f267607f7993cbcc0aa528297f7acc96394c17b1",
     "scripts/vehicle3d/angular_vote.py": "ddb319718f6557151418885c7f2fbd7cdad904d6d6f065e2b611a17296442750",
@@ -80,7 +80,7 @@
     "scripts/vehicle3d/phase_detail.py": "f806107683b6513fdbc08b8c673dfc6ca7c92b8a648fb977e150a8b5e15575e1",
     "scripts/vehicle3d/plane_support.py": "5276f831bf47d7a87848024a019da728f2d14ee7db20d5b45d2bfb3b5bee56f1",
     "scripts/vehicle3d/plate_fit.py": "55e11e7b47fbc32e0c7c0218f696a1fe67da399bdf14933a9bd6c6daee236ef2",
-    "scripts/vehicle3d/point_transport.py": "d5d134c5720a169bb850d9d3abdec841b015b5756487d198ee51fd6a56d3abe7",
+    "scripts/vehicle3d/point_transport.py": "a1fd9a2b027c6b16f1d7af388e446a47220ccdd37fa93f500afc0b5e66162c3b",
     "scripts/vehicle3d/publish_refinement.py": "56910305f560e890bb36467d18d7dfe3e88414afa2723a4e133974c2918fde27",
     "scripts/vehicle3d/publish_snapshot.py": "62421b8526f7fa0e1458ed13263b6e82afb62707ddad157671f2137b152f7ac9",
     "scripts/vehicle3d/quality.py": "6db5c0862ddf47e3ac5aa2dbd074f5d60fa530cdb945710dfa19a5d13e64f369",
@@ -106,13 +106,13 @@
     "scripts/vehicle3d/sided_detail.py": "947dc81c4adf57c8e088d8da20e3017de10e8dd2f5854b24e9e7c0cc08b47108",
     "scripts/vehicle3d/sill_gap.py": "1060951505ec54a8ab32258bf258fe2015c5a8f5a183336c9d4209c0fdafd966",
     "scripts/vehicle3d/simulate.py": "b014ed824955ce678dc188f265136ae87654b3ea66f6b4f3890a00291fc00a98",
-    "scripts/vehicle3d/source_stereo.py": "445318ed86b1aaebaa6aeeaf2d05418cf2fd0a9d52358c2c12d12a27cfd1da28",
+    "scripts/vehicle3d/source_stereo.py": "09942f1f029e5d84bf359e70b550a21e02e91c361b9ad2e753583700f468b5f4",
     "scripts/vehicle3d/spoke_depth.py": "d645ddff3d3d5ca949879208a748235005fce73ce2b5dd704382a72a3d4eaf33",
     "scripts/vehicle3d/spoke_opening.py": "75654b3fc8f96358045d1a9bf6536d5948f8b286cf6d8a4bec82d8fff25f8ec2",
     "scripts/vehicle3d/stereo_residual.py": "cddb8921f67836ab644a8e8da4f48d2176c2ed0e0217a4b8d2a11a71abd67695",
     "scripts/vehicle3d/stereo_views.py": "b6466211c5cc79249111df4e893e470f22417f55bcd5bb779be8bfe2cc649e4e",
     "scripts/vehicle3d/studio_floor.py": "4dc428af2b230b558f999d9bc1b16c44416dd5fee738e1dcb4d1d975dfc85969",
-    "scripts/vehicle3d/surface_registration.py": "8607698234a29f2affdbdd9ceaaabe0f8c711b9e515d6c1152d866da294052b1",
+    "scripts/vehicle3d/surface_registration.py": "6fe443a47f7800e661f287a8defb1219598da1fa064cc0af8d0f3411e145cdca",
     "scripts/vehicle3d/surface_study.py": "3304327b0eb8ad9b533ffb8fac7c45f8e5b8c90be90faadc2d76ead21c012c8b",
     "scripts/vehicle3d/sweep.html": "65c408b7fe26528dd34d9ff058415c6e95b4fae93f5d5acf18bb1468b6470df5",
     "scripts/vehicle3d/sweep_report.py": "79e344ad9d737b63089f40414f54d514eeffa5dea19fccf14ed7117ca5324a83",
@@ -148,7 +148,7 @@
     "scripts/vehicle3d/test_photometric.py": "94ba33ed838e7df6eea32912a78ba694917a88308a05675e17de1caf8fc93945",
     "scripts/vehicle3d/test_plane_support.py": "48c72feea88f7d2323f20986acce720ac95141ff7f18d8430db9e6d1f69313e9",
     "scripts/vehicle3d/test_plate_fit.py": "f259c922ad8ba483b88f60be698ca699df510588d0ab7f1f646935ce6a135f35",
-    "scripts/vehicle3d/test_point_transport.py": "c9fd7666e9bd593a25cb977e5a46b4998646a91528bf9adfb37a37c6d20f4e9f",
+    "scripts/vehicle3d/test_point_transport.py": "226414df1727396629a73d7609b031307d4bf001d33053db379f2f0893a64736",
     "scripts/vehicle3d/test_ray_refinement.py": "c0283912c0fe7ac85f22a20e8bb4a4d10f98209dd93aa770fd804c73ee9b5c1a",
     "scripts/vehicle3d/test_rear_pane.py": "4417bea449fc898882eb8dc76a2cfd8ee9366270772868fde856897c65070634",
     "scripts/vehicle3d/test_reflected_detail.py": "f5234509cf44d0a0de1e4e7a968a30b5416383e65cc3fedfe36da07e6acb53e1",
@@ -162,7 +162,7 @@
     "scripts/vehicle3d/test_spoke_opening.py": "ef34dc5f17d2b4edd937573582ab3d73d6d22adc400d44634408654757e98ac9",
     "scripts/vehicle3d/test_stereo_residual.py": "8d1e020cb5e1ba2c1072bcf906f9667179ec6c337b35d34556090d1de931341e",
     "scripts/vehicle3d/test_studio.py": "5c82cf04a42afef09a7f3b1fb0dd23b37bbc058fd8eb903a42d949e7cec764a8",
-    "scripts/vehicle3d/test_surface_registration.py": "ef0cc5cc91f85e8972c995bbe86312903f07637a07b35f3fb9a49ade709c993b",
+    "scripts/vehicle3d/test_surface_registration.py": "47138c04d2f2530669f07b66fda33d7b32b1849fe5330d96ae337fefa812d9fc",
     "scripts/vehicle3d/test_tangent_filter.py": "8d01198b8bd039520b11cd142a2b6a0f9821ed6200bf33e2d016795349916555",
     "scripts/vehicle3d/test_texture_motion.py": "20dbc6b5bea80065145d565c9dc1fb76da0fe2e7d5fb4d15c65df48c3847a23d",
     "scripts/vehicle3d/test_texture_response.py": "a5f0e772b299a6e8e275942a64f7a1a2eb4728a253d32273cb489a861db3b773",
@@ -209,8 +209,8 @@
   },
   "reviewFiles": {
     "README.md": {
-      "bytes": 103664,
-      "sha256": "030e5df4a8c01678ceca2adc7656b130c7cb6949ed34e0bd4f3ba12bed814d78"
+      "bytes": 108530,
+      "sha256": "15434e20cf2b11e5222eb84946b5b58d25f12bcda69c67f596e27b3c3213d8d4"
     },
     "after.jpg": {
       "bytes": 29126,
@@ -1154,7 +1154,7 @@
     },
     "refinement-receipt.json": {
       "bytes": 61218,
-      "sha256": "5cb9180974f6c1611131ea2cac2ad586f318916a7c02886dd00f9c35507345d7"
+      "sha256": "227bf74ce835323770016c9002de9f062060357624db60ca45211b79f1e222e7"
     },
     "refinement-render-checks.json": {
       "bytes": 24524,

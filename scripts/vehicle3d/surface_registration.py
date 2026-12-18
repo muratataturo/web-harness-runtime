@@ -29,6 +29,9 @@ FIT_AS = {
     "stereo-twice": "stereo-refit",
     "points-twice": "points-both",
     "points-three": "points-both",
+    "points-native-twice": "points-native",
+    "points-gated": "points-both",
+    "points-native-gated": "points-native",
 }
 MODES = (
     WARP,
@@ -278,7 +281,9 @@ def variants(f, x, depths, photos, nominal, shift, modes):
     """Share stereo reconstruction across all variants for one training centre."""
     points = set(modes).intersection(point_transport.MODES)
     if points:
-        yield from point_transport.variants(f, x, depths, photos, shift, points)
+        yield from point_transport.variants(
+            f, x, depths, photos, shift, points, nominal=nominal
+        )
         modes = set(modes) - points
     stereo = set(modes).intersection(STEREO)
     if stereo:
@@ -365,11 +370,22 @@ def correction(f, p, args, mode, weights):
         evidence["registration_shift"] = flow.astype("f")
         delta = warp(p, flow) - p
     else:
+        if mode in point_transport.GATED:
+            points, gate = data
+            args = (points, *args[1:])
         change = (signals(p, *args, mode) @ weights).clip(-12, 12)
-        extra_steps = {"stereo-twice": 1, "points-twice": 1, "points-three": 2}
+        extra_steps = {
+            "stereo-twice": 1,
+            "points-twice": 1,
+            "points-three": 2,
+            "points-native-twice": 1,
+            **dict.fromkeys(point_transport.GATED, 1),
+        }
         for _ in range(extra_steps.get(mode, 0)):
             intermediate = (p + change.clip(-12, 12)[..., None]).clip(0, 255)
             extra = (signals(intermediate, *args, mode) @ weights).clip(-12, 12)
+            if mode in point_transport.GATED:
+                extra *= gate
             change = change + extra
         limit = change_limit(mode)
         change = change.clip(-limit, limit)
